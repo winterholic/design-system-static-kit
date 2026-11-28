@@ -26,14 +26,16 @@ jobs:
       - run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- -G layout-quality
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs
+      - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
+      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         if: always()
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: web-evidence
-          path: |
-            apps/web/playwright-report/
-            apps/web/test-results/
+          path: apps/web/test-results/
           retention-days: 14
