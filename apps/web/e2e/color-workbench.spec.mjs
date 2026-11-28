@@ -34,14 +34,21 @@ test('palette library searches and filters 210 records with 24 visible cards and
   await page.getByLabel('밝기').selectOption('');
   await page.getByLabel('채도').selectOption('');
   await page.getByLabel('사용 맥락').selectOption('');
+  const firstPalette=page.getByTestId('palette-list').locator(':scope > li > a[data-palette]').first();
+  const pageOne=await firstPalette.getAttribute('data-palette');
+  expect(pageOne).toBeTruthy();
   await page.getByRole('button',{name:'다음'}).click();
   await expect(page).toHaveURL(/page=2/);
-  const pageTwo=await page.getByTestId('palette-list').locator(':scope > li').first().getAttribute('data-palette');
+  await expect(firstPalette).not.toHaveAttribute('data-palette',pageOne);
+  const pageTwo=await firstPalette.getAttribute('data-palette');
+  expect(pageTwo).toBeTruthy();
   await page.goBack();
   await expect(page).toHaveURL(/page=1/);
   await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
+  await expect(firstPalette).toHaveAttribute('data-palette',pageOne);
   await page.goForward();
-  await expect(page.getByTestId('palette-list').locator(':scope > li').first()).toHaveAttribute('data-palette',pageTwo);
+  await expect(page).toHaveURL(/page=2/);
+  await expect(firstPalette).toHaveAttribute('data-palette',pageTwo);
   expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -137,4 +144,19 @@ test('legacy direct-input route switches to the selected palette tokens and pres
   const design=JSON.parse(await readFile(await designDownload.path(),'utf8'));
   expect(Object.fromEntries(Object.entries(design.color).map(([name,token])=>[`--kit-${name}`,token.$value.hex]))).toEqual(json.tokens);
   await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=acid-green.*set=standard.*mode=dark/);
+});
+
+
+test('all four color workbench tabs fit within the 360px viewport',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/materials/color?tab=tokens');
+  const tabs=page.getByRole('tablist',{name:'색상 작업대 단계'}).getByRole('tab');
+  await expect(tabs).toHaveCount(4);
+  for(const tab of await tabs.all()){
+    const box=await tab.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(360);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
 });

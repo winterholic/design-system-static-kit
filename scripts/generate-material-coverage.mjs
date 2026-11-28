@@ -38,6 +38,7 @@ import {LEGACY_VARIANT_MAP} from '../src/platform/families/legacy-map.mjs';
 import {COMMERCE_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import * as service from '../src/service/index.mjs';
 import * as edit from '../src/edit/index.mjs';
+import {listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
 import {platformSectionParallel} from './platform/platform-baseline.mjs';
 import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
@@ -594,7 +595,7 @@ function proveSurface(id, files, needs) {
 }
 
 const ok = r => r && r.ok;
-const platformList = kind => { const r = service.listPlatformMaterials({kind, limit: 200}); return ok(r) ? r.value.items.map(x => x.id) : []; };
+const platformList = kind => listAllMaterials(service.listPlatformMaterials, kind).map(row => row.id);
 const catalogRows = (kind, extra = {}) => {
   const out = [];
   for (let cursor; ;) {
@@ -650,7 +651,6 @@ function exploreDesigns() {
 function buildSurfaces() {
   const component2_6 = catalogRows('components', {filter: {catalogVersion: '2.6.0'}, fields: ['type']}).map(r => `component:${r.type}`);
   const purposeIds = platformList('purpose-family');
-  const colorView = service.queryMaterials({view: 'color'});
   const typeView = service.queryMaterials({view: 'typography'});
   const foundations = service.queryMaterials({view: 'foundations'});
   const foundationAxes = ok(foundations) ? foundations.value.axes.map(a => a.id) : [];
@@ -687,13 +687,15 @@ function buildSurfaces() {
   }
   const axisValueIds = axisId => ofKind('axis-value').filter(a => a.axis === axisId).map(a => a.id);
   const studioAxes = catalogRows('axes', {fields: ['axis', 'values']}).filter(a => a.axis !== 'mode');
+  const colorWorkbenchPage = 'apps/web/features/platform/color-workbench-page.tsx';
+  const colorWorkbenchIds = () => [...platformList('palette'), ...platformList('subtoken-set')];
   const defs = [
     {id: 'web:/components', role: 'catalog', files: ['apps/web/app/components/page.tsx', 'apps/web/features/components/spec.server.ts'], needs: ['componentRows', 'purposeFamilies', "type !== 'page'"], ids: () => [...component2_6.filter(id => id !== 'component:page'), ...purposeIds]},
     {id: 'web:/components/[componentId]', role: 'detail', files: ['apps/web/app/components/[componentId]/page.tsx'], needs: ['generateStaticParams', 'componentRows'], ids: () => component2_6},
     {id: 'web:/components/purpose/[group]/[name]', role: 'detail', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx'], needs: ['purposeFamilies', 'purpose:${group}.${name}'], ids: () => purposeIds},
-    {id: 'web:/materials/palettes', role: 'catalog', files: ['apps/web/app/materials/palettes/page.tsx'], needs: ["materials('palette')"], ids: () => platformList('palette')},
-    {id: 'web:/materials/palettes/[paletteId]', role: 'detail', files: ['apps/web/app/materials/palettes/[paletteId]/page.tsx'], needs: ["materials('subtoken-set')"], ids: () => [...platformList('palette'), ...platformList('subtoken-set')]},
-    {id: 'web:/materials/color', role: 'catalog', files: ['apps/web/app/materials/color/page.tsx', 'apps/web/features/materials/materials.server.ts'], needs: ['colorView', "material<any>('color')"], ids: () => (ok(colorView) ? colorView.value.materials.map(m => m.id) : [])},
+    {id: 'web:/materials/palettes', role: 'catalog', files: ['apps/web/app/materials/palettes/page.tsx', colorWorkbenchPage], needs: ['entry="palettes"', "materials('palette')"], ids: () => platformList('palette')},
+    {id: 'web:/materials/palettes/[paletteId]', role: 'detail', files: ['apps/web/app/materials/palettes/[paletteId]/page.tsx', colorWorkbenchPage], needs: ['entry="detail"', 'notFound()', "materials('subtoken-set')"], ids: () => colorWorkbenchIds()},
+    {id: 'web:/materials/color', role: 'catalog', files: ['apps/web/app/materials/color/page.tsx', colorWorkbenchPage], needs: ['entry="color"', "materials('palette')", "materials('subtoken-set')"], ids: () => colorWorkbenchIds()},
     {id: 'web:/materials/typography', role: 'catalog', files: ['apps/web/app/materials/typography/page.tsx', 'apps/web/features/platform/TypeCompare.tsx'], needs: ['typeView', "materials('type-system')"], ids: () => [...(ok(typeView) ? typeView.value.presets.map(p => `type-role-preset:${p.id}`) : []), ...platformList('type-system')]},
     {id: 'web:/materials/styles', role: 'catalog', files: ['apps/web/app/materials/styles/page.tsx'], needs: ["materials('style-context')", 'OTHER_KINDS', 'materials(kind)'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media', 'state-pattern'].flatMap(platformList)},
     {id: 'web:/materials/foundations', role: 'catalog', files: ['apps/web/app/materials/foundations/page.tsx', 'apps/web/features/materials/materials.server.ts'], needs: ['foundationAxes', 'iconRows', 'layoutPrimitives', "listCatalog({kind: 'icons'"], ids: () => [...foundationAxes, ...catalogRows('icons', {fields: ['id']}).map(r => `icon:${r.id}`), ...(ok(foundations) ? foundations.value.layoutPrimitives.map(m => m.id) : [])]},

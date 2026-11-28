@@ -1,7 +1,8 @@
 // Materials 화면: 값은 Core에서 읽은 것과 같아야 하고(복제 금지), 재료에서 Studio로 이어져야 한다.
 import {expect, test} from '@playwright/test';
 import * as service from '@winterholic/design-system-static-kit/service';
-const PLATFORM_PALETTES = typeof service.listPlatformMaterials === 'function' ? service.listPlatformMaterials({kind: 'palette'}).value.items.map(i => i.id) : [];
+import {listAllMaterials} from '../features/platform/material-library.mjs';
+const PLATFORM_PALETTES = new Set(listAllMaterials(service.listPlatformMaterials, 'palette').map(item => item.id));
 
 test.beforeEach(async ({page}) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => { window.__copied = text; }}}); });
@@ -33,11 +34,11 @@ test.describe('색', () => {
   });
 
   test('Coolors 팔레트 427개는 Materials 화면 어디에도 나오지 않는다', async ({page, request}) => {
-    for (const path of ['/materials', '/materials/color', '/materials/typography', '/materials/foundations', '/materials/foundations/backdrop']) {
+    for (const path of ['/materials', '/materials/color', '/materials/palettes', '/materials/typography', '/materials/foundations', '/materials/foundations/backdrop']) {
       const html = await (await request.get(path)).text();
       expect(html.toLowerCase(), path).not.toContain('coolors');
       // 조립 플랫폼의 자체 팔레트(license: internal)는 Materials 에 나온다. 레거시 카탈로그의 팔레트 id 는 나오지 않는다.
-      for (const id of html.match(/palette:[a-z0-9-]+/g) ?? []) expect(PLATFORM_PALETTES, `${path} ${id}`).toContain(id);
+      for (const id of html.match(/palette:[a-z0-9-]+/g) ?? []) expect(PLATFORM_PALETTES.has(id), `${path} ${id}`).toBe(true);
     }
     await page.goto('/materials/color');
     await page.goto('/materials/palettes');

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {catalogRegistry, CATEGORIES} from '../src/materials/index.mjs';
+import {listPlatformMaterials} from '../src/service/index.mjs';
+import {listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
 
 const run = () => execFileSync(process.execPath, ['scripts/materials/coverage.mjs'], {encoding: 'utf8'});
 
@@ -53,5 +55,27 @@ test('state and variant coverage is counted from declarations, while unsupported
     assert.ok(category.stateCoverage.materialsWithStates <= category.materials);
     assert.equal(category.qualityInspection.passRate, null);
     assert.equal(category.qualityInspection.status, 'unconfirmed');
+  }
+});
+
+
+test('coverage follows every registered palette and subtoken set through the unified color routes', () => {
+  const manifest = JSON.parse(readFileSync('docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json', 'utf8'));
+  const records = new Map(manifest.materials.map(record => [record.id, record]));
+  const palettes = listAllMaterials(listPlatformMaterials, 'palette');
+  const sets = listAllMaterials(listPlatformMaterials, 'subtoken-set');
+  assert.ok(palettes.length >= 200);
+  const proofs = manifest.provenance.webSurfaces;
+  assert.equal(proofs['web:/materials/palettes'].materials, palettes.length);
+  for (const key of ['web:/materials/color', 'web:/materials/palettes/[paletteId]']) {
+    assert.equal(proofs[key].proven, true);
+    assert.equal(proofs[key].materials, palettes.length + sets.length);
+  }
+  for (const {id} of [...palettes, ...sets]) {
+    assert.ok(records.get(id)?.catalogSurfaces.includes('web:/materials/color'), id);
+    assert.ok(records.get(id)?.detailSurfaces.includes('web:/materials/palettes/[paletteId]'), id);
+  }
+  for (const record of manifest.materials.filter(record => record.kind === 'palette' && record.registry === 'design')) {
+    assert.ok(!record.catalogSurfaces.includes('web:/materials/palettes'), record.id);
   }
 });

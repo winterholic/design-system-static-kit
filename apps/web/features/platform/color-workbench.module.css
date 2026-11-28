@@ -118,6 +118,10 @@
 @media (min-width:640px) { .paletteGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } .previewMetrics { grid-template-columns:repeat(3,minmax(0,1fr)); } .previewBottom { grid-template-columns:minmax(12rem,1fr) auto minmax(15rem,1.3fr); align-items:center; } .customResults { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (min-width:1000px) { .paletteGrid { grid-template-columns:repeat(4,minmax(0,1fr)); } .setGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:480px) { .workbenchHead,.libraryTop,.previewIntro { align-items:flex-start; flex-direction:column; } .filters { grid-template-columns:1fr 1fr; } .filters label:first-child { grid-column:1/-1; } .paletteCard { min-height:8rem; padding:var(--space-2); } .swatches i { height:1.55rem; } .paletteText strong { font-size:var(--text-xs); } .tokenGroups li { grid-template-columns:minmax(0,1fr) auto; padding:var(--space-2) 0; } .tokenValue { grid-column:1; grid-row:2; } }
+@media (max-width:480px) {
+  .tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; }
+  .tab { padding-inline:var(--space-2); }
+}
 @media (prefers-reduced-motion:reduce) { .workbench * { scroll-behavior:auto !important; transition:none !important; } }
 
 .compactPreview { padding:var(--space-2); }

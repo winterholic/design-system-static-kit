@@ -1437,6 +1437,9 @@
         "TASK-TRB-04"
       ],
       "modifiedFiles": [
+        "scripts/generate-material-coverage.mjs",
+        "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json",
+        "tests/material-coverage.test.mjs",
         "tests/service-contract.test.mjs",
         "docs/platform/web-service-needs.md",
         "site/src/service/platform-components.mjs",
@@ -1475,6 +1478,7 @@
       "status": "Implemented",
       "unresolvedIssues": "독립 Chromium 운영 빌드에서 레거시 입력 경로·실제 세트 표본·토큰 내보내기를 검증했다. 교정 SHA의 자동 Web E2E 결과를 추적한다.",
       "crossTrackFiles": [
+        {"file": "scripts/generate-material-coverage.mjs, docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json, tests/material-coverage.test.mjs", "owner": "Track G", "reason": "통합 색상 작업대의 실제 공개 노출과 페이지 끝까지 팔레트를 읽는 계약을 생성기로 기록"},
         {
           "file": "src/platform/color.mjs",
           "owner": "Track B",
