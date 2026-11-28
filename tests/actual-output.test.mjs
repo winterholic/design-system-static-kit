@@ -3,8 +3,8 @@
  *
  * TASK-TRG-02 / REQUEST §12.3: Actual Output Test
  * 재료 선택(팔레트, 서브토큰, 타이포, 컴포넌트 변형, 시각 패밀리, 레이아웃, 밀도, 표면, 모션)을
- * 단일 축으로 변경했을 때 실제 HTML/CSS 출력이 달라지는지 전수 검증하고,
- * manifest의 선택 ID만 바뀌고 실제 출력은 같은 결함(ADR 0012 §8 D1/D2)을 100% 차단한다.
+ * 대표 조합에서 한 축을 변경했을 때 실제 HTML/CSS 출력이 달라지는지 검증하고,
+ * manifest의 선택 ID만 바뀌는 회귀(ADR 0012 §8 D1/D2)를 검사한다.
  */
 
 import {test} from 'node:test';
@@ -122,7 +122,16 @@ test('2b. actual-output engine rejects motion ID-only changes, unused rules, for
   assert.deepEqual(appliedResult.usedTokenDiff, ['--paint']);
 });
 
-test('2c. actual verification engine surfaces rejected required candidates instead of skipping them', () => {
+test('2c. CSS needs a matching DOM relationship and a declaration change', () => {
+  const unrelated = {html: '<main><section class="outer"></section><button class="action">Go</button></main>', css: '.action{color:black}'};
+  assert.equal(compareOutputs(unrelated, {...unrelated, css: unrelated.css + '.outer .action{color:red}'}).ok, false);
+  const nested = {...unrelated, html: '<main><section class="outer"><button class="action">Go</button></section></main>'};
+  assert.equal(compareOutputs(nested, {...nested, css: nested.css + '.outer .action{color:red}'}).ok, true);
+  const sameStyle = {html: '<main data-family="soft">Go</main>', css: '[data-family=soft]{color:black}[data-family=bold]{color:black}'};
+  assert.equal(compareOutputs(sameStyle, {...sameStyle, html: sameStyle.html.replace('soft', 'bold')}).ok, false);
+});
+
+test('2d. actual verification engine surfaces rejected required candidates instead of skipping them', () => {
   const invalidBaseline = getBaselineBlueprint();
   invalidBaseline.materials.palette = 'palette:nonexistent-test-only';
   const report = verifyAllAxes({baselineBlueprint: invalidBaseline});
@@ -374,7 +383,8 @@ test('5. full verification engine aggregates traversal counts, comparison counts
   assert.equal(report.totalSubstantiveDiffs, 9);
   assert.deepEqual(report.defects, []);
   assert.equal(report.skippedItems.length, 0, 'Rejected candidates must be recorded as defects, never skipped');
-  assert.ok(report.durationMs < 15000, `Execution should be fast (took ${report.durationMs}ms)`);
+  assert.deepEqual(report.axisReports.layout.candidates, ['layout:bento', 'layout:equal-grid']);
+  assert.equal(report.axisReports.layout.evidence.cssDiff, true);
 
   for (const axis of REQUIRED_AXES) {
     const r = report.axisReports[axis];

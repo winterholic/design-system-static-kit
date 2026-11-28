@@ -3,7 +3,7 @@
  *
  * TASK-TRG-02 / REQUEST §12.3: 실제 출력 검사기
  * 단순히 manifest의 선택 ID나 주석·메타데이터만 변경되고 실제 HTML 또는 CSS 출력이
- * 동일한 결함(ADR 0012 §8 D1/D2 회귀)을 100% 탐지하고 차단한다.
+ * 동일한 회귀(ADR 0012 §8 D1/D2)를 대표 출력에서 탐지한다.
  *
  * 9개 핵심 축:
  * 1. palette (팔레트)
@@ -17,7 +17,7 @@
  * 9. motion (모션)
  */
 
-import {assembleDesign, assembleBlueprint, compileBlueprint, validateBlueprint, explainDecisions} from '../src/service/index.mjs';
+import {assembleDesign, assembleLayoutSpecimen, compileBlueprint} from '../src/service/index.mjs';
 
 export const REQUIRED_AXES = Object.freeze([
   'palette',
@@ -63,14 +63,31 @@ function normalizeCssFormatting(css) {
   return stripCssComments(css).replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').trim();
 }
 
+const VOID_TAGS = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
+
 function parseHtmlElements(html) {
-  return [...html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)].map(([, tag, raw]) => {
-    const attrs = {};
+  const elements = [];
+  const stack = [];
+  const lastChild = new Map();
+  const tagPattern = /<(\/?)([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+  for (const [, closing, name, raw] of markupOnly(html).matchAll(tagPattern)) {
+    const tag = name.toLowerCase();
+    if (closing) {
+      const open = stack.findLastIndex(element => element.tag === tag);
+      if (open >= 0) stack.length = open;
+      continue;
+    }
+    const attrs = Object.create(null);
     for (const match of raw.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
       attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? '';
     }
-    return {tag: tag.toLowerCase(), attrs};
-  });
+    const parent = stack.at(-1) ?? null;
+    const element = {tag, attrs, parent, previous: lastChild.get(parent) ?? null, index: elements.length};
+    elements.push(element);
+    lastChild.set(parent, element);
+    if (!VOID_TAGS.has(tag) && !raw.endsWith('/')) stack.push(element);
+  }
+  return elements;
 }
 
 function splitCssRules(css) {
@@ -105,33 +122,69 @@ function splitCssRules(css) {
   return rules;
 }
 
-function selectorMatches(selector, elements) {
-  if (!selector || selector.includes('::')) return false;
-  const parts = selector.replace(/:[\w-]+(?:\([^)]*\))?/g, '').trim().split(/\s+|\s*[>+~]\s*/).filter(Boolean);
-  if (!parts.length) return false;
+const PSEUDO = /(?<!:):[\w-]+(?:\([^)]*\))?/g;
+
+function selectorTargets(selector, elements) {
+  if (!selector || selector.includes('::')) return [];
+  if (selector === ':root') return elements.length ? [elements[0]] : [];
+  const tokens = selector.match(/(?:\[[^\]]*\]|\([^)]*\)|[^\s>+~])+|[>+~]/g) ?? [];
+  const parts = [];
+  const combinators = [];
+  let combinator = ' ';
+  for (const token of tokens) {
+    if (['>', '+', '~'].includes(token)) combinator = token;
+    else {
+      if (parts.length) combinators.push(combinator);
+      parts.push(token.replace(PSEUDO, ''));
+      combinator = ' ';
+    }
+  }
+  if (!parts.length) return [];
   const matchesPart = (part, element) => {
-    const tag = part.startsWith('[') || part.startsWith('.') || part.startsWith('#') ? null : part.match(/^[a-z][\w-]*/i)?.[0];
+    const tag = part.match(/^[a-z][\w-]*/i)?.[0];
     if (tag && element.tag !== tag.toLowerCase()) return false;
     for (const [, name, doubleQuoted, singleQuoted, bare] of part.matchAll(/\[([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)) {
       const value = element.attrs[name.toLowerCase()];
       const expected = doubleQuoted ?? singleQuoted ?? bare;
       if (value === undefined || (expected !== undefined && value !== expected.trim())) return false;
     }
-    for (const [, cls] of part.matchAll(/\.([\w-]+)/g)) {
+    const skeleton = part.replace(/\[[^\]]*\]/g, '');
+    for (const [, cls] of skeleton.matchAll(/\.([\w-]+)/g)) {
       if (!(element.attrs.class || '').split(/\s+/).includes(cls)) return false;
     }
-    for (const [, id] of part.matchAll(/#([\w-]+)/g)) if (element.attrs.id !== id) return false;
+    for (const [, id] of skeleton.matchAll(/#([\w-]+)/g)) if (element.attrs.id !== id) return false;
     return true;
   };
-  return elements.some(el => matchesPart(parts.at(-1), el)) && parts.slice(0, -1).every(part => elements.some(el => matchesPart(part, el)));
+  const matchesChain = (element, index) => {
+    if (!element || !matchesPart(parts[index], element)) return false;
+    if (index === 0) return true;
+    const relation = combinators[index - 1];
+    if (relation === '>') return matchesChain(element.parent, index - 1);
+    if (relation === '+') return matchesChain(element.previous, index - 1);
+    const side = relation === '~' ? 'previous' : 'parent';
+    for (let candidate = element[side]; candidate; candidate = candidate[side]) {
+      if (matchesChain(candidate, index - 1)) return true;
+    }
+    return false;
+  };
+  return elements.filter(element => matchesChain(element, parts.length - 1));
 }
 
-function activeCss(css, html) {
-  const elements = parseHtmlElements(html);
-  return splitCssRules(css).flatMap(rule => {
-    const selectors = rule.selectors.filter(selector => selector === ':root' || selectorMatches(selector, elements));
-    return selectors.map(selector => `${selector.replace(/\s+/g, ' ')}{${rule.declarations.join(';')}}`);
-  }).sort().join('\n');
+function selectorMatches(selector, elements) {
+  return selectorTargets(selector, elements).length > 0;
+}
+
+function activeCss(css, elements) {
+  const effects = new Set();
+  for (const rule of splitCssRules(css)) {
+    for (const selector of rule.selectors) {
+      const states = selector === ':root' ? [] : selector.match(PSEUDO) ?? [];
+      for (const target of selectorTargets(selector, elements)) {
+        effects.add(JSON.stringify([target.index, rule.context, states, rule.declarations]));
+      }
+    }
+  }
+  return [...effects].sort().join('\n');
 }
 
 function changedAppliedTokens(beforeCss, beforeHtml, afterCss, afterHtml) {
@@ -172,8 +225,7 @@ function changedDataAttributes(beforeHtml, afterHtml, beforeCss, afterCss) {
     for (const [elements, rules, values, otherValues, side] of [[beforeElements, beforeRules, beforeValues, afterValues, 'before'], [afterElements, afterRules, afterValues, beforeValues, 'after']]) {
       for (const value of values) {
         if (otherValues.has(value)) continue;
-        const matchingElements = elements.filter(element => element.attrs[attr] === value);
-        const consumed = rules.some(rule => rule.selectors.some(selector => selector.includes(`[${attr}=`) && matchingElements.some(element => selectorMatches(selector, [element]))));
+        const consumed = rules.some(rule => rule.selectors.some(selector => selector.includes(`[${attr}=`) && selectorMatches(selector, elements)));
         if (!consumed) failures.push({attr, value, side});
       }
     }
@@ -240,8 +292,8 @@ export function compareOutputs(before, after, opts = {}) {
 
   const cleanHtmlBefore = normalizeHtml(rawHtmlBefore);
   const cleanHtmlAfter = normalizeHtml(rawHtmlAfter);
-  const cleanCssBefore = activeCss(rawCssBefore, rawHtmlBefore);
-  const cleanCssAfter = activeCss(rawCssAfter, rawHtmlAfter);
+  const cleanCssBefore = activeCss(rawCssBefore, parseHtmlElements(rawHtmlBefore));
+  const cleanCssAfter = activeCss(rawCssAfter, parseHtmlElements(rawHtmlAfter));
 
   const htmlDiff = cleanHtmlBefore !== cleanHtmlAfter;
   const cssDiff = cleanCssBefore !== cleanCssAfter;
@@ -253,7 +305,7 @@ export function compareOutputs(before, after, opts = {}) {
   }
   const signalDiff = requiredSignals.length > 0 && (beforeAppliedSignals.length !== appliedSignals.length
     || appliedSignals.some((signal, index) => signal.value !== beforeAppliedSignals[index]?.value));
-  const substantiveDiff = htmlDiff || cssDiff || signalDiff;
+  const substantiveDiff = htmlDiff || cssDiff;
 
   if (intended) {
     if (substantiveDiff) {
@@ -308,7 +360,7 @@ export function compareOutputs(before, after, opts = {}) {
     ok: true,
     changed: true,
     htmlDiff,
-    cssDiff: cssDiff || signalDiff,
+    cssDiff,
     tokensDiff: JSON.stringify(before?.tokens) !== JSON.stringify(after?.tokens),
     usedTokenDiff,
     ...(requiredSignals.length ? {appliedSignals, beforeAppliedSignals, signalDiff} : {}),
@@ -383,9 +435,9 @@ export function verifyAllAxes(customOptions = {}) {
     ['palette', ['palette:slate-neutral', 'palette:ocean-cool'], (a, b) => { a.materials.palette = 'palette:slate-neutral'; b.materials.palette = 'palette:ocean-cool'; }],
     ['subtokenSet', ['subtoken-set:standard', 'subtoken-set:tinted'], (a, b) => { a.materials.palette = b.materials.palette = 'palette:ocean-cool'; a.materials.subtokenSet = 'subtoken-set:standard'; b.materials.subtokenSet = 'subtoken-set:tinted'; }],
     ['typeSystem', ['type-system:mkt-launch', 'type-system:doc-modern'], (a, b) => { a.materials.typeSystem = 'type-system:mkt-launch'; b.materials.typeSystem = 'type-system:doc-modern'; }],
-    ['componentVariant', ['hero:split', 'hero:product'], (a, b) => { const heroA = a.tree.children.find(n => n.type === 'hero'), heroB = b.tree.children.find(n => n.type === 'hero'); if (!heroA || !heroB) throw new Error('Baseline has no hero component'); heroA.visual = heroB.visual = 'chart'; heroB.variant = 'product'; }],
+    ['componentVariant', ['hero:split', 'hero:product'], (a, b) => { const heroA = a.tree.children.find(n => n.type === 'hero'), heroB = b.tree.children.find(n => n.type === 'hero'); if (!heroA || !heroB) throw new Error('Baseline has no hero component'); heroA.visual = heroB.visual = 'chart'; heroA.variant = 'split'; heroB.variant = 'product'; }],
     ['visualFamily', ['family:soft', 'family:bold'], (a, b) => { a.materials.families = {'base-component:card-surface': 'family:soft'}; b.materials.families = {'base-component:card-surface': 'family:bold'}; }],
-    ['layout', ['dashboard-grid', 'erp-workspace'], null],
+    ['layout', ['layout:bento', 'layout:equal-grid'], null],
     ['density', ['compact', 'spacious'], (a, b) => { a.density = 'compact'; b.density = 'spacious'; }],
     ['surface', ['surface:soft-layered', 'surface:tonal-sheet'], (a, b) => { a.materials.surface = 'surface:soft-layered'; b.materials.surface = 'surface:tonal-sheet'; }],
     ['motion', ['motion:calm', 'motion:expressive'], (a, b) => { a.materials.motion = 'motion:calm'; b.materials.motion = 'motion:expressive'; }],
@@ -401,15 +453,19 @@ export function verifyAllAxes(customOptions = {}) {
     }
     let left, right;
     if (axis === 'layout') {
-      const a = assembleDesign({purpose: 'work-dashboard', pattern: ids[0], candidates: 1});
-      const b = assembleDesign({purpose: 'work-dashboard', pattern: ids[1], candidates: 1});
+      const options = {density: 'comfortable', mode: 'light', visual: 'family:quiet', context: 'general'};
+      const a = assembleLayoutSpecimen(ids[0], options);
+      const b = a.ok ? assembleLayoutSpecimen(ids[1], {
+        ...options,
+        fills: a.value.fills.map(fill => ({...fill, slot: fill.slot === 'tiles' ? 'items' : fill.slot})),
+      }) : a;
       if (!a.ok || !b.ok) {
-        const errors = [...(a.errors ?? []), ...(b.errors ?? [])];
+        const errors = a.ok ? b.errors : a.errors;
         results.defects.push({axis, candidates: ids, defect: 'CANDIDATE_QUERY_REJECTED', errors});
         results.axisReports[axis] = {traversed: 2, comparisons: 0, diffs: 0, verified: false, errors};
         continue;
       }
-      left = a.value.candidates[0]?.value; right = b.value.candidates[0]?.value;
+      left = a.value; right = b.value;
       if (!left || !right) {
         const defect = {axis, candidates: ids, defect: 'CANDIDATE_OUTPUT_MISSING'};
         results.defects.push(defect);
@@ -426,7 +482,7 @@ export function verifyAllAxes(customOptions = {}) {
       {selector: '.kit-hero[data-variant=product] .kit-hero-visual', property: 'order'},
     ] : [];
     const report = comparePair(axis, ids, left, right, requiredSignals);
-    results.axisReports[axis] = {traversed: 2, comparisons: report.comparisons, diffs: report.diffs, verified: report.verified, evidence: report.evidence, errors: report.errors};
+    results.axisReports[axis] = {candidates: ids, traversed: 2, comparisons: report.comparisons, diffs: report.diffs, verified: report.verified, evidence: report.evidence, errors: report.errors};
     results.totalComparisons += report.comparisons;
     results.totalSubstantiveDiffs += report.diffs;
     if (report.verified) results.verifiedAxes++;
