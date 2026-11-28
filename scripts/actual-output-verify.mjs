@@ -1,0 +1,413 @@
+/**
+ * actual-output-verify.mjs
+ *
+ * TASK-TRG-02 / REQUEST §12.3: 실제 출력 검사기
+ * 단순히 manifest의 선택 ID나 주석·메타데이터만 변경되고 실제 HTML 또는 CSS 출력이
+ * 동일한 결함(ADR 0012 §8 D1/D2 회귀)을 100% 탐지하고 차단한다.
+ *
+ * 9개 핵심 축:
+ * 1. palette (팔레트)
+ * 2. subtokenSet (서브토큰 세트)
+ * 3. typeSystem (타이포그래피 시스템)
+ * 4. componentVariant (컴포넌트 변형)
+ * 5. visualFamily (시각 패밀리)
+ * 6. layout (레이아웃)
+ * 7. density (밀도)
+ * 8. surface (표면)
+ * 9. motion (모션)
+ */
+
+import {assembleDesign, assembleBlueprint, compileBlueprint, validateBlueprint, explainDecisions} from '../src/service/index.mjs';
+
+export const REQUIRED_AXES = Object.freeze([
+  'palette',
+  'subtokenSet',
+  'typeSystem',
+  'componentVariant',
+  'visualFamily',
+  'layout',
+  'density',
+  'surface',
+  'motion',
+]);
+
+/**
+ * CSS에서 주석을 제거하여 실질적인 선언 및 규칙만 남긴다.
+ */
+export function stripCssComments(css) {
+  if (typeof css !== 'string') return '';
+  return css.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+}
+
+/**
+ * HTML에서 주석을 제거하여 실질적인 마크업만 남긴다.
+ */
+export function stripHtmlComments(html) {
+  if (typeof html !== 'string') return '';
+  return html.replace(/<!--[\s\S]*?-->/g, '').trim();
+}
+
+function markupOnly(html) {
+  return stripHtmlComments(html)
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+}
+
+function normalizeHtml(html) {
+  return markupOnly(html)
+    .replace(/\s+data-[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .trim();
+}
+
+function normalizeCssFormatting(css) {
+  return stripCssComments(css).replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').trim();
+}
+
+function parseHtmlElements(html) {
+  return [...html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)].map(([, tag, raw]) => {
+    const attrs = {};
+    for (const match of raw.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+      attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? '';
+    }
+    return {tag: tag.toLowerCase(), attrs};
+  });
+}
+
+function splitCssRules(css) {
+  const rules = [];
+  const walk = (source, start = 0, end = source.length) => {
+    let cursor = start;
+    while (cursor < end) {
+      const open = source.indexOf('{', cursor);
+      if (open < 0 || open >= end) break;
+      const header = source.slice(cursor, open).trim();
+      let depth = 1, close = open + 1;
+      for (; close < end && depth; close++) {
+        if (source[close] === '{') depth++;
+        else if (source[close] === '}') depth--;
+      }
+      const bodyEnd = close - 1;
+      if (header.startsWith('@')) walk(source, open + 1, bodyEnd);
+      else if (header) {
+        const declarations = source.slice(open + 1, bodyEnd).split(';').map(part => {
+          const colon = part.indexOf(':');
+          if (colon < 1) return '';
+          const property = part.slice(0, colon).trim().toLowerCase();
+          const value = part.slice(colon + 1).trim().replace(/\s+/g, ' ').replace(/\s*([(),:])\s*/g, '$1');
+          return `${property}:${value}`;
+        }).filter(Boolean).sort();
+        if (declarations.length) rules.push({selectors: header.split(',').map(s => s.trim()), declarations});
+      }
+      cursor = close;
+    }
+  };
+  walk(css.replace(/\/\*[\s\S]*?\*\//g, ''));
+  return rules;
+}
+
+function selectorMatches(selector, elements) {
+  if (!selector || selector.includes('::')) return false;
+  const parts = selector.replace(/:[\w-]+(?:\([^)]*\))?/g, '').trim().split(/\s+|\s*[>+~]\s*/).filter(Boolean);
+  if (!parts.length) return false;
+  const matchesPart = (part, element) => {
+    const tag = part.startsWith('[') || part.startsWith('.') || part.startsWith('#') ? null : part.match(/^[a-z][\w-]*/i)?.[0];
+    if (tag && element.tag !== tag.toLowerCase()) return false;
+    for (const [, name, quoted, bare] of part.matchAll(/\[([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)) {
+      const value = element.attrs[name.toLowerCase()];
+      if (value === undefined || ((quoted ?? bare) !== undefined && value !== (quoted ?? bare).trim())) return false;
+    }
+    for (const [, cls] of part.matchAll(/\.([\w-]+)/g)) {
+      if (!(element.attrs.class || '').split(/\s+/).includes(cls)) return false;
+    }
+    for (const [, id] of part.matchAll(/#([\w-]+)/g)) if (element.attrs.id !== id) return false;
+    return true;
+  };
+  return elements.some(el => matchesPart(parts.at(-1), el)) && parts.slice(0, -1).every(part => elements.some(el => matchesPart(part, el)));
+}
+
+function activeCss(css, html) {
+  const elements = parseHtmlElements(html);
+  return splitCssRules(css).flatMap(rule => {
+    const selectors = rule.selectors.filter(selector => selector === ':root' || selectorMatches(selector, elements));
+    return selectors.map(selector => `${selector.replace(/\s+/g, ' ')}{${rule.declarations.join(';')}}`);
+  }).sort().join('\n');
+}
+
+function changedAppliedTokens(beforeCss, beforeHtml, afterCss, afterHtml) {
+  const inspect = (css, html) => {
+    const elements = parseHtmlElements(html), roots = new Map(), used = new Set();
+    for (const rule of splitCssRules(css)) {
+      const active = rule.selectors.some(selector => selector === ':root' || selectorMatches(selector, elements));
+      if (!active) continue;
+      for (const declaration of rule.declarations) {
+        const colon = declaration.indexOf(':');
+        const property = declaration.slice(0, colon), value = declaration.slice(colon + 1);
+        if (property.startsWith('--') && rule.selectors.includes(':root')) roots.set(property, value);
+        if (!rule.selectors.includes(':root')) for (const [, name] of value.matchAll(/var\((--[\w-]+)/g)) used.add(name);
+      }
+    }
+    return {roots, used};
+  };
+  const before = inspect(beforeCss, beforeHtml), after = inspect(afterCss, afterHtml);
+  return [...before.used].filter(name => after.used.has(name) && before.roots.has(name) && after.roots.has(name) && before.roots.get(name) !== after.roots.get(name)).sort();
+}
+
+function changedDataAttributes(beforeHtml, afterHtml, beforeCss, afterCss) {
+  beforeHtml = markupOnly(beforeHtml);
+  afterHtml = markupOnly(afterHtml);
+  const attrs = new Set([...beforeHtml.matchAll(/\b(data-[\w:-]+)\s*=\s*(["'])(.*?)\2/gi)].map(m => m[1].toLowerCase()));
+  const failures = [];
+  const valueFor = (html, name) => html.match(new RegExp(`\\b${name}\\s*=\\s*(["'])(.*?)\\1`, 'i'))?.[2];
+  for (const attr of attrs) {
+    const beforeValue = valueFor(beforeHtml, attr), afterValue = valueFor(afterHtml, attr);
+    if (beforeValue === afterValue || beforeValue === undefined || afterValue === undefined) continue;
+    const cssReferences = css => css.includes(`[${attr}=`);
+    if (!cssReferences(beforeCss) && !cssReferences(afterCss)) continue;
+    for (const [html, css, value, side] of [[beforeHtml, beforeCss, beforeValue, 'before'], [afterHtml, afterCss, afterValue, 'after']]) {
+      const consumed = splitCssRules(css).some(rule => rule.selectors.some(selector => selector.includes(`[${attr}="${value}"]`) && selectorMatches(selector, parseHtmlElements(html))));
+      if (!consumed) failures.push({attr, value, side});
+    }
+  }
+  return failures;
+}
+
+/**
+ * 의도된 동일 출력 레지스트리 (이유와 실제 증거를 명시)
+ */
+export const INTENDED_IDENTICAL_CASES = Object.freeze({
+  'legacy-palette-with-materials': {
+    reason: 'Blueprint 2.7.0에서는 materials.palette가 색상을 결정하므로 최상위 레거시 palette 필드는 무시됨',
+    evidenceDiagnostic: 'PALETTE_IGNORED',
+    xEffect: 'none',
+  },
+  'legacy-palette-with-colorPalette': {
+    reason: 'Blueprint 2.6.0에서는 colorPalette가 색상을 결정하므로 최상위 레거시 palette 필드는 무시됨',
+    evidenceDiagnostic: 'PALETTE_IGNORED',
+    xEffect: 'none',
+  },
+  'profile-validation-only': {
+    reason: 'Blueprint 2.6.0 profile은 검증 제약일 뿐 출력 변경 효과가 없음 (x-effect: validation)',
+    evidenceDiagnostic: 'PROFILE_NO_OUTPUT_EFFECT',
+    xEffect: 'validation',
+  },
+});
+
+/**
+ * 두 출력 간의 실질적인 HTML/CSS 차이를 비교한다.
+ * 선택 ID, 주석, 메타데이터만 바뀌고 실질 출력이 동일한 경우 결함(METADATA_ONLY_CHANGE)으로 실패시킨다.
+ *
+ * @param {object} before - { html, css, tokens?, manifest?, blueprint? }
+ * @param {object} after - { html, css, tokens?, manifest?, blueprint? }
+ * @param {object} [opts] - { intended?: boolean, expectedCase?: string }
+ */
+export function compareOutputs(before, after, opts = {}) {
+  const {intended = false, expectedCase = null, diagnostics = []} = opts;
+
+  const rawHtmlBefore = before?.html;
+  const rawHtmlAfter = after?.html;
+  const rawCssBefore = before?.css;
+  const rawCssAfter = after?.css;
+
+  if ([rawHtmlBefore, rawHtmlAfter, rawCssBefore, rawCssAfter].some(value => typeof value !== 'string' || !value.trim())) {
+    return {ok: false, defect: 'OUTPUT_MISSING', message: '양쪽 출력에 비어 있지 않은 HTML과 CSS가 필요합니다.'};
+  }
+
+  const cleanHtmlBefore = normalizeHtml(rawHtmlBefore);
+  const cleanHtmlAfter = normalizeHtml(rawHtmlAfter);
+  const cleanCssBefore = activeCss(rawCssBefore, rawHtmlBefore);
+  const cleanCssAfter = activeCss(rawCssAfter, rawHtmlAfter);
+
+  const htmlDiff = cleanHtmlBefore !== cleanHtmlAfter;
+  const cssDiff = cleanCssBefore !== cleanCssAfter;
+  const substantiveDiff = htmlDiff || cssDiff;
+  const usedTokenDiff = changedAppliedTokens(rawCssBefore, rawHtmlBefore, rawCssAfter, rawHtmlAfter);
+
+  if (intended) {
+    if (substantiveDiff) {
+      return {
+        ok: false,
+        defect: 'UNEXPECTED_OUTPUT_CHANGE',
+        message: '의도된 동일 출력이었으나 실제 HTML/CSS 출력이 변경되었습니다.',
+        htmlDiff,
+        cssDiff,
+      };
+    }
+    const caseInfo = expectedCase ? INTENDED_IDENTICAL_CASES[expectedCase] : null;
+    if (!caseInfo || !Array.isArray(diagnostics) || !diagnostics.includes(caseInfo.evidenceDiagnostic)) {
+      return {ok: false, defect: 'INTENDED_CASE_UNVERIFIED', message: '동일 출력 예외는 등록된 사례와 실제 서비스 진단 증거가 모두 필요합니다.', evidence: caseInfo?.evidenceDiagnostic ?? null};
+    }
+    return {
+      ok: true,
+      changed: false,
+      intended: true,
+      reason: caseInfo?.reason ?? '의도된 동일 출력',
+      evidence: caseInfo?.evidenceDiagnostic ?? null,
+    };
+  }
+
+  const unappliedSignals = changedDataAttributes(rawHtmlBefore, rawHtmlAfter, rawCssBefore, rawCssAfter);
+  if (unappliedSignals.length && !htmlDiff) {
+    return {ok: false, defect: 'UNAPPLIED_DOM_SIGNAL', message: '변경된 data 속성 값이 양쪽 실제 출력 CSS 선택자로 소비되지 않습니다.', unappliedSignals};
+  }
+
+  // 실질적인 변화가 없는 경우 -> 선택 ID만 바뀌는 회귀 결함 탐지
+  if (!substantiveDiff) {
+    if (normalizeCssFormatting(rawCssBefore) !== normalizeCssFormatting(rawCssAfter)) {
+      return {ok: false, defect: 'UNAPPLIED_CSS_CHANGE', message: 'CSS 출력은 달라졌지만 실제 DOM에 적용되는 선택자·선언 차이는 없습니다.', htmlDiff: false, cssDiff: false};
+    }
+    return {
+      ok: false,
+      defect: 'METADATA_ONLY_CHANGE',
+      message: '선택 ID·주석·메타데이터만 변경되었고 실질적인 HTML/CSS 출력은 동일합니다 (ADR 0012 §8 D1/D2 회귀).',
+      htmlDiff: false,
+      cssDiff: false,
+      rawHtmlDiff: rawHtmlBefore !== rawHtmlAfter,
+      rawCssDiff: rawCssBefore !== rawCssAfter,
+    };
+  }
+
+  const rootTokenValuesChanged = JSON.stringify(splitCssRules(rawCssBefore).filter(r => r.selectors.includes(':root')).flatMap(r => r.declarations.filter(d => d.startsWith('--')).sort())) !== JSON.stringify(splitCssRules(rawCssAfter).filter(r => r.selectors.includes(':root')).flatMap(r => r.declarations.filter(d => d.startsWith('--')).sort()));
+  if (!htmlDiff && rootTokenValuesChanged && usedTokenDiff.length === 0) {
+    return {ok: false, defect: 'UNUSED_TOKEN_CHANGE', message: '루트 토큰 값은 달라졌지만 실제 DOM에 적용된 선언에서 사용되는 변경 토큰을 찾지 못했습니다.', cssDiff, tokensDiff: JSON.stringify(before?.tokens) !== JSON.stringify(after?.tokens)};
+  }
+
+  return {
+    ok: true,
+    changed: true,
+    htmlDiff,
+    cssDiff,
+    tokensDiff: JSON.stringify(before?.tokens) !== JSON.stringify(after?.tokens),
+    usedTokenDiff,
+  };
+}
+
+/**
+ * 기본 saas-landing Blueprint를 생성하여 단일 축 변경을 위한 베이스로 사용한다.
+ */
+export function getBaselineBlueprint() {
+  const assembled = assembleDesign({purpose: 'saas-landing', candidates: 1});
+  if (!assembled.ok || !assembled.value.candidates[0]?.value?.blueprint) {
+    throw new Error('Failed to assemble baseline blueprint: ' + JSON.stringify(assembled.errors));
+  }
+  return structuredClone(assembled.value.candidates[0].value.blueprint);
+}
+
+/**
+ * 기본 work-dashboard Blueprint를 생성한다.
+ */
+export function getDashboardBlueprint() {
+  const assembled = assembleDesign({purpose: 'work-dashboard', candidates: 1});
+  if (!assembled.ok || !assembled.value.candidates[0]?.value?.blueprint) {
+    throw new Error('Failed to assemble dashboard blueprint: ' + JSON.stringify(assembled.errors));
+  }
+  return structuredClone(assembled.value.candidates[0].value.blueprint);
+}
+
+/**
+ * 9개 축에 대한 실제 출력 차이 검증을 수행한다.
+ */
+export function verifyAllAxes(customOptions = {}) {
+  const startTime = Date.now();
+  const baseBp = structuredClone(customOptions.baselineBlueprint ?? getBaselineBlueprint());
+  const dashBp = structuredClone(customOptions.dashboardBlueprint ?? getDashboardBlueprint());
+  const results = {
+    totalAxes: REQUIRED_AXES.length, verifiedAxes: 0, axisReports: {},
+    totalComparisons: 0, totalSubstantiveDiffs: 0, skippedItems: [], defects: [], durationMs: 0,
+  };
+
+  const compiled = bp => compileBlueprint(bp, {include: ['html', 'css', 'tokens']});
+  const comparePair = (axis, ids, left, right) => {
+    const a = left?.html !== undefined ? {ok: true, value: left} : compiled(left);
+    const b = right?.html !== undefined ? {ok: true, value: right} : compiled(right);
+    if (!a.ok || !b.ok) {
+      const errors = [...(a.errors ?? []), ...(b.errors ?? [])];
+      results.defects.push({axis, candidates: ids, defect: 'CANDIDATE_COMPILE_REJECTED', errors});
+      return {verified: false, comparisons: 0, diffs: 0, errors};
+    }
+    const comparison = compareOutputs(a.value, b.value);
+    if (!comparison.ok) {
+      results.defects.push({axis, candidates: ids, defect: comparison.defect, message: comparison.message, evidence: comparison});
+      return {verified: false, comparisons: 1, diffs: 0, evidence: comparison};
+    }
+    return {verified: true, comparisons: 1, diffs: 1, evidence: comparison};
+  };
+  const cases = [
+    ['palette', ['palette:slate-neutral', 'palette:ocean-cool'], (a, b) => { a.materials.palette = 'palette:slate-neutral'; b.materials.palette = 'palette:ocean-cool'; }],
+    ['subtokenSet', ['subtoken-set:standard', 'subtoken-set:tinted'], (a, b) => { a.materials.palette = b.materials.palette = 'palette:ocean-cool'; a.materials.subtokenSet = 'subtoken-set:standard'; b.materials.subtokenSet = 'subtoken-set:tinted'; }],
+    ['typeSystem', ['type-system:mkt-launch', 'type-system:doc-modern'], (a, b) => { a.materials.typeSystem = 'type-system:mkt-launch'; b.materials.typeSystem = 'type-system:doc-modern'; }],
+    ['componentVariant', ['hero:split', 'hero:product'], (a, b) => { const hero = b.tree.children.find(n => n.type === 'hero'); if (!hero) throw new Error('Baseline has no hero component'); hero.variant = 'product'; }],
+    ['visualFamily', ['family:soft', 'family:bold'], (a, b) => { a.materials.families = {'base-component:card-surface': 'family:soft'}; b.materials.families = {'base-component:card-surface': 'family:bold'}; }],
+    ['layout', ['dashboard-grid', 'erp-workspace'], null],
+    ['density', ['compact', 'spacious'], (a, b) => { a.density = 'compact'; b.density = 'spacious'; }],
+    ['surface', ['surface:soft-layered', 'surface:tonal-sheet'], (a, b) => { a.materials.surface = 'surface:soft-layered'; b.materials.surface = 'surface:tonal-sheet'; }],
+    ['motion', ['motion:calm', 'motion:expressive'], (a, b) => { a.materials.motion = 'motion:calm'; b.materials.motion = 'motion:expressive'; }],
+  ];
+  const requestedAxes = new Set(customOptions.axes ?? REQUIRED_AXES);
+
+  for (const [axis, ids, mutate] of cases) {
+    if (!requestedAxes.has(axis)) {
+      const defect = {axis, defect: 'AXIS_NOT_VERIFIED'};
+      results.defects.push(defect);
+      results.axisReports[axis] = {traversed: 0, comparisons: 0, diffs: 0, verified: false};
+      continue;
+    }
+    let left, right;
+    if (axis === 'layout') {
+      const a = assembleDesign({purpose: 'work-dashboard', pattern: ids[0], candidates: 1});
+      const b = assembleDesign({purpose: 'work-dashboard', pattern: ids[1], candidates: 1});
+      if (!a.ok || !b.ok) {
+        const errors = [...(a.errors ?? []), ...(b.errors ?? [])];
+        results.defects.push({axis, candidates: ids, defect: 'CANDIDATE_QUERY_REJECTED', errors});
+        results.axisReports[axis] = {traversed: 2, comparisons: 0, diffs: 0, verified: false, errors};
+        continue;
+      }
+      left = a.value.candidates[0]?.value; right = b.value.candidates[0]?.value;
+      if (!left || !right) {
+        const defect = {axis, candidates: ids, defect: 'CANDIDATE_OUTPUT_MISSING'};
+        results.defects.push(defect);
+        results.axisReports[axis] = {traversed: 2, comparisons: 0, diffs: 0, verified: false};
+        continue;
+      }
+    } else {
+      left = structuredClone(baseBp); right = structuredClone(axis === 'layout' ? dashBp : baseBp);
+      mutate(left, right);
+    }
+    const report = comparePair(axis, ids, left, right);
+    results.axisReports[axis] = {traversed: 2, comparisons: report.comparisons, diffs: report.diffs, verified: report.verified, evidence: report.evidence, errors: report.errors};
+    results.totalComparisons += report.comparisons;
+    results.totalSubstantiveDiffs += report.diffs;
+    if (report.verified) results.verifiedAxes++;
+  }
+
+  results.durationMs = Date.now() - startTime;
+  return results;
+}
+
+// CLI 실행 시
+if (process.argv[1] === import.meta.filename) {
+  try {
+    const report = verifyAllAxes();
+    console.log(`\n=== Actual Output Test Verification Summary ===`);
+    console.log(`Total Axes Required: ${report.totalAxes}`);
+    console.log(`Axes Fully Verified: ${report.verifiedAxes} / ${report.totalAxes}`);
+    console.log(`Total Pairwise Comparisons: ${report.totalComparisons}`);
+    console.log(`Total Substantive Differences: ${report.totalSubstantiveDiffs}`);
+    console.log(`Skipped Incompatible Items: ${report.skippedItems.length}`);
+    console.log(`Detected Regression Defects: ${report.defects.length}`);
+    console.log(`Execution Duration: ${report.durationMs}ms`);
+
+    for (const [axis, data] of Object.entries(report.axisReports)) {
+      console.log(`  - [${data.verified ? 'PASS' : 'FAIL'}] ${axis}: traversed=${data.traversed}, comparisons=${data.comparisons}, diffs=${data.diffs}`);
+    }
+
+    if (report.defects.length > 0 || report.verifiedAxes !== report.totalAxes) {
+      console.error('\nVerification FAILED: Regressions or missing axes detected.');
+      process.exitCode = 1;
+    } else {
+      console.log('\nVerification PASSED: All 9 axes produce substantive output differences.');
+    }
+  } catch (err) {
+    console.error('Verification crashed:', err);
+    process.exitCode = 1;
+  }
+}
