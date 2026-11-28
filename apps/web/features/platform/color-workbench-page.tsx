@@ -1,0 +1,83 @@
+import {PageShell} from '@/shell/PageShell';
+import {MaterialsNav} from '@/features/materials/MaterialsNav';
+import {platformReady, materials, material, recommend, proposeSets, assembleDesign} from './platform.server';
+import {first, shortId, readMode} from './labels';
+import {writeState} from './assemble-state';
+import {normalizeMaterialId, preferredPaletteContexts} from './color-workbench-state.mjs';
+import {ColorWorkbench} from './ColorWorkbench';
+import type {AssembleRequest, Envelope, Material, ProposeValue, RecommendValue} from './types';
+
+export type ColorEntry = 'color' | 'palettes' | 'custom' | 'detail';
+export const COLOR_PATHS = {color:'/materials/color', palettes:'/materials/palettes', custom:'/materials/palettes/custom'} as const;
+type Query = Record<string, string | string[] | undefined>;
+
+export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:overridePath}: {entry:ColorEntry; searchParams:Promise<Query>; paletteId?:string; path?:string}) {
+  const query = await searchParams;
+  if (!platformReady()) return <PageShell eyebrow="Materials · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
+  const setRows = materials('subtoken-set');
+  const paletteRows = materials('palette');
+  const palettes = paletteRows.map(row => material(row.id)).filter(Boolean).map((detail:any) => ({
+    id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,seeds:detail.seeds,source:detail.source,
+  })) as Material[];
+  const rawPalette = entry === 'detail' ? paletteId ?? '' : first(query.palette) ?? (entry === 'color' ? 'static-kit' : '');
+  const paletteKey = rawPalette.startsWith('palette:') ? rawPalette : `palette:${rawPalette}`;
+  const selectedPalette = rawPalette ? material(paletteKey) : undefined;
+  const mode = readMode(query.mode);
+  const directSeeds = first(query.seeds) ?? '';
+  const activeTab = first(query.tab) ?? (entry === 'palettes' ? 'library' : entry === 'custom' ? 'custom' : entry === 'detail' ? 'sets' : 'tokens');
+  const custom = entry === 'custom' || activeTab === 'custom';
+  let ranked: Envelope<RecommendValue> | null = null;
+  let proposed: Envelope<ProposeValue> | null = null;
+  let selectedSet = normalizeMaterialId('subtoken-set',first(query.set) ?? '');
+  let assembled: Record<string, unknown> | null = null;
+  let assemblyErrors: string[] = [];
+  let studioHref = '/studio/assemble';
+
+  if (selectedPalette?.seeds && !custom) {
+    const seeds = selectedPalette.seeds;
+    ranked = recommend({kind:'subtoken-set',selected:[selectedPalette.id]});
+    proposed = proposeSets(['brand','neutral','accent','success','warning','danger'].map(role => seeds[role]).filter(Boolean));
+    if (proposed?.ok) {
+      const payload = proposed.value as ProposeValue;
+      const candidates = payload.candidates.map(x => x.set);
+      if (!selectedSet) selectedSet = candidates[0] ?? '';
+      if (selectedSet && candidates.includes(selectedSet)) {
+        const typeFit = recommend({kind:'type-system',selected:[selectedPalette.id],context:'landing',fit:true});
+        const type = typeFit.ok ? typeFit.value.ranked[0]?.id : undefined;
+        const request: AssembleRequest = {purpose:'saas-landing',palette:selectedPalette.id,subtokenSet:selectedSet,...(type ? {typeSystem:type} : {}),mode,candidates:1};
+        const out = assembleDesign(request);
+        if (out.ok) {
+          const value = out.value.candidates[0]?.value;
+          if (value) assembled = {tokens:value.tokens, manifest:value.manifest, quality:out.value.candidates[0]?.quality, selection:out.value.candidates[0]?.selection, request};
+          else assemblyErrors = ['Core 조립 결과에서 실제 토큰을 찾지 못했습니다.'];
+        } else assemblyErrors = out.errors.map(error => `${error.code}: ${error.message}`);
+        studioHref = writeState({purpose:'saas-landing',palette:shortId(selectedPalette.id),set:shortId(selectedSet),type:type ? shortId(type) : null,mode,step:'swap'});
+      }
+    }
+  }
+  let customResult: ProposeValue | null = null;
+  let customError: string | null = null;
+  if (custom && directSeeds.trim()) {
+    const values = directSeeds.trim().split(/[\s,]+/).filter(Boolean).slice(0,8).map(x => x.startsWith('#') ? x : `#${x}`);
+    const bad = values.filter(x => !/^#[0-9a-fA-F]{6}$/.test(x));
+    if (bad.length) customError = `hex 색으로 읽을 수 없습니다: ${bad.join(', ')}`;
+    else if (values.length < 3) customError = '색을 3개 이상 넣어 주세요.';
+    else {
+      const result = proposeSets(values);
+      if (result.ok) customResult = result.value as ProposeValue;
+      else customError = result.errors.map(x => x.message).join(' · ');
+    }
+  }
+  const serializedRanked = ranked?.ok ? ranked.value as RecommendValue : null;
+  const serializedProposed = proposed?.ok ? proposed.value as ProposeValue : null;
+  if (proposed && !proposed.ok) assemblyErrors = [...assemblyErrors,...proposed.errors.map(error => `${error.code}: ${error.message}`)];
+  const selectedExists = !rawPalette || !!selectedPalette;
+  return <PageShell eyebrow="Materials · 색" title="색상 작업대" lead="팔레트에서 출발해 Core가 검증한 세트와 실제 토큰으로 이어집니다. 선택한 조합만 조립하고, 입력한 색은 저장하지 않습니다.">
+    <MaterialsNav current="color" />
+    {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
+    <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
+      palettes={palettes} sets={setRows} palette={selectedPalette ?? null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
+      ranked={serializedRanked} proposals={serializedProposed} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
+      initialSeeds={directSeeds} customResult={customResult} customError={customError} />
+  </PageShell>;
+}

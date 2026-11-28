@@ -1,0 +1,102 @@
+import {expect,test} from '@playwright/test';
+
+test('palette library searches and filters 210 records with 24 visible cards and URL-restored pagination',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/materials/palettes');
+  await expect(page.getByRole('tab',{name:'팔레트 라이브러리'})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.getByLabel('색상 계열').selectOption({index:1});
+  await expect(page.getByTestId('palette-list').locator(':scope > li').first()).toBeVisible();
+  await page.getByLabel('색상 계열').selectOption('');
+  await page.getByLabel('밝기').selectOption('mid');
+  await page.getByLabel('채도').selectOption('vivid');
+  await page.getByLabel('사용 맥락').selectOption({label:'범용'});
+  await expect(page).toHaveURL(/context=any/);
+  await page.getByLabel('검색').fill('blue');
+  const searched=await page.getByTestId('palette-list').locator(':scope > li').count();
+  expect(searched).toBeGreaterThan(0);
+  expect(searched).toBeLessThanOrEqual(24);
+  await page.getByLabel('검색').fill('');
+  await page.getByLabel('밝기').selectOption('');
+  await page.getByLabel('채도').selectOption('');
+  await page.getByLabel('사용 맥락').selectOption('');
+  await page.getByRole('button',{name:'다음'}).click();
+  await expect(page).toHaveURL(/page=2/);
+  const pageTwo=await page.getByTestId('palette-list').locator(':scope > li').first().getAttribute('data-palette');
+  await page.goBack();
+  await expect(page).toHaveURL(/page=1/);
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
+  await page.goForward();
+  await expect(page.getByTestId('palette-list').locator(':scope > li').first()).toHaveAttribute('data-palette',pageTwo);
+  expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('selection compares 25 Core proposals, renders only the selected pair, and carries mode into tokens and Studio',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/materials/palettes');
+  const card=page.getByTestId('palette-list').locator(':scope > li').first().locator('a');
+  const chosen=await card.getAttribute('data-palette');
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`palette=${chosen}`));
+  await expect(page.getByRole('tab',{name:'서브토큰 세트'})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.getByRole('button',{name:'다크'}).click();
+  await expect(page).toHaveURL(/mode=dark/);
+  await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+  await page.getByRole('tab',{name:'전체 색상 토큰'}).click();
+  await expect(page).toHaveURL(/tab=tokens/);
+  await expect(page.getByTestId('color-token-list')).toBeVisible();
+  expect(await page.getByTestId('color-token-list').locator('li').count()).toBeGreaterThan(0);
+  const action = await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action'));
+  expect(action.trim()).not.toBe('');
+  await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=.*set=.*mode=dark/);
+  expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('changing the selected palette or set changes real assembled color tokens',async({page})=>{
+  await page.goto('/materials/color');
+  const initial=await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action').trim());
+  await page.goto('/materials/color?palette=acid-green&set=standard&tab=tokens');
+  await expect(page.getByTestId('token-preview')).toBeVisible();
+  const paletteChanged=await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action').trim());
+  expect(paletteChanged).not.toBe(initial);
+  await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+  await page.goto('/materials/color?palette=acid-green&set=brand-dominant&tab=tokens');
+  const setChanged=await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action').trim());
+  expect(setChanged).not.toBe(paletteChanged);
+});
+
+test('legacy palette detail preserves mode, hash and not-found behavior',async({page,request})=>{
+  await page.goto('/materials/palettes/ocean-cool?mode=dark#sets');
+  await expect(page).toHaveURL(/\/materials\/palettes\/ocean-cool\?mode=dark#sets/);
+  await expect(page.getByRole('button',{name:'다크'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  expect((await request.get('/materials/palettes/not-a-palette')).status()).toBe(404);
+});
+
+test('direct colors use Core validation and custom input stays in its legacy URL',async({page})=>{
+  const colors='#0D6E8E #576B7E #6A52C9 #1F7A5C #8F6500 #B13A4F';
+  await page.goto(`/materials/palettes/custom?seeds=${encodeURIComponent(colors)}`);
+  await expect(page.getByRole('tab',{name:'직접 색상 입력'})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByTestId('custom-result')).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.getByLabel('hex 색상 (공백 또는 쉼표로 구분)').fill('#12345G #223344 #445566');
+  await page.getByRole('button',{name:'Core에 제안 요청'}).click();
+  await expect(page.getByTestId('custom-error')).toContainText('hex 색으로 읽을 수 없습니다');
+});
+
+test('tabs are keyboard reachable and filter state survives browser history',async({page})=>{
+  await page.goto('/materials/color');
+  const tab=page.getByRole('tab',{name:'팔레트 라이브러리'});
+  await tab.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/tab=library/);
+  await page.getByLabel('색상 계열').selectOption({index:1});
+  await page.getByRole('button',{name:'다음'}).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/page=1/);
+  await expect(page.getByRole('tab',{name:'팔레트 라이브러리'})).toHaveAttribute('aria-selected','true');
+});

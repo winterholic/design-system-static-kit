@@ -2756,3 +2756,60 @@ exit 0
 - parity 대조는 `purpose:overlay.contextual-help`의 선택 요청·서비스 출력·정적 SVG를 같은 width/title 조건으로 직렬화해 수행했다.
 - Codex 로컬 브라우저 프리플라이트는 `blocked`(Mach rendezvous 등록과 CoreServices mach lookup 거부). 이에 따라 로컬 `npm --workspace apps/web run test:e2e -- ...`는 실행하지 않았으며 같은 기동을 반복하지 않는다. 운영형 Chromium 조작은 설정된 Ttakkari Browser로 수행했다. push SHA `863acfbcb7961efc4f8fe4bd730161f60d86df61`의 GH Web run `46176868078`은 audit·boundary·unit·build·typecheck·Playwright 설치까지 통과했지만 전체 `test:e2e` 단계가 workflow의 `timeout-minutes: 20`에 도달해 `cancelled`로 끝났다(실행 시작 18:40:29Z, 취소 18:57:45Z). 따라서 해당 run에서는 대상 E2E의 통과 여부를 확인하지 못했다. 로그 조회는 `gh run view ... --log-failed`가 보호된 `~/.cache/gh/run-log-46176868078-1795891050.zip`에 캐시하려다 `operation not permitted`로 실패해 미확인이다. 실제 UI 조작은 승인 Ttakkari Browser로 수행했고, 로컬 Chromium은 재시도하지 않았다.
 - 2.1.0 고정 해시·기본 2.4.0·`site/v1/` 불변 파일은 직전 main 대비 변경이 없다. push 직전 diff stat·`git diff --check`·원격 SHA를 별도로 대조한다.
+
+## 45. TASK-TRF-03 통합 색상 작업대 (2026-11-29)
+
+### 43.1 구현 및 계약
+
+- `/materials/color`, `/materials/palettes`, `/materials/palettes/custom`과 팔레트 상세 경로를 네 탭 작업대로 연결했다. 진입 경로별 기본 탭과 선택 상태를 유지하고, 상세 경로의 mode·hash·미등록 팔레트 404를 보존한다.
+- 팔레트 목록에는 Core 재료 메타데이터만 전달한다. 카드 24개 제한, 필터·페이지 URL 복원, 실제 색 시드와 권리 출처를 표시한다. 목록에서 `recommend`, `proposeSubtokenSets`, `assembleDesign` 및 iframe 호출은 하지 않는다.
+- 맥락 필터와 카드의 용도는 팔레트 `prefers` 관계가 가리키는 Core 서브토큰 세트의 `contexts`를 조인해 얻는다. 이는 관계 메타데이터 조회이며 호환도 계산이나 색 조립을 추가하지 않는다.
+- 팔레트 선택 후에만 25개 세트의 Core 제안·추천 결과를 각각 표시한다. 호환 판정과 점수는 분리하고, 선택된 팔레트·세트·모드만 Core 조립해 미리보기와 Primitive·Semantic·State·Component·Chart 토큰 내보내기에 사용한다.
+- 기존 Studio 시작 쿼리와 CSS·JSON·DTCG 내보내기, 공유 링크를 연결했다. 직접 입력은 Core 제안·검증을 사용하며 입력 오류를 유지해 설명한다. 커스텀 입력은 브라우저 URL에만 놓이고 공개 CDN 캐시에 넣지 않는다.
+- Core 데이터에서 파생되지 않는 색상 계산이나 전시용 HTML을 추가하지 않았다. 고정 해시와 `site/v1` 산출물은 바뀌지 않았다.
+
+### 43.2 검증 결과
+
+```text
+$ npm --workspace apps/web run test:boundary
+9 tests / 9 pass / 0 fail
+
+$ npm --workspace apps/web run test:unit
+103 tests / 103 pass / 0 fail
+
+$ npm --workspace apps/web run typecheck
+> tsc --noEmit
+exit 0
+
+$ npm run web:build
+✓ Compiled successfully; TypeScript passed; generated 962/962 pages
+
+$ node scripts/check-generated.mjs
+REPRODUCIBLE: 5389 generated files match a fresh build byte for byte.
+
+$ python3 /Users/winterholic/.agents/skills/frontend-design/scripts/design-lint.py apps/web/features/platform/ColorWorkbench.tsx apps/web/features/platform/color-workbench.module.css
+검사 2개 파일 — 검출 없음.
+
+$ git diff --check
+exit 0
+
+$ git diff --quiet origin/main -- docs/evidence/context/legacy-hashes.json site/v1/catalog.json site/v1/blueprint.schema.json
+exit 0
+```
+
+팔레트 맥락 조인은 unit test를 먼저 작성했다. 구현 전에는 `preferredPaletteContexts` export가 없어 RED였고, 순수 helper 구현 뒤 5/5 GREEN이었다. npm ci는 별도 `dsk-up-f-color-workbench` worktree에서 완료했으며 52 packages, 0 vulnerabilities였다. 설치 런타임 Node 26.9는 프로젝트 선언 Node 22와 달라 engine warning이 있었다.
+
+Ttakkari Browser MCP로 운영 빌드의 실제 화면을 390×844와 1280×900에서 확인했다. 390에서는 초기 24개 카드, `blue` 검색, 계열·밝기·채도·범용 필터 조합(20개 결과), URL 페이지 이동·뒤로 가기와 키보드 Enter 탭 이동을 확인했다. 1280에서는 팔레트 선택 뒤 세트 25개, Core 조립 미리보기, 다크 전환, 65개 조립 색 토큰과 Primitive 7·Semantic 15·State 25·Component 4·Chart 21 그룹을 확인했다. 직접 입력은 유효 6색에서 호환 제안 25개, 잘못된 hex 입력에서 오류 사유를 표시했다. `/materials/palettes/ocean-cool?mode=dark#sets`는 다크·세트 탭을 유지했고 미등록 상세 경로는 404였다. 앱 흐름에서 예기치 않은 JavaScript 오류는 없었다.
+
+Core 조립 결과가 세트 변경에 따라 달라지는지도 서비스에서 대조했다.
+
+```text
+$ node --input-type=module -e '... assembleDesign palette:acid-green with brand-dominant and standard ...'
+brand --kit-action #261774; standard --kit-action #311E98; token maps equal=false
+```
+
+브라우저 검증 스크린샷은 Ttakkari Browser MCP에서 저장·공유했다. 새 Playwright spec은 `apps/web/e2e/color-workbench.spec.mjs`에 작성했고 기존 색상 회귀는 `apps/web/e2e/materials.spec.mjs`에서 새 계약으로 갱신했다. 독립 Playwright runner로 spec 파일 자체를 실행하지는 않았으며, 승인된 MCP 브라우저에서 해당 실제 사용자 흐름을 수동 수행했다. 독립 Web 회귀 전체 실행은 이 작업 범위 밖이다.
+
+### 43.3 파일 및 작업 원장
+
+TASK-TRF-03은 최신 `origin/main` 기반 별도 worktree에서 구현·검증했다. 새 색상 작업대 페이지·상태·CSS와 단위/E2E 명세, 기존 Materials 색상 스펙 갱신, TASK-TRF-03의 변경 파일·검증·교차 파일 원장을 반영한다. 기존 사용자 체크아웃과 B1·F4·F5 작업 트리는 수정하지 않았다.

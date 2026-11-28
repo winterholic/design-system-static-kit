@@ -1,0 +1,35 @@
+export const PALETTE_PAGE_SIZE = 24;
+
+export function visiblePalettePage(rows, page = 1) {
+  const pages = Math.max(1, Math.ceil(rows.length / PALETTE_PAGE_SIZE));
+  const current = Math.min(Math.max(1, Number(page) || 1), pages);
+  return rows.slice((current - 1) * PALETTE_PAGE_SIZE, current * PALETTE_PAGE_SIZE);
+}
+
+const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds'];
+export function colorWorkbenchHref(path, state = {}) {
+  const params = new URLSearchParams();
+  for (const key of COLOR_PARAMS) if (state[key] != null && state[key] !== '') params.set(key, String(state[key]));
+  const query = params.toString();
+  return `${path}${query ? `?${query}` : ''}`;
+}
+
+export function normalizeSeedInput(raw) {
+  const values = String(raw ?? '').trim().split(/[\s,]+/).filter(Boolean).slice(0, 8)
+    .map(value => (value.startsWith('#') ? value : `#${value}`).toUpperCase());
+  const valid = /^#[0-9A-F]{6}$/;
+  const invalid = values.filter(value => !valid.test(value));
+  return {seeds: values, invalid, enough: values.length >= 3};
+}
+
+export function normalizeMaterialId(kind, value) {
+  if (!value) return '';
+  const prefix = `${kind}:`;
+  return String(value).startsWith(prefix) ? String(value) : `${prefix}${value}`;
+}
+
+export function preferredPaletteContexts(relations = [], subtokenSets = [], fallback = []) {
+  const contextsById = new Map(subtokenSets.map(set => [set.id, set.contexts ?? []]));
+  const preferred = [...new Set(relations.filter(relation => relation.type === 'prefers').flatMap(relation => contextsById.get(relation.to) ?? []))];
+  return preferred.length ? preferred : [...fallback];
+}
