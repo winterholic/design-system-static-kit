@@ -75,7 +75,7 @@ function parseHtmlElements(html) {
 
 function splitCssRules(css) {
   const rules = [];
-  const walk = (source, start = 0, end = source.length) => {
+  const walk = (source, start = 0, end = source.length, context = []) => {
     let cursor = start;
     while (cursor < end) {
       const open = source.indexOf('{', cursor);
@@ -87,7 +87,7 @@ function splitCssRules(css) {
         else if (source[close] === '}') depth--;
       }
       const bodyEnd = close - 1;
-      if (header.startsWith('@')) walk(source, open + 1, bodyEnd);
+      if (header.startsWith('@')) walk(source, open + 1, bodyEnd, [...context, header]);
       else if (header) {
         const declarations = source.slice(open + 1, bodyEnd).split(';').map(part => {
           const colon = part.indexOf(':');
@@ -96,7 +96,7 @@ function splitCssRules(css) {
           const value = part.slice(colon + 1).trim().replace(/\s+/g, ' ').replace(/\s*([(),:])\s*/g, '$1');
           return `${property}:${value}`;
         }).filter(Boolean).sort();
-        if (declarations.length) rules.push({selectors: header.split(',').map(s => s.trim()), declarations});
+        if (declarations.length) rules.push({selectors: header.split(',').map(s => s.trim()), declarations, context});
       }
       cursor = close;
     }
@@ -112,9 +112,10 @@ function selectorMatches(selector, elements) {
   const matchesPart = (part, element) => {
     const tag = part.startsWith('[') || part.startsWith('.') || part.startsWith('#') ? null : part.match(/^[a-z][\w-]*/i)?.[0];
     if (tag && element.tag !== tag.toLowerCase()) return false;
-    for (const [, name, quoted, bare] of part.matchAll(/\[([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)) {
+    for (const [, name, doubleQuoted, singleQuoted, bare] of part.matchAll(/\[([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)) {
       const value = element.attrs[name.toLowerCase()];
-      if (value === undefined || ((quoted ?? bare) !== undefined && value !== (quoted ?? bare).trim())) return false;
+      const expected = doubleQuoted ?? singleQuoted ?? bare;
+      if (value === undefined || (expected !== undefined && value !== expected.trim())) return false;
     }
     for (const [, cls] of part.matchAll(/\.([\w-]+)/g)) {
       if (!(element.attrs.class || '').split(/\s+/).includes(cls)) return false;
@@ -155,20 +156,45 @@ function changedAppliedTokens(beforeCss, beforeHtml, afterCss, afterHtml) {
 function changedDataAttributes(beforeHtml, afterHtml, beforeCss, afterCss) {
   beforeHtml = markupOnly(beforeHtml);
   afterHtml = markupOnly(afterHtml);
-  const attrs = new Set([...beforeHtml.matchAll(/\b(data-[\w:-]+)\s*=\s*(["'])(.*?)\2/gi)].map(m => m[1].toLowerCase()));
+  const beforeElements = parseHtmlElements(beforeHtml), afterElements = parseHtmlElements(afterHtml);
+  const beforeRules = splitCssRules(beforeCss), afterRules = splitCssRules(afterCss);
+  const attrs = new Set();
+  for (const element of [...beforeElements, ...afterElements]) {
+    for (const attr of Object.keys(element.attrs)) if (attr.startsWith('data-')) attrs.add(attr);
+  }
   const failures = [];
-  const valueFor = (html, name) => html.match(new RegExp(`\\b${name}\\s*=\\s*(["'])(.*?)\\1`, 'i'))?.[2];
   for (const attr of attrs) {
-    const beforeValue = valueFor(beforeHtml, attr), afterValue = valueFor(afterHtml, attr);
-    if (beforeValue === afterValue || beforeValue === undefined || afterValue === undefined) continue;
+    const beforeValues = new Set(beforeElements.map(element => element.attrs[attr]).filter(value => value !== undefined));
+    const afterValues = new Set(afterElements.map(element => element.attrs[attr]).filter(value => value !== undefined));
+    if (beforeValues.size === afterValues.size && [...beforeValues].every(value => afterValues.has(value))) continue;
     const cssReferences = css => css.includes(`[${attr}=`);
     if (!cssReferences(beforeCss) && !cssReferences(afterCss)) continue;
-    for (const [html, css, value, side] of [[beforeHtml, beforeCss, beforeValue, 'before'], [afterHtml, afterCss, afterValue, 'after']]) {
-      const consumed = splitCssRules(css).some(rule => rule.selectors.some(selector => selector.includes(`[${attr}="${value}"]`) && selectorMatches(selector, parseHtmlElements(html))));
-      if (!consumed) failures.push({attr, value, side});
+    for (const [elements, rules, values, otherValues, side] of [[beforeElements, beforeRules, beforeValues, afterValues, 'before'], [afterElements, afterRules, afterValues, beforeValues, 'after']]) {
+      for (const value of values) {
+        if (otherValues.has(value)) continue;
+        const matchingElements = elements.filter(element => element.attrs[attr] === value);
+        const consumed = rules.some(rule => rule.selectors.some(selector => selector.includes(`[${attr}=`) && matchingElements.some(element => selectorMatches(selector, [element]))));
+        if (!consumed) failures.push({attr, value, side});
+      }
     }
   }
   return failures;
+}
+
+function readAppliedSignals(css, html, requiredSignals) {
+  const elements = parseHtmlElements(html);
+  return requiredSignals.flatMap(({selector, property}) => {
+    const declarations = splitCssRules(css)
+      .filter(rule => rule.selectors.includes(selector)
+        && !rule.context.some(context => /^@media\s*\(\s*max-width\s*:/i.test(context))
+        && selectorMatches(selector, elements))
+      .flatMap(rule => rule.declarations);
+    const value = declarations.map(declaration => {
+      const colon = declaration.indexOf(':');
+      return declaration.slice(0, colon) === property ? declaration.slice(colon + 1) : null;
+    }).find(Boolean);
+    return value === undefined ? [] : [{selector, property, value}];
+  });
 }
 
 /**
@@ -201,7 +227,7 @@ export const INTENDED_IDENTICAL_CASES = Object.freeze({
  * @param {object} [opts] - { intended?: boolean, expectedCase?: string }
  */
 export function compareOutputs(before, after, opts = {}) {
-  const {intended = false, expectedCase = null, diagnostics = []} = opts;
+  const {intended = false, expectedCase = null, diagnostics = [], requiredSignals = []} = opts;
 
   const rawHtmlBefore = before?.html;
   const rawHtmlAfter = after?.html;
@@ -219,8 +245,15 @@ export function compareOutputs(before, after, opts = {}) {
 
   const htmlDiff = cleanHtmlBefore !== cleanHtmlAfter;
   const cssDiff = cleanCssBefore !== cleanCssAfter;
-  const substantiveDiff = htmlDiff || cssDiff;
   const usedTokenDiff = changedAppliedTokens(rawCssBefore, rawHtmlBefore, rawCssAfter, rawHtmlAfter);
+  const appliedSignals = readAppliedSignals(rawCssAfter, rawHtmlAfter, requiredSignals);
+  const beforeAppliedSignals = readAppliedSignals(rawCssBefore, rawHtmlBefore, requiredSignals);
+  if (appliedSignals.length !== requiredSignals.length) {
+    return {ok: false, defect: 'UNAPPLIED_CSS_CHANGE', message: '요구한 실제 적용 CSS 신호를 출력에서 찾지 못했습니다.', missingSignals: requiredSignals.filter(required => !appliedSignals.some(signal => signal.selector === required.selector && signal.property === required.property)), appliedSignals};
+  }
+  const signalDiff = requiredSignals.length > 0 && (beforeAppliedSignals.length !== appliedSignals.length
+    || appliedSignals.some((signal, index) => signal.value !== beforeAppliedSignals[index]?.value));
+  const substantiveDiff = htmlDiff || cssDiff || signalDiff;
 
   if (intended) {
     if (substantiveDiff) {
@@ -275,9 +308,10 @@ export function compareOutputs(before, after, opts = {}) {
     ok: true,
     changed: true,
     htmlDiff,
-    cssDiff,
+    cssDiff: cssDiff || signalDiff,
     tokensDiff: JSON.stringify(before?.tokens) !== JSON.stringify(after?.tokens),
     usedTokenDiff,
+    ...(requiredSignals.length ? {appliedSignals, beforeAppliedSignals, signalDiff} : {}),
   };
 }
 
@@ -303,6 +337,20 @@ export function getDashboardBlueprint() {
   return structuredClone(assembled.value.candidates[0].value.blueprint);
 }
 
+function getCardDashboardBlueprint() {
+  const assembled = assembleDesign({
+    purpose: 'work-dashboard', pattern: 'dashboard-grid', candidates: 1,
+    components: [
+      {base: 'base-component:card-surface', content: {id: 'summary', title: '요약', body: '첫 카드'}},
+      {base: 'base-component:card-surface', content: {id: 'activity', title: '활동', body: '둘째 카드'}},
+    ],
+  }, {include: ['blueprint']});
+  if (!assembled.ok || !assembled.value.candidates[0]?.value?.blueprint) {
+    throw new Error('Failed to assemble card dashboard blueprint: ' + JSON.stringify(assembled.errors));
+  }
+  return structuredClone(assembled.value.candidates[0].value.blueprint);
+}
+
 /**
  * 9개 축에 대한 실제 출력 차이 검증을 수행한다.
  */
@@ -316,7 +364,7 @@ export function verifyAllAxes(customOptions = {}) {
   };
 
   const compiled = bp => compileBlueprint(bp, {include: ['html', 'css', 'tokens']});
-  const comparePair = (axis, ids, left, right) => {
+  const comparePair = (axis, ids, left, right, requiredSignals = []) => {
     const a = left?.html !== undefined ? {ok: true, value: left} : compiled(left);
     const b = right?.html !== undefined ? {ok: true, value: right} : compiled(right);
     if (!a.ok || !b.ok) {
@@ -324,7 +372,7 @@ export function verifyAllAxes(customOptions = {}) {
       results.defects.push({axis, candidates: ids, defect: 'CANDIDATE_COMPILE_REJECTED', errors});
       return {verified: false, comparisons: 0, diffs: 0, errors};
     }
-    const comparison = compareOutputs(a.value, b.value);
+    const comparison = compareOutputs(a.value, b.value, {requiredSignals});
     if (!comparison.ok) {
       results.defects.push({axis, candidates: ids, defect: comparison.defect, message: comparison.message, evidence: comparison});
       return {verified: false, comparisons: 1, diffs: 0, evidence: comparison};
@@ -335,7 +383,7 @@ export function verifyAllAxes(customOptions = {}) {
     ['palette', ['palette:slate-neutral', 'palette:ocean-cool'], (a, b) => { a.materials.palette = 'palette:slate-neutral'; b.materials.palette = 'palette:ocean-cool'; }],
     ['subtokenSet', ['subtoken-set:standard', 'subtoken-set:tinted'], (a, b) => { a.materials.palette = b.materials.palette = 'palette:ocean-cool'; a.materials.subtokenSet = 'subtoken-set:standard'; b.materials.subtokenSet = 'subtoken-set:tinted'; }],
     ['typeSystem', ['type-system:mkt-launch', 'type-system:doc-modern'], (a, b) => { a.materials.typeSystem = 'type-system:mkt-launch'; b.materials.typeSystem = 'type-system:doc-modern'; }],
-    ['componentVariant', ['hero:split', 'hero:product'], (a, b) => { const hero = b.tree.children.find(n => n.type === 'hero'); if (!hero) throw new Error('Baseline has no hero component'); hero.variant = 'product'; }],
+    ['componentVariant', ['hero:split', 'hero:product'], (a, b) => { const heroA = a.tree.children.find(n => n.type === 'hero'), heroB = b.tree.children.find(n => n.type === 'hero'); if (!heroA || !heroB) throw new Error('Baseline has no hero component'); heroA.visual = heroB.visual = 'chart'; heroB.variant = 'product'; }],
     ['visualFamily', ['family:soft', 'family:bold'], (a, b) => { a.materials.families = {'base-component:card-surface': 'family:soft'}; b.materials.families = {'base-component:card-surface': 'family:bold'}; }],
     ['layout', ['dashboard-grid', 'erp-workspace'], null],
     ['density', ['compact', 'spacious'], (a, b) => { a.density = 'compact'; b.density = 'spacious'; }],
@@ -369,10 +417,15 @@ export function verifyAllAxes(customOptions = {}) {
         continue;
       }
     } else {
-      left = structuredClone(baseBp); right = structuredClone(axis === 'layout' ? dashBp : baseBp);
+      left = structuredClone(axis === 'visualFamily' ? getCardDashboardBlueprint() : baseBp);
+      right = structuredClone(left);
       mutate(left, right);
     }
-    const report = comparePair(axis, ids, left, right);
+    const requiredSignals = axis === 'componentVariant' ? [
+      {selector: '.kit-hero[data-variant=product][data-visual]', property: 'grid-template-columns'},
+      {selector: '.kit-hero[data-variant=product] .kit-hero-visual', property: 'order'},
+    ] : [];
+    const report = comparePair(axis, ids, left, right, requiredSignals);
     results.axisReports[axis] = {traversed: 2, comparisons: report.comparisons, diffs: report.diffs, verified: report.verified, evidence: report.evidence, errors: report.errors};
     results.totalComparisons += report.comparisons;
     results.totalSubstantiveDiffs += report.diffs;

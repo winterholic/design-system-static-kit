@@ -103,6 +103,8 @@ test('2b. actual-output engine rejects motion ID-only changes, unused rules, for
   const expectRejected = (after, opts) => assert.equal(compareOutputs(base, after, opts).ok, false);
 
   assert.equal(compareOutputs(base, {...base, html: base.html.replace('calm', 'expressive')}, {axis: 'motion'}).defect, 'UNAPPLIED_DOM_SIGNAL');
+  const bareValueBase = {html: '<main data-mode="calm"></main>', css: 'main[data-mode=calm]{display:grid}'};
+  assert.equal(compareOutputs(bareValueBase, {...bareValueBase, html: '<main data-mode="expressive"></main>'}).defect, 'UNAPPLIED_DOM_SIGNAL', 'bare CSS values must be matched by value and remain unconsumed when no rule targets the new ID');
   assert.equal(compareOutputs(base, {...base, css: `${base.css}.never-used{color:red}`}, {axis: 'motion'}).defect, 'UNAPPLIED_CSS_CHANGE');
   assert.equal(compareOutputs(base, {...base, css: 'main[data-motion="calm"] .action { transition: opacity 120ms; }'}, {axis: 'motion'}).defect, 'UNAPPLIED_CSS_CHANGE');
   assert.equal(compareOutputs(base, {tokens: {motion: 'expressive'}}, {axis: 'motion'}).defect, 'OUTPUT_MISSING');
@@ -236,9 +238,14 @@ test('4. single-axis probes use applied output signals and expose unsupported ma
     assert.notEqual(stripCssComments(c1.value.css), stripCssComments(c2.value.css));
   }
 
-  // (4) Component Variant: HTML 마크업 data-variant 속성 및 구조 변경
+  // (4) Component Variant: 같은 랜딩 콘텐츠와 chart visual에서 hero 변형이 실제 데스크톱 규칙을 소비
   {
     const b1 = structuredClone(baseBp), b2 = structuredClone(baseBp);
+    const hero1 = b1.tree.children.find(n => n.type === 'hero');
+    const hero2 = b2.tree.children.find(n => n.type === 'hero');
+    assert.ok(hero1 && hero2);
+    assert.equal(hero1.visual, 'chart');
+    assert.equal(hero2.visual, 'chart');
     for (const c of b2.tree.children) {
       if (c.type === 'hero' && c.variant === 'split') {
         c.variant = 'product';
@@ -248,23 +255,52 @@ test('4. single-axis probes use applied output signals and expose unsupported ma
     const c1 = compileBlueprint(b1, {include: ['html', 'css', 'tokens']});
     const c2 = compileBlueprint(b2, {include: ['html', 'css', 'tokens']});
     assert.equal(c1.ok && c2.ok, true);
-    const cmp = compareOutputs(c1.value, c2.value);
-    assert.equal(cmp.ok, false, 'data-variant alone is selection metadata without a changed structure or consumed CSS');
-    assert.equal(cmp.defect, 'METADATA_ONLY_CHANGE');
+    const cmp = compareOutputs(c1.value, c2.value, {requiredSignals: [
+      {selector: '.kit-hero[data-variant=product][data-visual]', property: 'grid-template-columns'},
+      {selector: '.kit-hero[data-variant=product] .kit-hero-visual', property: 'order'},
+    ]});
+    assert.equal(cmp.ok, true, 'product variant must change applied desktop hero layout rules');
+    assert.equal(cmp.cssDiff, true);
+    assert.deepEqual(cmp.appliedSignals, [
+      {selector: '.kit-hero[data-variant=product][data-visual]', property: 'grid-template-columns', value: 'minmax(0,1fr)minmax(0,1fr)'},
+      {selector: '.kit-hero[data-variant=product] .kit-hero-visual', property: 'order', value: '-1'},
+    ]);
     assert.notEqual(stripHtmlComments(c1.value.html), stripHtmlComments(c2.value.html));
   }
 
-  // (5) Visual Family: HTML data-family 속성 및 CSS [data-family="..."] 규칙 변경
+  // (5) Visual Family: 실제 카드 두 개를 포함하는 공개 Blueprint에서 family 변경
   {
-    const b1 = structuredClone(baseBp), b2 = structuredClone(baseBp);
+    const request = {
+      purpose: 'work-dashboard', pattern: 'dashboard-grid',
+      components: [
+        {base: 'base-component:card-surface', content: {id: 'summary', title: '요약', body: '첫 카드'}},
+        {base: 'base-component:card-surface', content: {id: 'activity', title: '활동', body: '둘째 카드'}},
+      ],
+    };
+    const assembled = assembleDesign(request, {include: ['blueprint']});
+    assert.equal(assembled.ok, true);
+    const dashboard = assembled.value.candidates[0].value.blueprint;
+    const b1 = structuredClone(dashboard), b2 = structuredClone(dashboard);
     b1.materials.families = {'base-component:card-surface': 'family:soft'};
     b2.materials.families = {'base-component:card-surface': 'family:bold'};
     const c1 = compileBlueprint(b1, {include: ['html', 'css', 'tokens']});
     const c2 = compileBlueprint(b2, {include: ['html', 'css', 'tokens']});
     assert.equal(c1.ok && c2.ok, true);
+    assert.equal((c1.value.html.match(/class="kit-ctl-card"[^>]*data-family="soft"/g) ?? []).length, 2);
+    assert.equal((c2.value.html.match(/class="kit-ctl-card"[^>]*data-family="bold"/g) ?? []).length, 2);
     const cmp = compareOutputs(c1.value, c2.value);
-    assert.equal(cmp.ok, false, 'the family selector is emitted but no matching DOM node consumes it');
-    assert.equal(cmp.defect, 'UNAPPLIED_CSS_CHANGE');
+    assert.equal(cmp.ok, true, 'family rules must apply to the emitted card-surface nodes');
+    assert.equal(cmp.cssDiff, true);
+
+    // 음성 사례: 기존 랜딩에는 card-surface DOM이 없으므로 같은 family 변경은 적용되지 않아야 한다.
+    const landingSoft = structuredClone(baseBp), landingBold = structuredClone(baseBp);
+    landingSoft.materials.families = {'base-component:card-surface': 'family:soft'};
+    landingBold.materials.families = {'base-component:card-surface': 'family:bold'};
+    const l1 = compileBlueprint(landingSoft, {include: ['html', 'css', 'tokens']});
+    const l2 = compileBlueprint(landingBold, {include: ['html', 'css', 'tokens']});
+    assert.equal(l1.ok && l2.ok, true);
+    assert.doesNotMatch(l1.value.html, /class="kit-ctl-card"[^>]*data-family=/);
+    assert.equal(compareOutputs(l1.value, l2.value).defect, 'UNAPPLIED_CSS_CHANGE');
   }
 
   // (6) Layout: assembleDesign pattern 및 Blueprint width/columns 변경
@@ -333,17 +369,17 @@ test('4. single-axis probes use applied output signals and expose unsupported ma
 test('5. full verification engine aggregates traversal counts, comparison counts, and diagnostics cleanly', () => {
   const report = verifyAllAxes();
   assert.equal(report.totalAxes, 9);
-  assert.equal(report.verifiedAxes, 7, 'Only axes with applied output evidence count as verified');
+  assert.equal(report.verifiedAxes, 9, 'All required axes must have applied output evidence');
   assert.equal(report.totalComparisons, 9, 'Use one deterministic representative comparison per required axis');
-  assert.equal(report.totalSubstantiveDiffs, 7);
-  assert.deepEqual(report.defects.map(d => d.axis).sort(), ['componentVariant', 'visualFamily']);
+  assert.equal(report.totalSubstantiveDiffs, 9);
+  assert.deepEqual(report.defects, []);
   assert.equal(report.skippedItems.length, 0, 'Rejected candidates must be recorded as defects, never skipped');
   assert.ok(report.durationMs < 15000, `Execution should be fast (took ${report.durationMs}ms)`);
 
   for (const axis of REQUIRED_AXES) {
     const r = report.axisReports[axis];
     assert.ok(r, `Report missing for axis ${axis}`);
-    assert.equal(r.verified, !['componentVariant', 'visualFamily'].includes(axis), `Unexpected support status for ${axis}`);
+    assert.equal(r.verified, true, `Required axis did not produce an applied output difference: ${axis}`);
     assert.ok(r.traversed >= 2, `Axis ${axis} should compare two candidates`);
     assert.equal(r.comparisons, 1, `Axis ${axis} should run one representative comparison`);
     assert.equal(r.diffs, r.verified ? r.comparisons : 0, `Only verified comparisons count as substantive diffs for ${axis}`);
