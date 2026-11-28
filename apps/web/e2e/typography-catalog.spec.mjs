@@ -443,6 +443,13 @@ test('Materials 개요에서 타이포그래피 카탈로그로 들어가고 옛
     await expect(page).toHaveURL(new RegExp(`system=${system}`));
     await expect(page.getByTestId('type-specimen')).toBeVisible();
   }
+  await page.goto('/materials/typography?preset=marketing&webfonts=1&mode=dark&with=doc-essay&with=tech-erp');
+  const migrated = new URL(page.url()).searchParams;
+  expect(migrated.get('system')).toBe('mkt-launch');
+  expect(migrated.get('preset')).toBeNull();
+  expect(migrated.get('webfonts')).toBe('1');
+  expect(migrated.get('mode')).toBe('dark');
+  expect(migrated.getAll('with')).toEqual(['doc-essay', 'tech-erp']);
 });
 
 test('41개 시스템 전수: 모든 Specimen 이 버튼·입력을 조립하고, 못 받는 것은 이유를 보이며, Studio 링크는 깨지지 않는다', async ({page, request}) => {

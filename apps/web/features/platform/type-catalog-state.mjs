@@ -27,6 +27,14 @@ export function typeCatalogHref(current, patch = {}) {
   return `/materials/typography${query ? `?${query}` : ''}`;
 }
 
+const LEGACY_PRESETS = {erp: 'tech-erp', document: 'doc-essay', marketing: 'mkt-launch', editorial: 'doc-essay'};
+
+export function legacyTypeCatalogHref(params) {
+  const preset = params.get('preset');
+  if (!Object.hasOwn(LEGACY_PRESETS, preset)) return null;
+  return typeCatalogHref(params, {preset: null, system: LEGACY_PRESETS[preset]});
+}
+
 export function typeCatalogPage(value, pageCount) {
   const asked = Number.parseInt(String(value ?? '1'), 10);
   return Number.isFinite(asked) ? Math.min(Math.max(asked, 1), Math.max(pageCount, 1)) : 1;

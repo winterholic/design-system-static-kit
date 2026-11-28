@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeTypeSelection, toggleTypeSelection, typeCatalogHref, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from './type-catalog-state.mjs';
+import {legacyTypeCatalogHref, normalizeTypeSelection, toggleTypeSelection, typeCatalogHref, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from './type-catalog-state.mjs';
 
 test('typography compare restores only valid unique systems and never selects more than four', () => {
   const valid = new Set(['a', 'b', 'c', 'd', 'e']);
@@ -17,4 +17,13 @@ test('typography catalog pages are clamped and initial catalog batches stay at 2
   assert.equal(TYPE_CATALOG_PAGE_SIZE, 24);
   assert.equal(typeCatalogPage('99', 2), 2);
   assert.equal(typeCatalogPage('nope', 2), 1);
+});
+
+test('legacy preset links redirect to the mapped specimen and keep the other query values', () => {
+  const query = new URLSearchParams('preset=marketing&webfonts=1&mode=dark&with=doc-essay&with=tech-erp');
+  const target = legacyTypeCatalogHref(query);
+  assert.equal(target, '/materials/typography?webfonts=1&mode=dark&with=doc-essay&with=tech-erp&system=mkt-launch');
+  assert.equal(query.get('preset'), 'marketing');
+  assert.equal(legacyTypeCatalogHref(new URLSearchParams('preset=constructor')), null);
+  assert.equal(legacyTypeCatalogHref(new URLSearchParams('system=mkt-launch')), null);
 });

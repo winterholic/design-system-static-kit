@@ -10,7 +10,7 @@ import {materials, probeDesign, typographyControls, typographySpecimen} from '@/
 import {renderSrc} from '@/features/platform/render-url';
 import {TypeCompare, TYPE_COMPARE_SCENARIOS, type TypeQuery} from '@/features/platform/TypeCompare';
 import {shortId, first} from '@/features/platform/labels';
-import {normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from '@/features/platform/type-catalog-state.mjs';
+import {legacyTypeCatalogHref, normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from '@/features/platform/type-catalog-state.mjs';
 import styles from '@/features/platform/platform.module.css';
 
 export const metadata = {title: '타이포그래피 · Materials', description: '41개 타이포 시스템을 같은 문장으로 찾고, Core Specimen과 네 시스템 비교로 확인합니다.'};
@@ -38,17 +38,16 @@ const CORPUS_ROLE_LABEL: Record<string, string> = {display: '디스플레이', h
 const CORPUS_POLICY_LABEL: Record<string, string> = {wrap: '줄바꿈', nowrap: '한 줄 유지', scroll: '가로 스크롤'};
 const NUMERIC_ROLES = new Set(['numeric', 'kpi', 'table-cell', 'input-value']);
 const NUMS_FEATURE = {tabular: 'tabular-nums lining-nums', proportional: 'proportional-nums lining-nums'} as const;
-const LEGACY_PRESET = {erp: 'tech-erp', document: 'doc-essay', marketing: 'mkt-launch', editorial: 'doc-essay'} as const;
 const paramsFrom = (query: Search) => new URLSearchParams(Object.entries(query).flatMap(([key, value]) => Array.isArray(value) ? value.map(item => [key, item]) : value === undefined ? [] : [[key, value]]) as [string, string][]);
 
 export default async function TypographyPage({searchParams}: {searchParams: Promise<Search>}) {
   const search = await searchParams;
-  const oldPreset = first(search.preset);
-  if (oldPreset && oldPreset in LEGACY_PRESET) redirect(`/materials/typography?system=${LEGACY_PRESET[oldPreset as keyof typeof LEGACY_PRESET]}`);
+  const params = paramsFrom(search);
+  const legacyHref = legacyTypeCatalogHref(params);
+  if (legacyHref) redirect(legacyHref);
 
   const all = materials('type-system');
   const validIds = new Set(all.map(item => shortId(item.id)));
-  const params = paramsFrom(search);
   const q = (first(search.q) ?? '').trim();
   const askedFamily = first(search.family) ?? '';
   const family = FAMILIES.some(([id]) => id === askedFamily) ? askedFamily : '';

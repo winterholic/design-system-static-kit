@@ -2784,6 +2784,12 @@ tests 9 / pass 9 / fail 0
 
 Browser 확인 범위는 앱 코드 SHA `26204b736a01b2b518ae2085a016941cf630dd4b`의 390px Typography 카탈로그·금융 필터, 1280px 금융 필터·Materials 개요 링크·Specimen 다운로드 링크·에디토리얼 비교 및 `work-console` 거부 상태다. 카탈로그 목록에서 `/previews`·`/platform/render` 요청은 0건이었다. 마지막 콘솔 조회는 오류 0건이었고, 앞선 초기 로드에서 `/favicon.ico` 404 한 건을 관측했다. 검증 시점 원격 main SHA는 `01e64209e49d3b277a83ca4f414f0094434d63fc`였고, 이후 이 기록을 갱신한 커밋까지 `apps/web`, `src`, `site` 파일 변경은 없다. 여섯 Playwright E2E 전체 묶음은 실행하지 않았으며, 수동 Browser 확인과 자동 E2E 결과를 구분한다.
 
+### 44.3 기존 타이포그래피 링크의 상태 보존
+
+- `26204b736` 운영 빌드에서 `?preset=marketing&webfonts=1&mode=dark&with=doc-essay`가 시스템 ID만 포함한 주소로 307 응답하는 것을 재현했다. 기존 프리셋을 새 Specimen으로 옮길 때 다른 쿼리를 보존하도록 수정했다.
+- 교정한 운영 빌드에서 ERP·문서·마케팅·에디토리얼 네 기존 URL이 새 Specimen으로 307 이동했다. 웹폰트 선택, 모드, 폭, 두 개의 비교 시스템을 모두 보존했으며 네 최종 응답은 HTTP 200이다. 등록하지 않은 프리셋은 카탈로그 응답 200을 유지했다. 문서와 에디토리얼 양쪽은 기존 매핑대로 doc-essay에 연결된다.
+- `node --test apps/web/features/platform/type-catalog-state.unit.mjs` 4/4, 웹 단위 110/110·경계 9/9·타입 검사 성공, 운영 빌드 962/962. Core의 2.6.0 typeRoles 호환 시험 1/1. URL과 검색 상태의 실제 HTTP 응답을 검증했고 자동 Playwright는 Web CI에서 별도로 추적한다.
+
 ## 45. TASK-TRF-03 통합 색상 작업대 (2026-11-29)
 
 > §45.1–45.3은 최초 반영 기준이다. 독립 검증에서 발견한 결함과 후속 측정은 §45.4에 기록한다.

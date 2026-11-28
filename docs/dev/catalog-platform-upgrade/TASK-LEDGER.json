@@ -1537,6 +1537,7 @@
         "TASK-TRC-03"
       ],
       "modifiedFiles": [
+        "apps/web/package.json",
         "src/service/platform-materials.mjs",
         "src/service/index.mjs",
         "tests/platform-type-presentation.test.mjs",
@@ -1564,6 +1565,7 @@
       ],
       "completionCriteria": "전체 41개 카탈로그(24개 페이지, URL 검색/계열 복원), 상세 27 역할 및 Core 컴파일 버튼·입력·표, 최대 4개 선택형 비교와 URL 복원, 선택 타이포의 Studio Blueprint/내보내기 반영, 390/1280 e2e 명세, Node·웹 빌드·coverage·generated 검증",
       "tests": [
+        "node --test apps/web/features/platform/type-catalog-state.unit.mjs",
         "node --test tests/platform-type-presentation.test.mjs tests/platform-material-selection.test.mjs",
         "WEB_PORT=<빈 포트> npm --workspace apps/web run test:e2e -- typography-catalog.spec.mjs materials.spec.mjs catalog-lists.spec.mjs --repeat-each=2 (390px·1280px)",
         "npm run verify",
@@ -1576,6 +1578,7 @@
       "status": "Verified",
       "unresolvedIssues": "독립 브라우저 검증 완료(VERIFICATION.md §42). 구현 그대로 typography-catalog e2e 3개 중 2개, materials 2개, catalog-lists 1개가 실패했고 제품 결함 8건을 교정했다: 버튼·입력·표를 dashboard 맥락 한 요청으로 묶어 27/41 시스템에서 조립 실패(D-1), 반응형 Specimen·Studio 링크가 목적 하나만 시험(D-2), 거부된 비교 칸의 Studio 링크(D-3), 웹폰트 선택 로딩 소실(D-4), 역할별 견본·숫자 정렬·코퍼스 소실(D-5), Materials 개요 진입 카드 소실(D-6), 커머스 비교 콘텐츠가 41개 모두 거부(D-7), 360px 넘침·끝줄 고아(D-8). 결함별 RED→GREEN을 확인했고 e2e 30개(390·1280px)와 단위 시험 4개를 더했다. 줄어든 기존 확인: 옛 프리셋의 컨트롤 크기 4단계 높이 비교와 Studio 편집기 typeRoles 진입은 새 41개 시스템 모델에 대응이 없어 복원하지 않았다(코퍼스 13개는 복원). 남은 한계: 어느 목적도 받지 않는 시스템 5개(doc-edu-friendly, mobile-friendly, work-exp-brutalist, work-product-humanist, work-product-soft)는 Studio 링크 없이 Core 이유를 보인다(Track A·C), 표 컨트롤은 20/41만 조립된다(Core 규칙). Next 번들이 Core standalone의 인라인 <script> 본문을 압축한다. 2.1.0 고정 해시·기본 2.4.0·site/v1 출력은 수정하지 않았다.",
       "crossTrackFiles": [
+        {"file": "apps/web/package.json", "owner": "Track G", "reason": "웹 단위 게이트에 타이포 URL 회귀 시험 포함"},
         {
           "file": "src/service/platform-materials.mjs",
           "owner": "Track A",
