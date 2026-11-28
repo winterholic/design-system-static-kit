@@ -2757,6 +2757,33 @@ exit 0
 - Codex 로컬 브라우저 프리플라이트는 `blocked`(Mach rendezvous 등록과 CoreServices mach lookup 거부). 이에 따라 로컬 `npm --workspace apps/web run test:e2e -- ...`는 실행하지 않았으며 같은 기동을 반복하지 않는다. 운영형 Chromium 조작은 설정된 Ttakkari Browser로 수행했다. push SHA `863acfbcb7961efc4f8fe4bd730161f60d86df61`의 GH Web run `46176868078`은 audit·boundary·unit·build·typecheck·Playwright 설치까지 통과했지만 전체 `test:e2e` 단계가 workflow의 `timeout-minutes: 20`에 도달해 `cancelled`로 끝났다(실행 시작 18:40:29Z, 취소 18:57:45Z). 따라서 해당 run에서는 대상 E2E의 통과 여부를 확인하지 못했다. 로그 조회는 `gh run view ... --log-failed`가 보호된 `~/.cache/gh/run-log-46176868078-1795891050.zip`에 캐시하려다 `operation not permitted`로 실패해 미확인이다. 실제 UI 조작은 승인 Ttakkari Browser로 수행했고, 로컬 Chromium은 재시도하지 않았다.
 - 2.1.0 고정 해시·기본 2.4.0·`site/v1/` 불변 파일은 직전 main 대비 변경이 없다. push 직전 diff stat·`git diff --check`·원격 SHA를 별도로 대조한다.
 
+### 44.2 타이포그래피 행 1·4·5·9·10·13 후속 판정
+
+원시 CI 로그의 여섯 타이포그래피 실패는 checkout `848b61df2`에서 발생했다. 후속 수정 커밋 `2455aceca`, `3b955287a`, `1af75d0f0`은 현재 main의 조상이다. 기존 E2E 단언을 없애지 않고 새 카탈로그 UI와 공유 비교 샘플에 맞췄다.
+
+| CI 행 | 실패 원인 | 후속 판정과 근거 |
+|---:|---|---|
+| 1 | Typography 목록도 이미지 미리보기 파일을 요청해야 한다고 단언했다. 새 카탈로그 카드는 역할 값으로 서체 샘플을 그려 목록 단계 이미지 0개가 정상이다. | `catalog-lists.spec.mjs`가 Typography의 `[data-preview]` 0개를 확인하고, 선택한 시스템의 실제 미리보기는 별도 비교 시험이 확인한다. 기존의 컴파일 0회·iframe 0개 단언은 유지했다. |
+| 4 | Materials 개요에서 `타이포그래피 보기` 링크를 찾지 못했다. | 최신 화면에 `/materials/typography` 링크가 있고 기존 Materials 메뉴 E2E 단언도 그대로 있다. Ttakkari Browser에서 개요 카드와 링크 목적지를 확인했다. |
+| 5 | Specimen의 버튼·입력 내보내기에서 `data-part="standalone"` 링크를 찾지 못했다. | 선택한 `doc-essay` Specimen은 버튼·입력 각각의 Core 결과와 `완성 HTML 다운로드`를 제공한다. Browser 스냅샷에서 `part=standalone&download=1` 링크를 확인했다. |
+| 9·10 | `getByLabel('계열')`이 폼의 `aria-label`과 실제 select를 함께 찾아 strict mode 위반을 냈다. | `typography-catalog.spec.mjs`가 `getByRole('combobox', {name: '계열'})`로 실제 필터를 지정한다. 390px·1280px 양쪽 Browser 조작에서 `q=finance&family=finance`와 4개 결과를 확인했다. |
+| 13 | `doc-essay`의 정적 미리보기와 비교 화면이 서로 다른 에디토리얼 콘텐츠를 사용해 출력이 `static` 대신 `dynamic`으로 표시됐다. | `3b955287a`가 비교 시나리오를 공유 `DOC_SAMPLE`로 맞췄고 `platform-type-presentation.test.mjs`가 `typeRequest('type-system:doc-essay')`와의 요청·콘텐츠 일치를 확인한다. Browser에서 에디토리얼 비교와 `work-console`의 Core 맥락 거부 사유를 함께 확인했다. |
+
+후속 확인은 로컬 운영 빌드와 설정된 Ttakkari Browser Chromium으로 진행했다. 화면 수동 확인은 Playwright E2E 전체 실행과 구분한다.
+
+```text
+$ npm --workspace apps/web run build
+✓ Compiled successfully; TypeScript passed; generated 962/962 pages
+
+$ node --test tests/platform-type-presentation.test.mjs tests/platform-material-selection.test.mjs
+tests 14 / pass 14 / fail 0
+
+$ npm --workspace apps/web run test:boundary
+tests 9 / pass 9 / fail 0
+```
+
+Browser 확인 범위: 390px Typography 카탈로그와 금융 필터, 1280px 금융 필터·Materials 개요 링크·Specimen 다운로드 링크·에디토리얼 비교 및 `work-console` 거부 상태. 카탈로그 목록에서 `/previews`·`/platform/render` 요청은 0건이었다. 마지막 콘솔 조회는 오류 0건이었고, 앞선 초기 로드에서 `/favicon.ico` 404 한 건을 관측했다. 현재 main SHA `26204b736a01b2b518ae2085a016941cf630dd4b`에서 여섯 Playwright E2E를 다시 묶어 실행한 결과는 미확인이다.
+
 ## 45. TASK-TRF-03 통합 색상 작업대 (2026-11-29)
 
 > §45.1–45.3은 최초 반영 기준이다. 독립 검증에서 발견한 결함과 후속 측정은 §45.4에 기록한다.
