@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {colorWorkbenchHref, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, visiblePalettePage} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, visiblePalettePage} from './color-workbench-state.mjs';
 
 test('visible palette page clamps to 24 records and keeps a stable selected page', () => {
   const rows = Array.from({length: 210}, (_, i) => ({id: String(i)}));
@@ -12,6 +12,12 @@ test('visible palette page clamps to 24 records and keeps a stable selected page
 test('workbench links retain palette, set, mode, tab, filters and page through legacy entries', () => {
   assert.equal(colorWorkbenchHref('/materials/color', {palette:'ocean-cool',set:'standard',mode:'dark',tab:'sets',q:'ocean',group:'blue-cyan',tone:'vivid',context:'dashboard',page:'2'}), '/materials/color?palette=ocean-cool&set=standard&mode=dark&tab=sets&q=ocean&group=blue-cyan&tone=vivid&context=dashboard&page=2');
   assert.equal(colorWorkbenchHref('/materials/palettes/custom', {seeds:'#fff #000',tab:'custom'}), '/materials/palettes/custom?tab=custom&seeds=%23fff+%23000');
+});
+
+test('direct URL and refresh restore all workbench filters and pagination', () => {
+  assert.deepEqual(readColorWorkbenchQuery('?tab=library&q=blue&group=blue-cyan&tone=mid&saturation=vivid&context=dashboard&page=2'), {
+    q:'blue', group:'blue-cyan', tone:'mid', saturation:'vivid', context:'dashboard', page:'2',
+  });
 });
 
 test('seed input is bounded, accepts 3 to 8 six-digit hex values and preserves invalid values for feedback', () => {

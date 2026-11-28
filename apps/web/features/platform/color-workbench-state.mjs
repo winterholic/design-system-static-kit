@@ -7,6 +7,10 @@ export function visiblePalettePage(rows, page = 1) {
 }
 
 const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds'];
+export function readColorWorkbenchQuery(search = '') {
+  const params = new URLSearchParams(String(search).replace(/^\?/, ''));
+  return Object.fromEntries(['q','group','tone','saturation','context','page'].map(key => [key, params.get(key) ?? (key === 'page' ? '1' : '')]));
+}
 export function colorWorkbenchHref(path, state = {}) {
   const params = new URLSearchParams();
   for (const key of COLOR_PARAMS) if (state[key] != null && state[key] !== '') params.set(key, String(state[key]));

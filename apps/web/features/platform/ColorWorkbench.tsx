@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
-import {colorWorkbenchHref, normalizeSeedInput, visiblePalettePage} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, visiblePalettePage} from './color-workbench-state.mjs';
 import {shortId} from './labels';
 import type {Material, ProposeValue, RecommendValue} from './types';
 import styles from './color-workbench.module.css';
@@ -28,9 +28,10 @@ export function ColorWorkbench(props:Props) {
     window.history[replace?'replaceState':'pushState']({},'',url);
   };
   useEffect(()=>{
-    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.get('mode')==='dark'?'dark':'light'),(tabs.some(x=>x.id===q.get('tab'))?q.get('tab'):'library') as Tab,{q:q.get('q')??'',group:q.get('group')??'',tone:q.get('tone')??'',saturation:q.get('saturation')??'',context:q.get('context')??'',page:q.get('page')??'1',seeds}));};
+    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.get('mode')==='dark'?'dark':mode),(tabs.some(x=>x.id===q.get('tab'))?q.get('tab'):props.activeTab) as Tab,{...readColorWorkbenchQuery(window.location.search),seeds}));};
+    restore();
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
-  },[palette?.id,selectedSet]);
+  },[palette?.id,selectedSet,mode,props.activeTab]);
   const activeTab=query.tab;
   const filtered=useMemo(()=>palettes.filter(p=>{
     const text=`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase();

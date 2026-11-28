@@ -2,6 +2,18 @@ import {expect,test} from '@playwright/test';
 
 test('palette library searches and filters 210 records with 24 visible cards and URL-restored pagination',async({page})=>{
   await page.setViewportSize({width:390,height:844});
+  await page.goto('/materials/palettes?tab=library&q=blue&group=blue-cyan&tone=mid&saturation=vivid&context=any&page=1');
+  await expect(page.getByLabel('검색')).toHaveValue('blue');
+  await expect(page.getByLabel('색상 계열')).toHaveValue('blue-cyan');
+  await expect(page.getByLabel('밝기')).toHaveValue('mid');
+  await expect(page.getByLabel('채도')).toHaveValue('vivid');
+  await expect(page.getByLabel('사용 맥락')).toHaveValue('any');
+  const restoredCount=await page.getByTestId('palette-list').locator(':scope > li').count();
+  expect(restoredCount).toBeGreaterThan(0);
+  expect(restoredCount).toBeLessThanOrEqual(24);
+  await page.reload();
+  await expect(page.getByLabel('검색')).toHaveValue('blue');
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(restoredCount);
   await page.goto('/materials/palettes');
   await expect(page.getByRole('tab',{name:'팔레트 라이브러리'})).toHaveAttribute('aria-selected','true');
   await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
