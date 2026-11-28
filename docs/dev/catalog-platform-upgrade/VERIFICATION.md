@@ -2782,7 +2782,7 @@ $ npm --workspace apps/web run test:boundary
 tests 9 / pass 9 / fail 0
 ```
 
-Browser 확인 범위: 390px Typography 카탈로그와 금융 필터, 1280px 금융 필터·Materials 개요 링크·Specimen 다운로드 링크·에디토리얼 비교 및 `work-console` 거부 상태. 카탈로그 목록에서 `/previews`·`/platform/render` 요청은 0건이었다. 마지막 콘솔 조회는 오류 0건이었고, 앞선 초기 로드에서 `/favicon.ico` 404 한 건을 관측했다. 현재 main SHA `26204b736a01b2b518ae2085a016941cf630dd4b`에서 여섯 Playwright E2E를 다시 묶어 실행한 결과는 미확인이다.
+Browser 확인 범위는 앱 코드 SHA `26204b736a01b2b518ae2085a016941cf630dd4b`의 390px Typography 카탈로그·금융 필터, 1280px 금융 필터·Materials 개요 링크·Specimen 다운로드 링크·에디토리얼 비교 및 `work-console` 거부 상태다. 카탈로그 목록에서 `/previews`·`/platform/render` 요청은 0건이었다. 마지막 콘솔 조회는 오류 0건이었고, 앞선 초기 로드에서 `/favicon.ico` 404 한 건을 관측했다. 현재 main `01e64209e49d3b277a83ca4f414f0094434d63fc`는 `26204b7` 이후 `apps/web`, `src`, `site` 파일 변경이 없다. 여섯 Playwright E2E 전체 묶음은 실행하지 않았으며, 수동 Browser 확인과 자동 E2E 결과를 구분한다.
 
 ## 45. TASK-TRF-03 통합 색상 작업대 (2026-11-29)
 
