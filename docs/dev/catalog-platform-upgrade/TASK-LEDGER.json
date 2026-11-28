@@ -1684,7 +1684,7 @@
         "githubVerifyRun": {
           "current": "46177481280, head b5fe197fdde3f4d33c02ba9dcda719d69e7c1000. 2026-11-28 18:58 UTC 조회: npm ci 5초 성공, Playwright Chromium 설치 19초 성공, npm run verify는 18:45:11 UTC부터 진행 중(12분 초과), git diff와 root npm run test:browser는 pending. 타임아웃/최종 E2E는 아직 판정하지 않음.",
           "sameDaySuccessfulComparison": "46171283970: 전체 22분 33초 성공. npm ci 5초, Chromium 설치 20초, npm run verify 4분 10초, git diff 1초, root npm run test:browser 17분 37초. 30분 안에 완료했지만 E2E가 대부분의 시간을 사용함.",
-          "timeoutDecision": "현재 46177481280의 최종 결과 전에는 제한 시간을 변경하지 않음. 이전 성공은 30분 이내이나 현재 run의 verify 지연과 후속 E2E 실행 가능 여부를 완료 시 재판정."
+          "timeoutDecision": "2026-11-28 19:02:58 UTC 조회에서 46177481280은 전체 18분 24초 경과, npm run verify 단계가 17분 47초 진행 중이고 root E2E는 pending이었다. 같은 날 성공 run의 root E2E만 17분 37초여서 현 30분 상한으로는 후속 root E2E까지 완료할 시간이 부족한 병목이 확인됨. Verify job만 timeout-minutes 30→45로 좁게 상향; 별도 Web workflow는 수정하지 않음."
         }
       },
       "createFiles": [
