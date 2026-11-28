@@ -1650,10 +1650,11 @@
       ],
       "modifiedFiles": [
         "package.json",
+        "tests/material-coverage-manifest.test.mjs",
         "docs/dev/catalog-platform-upgrade/DECISIONS.md",
         "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
       ],
-      "completionCriteria": "Manifest의 17개 필드, 7개 상태값, 코드 참조(정의 경로, 테스트 참조의 파일·줄) 일치 여부 자동 단언 통과. `npm run coverage:materials:check`를 verify에 넣을지(약 30초 추가) 결정하고 DECISIONS.md에 기록",
+      "completionCriteria": "Manifest의 17개 정보 그룹(kind/category 포함), 7개 상태값, 코드 참조(정의 경로·심볼 앵커, 테스트 참조의 파일·줄), 상호 관계 및 상태·근거 정합성 자동 단언 통과. `npm run coverage:materials:check`가 Verify에서 정확히 한 번 실행되고 저장본 일치·불일치 경로가 운영 CLI로 확인됨",
       "tests": [
         "tests/material-coverage-manifest.test.mjs",
         "tests/material-coverage.test.mjs"
@@ -1661,6 +1662,31 @@
       "commit": null,
       "status": "Implemented",
       "unresolvedIssues": null,
+      "independentVerification": {
+        "baseline": "b5fe197fdde3f4d33c02ba9dcda719d69e7c1000 (origin/main)",
+        "confirmedDefects": [
+          "category 누락 허용",
+          "연결 재료의 requirementIds 누락 및 잘못된 타입 허용",
+          "verified와 rendererConnected:false 조합 허용",
+          "존재하는 정의 파일 뒤의 존재하지 않는 #심볼 앵커 허용",
+          "materials와 requirements가 모두 빈 배열이어도 허용",
+          "summary.requirements.total 불일치 허용"
+        ],
+        "contractChecks": [
+          "요구-재료 참조 양방향 일치",
+          "누적 재료 상태에 필요한 카탈로그·Studio·renderer 연결",
+          "verified의 유효 시험 참조 또는 성공한 assembly quality probe",
+          "요구 status와 연결 재료 최고 status 일치. 성공한 work-pattern/commerce 라이브 probe는 생성기 근거가 있을 때만 verified 예외",
+          "17개 정보 그룹 중 kind/category 모두 필수"
+        ],
+        "fixturePolicy": "Manifest JSON 복제본만 변형; 저장된 MATERIAL-COVERAGE.json 직접 수정하지 않음. invalidEvidenceRefs/missing의 비영(非零) 개수에 의존하지 않음.",
+        "verifyFreshness": "package.json의 npm run verify에 coverage:materials:check가 한 번 연결되어 있어 중복 실행을 추가하지 않음. 실제 npm run coverage:materials:check는 저장본에서 MANIFEST MATCH(1741 materials, 406 requirements), 별도 worktree에서 저장본에 개행 drift를 추가한 뒤 exit 1 및 MANIFEST DRIFT를 출력.",
+        "githubVerifyRun": {
+          "current": "46177481280, head b5fe197fdde3f4d33c02ba9dcda719d69e7c1000. 2026-11-28 18:58 UTC 조회: npm ci 5초 성공, Playwright Chromium 설치 19초 성공, npm run verify는 18:45:11 UTC부터 진행 중(12분 초과), git diff와 root npm run test:browser는 pending. 타임아웃/최종 E2E는 아직 판정하지 않음.",
+          "sameDaySuccessfulComparison": "46171283970: 전체 22분 33초 성공. npm ci 5초, Chromium 설치 20초, npm run verify 4분 10초, git diff 1초, root npm run test:browser 17분 37초. 30분 안에 완료했지만 E2E가 대부분의 시간을 사용함.",
+          "timeoutDecision": "현재 46177481280의 최종 결과 전에는 제한 시간을 변경하지 않음. 이전 성공은 30분 이내이나 현재 run의 verify 지연과 후속 E2E 실행 가능 여부를 완료 시 재판정."
+        }
+      },
       "createFiles": [
         "tests/material-coverage-manifest.test.mjs"
       ]

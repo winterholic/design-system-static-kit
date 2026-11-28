@@ -105,6 +105,14 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
   const materials = manifest.materials;
   const requirements = manifest.requirements;
 
+  if (materials.length === 0) errors.push('materials array must not be empty');
+  if (requirements.length === 0) errors.push('requirements array must not be empty');
+  if (!manifest.summary.requirements || typeof manifest.summary.requirements !== 'object') {
+    errors.push('Manifest missing required summary.requirements object');
+  } else if (!Number.isInteger(manifest.summary.requirements.total) || manifest.summary.requirements.total !== requirements.length) {
+    errors.push(`summary.requirements.total does not match requirements.length (${manifest.summary.requirements.total} !== ${requirements.length})`);
+  }
+
   const materialIdMap = new Map();
   const reqIdMap = new Map();
 
@@ -129,12 +137,13 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
       materialIdMap.set(mat.id, i);
     }
 
-    // 17개 정보 그룹 필수 필드 존재 여부 검사 (현재 기록의 추가 필드는 깨뜨리지 않고 허용)
+    // 17개 정보 그룹 필수 필드 존재 여부 검사. kind/category는 한 그룹에 함께 필요하다.
     for (const field of REQUIRED_INFO_GROUP_FIELDS) {
       if (!(field in mat)) {
         errors.push(`${prefix}: missing required field "${field}"`);
       }
     }
+    if (!('category' in mat)) errors.push(`${prefix}: missing required field "category"`);
 
     // 7개 상태 검사
     if (!ALLOWED_STATUSES.has(mat.status)) {
@@ -144,6 +153,14 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
     // 필드별 세부 타입 검증
     if (typeof mat.kind !== 'string' || mat.kind.trim() === '') {
       errors.push(`${prefix}: kind must be a non-empty string`);
+    }
+    if (mat.category !== null && (typeof mat.category !== 'string' || mat.category.trim() === '')) {
+      errors.push(`${prefix}: category must be a non-empty string or null`);
+    }
+    if (!Array.isArray(mat.requirementIds)) {
+      errors.push(`${prefix}: requirementIds must be an array`);
+    } else if (mat.requirementIds.some(id => typeof id !== 'string' || id.trim() === '')) {
+      errors.push(`${prefix}: requirementIds must contain non-empty strings`);
     }
     if (typeof mat.rendererConnected !== 'boolean') {
       errors.push(`${prefix}: rendererConnected must be a boolean`);
@@ -192,16 +209,17 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
       }
     }
 
-    // 파일시스템 기반 실제 정의 경로 검증
-    if (checkFileSystem && mat.definitionPath != null) {
-      if (typeof mat.definitionPath !== 'string') {
-        errors.push(`${prefix}: definitionPath must be a string or null`);
-      } else {
-        const filePath = mat.definitionPath.split('#')[0];
-        const fullPath = resolve(rootDir, filePath);
-        if (!existsSync(fullPath)) {
-          errors.push(`${prefix}: definitionPath references non-existent file "${filePath}"`);
-        }
+    if (mat.definitionPath !== null && typeof mat.definitionPath !== 'string') {
+      errors.push(`${prefix}: definitionPath must be a string or null`);
+    }
+    // 파일과 # 뒤에 붙은 정의 심볼 모두 실제 생성기 정의 계약과 같은 방식으로 확인한다.
+    if (checkFileSystem && typeof mat.definitionPath === 'string') {
+      const [filePath, anchor] = mat.definitionPath.split('#');
+      const fullPath = resolve(rootDir, filePath);
+      if (!existsSync(fullPath)) {
+        errors.push(`${prefix}: definitionPath references non-existent file "${filePath}"`);
+      } else if (anchor && !new RegExp(`\\b${anchor.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\b`).test(readFileSync(fullPath, 'utf8'))) {
+        errors.push(`${prefix}: definitionPath anchor "${anchor}" not found in "${filePath}"`);
       }
     }
 
@@ -258,6 +276,8 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
 
     if (!Array.isArray(req.materialIds)) {
       errors.push(`${prefix}: materialIds must be an array`);
+    } else if (req.materialIds.some(id => typeof id !== 'string' || id.trim() === '')) {
+      errors.push(`${prefix}: materialIds must contain non-empty strings`);
     }
   }
 
@@ -270,7 +290,7 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
         errors.push(`Requirement "${req.id}" references unknown material "${matId}"`);
       } else {
         const mat = materials[materialIdMap.get(matId)];
-        if (Array.isArray(mat.requirementIds) && !mat.requirementIds.includes(req.id)) {
+        if (!Array.isArray(mat.requirementIds) || !mat.requirementIds.includes(req.id)) {
           errors.push(`Material "${matId}" missing reciprocal reference to requirement "${req.id}"`);
         }
       }
@@ -289,6 +309,50 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
           errors.push(`Requirement "${reqId}" missing reciprocal reference to material "${mat.id}"`);
         }
       }
+    }
+  }
+
+  // 상태는 링크된 재료의 최고 단계와 맞아야 한다. 생성기의 명시적 라이브 조립 probe(N/M)는
+  // 결과 객체의 성공 근거가 있을 때만 verified 예외를 허용한다.
+  const statusRank = status => [...ALLOWED_STATUSES].indexOf(status);
+  for (const req of requirements) {
+    if (!req || typeof req !== 'object' || !Array.isArray(req.materialIds)) continue;
+    const prefix = `Requirement "${req.id}"`;
+    if (req.coverage === 'missing') {
+      if (req.materialIds.length !== 0) errors.push(`${prefix}: missing coverage must have no materialIds`);
+      if (req.status !== 'missing') errors.push(`${prefix}: missing coverage must have status missing`);
+      continue;
+    }
+    if (req.materialIds.length === 0) {
+      errors.push(`${prefix}: non-missing coverage must reference at least one material`);
+      continue;
+    }
+    const linked = req.materialIds.map(id => materialIdMap.get(id)).filter(index => index !== undefined).map(index => materials[index]);
+    if (linked.length !== req.materialIds.length || !ALLOWED_STATUSES.has(req.status)) continue;
+    const highest = linked.reduce((rank, mat) => Math.max(rank, statusRank(mat.status)), -1);
+    const liveProbeVerified = req.status === 'verified' && (req.commerceProbe?.ok === true || req.workPatternProbe?.ok === true);
+    if (statusRank(req.status) !== highest && !(liveProbeVerified && statusRank(req.status) > highest)) {
+      errors.push(`${prefix}: status must match highest linked material status "${[...ALLOWED_STATUSES][highest]}"`);
+    }
+  }
+
+  for (const mat of materials) {
+    if (!mat || typeof mat !== 'object' || !ALLOWED_STATUSES.has(mat.status)) continue;
+    const prefix = `Material "${mat.id}"`;
+    if (mat.status === 'catalog-visible' || mat.status === 'assemblable' || mat.status === 'verified') {
+      if (mat.catalogVisible !== true) errors.push(`${prefix}: ${mat.status} status requires catalogVisible true`);
+    }
+    if (mat.status === 'assemblable' || mat.status === 'verified') {
+      if (mat.studioAssemblable !== true) errors.push(`${prefix}: ${mat.status} status requires studioAssemblable true`);
+    }
+    if (mat.status === 'verified') {
+      if (mat.rendererConnected !== true) errors.push(`${prefix}: verified material must have rendererConnected true`);
+      const refs = mat.qualityVerdict?.evidenceRefs;
+      const invalidRefs = mat.qualityVerdict?.invalidEvidenceRefs;
+      const verifiedByTest = mat.qualityVerdict?.status === 'verified' && Array.isArray(refs) && refs.length > 0 && Array.isArray(invalidRefs) && invalidRefs.length === 0;
+      const probe = mat.evidence?.probe;
+      const verifiedByAssembly = probe?.qualityOk === true && /^assemble(Design|Components)/.test(probe?.method ?? '');
+      if (!verifiedByTest && !verifiedByAssembly) errors.push(`${prefix}: verified status requires valid test evidence or a passing assembly quality probe`);
     }
   }
 
@@ -329,24 +393,103 @@ test('checked-in MATERIAL-COVERAGE.json passes all contract invariants', () => {
   assert.ok(manifest.requirements.length >= 400, `Expected >= 400 requirements, got ${manifest.requirements.length}`);
 });
 
-test('manifest correctly captures intentional invalidEvidenceRefs and missing statuses without false failure', () => {
+test('manifest accepts valid status and evidence distributions without hardcoded nonzero counts', () => {
   const content = readFileSync(MANIFEST_PATH, 'utf8');
   const manifest = JSON.parse(content);
 
-  // 1. 의도적으로 보고되는 invalidEvidenceRefs 확인
-  const withInvalidRefs = manifest.materials.filter(m => m.qualityVerdict?.invalidEvidenceRefs?.length > 0);
-  assert.ok(withInvalidRefs.length > 0, 'Expected manifest to contain materials with reported invalidEvidenceRefs');
+  assert.equal(REQUIRED_INFO_GROUP_FIELDS.length, 17);
+  const result = validateMaterialCoverageManifest(manifest, {rootDir: ROOT, checkFileSystem: true});
+  assert.equal(result.valid, true, result.errors.join('\n'));
+  assert.ok(manifest.materials.every(m => Array.isArray(m.qualityVerdict?.invalidEvidenceRefs)));
+  assert.ok(manifest.requirements.every(r => ALLOWED_STATUSES.has(r.status)));
+});
 
-  // 2. 의도적으로 보고되는 status: missing 요구사항 확인
-  const missingReqs = manifest.requirements.filter(r => r.status === 'missing');
-  assert.ok(missingReqs.length > 0, 'Expected manifest to contain missing requirements');
-  assert.ok(missingReqs.every(r => r.coverage === 'missing' && r.materialIds.length === 0));
+test('isolated negative input: detects missing category in the kind-and-category information group', () => {
+  const copy = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  delete copy.materials[0].category;
 
-  // 3. 재료의 7개 상태 분포가 유효함을 확인
-  const statuses = new Set(manifest.materials.map(m => m.status));
-  for (const s of statuses) {
-    assert.ok(ALLOWED_STATUSES.has(s), `Unknown status in manifest: ${s}`);
-  }
+  const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(e => e.includes('missing required field "category"')));
+});
+
+test('isolated negative input: detects missing and wrongly typed reciprocal requirementIds', () => {
+  const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const linkedId = source.requirements.find(r => r.materialIds.length > 0).materialIds[0];
+  const linkedIndex = source.materials.findIndex(m => m.id === linkedId);
+
+  const missing = JSON.parse(JSON.stringify(source));
+  delete missing.materials[linkedIndex].requirementIds;
+  const missingResult = validateMaterialCoverageManifest(missing, {checkFileSystem: false});
+  assert.equal(missingResult.valid, false);
+  assert.ok(missingResult.errors.some(e => e.includes('requirementIds must be an array')));
+
+  const wrongType = JSON.parse(JSON.stringify(source));
+  wrongType.materials[linkedIndex].requirementIds = 'not-an-array';
+  const wrongTypeResult = validateMaterialCoverageManifest(wrongType, {checkFileSystem: false});
+  assert.equal(wrongTypeResult.valid, false);
+  assert.ok(wrongTypeResult.errors.some(e => e.includes('requirementIds must be an array')));
+});
+
+test('isolated negative input: rejects verified material with rendererConnected false', () => {
+  const copy = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const material = copy.materials.find(m => m.status === 'verified');
+  material.rendererConnected = false;
+
+  const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(e => e.includes('verified material must have rendererConnected true')));
+});
+
+test('isolated negative input: requires verification evidence and requirement status to match their proofs', () => {
+  const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+
+  const noProof = JSON.parse(JSON.stringify(source));
+  const verifiedMaterial = noProof.materials.find(m => m.status === 'verified');
+  verifiedMaterial.qualityVerdict.status = 'implemented';
+  verifiedMaterial.qualityVerdict.evidenceRefs = [];
+  verifiedMaterial.qualityVerdict.invalidEvidenceRefs = [];
+  verifiedMaterial.evidence.probe.qualityOk = false;
+  const noProofResult = validateMaterialCoverageManifest(noProof, {checkFileSystem: false});
+  assert.equal(noProofResult.valid, false);
+  assert.ok(noProofResult.errors.some(e => e.includes('verified status requires valid test evidence or a passing assembly quality probe')));
+
+  const wrongStatus = JSON.parse(JSON.stringify(source));
+  const coveredRequirement = wrongStatus.requirements.find(r => r.coverage !== 'missing' && r.materialIds.length > 0);
+  coveredRequirement.status = 'missing';
+  const wrongStatusResult = validateMaterialCoverageManifest(wrongStatus, {checkFileSystem: false});
+  assert.equal(wrongStatusResult.valid, false);
+  assert.ok(wrongStatusResult.errors.some(e => e.includes('status must match highest linked material status')));
+});
+
+test('isolated negative input: detects a definitionPath anchor absent from its existing file', () => {
+  const copy = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  copy.materials[0].definitionPath = 'src/platform/data/palettes.mjs#missingCoverageSymbol';
+
+  const result = validateMaterialCoverageManifest(copy, {rootDir: ROOT, checkFileSystem: true});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(e => e.includes('definitionPath anchor "missingCoverageSymbol" not found')));
+});
+
+test('isolated negative input: rejects a manifest with both inventory lists empty', () => {
+  const copy = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  copy.materials = [];
+  copy.requirements = [];
+  copy.summary.requirements.total = 0;
+
+  const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(e => e.includes('materials array must not be empty')));
+  assert.ok(result.errors.some(e => e.includes('requirements array must not be empty')));
+});
+
+test('isolated negative input: detects summary.requirements.total mismatch', () => {
+  const copy = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  copy.summary.requirements.total += 1;
+
+  const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(e => e.includes('summary.requirements.total does not match requirements.length')));
 });
 
 test('isolated negative input: detects missing required info group field', () => {
