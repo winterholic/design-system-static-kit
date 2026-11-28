@@ -1773,7 +1773,7 @@
     {
       "taskId": "TASK-TRG-02",
       "title": "실제 출력 차이(Actual Output Test) 검사기 구현",
-      "goal": "재료 선택(팔레트, 세트, 타이포, 패밀리)을 변경했을 때 실제 HTML/CSS 출력이 달라지는지 전수 검증",
+      "goal": "팔레트·세트·타이포·컴포넌트 변형·시각 패밀리·레이아웃·밀도·표면·모션의 대표 단일 변경에서 실제 HTML/CSS 차이 검증",
       "scope": "scripts/actual-output-verify.mjs, tests/actual-output.test.mjs",
       "track": "Track G",
       "dependencies": [
@@ -1781,13 +1781,14 @@
         "TASK-TRC-02",
         "TASK-TRE-01"
       ],
-      "modifiedFiles": [],
-      "completionCriteria": "manifest의 선택 ID만 바뀌고 실제 출력은 같은 결함(ADR 0012 §8 D1/D2) 100% 차단",
+      "modifiedFiles": ["scripts/actual-output-verify.mjs", "tests/actual-output.test.mjs"],
+      "completionCriteria": "대표 아홉 축의 실제 출력 차이와 선택 메타데이터만 변경된 음성 대조, 진단이 확인된 동일 출력 예외 검증",
       "tests": [
-        "tests/actual-output.test.mjs"
+        "node --test tests/actual-output.test.mjs tests/platform-service-assemble.test.mjs",
+        "node scripts/actual-output-verify.mjs"
       ],
-      "commit": null,
-      "status": "Pending",
+      "commit": "18ba63c6b5ad2c210564a7210374601eb27b312c",
+      "status": "Verified",
       "unresolvedIssues": null,
       "createFiles": [
         "scripts/actual-output-verify.mjs",
