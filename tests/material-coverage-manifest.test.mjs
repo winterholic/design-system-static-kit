@@ -154,6 +154,19 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
     if (typeof mat.kind !== 'string' || mat.kind.trim() === '') {
       errors.push(`${prefix}: kind must be a non-empty string`);
     }
+    if (!mat.supportedVersions || typeof mat.supportedVersions !== 'object' || Array.isArray(mat.supportedVersions)) {
+      errors.push(`${prefix}: supportedVersions must be an object`);
+    } else {
+      if (!Array.isArray(mat.supportedVersions.supported) || mat.supportedVersions.supported.some(version => typeof version !== 'string' || version.trim() === '')) {
+        errors.push(`${prefix}: supportedVersions.supported must be an array of non-empty strings`);
+      }
+      if (mat.supportedVersions.introducedIn !== null && typeof mat.supportedVersions.introducedIn !== 'string') {
+        errors.push(`${prefix}: supportedVersions.introducedIn must be a string or null`);
+      }
+      if (typeof mat.supportedVersions.materialVersion !== 'string' || mat.supportedVersions.materialVersion.trim() === '') {
+        errors.push(`${prefix}: supportedVersions.materialVersion must be a non-empty string`);
+      }
+    }
     if (mat.category !== null && (typeof mat.category !== 'string' || mat.category.trim() === '')) {
       errors.push(`${prefix}: category must be a non-empty string or null`);
     }
@@ -195,12 +208,22 @@ export function validateMaterialCoverageManifest(manifest, options = {}) {
     if (!Array.isArray(mat.legacyDuplicateRelation) && mat.legacyDuplicateRelation !== null) {
       errors.push(`${prefix}: legacyDuplicateRelation must be an array or null`);
     }
-    if (!mat.supportedVariantsAndStates || typeof mat.supportedVariantsAndStates !== 'object') {
+    if (!mat.supportedVariantsAndStates || typeof mat.supportedVariantsAndStates !== 'object' || Array.isArray(mat.supportedVariantsAndStates)) {
       errors.push(`${prefix}: supportedVariantsAndStates must be an object`);
+    } else {
+      if (!mat.supportedVariantsAndStates.variants || typeof mat.supportedVariantsAndStates.variants !== 'object' || Array.isArray(mat.supportedVariantsAndStates.variants)) {
+        errors.push(`${prefix}: supportedVariantsAndStates.variants must be an object`);
+      }
+      if (!Array.isArray(mat.supportedVariantsAndStates.states)) {
+        errors.push(`${prefix}: supportedVariantsAndStates.states must be an array`);
+      }
     }
-    if (!mat.qualityVerdict || typeof mat.qualityVerdict !== 'object') {
+    if (!mat.qualityVerdict || typeof mat.qualityVerdict !== 'object' || Array.isArray(mat.qualityVerdict)) {
       errors.push(`${prefix}: qualityVerdict must be an object`);
     } else {
+      if (mat.qualityVerdict.status !== null && typeof mat.qualityVerdict.status !== 'string') {
+        errors.push(`${prefix}: qualityVerdict.status must be a string or null`);
+      }
       if (!Array.isArray(mat.qualityVerdict.evidenceRefs)) {
         errors.push(`${prefix}: qualityVerdict.evidenceRefs must be an array`);
       }
@@ -402,6 +425,41 @@ test('manifest accepts valid status and evidence distributions without hardcoded
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.ok(manifest.materials.every(m => Array.isArray(m.qualityVerdict?.invalidEvidenceRefs)));
   assert.ok(manifest.requirements.every(r => ALLOWED_STATUSES.has(r.status)));
+});
+
+test('isolated negative input: validates object shapes in the version, variant/state, and quality information groups', () => {
+  const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const cases = [
+    ['supportedVersions', null, 'supportedVersions must be an object'],
+    ['supportedVariantsAndStates', [], 'supportedVariantsAndStates must be an object'],
+    ['qualityVerdict', [], 'qualityVerdict must be an object'],
+  ];
+
+  for (const [field, invalidValue, expectedError] of cases) {
+    const copy = JSON.parse(JSON.stringify(source));
+    copy.materials[0][field] = invalidValue;
+    const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+    assert.equal(result.valid, false, `${field} should reject malformed shape`);
+    assert.ok(result.errors.some(error => error.includes(expectedError)), `${field}: ${result.errors.join('\n')}`);
+  }
+});
+
+test('isolated negative input: validates nested generated shapes in version, variant/state, and quality groups', () => {
+  const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const cases = [
+    ['supportedVersions', versions => ({...versions, supported: '2.7.0'}), 'supportedVersions.supported must be an array'],
+    ['supportedVariantsAndStates', value => ({...value, variants: []}), 'supportedVariantsAndStates.variants must be an object'],
+    ['supportedVariantsAndStates', value => ({...value, states: null}), 'supportedVariantsAndStates.states must be an array'],
+    ['qualityVerdict', value => ({...value, status: 17}), 'qualityVerdict.status must be a string or null'],
+  ];
+
+  for (const [field, corrupt, expectedError] of cases) {
+    const copy = JSON.parse(JSON.stringify(source));
+    copy.materials[0][field] = corrupt(copy.materials[0][field]);
+    const result = validateMaterialCoverageManifest(copy, {checkFileSystem: false});
+    assert.equal(result.valid, false, `${field} should reject malformed nested shape`);
+    assert.ok(result.errors.some(error => error.includes(expectedError)), `${field}: ${result.errors.join('\n')}`);
+  }
 });
 
 test('isolated negative input: detects missing category in the kind-and-category information group', () => {
