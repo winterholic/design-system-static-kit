@@ -1455,15 +1455,15 @@
       "completionCriteria": "네 탭·기존 URL·hash·검색 상태 보존; 210 팔레트 탐색에서 초기 24개 및 Core 메타데이터 기반 색 계열·톤·채도·맥락 필터; 선택 팔레트 25세트 Core 호환/추천/근거·보정·대비 표시; 선택 조합만 Core 조립한 프리뷰·실제 토큰·CSS/JSON/DTCG/Studio/공유 출력; 직접 색 Core 검증; 390/1280 E2E 명세와 승인 브라우저 흐름 검증; web 경계·unit·typecheck·build·generated·불변 출력 검증",
       "tests": [
         "npm --workspace apps/web run test:boundary",
-        "npm --workspace apps/web run test:unit",
+        "npm --workspace apps/web run test:unit (104 tests)",
         "npm --workspace apps/web run typecheck",
         "npm run web:build",
         "node scripts/check-generated.mjs",
-        "Ttakkari Browser MCP: 실제 390px·1280px 색상 작업대 흐름"
+        "Ttakkari Browser MCP: 실제 390px·1280px 색상 작업대 흐름 및 URL 직접 복원"
       ],
-      "commit": null,
+      "commit": "0f0f206b8dcb7f5370329ae7e48cf851385f7bd1",
       "status": "Verified",
-      "unresolvedIssues": "독립 Playwright runner로 color-workbench.spec.mjs를 실행하지 않았으며 승인된 Ttakkari Browser MCP에서 같은 390px·1280px 실제 흐름을 수행했다. 독립 Web 회귀 전체 실행은 범위 밖.",
+      "unresolvedIssues": "독립 Playwright runner로 color-workbench.spec.mjs를 실행하지 않았으며 승인된 Ttakkari Browser MCP에서 390px·1280px 실제 흐름을 수동 수행했다. 독립 Web 회귀 전체 실행은 범위 밖.",
       "crossTrackFiles": [
         {
           "file": "apps/web/e2e/color-workbench.spec.mjs",
