@@ -1738,7 +1738,8 @@
         "package.json",
         "tests/material-coverage-manifest.test.mjs",
         "docs/dev/catalog-platform-upgrade/DECISIONS.md",
-        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
+        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
+        ".github/workflows/verify.yml"
       ],
       "completionCriteria": "Manifest의 17개 정보 그룹(kind/category 포함), 7개 상태값, 코드 참조(정의 경로·심볼 앵커, 테스트 참조의 파일·줄), 상호 관계 및 상태·근거 정합성 자동 단언 통과. `npm run coverage:materials:check`가 Verify에서 정확히 한 번 실행되고 저장본 일치·불일치 경로가 운영 CLI로 확인됨",
       "tests": [
@@ -1768,14 +1769,14 @@
           "생성기가 내보내는 supportedVersions·supportedVariantsAndStates·qualityVerdict 객체 및 중첩 배열/문자열/null 형상"
         ],
         "fixturePolicy": "Manifest JSON 복제본만 변형; 저장된 MATERIAL-COVERAGE.json 직접 수정하지 않음. invalidEvidenceRefs/missing의 비영(非零) 개수에 의존하지 않음.",
-        "verifyFreshness": "package.json의 npm run verify에 coverage:materials:check가 한 번 연결되어 있어 중복 실행을 추가하지 않음. b5fe197fd 기준 npm run coverage:materials:check는 MANIFEST MATCH(1741 materials, 406 requirements). 같은 기준의 분리 worktree 저장본 끝에 개행을 추가한 뒤 동일 CLI는 exit 1 및 MANIFEST DRIFT를 출력. latest origin/main 261e90a3b에서는 같은 CLI가 MANIFEST DRIFT로 exit 1; MATERIAL-COVERAGE.json은 건드리지 않았고, 후속 변경과의 차이는 이 범위에서 재생성·수정하지 않음.",
+        "verifyFreshness": "package.json의 npm run verify에 coverage:materials:check가 한 번 연결되어 있어 중복 실행을 추가하지 않음. b5fe197fd 기준 npm run coverage:materials:check는 MANIFEST MATCH(1741 materials, 406 requirements). 같은 기준의 분리 worktree 저장본 끝에 개행을 추가한 뒤 동일 CLI는 exit 1 및 MANIFEST DRIFT를 출력. latest main SHA 57bc4d4b9의 Node 22 GitHub Verify 46186188162에서 npm run verify가 성공해 해당 저장본 freshness 검사를 통과했으며, MATERIAL-COVERAGE.json은 직접 수정하지 않음. 로컬 Node 26.9.0에서 064790e9d에 실행한 과거 drift 결과와 런타임이 달라 일치 비교로 간주하지 않음.",
         "localVerification": "b5fe197fd 기준 기존 두 테스트 파일 12/12 통과. 기준 Manifest 복제본의 category 누락, requirementIds 누락/오타입, rendererConnected=false, 없는 정의 앵커, 두 배열 공백, summary total 불일치 7건은 원 검증 함수가 모두 valid=true/errors=0으로 놓침. 보강 뒤 21/21 통과. 새 필드 중첩 형상 시험은 추가 전 RED (supportedVersions null 허용), 추가 후 GREEN. npm ci 성공(52 packages, 0 vulnerabilities); apps/web의 node 22.x 요구와 로컬 node v26.9.0 불일치 EBADENGINE 경고 2건.",
         "githubVerifyRun": {
-          "current": "46177481280 (b5fe197fd) 2026-11-28 19:14 UTC에 cancelled; npm ci·Playwright Chromium 설치 성공, npm run verify가 29분 35초 진행 후 취소, git diff와 root npm run test:browser는 skipped. 45분 기준 run 46179186749 (e2003e58f)은 19:49 UTC에 cancelled; npm ci·Chromium 설치 성공, npm run verify 44분 27초 진행 후 취소, git diff와 root browser E2E skipped. 최신 main run 46182173704 (064790e9d)은 19:55 UTC 조회에서 setup·checkout·Node·npm ci·Chromium 설치 성공 뒤 npm run verify 17분 진행 중, 후속 단계 pending.",
+          "current": "선행 run 46177481280 (b5fe197fd)은 2026-11-28 19:14 UTC에 cancelled; npm ci·Playwright Chromium 설치 성공, npm run verify 29분 35초 진행 후 취소, git diff와 root npm run test:browser는 skipped. 45분 제한 run 46179186749 (e2003e58f)은 npm run verify 44분 27초 뒤 취소, 후속 단계 skipped. 최신 main run 46182173704 (064790e9d)은 45분 18초 후 npm run verify 단계에서 취소, setup·npm ci·Chromium 설치는 성공. 70분 설정 검증 run 46186188162 (57bc4d4b9)은 npm run verify 55분 18초 성공, git diff 성공, root test:browser에서 644개 중 617개 통과 후 전체 70분 16초 제한으로 취소됨; npm ci·Chromium 설치도 성공.",
           "sameDaySuccessfulComparison": "46171283970: 전체 22분 33초 성공. npm ci 5초, Chromium 설치 20초, npm run verify 4분 10초, git diff 1초, root npm run test:browser 17분 37초. 30분 안에 완료했지만 E2E가 대부분의 시간을 사용함.",
-          "timeoutDecision": "2026-11-28 19:02:58 UTC 조회에서 46177481280은 전체 18분 24초 경과, npm run verify 단계가 17분 47초 진행 중이고 root E2E는 pending이었다. 같은 날 성공 run 46171283970은 총 22분 33초, npm run verify 4분 10초, root test:browser 17분 37초였다. Verify를 30→45분으로 상향했지만 run 46179186749는 총 45분 제한에 걸려 npm run verify 단계가 44분 27초 진행된 뒤 cancel됐고 root E2E가 시작되지 않았다. 관측된 verify 단계 시간에 같은 날 측정한 root E2E 시간을 더하면 62분 04초이므로 Verify만 timeout-minutes 45→70으로 추가 상향; 별도 Web workflow는 이번 변경에서 수정하지 않음."
+          "timeoutDecision": "2026-11-28의 45분 제한 run 46182173704 (064790e9d)는 npm run verify에서 45분 18초 뒤 취소됐다. 70분으로 올린 run 46186188162 (57bc4d4b9)는 npm run verify 55분 18초와 git diff를 통과했지만, npm run test:browser가 644개 중 617개 통과 시점에 전체 70분 16초 제한으로 종료됐다. 로그에는 1 worker, 644 tests, platform-families 레이아웃 표본 테스트 7분 48초가 관측됐고, 뒤의 quality gate 표본 테스트와 27개 테스트가 남아 있었다. 이는 무한 정지보다 job budget 부족을 가리킨다. Verify만 timeout-minutes 70→90으로 올려 남은 브라우저 검증을 완료할 여유를 두며, 별도 Web workflow·테스트 내용·제품 출력은 변경하지 않음."
         },
-        "unresolvedLatestMain": "origin/main 064790e9d에서 로컬 Node v26.9.0의 npm run coverage:materials:check는 exit 1, MANIFEST DRIFT. 이전 Node26 실행 01e64209e도 같은 결과였고, 최신 변경은 apps/web typography 페이지·상태 코드라 현재 Manifest 입력을 포함한다. MATERIAL-COVERAGE.json은 건드리지 않음. Node 22 Verify run 46182173704은 19:55 UTC에 npm run verify 중이라 원격 판정은 미확정."
+        "unresolvedLatestMain": "최신 Node 22 Verify 46186188162 (57bc4d4b9)는 npm run verify와 git diff를 통과해 freshness 결과는 확인됨. 별도 로컬 Node v26.9.0 실행에서 관측한 이전 MANIFEST DRIFT와는 런타임이 달라 원인을 이번 범위에서 분리 검증하지 않음. root test:browser는 617/644 통과 후 70분 제한으로 끝나 timeout 90 적용 후 새 run 결과가 남음."
       },
       "createFiles": [
         "tests/material-coverage-manifest.test.mjs"
