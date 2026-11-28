@@ -1,11 +1,11 @@
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
-import {platformReady, materials, material, recommend, proposeSets, assembleDesign} from './platform.server';
+import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, assembleDesign} from './platform.server';
 import {first, shortId, readMode} from './labels';
 import {writeState} from './assemble-state';
-import {normalizeMaterialId, preferredPaletteContexts} from './color-workbench-state.mjs';
+import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
 import {ColorWorkbench} from './ColorWorkbench';
-import type {AssembleRequest, Envelope, Material, ProposeValue, RecommendValue} from './types';
+import type {AssembleRequest, Envelope, Material, ProposeValue} from './types';
 
 export type ColorEntry = 'color' | 'palettes' | 'custom' | 'detail';
 export const COLOR_PATHS = {color:'/materials/color', palettes:'/materials/palettes', custom:'/materials/palettes/custom'} as const;
@@ -24,19 +24,17 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   const selectedPalette = rawPalette ? material(paletteKey) : undefined;
   const mode = readMode(query.mode);
   const directSeeds = first(query.seeds) ?? '';
-  const activeTab = first(query.tab) ?? (entry === 'palettes' ? 'library' : entry === 'custom' ? 'custom' : entry === 'detail' ? 'sets' : 'tokens');
-  const custom = entry === 'custom' || activeTab === 'custom';
-  let ranked: Envelope<RecommendValue> | null = null;
+  const activeTab = readColorWorkbenchTab(entry, first(query.tab));
+  const search = new URLSearchParams(Object.entries(query).flatMap(([key, value]) => first(value) == null ? [] : [[key, first(value)!]]));
+  const initialFilters = readColorWorkbenchQuery(search.toString());
   let proposed: Envelope<ProposeValue> | null = null;
   let selectedSet = normalizeMaterialId('subtoken-set',first(query.set) ?? '');
   let assembled: Record<string, unknown> | null = null;
   let assemblyErrors: string[] = [];
   let studioHref = '/studio/assemble';
 
-  if (selectedPalette?.seeds && !custom) {
-    const seeds = selectedPalette.seeds;
-    ranked = recommend({kind:'subtoken-set',selected:[selectedPalette.id]});
-    proposed = proposeSets(['brand','neutral','accent','success','warning','danger'].map(role => seeds[role]).filter(Boolean));
+  if (selectedPalette?.seeds && (activeTab === 'sets' || activeTab === 'tokens')) {
+    proposed = matchPaletteSets(selectedPalette.id);
     if (proposed?.ok) {
       const payload = proposed.value as ProposeValue;
       const candidates = payload.candidates.map(x => x.set);
@@ -57,19 +55,22 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   }
   let customResult: ProposeValue | null = null;
   let customError: string | null = null;
-  if (custom && directSeeds.trim()) {
-    const values = directSeeds.trim().split(/[\s,]+/).filter(Boolean).slice(0,8).map(x => x.startsWith('#') ? x : `#${x}`);
-    const bad = values.filter(x => !/^#[0-9a-fA-F]{6}$/.test(x));
-    if (bad.length) customError = `hex 색으로 읽을 수 없습니다: ${bad.join(', ')}`;
-    else if (values.length < 3) customError = '색을 3개 이상 넣어 주세요.';
+  if (activeTab === 'custom' && directSeeds.trim()) {
+    const {seeds, invalid, enough} = normalizeSeedInput(directSeeds);
+    if (seeds.length > 6) customError = '색은 6개까지 넣을 수 있습니다.';
+    else if (invalid.length) customError = `hex 색으로 읽을 수 없습니다: ${invalid.join(', ')}`;
+    else if (!enough) customError = '색을 3개 이상 넣어 주세요.';
     else {
-      const result = proposeSets(values);
+      const result = proposeSets(seeds);
       if (result.ok) customResult = result.value as ProposeValue;
       else customError = result.errors.map(x => x.message).join(' · ');
     }
   }
-  const serializedRanked = ranked?.ok ? ranked.value as RecommendValue : null;
-  const serializedProposed = proposed?.ok ? proposed.value as ProposeValue : null;
+  const serializedProposed = proposed?.ok ? {
+    ...proposed.value,
+    candidates: proposed.value.candidates.map(candidate => ({...candidate, modes: {[mode]: candidate.modes[mode]}})),
+    evaluations: proposed.value.evaluations.map(({id, reasons}) => ({id, reasons})),
+  } : null;
   if (proposed && !proposed.ok) assemblyErrors = [...assemblyErrors,...proposed.errors.map(error => `${error.code}: ${error.message}`)];
   const selectedExists = !rawPalette || !!selectedPalette;
   return <PageShell eyebrow="Materials · 색" title="색상 작업대" lead="팔레트에서 출발해 Core가 검증한 세트와 실제 토큰으로 이어집니다. 선택한 조합만 조립하고, 입력한 색은 저장하지 않습니다.">
@@ -77,7 +78,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
       palettes={palettes} sets={setRows} palette={selectedPalette ?? null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
-      ranked={serializedRanked} proposals={serializedProposed} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
+      initialFilters={initialFilters} proposals={serializedProposed} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
       initialSeeds={directSeeds} customResult={customResult} customError={customError} />
   </PageShell>;
 }

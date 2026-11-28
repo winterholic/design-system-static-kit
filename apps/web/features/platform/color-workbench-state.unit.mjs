@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {colorWorkbenchHref, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, visiblePalettePage} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage} from './color-workbench-state.mjs';
 
 test('visible palette page clamps to 24 records and keeps a stable selected page', () => {
   const rows = Array.from({length: 210}, (_, i) => ({id: String(i)}));
@@ -20,11 +20,11 @@ test('direct URL and refresh restore all workbench filters and pagination', () =
   });
 });
 
-test('seed input is bounded, accepts 3 to 8 six-digit hex values and preserves invalid values for feedback', () => {
+test('seed input accepts the Core limit and preserves an extra value for a count error', () => {
   assert.deepEqual(normalizeSeedInput('#12abEF, #223344 #445566'), {seeds:['#12ABEF','#223344','#445566'], invalid:[], enough:true});
   assert.deepEqual(normalizeSeedInput('#12abef #223344'), {seeds:['#12ABEF','#223344'], invalid:[], enough:false});
   assert.deepEqual(normalizeSeedInput('#12345g #223344 #445566'), {seeds:['#12345G','#223344','#445566'], invalid:['#12345G'], enough:true});
-  assert.equal(normalizeSeedInput(Array(12).fill('#123456').join(' ')).seeds.length, 8);
+  assert.equal(normalizeSeedInput(Array(12).fill('#123456').join(' ')).seeds.length, 7);
 });
 
 test('material query values accept both legacy short IDs and prefixed Core IDs', () => {
@@ -37,4 +37,15 @@ test('palette contexts come from Core preferred subtoken-set metadata, with regi
   const relations=[{type:'prefers',to:'subtoken-set:analytics'},{type:'avoids',to:'subtoken-set:standard'},{type:'prefers',to:'missing'}];
   assert.deepEqual(preferredPaletteContexts(relations,rows,['any']),['dashboard','data']);
   assert.deepEqual(preferredPaletteContexts([{type:'avoids',to:'subtoken-set:analytics'}],rows,['any']),['any']);
+});
+
+test('an explicit tab overrides the default tab of every legacy entry', () => {
+  assert.equal(readColorWorkbenchTab('custom', 'tokens'), 'tokens');
+  assert.equal(readColorWorkbenchTab('detail', 'unknown'), 'sets');
+  assert.equal(readColorWorkbenchTab('custom', ''), 'custom');
+});
+
+test('design token names preserve Core aliases as separate keys', () => {
+  const entries = ['--kit-action-hover', '--kit-actionHover', '--kit-action-active', '--kit-actionActive'];
+  assert.deepEqual(entries.map(designTokenName), ['action-hover', 'actionHover', 'action-active', 'actionActive']);
 });

@@ -49,6 +49,7 @@ export const assembleComponents = (request: Record<string, unknown>): Envelope<C
 
 export const recommend = (q: Record<string, unknown>) => call<RecommendValue>('recommendMaterials', q);
 export const proposeSets = (seeds: unknown) => call<ProposeValue>('proposeSubtokenSets', {seeds});
+export const matchPaletteSets = (palette: string) => call<ProposeValue>('proposeSubtokenSets', {palette});
 
 /** Purpose-family definitions share the public family material registry; visual-family records are not coerced into purpose definitions. */
 export function purposeFamilies(group?: string): Envelope<PurposeList> {

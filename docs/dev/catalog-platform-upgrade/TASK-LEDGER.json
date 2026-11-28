@@ -1437,6 +1437,15 @@
         "TASK-TRB-04"
       ],
       "modifiedFiles": [
+        "tests/service-contract.test.mjs",
+        "docs/platform/web-service-needs.md",
+        "site/src/service/platform-components.mjs",
+        "site/src/platform/color.mjs",
+        "site/gallery/index.html",
+        "src/service/platform-components.mjs",
+        "src/platform/color.mjs",
+        "apps/web/features/platform/types.ts",
+        "apps/web/features/platform/platform.server.ts",
         "apps/web/app/materials/color/page.tsx",
         "apps/web/app/materials/palettes/page.tsx",
         "apps/web/app/materials/palettes/[paletteId]/page.tsx",
@@ -1452,19 +1461,45 @@
         "docs/dev/catalog-platform-upgrade/VERIFICATION.md",
         "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
       ],
-      "completionCriteria": "네 탭·기존 URL·hash·검색 상태 보존; 210 팔레트 탐색에서 초기 24개 및 Core 메타데이터 기반 색 계열·톤·채도·맥락 필터; 선택 팔레트 25세트 Core 호환/추천/근거·보정·대비 표시; 선택 조합만 Core 조립한 프리뷰·실제 토큰·CSS/JSON/DTCG/Studio/공유 출력; 직접 색 Core 검증; 390/1280 E2E 명세와 승인 브라우저 흐름 검증; web 경계·unit·typecheck·build·generated·불변 출력 검증",
+      "completionCriteria": "네 탭·기존 URL·hash·검색 상태 보존; 210 팔레트 탐색에서 초기 24개 및 Core 메타데이터 기반 색 계열·톤·채도·맥락 필터; 등록 팔레트의 원래 역할로 25세트 Core 호환/추천/근거·보정·대비 및 호환 카드 두 모드 표본 표시; 선택 조합만 Core 조립한 프리뷰·실제 토큰·CSS/JSON/DTCG/Studio/공유 출력; 직접 색 Core 검증; 390/1280 E2E 명세와 승인 브라우저 흐름 검증; web 경계·unit·typecheck·build·generated·불변 출력 검증",
       "tests": [
         "npm --workspace apps/web run test:boundary",
-        "npm --workspace apps/web run test:unit (104 tests)",
+        "npm --workspace apps/web run test:unit",
+        "node --test tests/service-contract.test.mjs tests/platform-color-sets.test.mjs apps/web/features/platform/color-workbench-state.unit.mjs",
         "npm --workspace apps/web run typecheck",
         "npm run web:build",
         "node scripts/check-generated.mjs",
         "Ttakkari Browser MCP: 실제 390px·1280px 색상 작업대 흐름 및 URL 직접 복원"
       ],
       "commit": "0f0f206b8dcb7f5370329ae7e48cf851385f7bd1",
-      "status": "Verified",
-      "unresolvedIssues": "독립 Playwright runner로 color-workbench.spec.mjs를 실행하지 않았으며 승인된 Ttakkari Browser MCP에서 390px·1280px 실제 흐름을 수동 수행했다. 독립 Web 회귀 전체 실행은 범위 밖.",
+      "status": "Implemented",
+      "unresolvedIssues": "독립 Chromium 운영 빌드에서 레거시 입력 경로·실제 세트 표본·토큰 내보내기를 검증했다. 교정 SHA의 자동 Web E2E 결과를 추적한다.",
       "crossTrackFiles": [
+        {
+          "file": "src/platform/color.mjs",
+          "owner": "Track B",
+          "reason": "등록 팔레트의 원래 역할을 보존하면서 직접 입력과 동일한 대비 평가·결과 형식을 재사용"
+        },
+        {
+          "file": "src/service/platform-components.mjs",
+          "owner": "Track A",
+          "reason": "등록 팔레트 ID를 공개 색 제안 서비스에서 처리하고 입력 형식을 검증"
+        },
+        {
+          "file": "site/gallery/index.html, site/src/platform/color.mjs, site/src/service/platform-components.mjs",
+          "owner": "Track G",
+          "reason": "공개 정적 배포의 Core 소스 미러와 갤러리 번들을 생성기로 동기화"
+        },
+        {
+          "file": "tests/service-contract.test.mjs",
+          "owner": "Track G",
+          "reason": "등록 팔레트 비교 토큰과 실제 Core 조립 토큰의 일치 검증"
+        },
+        {
+          "file": "docs/platform/web-service-needs.md",
+          "owner": "Track G",
+          "reason": "공개 서비스의 등록 팔레트 입력과 직접 입력 계약 문서화"
+        },
         {
           "file": "apps/web/e2e/color-workbench.spec.mjs",
           "owner": "Track G",

@@ -37,6 +37,7 @@ export type PurposeList = {items: PurposeFamily[]; groups: string[]; visuals: {i
 
 export type ProposeValue = {
   assignments: {slot: string; seed: string; source: 'user' | 'derived' | string}[]; ignored: unknown[];
-  candidates: {set: string; label: string; modes: Record<string, {vars: Record<string, string>}>; margin?: number}[];
+  candidates: {set: string; label: string; modes: Record<string, {vars: Record<string, string>}>; margin: number; score: number; rank: number}[];
+  evaluations: {id: string; reasons: string[]}[];
   rejected: {set: string; label: string; reasons: {mode?: string; code: string; message: string}[]}[];
 };

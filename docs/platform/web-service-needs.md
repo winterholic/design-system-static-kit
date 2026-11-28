@@ -9,7 +9,7 @@ W6-b 화면이 Core 서비스 진입점(`@winterholic/design-system-static-kit/s
 | `assembleDesign(request)` | `pages.md` §2 요청. `surface`·`motion`·`background`·`media`·`states` 포함 | `value: {selected, candidates[], blocked[], comparison, plan, decisions}`. `candidates[].value`는 `{css, html, script, standalone, tokens, manifest}`, `candidates[].reasons`, `quality` | Materials 팔레트·타이포·스타일, Studio 조립, Explore 사례 | `pages.md` §8 |
 | `listPlatformMaterials({kind})` | `kind`: `palette`, `subtoken-set`, `type-system`, `family`, `purpose-family`, `style-context`, `axis-value`, `surface`, `motion`, `background`, `media`, `state-pattern` | `value.items[]`: 재료 요약(`id`, `label`, `contexts`, `tags` 등). 상세는 `getPlatformMaterial({id})` | 모든 재료 화면의 목록. Components는 `purpose-family` 32개와 `family` 4개를 별도 조회 | `createPlatform().registry.kind(k).list()` |
 | `recommendMaterials({kind, selected, context, mode, fit})` | 추천 요청 | `value: {ranked: [{id, score, reasons[{reason}]}], blocked: [{id, blocked: [{code, reason, with}]}]}` | 세트 호환·거부 이유, 서체·스타일 추천, 교체 선택지 비활성 | `recommend()` |
-| `proposeSubtokenSets({seeds})` | hex 3~8개 | `value: {assignments, candidates[{set, label, modes}], rejected[{set, label, reasons[]}]}` | 내 색으로 시험하기 | `proposeSubtokenSets()` |
+| `proposeSubtokenSets({palette})` 또는 `proposeSubtokenSets({seeds})` | 등록 팔레트 ID 또는 서로 다른 hex 3~6개 | `value: {assignments, candidates[{set, label, modes}], rejected[{set, label, reasons[]}]}` | 등록 팔레트의 세트 비교, 내 색으로 시험하기 | `evaluatePaletteSubtokens()` |
 | `assembleComponents({context, mode, density?, palette?, subtokenSet?, typeSystem?, seeds?, items[]})` | 목적 패밀리 `items: [{purpose, visual, variant, props, content, id?}]` | `value: {css, html, script, standalone, manifest}` | Components 상세와 Studio 전달 시연 | Core 공개 서비스 `assembleComponents()` |
 
 ## 현재 웹/Core 경계
@@ -17,7 +17,7 @@ W6-b 화면이 Core 서비스 진입점(`@winterholic/design-system-static-kit/s
 - 웹은 `@winterholic/design-system-static-kit/service` 공개 진입점의 `assembleDesign`, `assembleComponents`, `listPlatformMaterials`, `getPlatformMaterial`, `recommendMaterials`, `proposeSubtokenSets`를 사용한다. `platformReady()`는 필요한 공개 함수가 모두 있는지 확인한다.
 - Components는 `listPlatformMaterials({kind: "purpose-family", limit: 200})`와 `listPlatformMaterials({kind: "family", limit: 200})`를 분리 호출한다. 요약 레코드의 목적 패밀리 37개(2026-11-28 §6.2 A 계열 5종 추가, 이전 32개)는 `getPlatformMaterial({id})`로 상세 조회하며, 네 시각 패밀리는 별도 비교 목록으로 표시한다.
 - `assembleComponents`가 목적 패밀리의 HTML·CSS·script·manifest·standalone을 만든다. 웹의 렌더 경로는 요청을 Core에 전달하고 응답 조각을 그대로 반환한다.
-- `proposeSubtokenSets({seeds})`가 사용자 hex 후보·거부 이유·light/dark 토큰 값을 제공한다. 입력은 요청 동안만 사용한다. Materials는 Core 제안을 시각 비교하고 선택 결과를 Studio로 넘긴다.
+- 등록 팔레트의 세트 비교는 `proposeSubtokenSets({palette: "palette:acid-green"})`로 원래 시드 역할에 대한 호환성·추천 순위·light/dark 토큰을 받는다. 직접 입력은 `{seeds}`를 사용하며, 시드 역할 배정과 호환 결과를 요청 동안 계산한다.
 - `assembleDesign` 기본 응답은 선택 출력 조각을 생략할 수 있으므로 웹 어댑터는 `include`에 필요한 항목을 명시해 standalone·html·css·manifest를 요청한다.
 - 런타임 함수 본문은 `Function.toString()`으로 만들어진다. Next 번들 실행의 실제 `<script>` 바이트가 Core Node 응답과 다르면 전체 문서 비교에서 `<script>`를 정규화한 값과 원본 바이트 비교를 함께 남긴다. 정규화된 화면 비교는 마크업·CSS·manifest 등 비스크립트 영역만 증명한다.
 

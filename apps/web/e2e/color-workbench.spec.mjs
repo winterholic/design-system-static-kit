@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import {expect,test} from '@playwright/test';
 
 test('palette library searches and filters 210 records with 24 visible cards and URL-restored pagination',async({page})=>{
@@ -53,10 +54,15 @@ test('selection compares 25 Core proposals, renders only the selected pair, and 
   await expect(page).toHaveURL(new RegExp(`palette=${chosen}`));
   await expect(page.getByRole('tab',{name:'서브토큰 세트'})).toHaveAttribute('aria-selected','true');
   await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  const standardSample=page.locator('[data-set="standard"]').getByTestId('set-color-sample');
+  await expect(standardSample.getByRole('img')).toBeVisible();
+  const lightInfo=await standardSample.evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-info').trim());
+  expect(lightInfo).not.toBe('');
   await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
   await expect(page.locator('iframe')).toHaveCount(0);
   await page.getByRole('button',{name:'다크'}).click();
   await expect(page).toHaveURL(/mode=dark/);
+  expect(await standardSample.evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-info').trim())).not.toBe(lightInfo);
   await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
   await page.getByRole('tab',{name:'전체 색상 토큰'}).click();
   await expect(page).toHaveURL(/tab=tokens/);
@@ -106,9 +112,29 @@ test('tabs are keyboard reachable and filter state survives browser history',asy
   await tab.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/tab=library/);
-  await page.getByLabel('색상 계열').selectOption({index:1});
+  await page.getByLabel('밝기').selectOption('mid');
   await page.getByRole('button',{name:'다음'}).click();
   await page.goBack();
   await expect(page).toHaveURL(/page=1/);
+  await expect(page.getByLabel('밝기')).toHaveValue('mid');
   await expect(page.getByRole('tab',{name:'팔레트 라이브러리'})).toHaveAttribute('aria-selected','true');
+});
+
+
+test('legacy direct-input route switches to the selected palette tokens and preserves the selection on submit',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/materials/palettes/custom?palette=acid-green&set=standard&mode=dark');
+  await page.getByLabel('hex 색상 (공백 또는 쉼표로 구분)').fill('#0D6E8E #576B7E #6A52C9');
+  await page.getByRole('button',{name:'Core에 제안 요청'}).click();
+  await expect(page.getByTestId('custom-result')).toBeVisible();
+  const query=new URL(page.url()).searchParams;
+  expect([query.get('palette'),query.get('set'),query.get('mode')]).toEqual(['acid-green','standard','dark']);
+  await page.getByRole('tab',{name:'전체 색상 토큰'}).click();
+  await expect(page.getByTestId('token-preview')).toBeVisible();
+  const [jsonDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'JSON 내보내기',exact:true}).click()]);
+  const [designDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'디자인 토큰 내보내기',exact:true}).click()]);
+  const json=JSON.parse(await readFile(await jsonDownload.path(),'utf8'));
+  const design=JSON.parse(await readFile(await designDownload.path(),'utf8'));
+  expect(Object.fromEntries(Object.entries(design.color).map(([name,token])=>[`--kit-${name}`,token.$value.hex]))).toEqual(json.tokens);
+  await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=acid-green.*set=standard.*mode=dark/);
 });

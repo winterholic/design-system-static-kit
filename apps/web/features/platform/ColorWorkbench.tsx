@@ -1,14 +1,14 @@
 'use client';
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
-import {colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, visiblePalettePage} from './color-workbench-state.mjs';
+import {designTokenName, colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
 import {shortId} from './labels';
-import type {Material, ProposeValue, RecommendValue} from './types';
+import type {Material, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
 type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string};
-type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;activeTab:string;mode:'light'|'dark';selectedSet:string;ranked:RecommendValue|null;proposals:ProposeValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
+type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
 const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',...extra});
@@ -18,8 +18,8 @@ const saturationOf = (p:Material) => ['vivid','blue-cyan','green-teal','green','
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
 
 export function ColorWorkbench(props:Props) {
-  const {palettes,sets,palette,mode,selectedSet,ranked,proposals,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
-  const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,(tabs.some(x=>x.id===props.activeTab)?props.activeTab:'library') as Tab,{seeds:initialSeeds}));
+  const {palettes,sets,palette,mode,selectedSet,initialFilters,proposals,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
+  const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds}));
   const [seedText,setSeedText] = useState(initialSeeds);
   const [notice,setNotice] = useState('');
   const setQueryUrl = (next:QueryState, replace=false) => {
@@ -28,10 +28,10 @@ export function ColorWorkbench(props:Props) {
     window.history[replace?'replaceState':'pushState']({},'',url);
   };
   useEffect(()=>{
-    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.get('mode')==='dark'?'dark':mode),(tabs.some(x=>x.id===q.get('tab'))?q.get('tab'):props.activeTab) as Tab,{...readColorWorkbenchQuery(window.location.search),seeds}));};
+    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.has('mode')?(q.get('mode')==='dark'?'dark':'light'):mode),readColorWorkbenchTab(props.entry,q.get('tab')) as Tab,{...readColorWorkbenchQuery(window.location.search),seeds}));};
     restore();
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
-  },[palette?.id,selectedSet,mode,props.activeTab]);
+  },[palette?.id,selectedSet,mode,props.entry]);
   const activeTab=query.tab;
   const filtered=useMemo(()=>palettes.filter(p=>{
     const text=`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase();
@@ -42,12 +42,11 @@ export function ColorWorkbench(props:Props) {
   const pageCount=Math.max(1,Math.ceil(filtered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
   const visible=visiblePalettePage(filtered,page) as Material[];
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
-  const selectedRank=ranked?.ranked.find(x=>x.id===selectedSet);
-  const rejected=proposals?.rejected??[];
   const tokenMap=colorVars((assembled as any)?.tokens);
   const tokenEntries=Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value));
   const tokenGroups=groupTokens(tokenEntries,palette?.seeds??{});
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
+  const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
   const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',page:'1'});
   const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets'});
   const setMode=(value:'light'|'dark')=>window.location.assign(hrefFromCurrent('/materials/color',{...query,mode:value}));
@@ -55,7 +54,7 @@ export function ColorWorkbench(props:Props) {
   const tokenCss=tokenEntries.map(([key,value])=>`  ${key}: ${value};`).join('\n');
   const tokenJson=JSON.stringify({palette:palette?.id??null,subtokenSet:selectedSet||null,mode,primitiveSeeds:palette?.seeds??{},tokens:Object.fromEntries(tokenEntries)},null,2);
   const toDtcg=(value:string)=>({$value:{colorSpace:'srgb',components:hexComponents(value),hex:value},$type:'color'});
-  const dtcg=JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[key.replace(/^--kit-/,'').replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),toDtcg(value)]))},null,2);
+  const dtcg=JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
   const download=(name:string,body:string,type:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(a.href);};
   const seedState=normalizeSeedInput(seedText);
 
@@ -64,7 +63,7 @@ export function ColorWorkbench(props:Props) {
       {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 25개</span>}
     </div>
     <nav className={styles.tabs} role="tablist" aria-label="색상 작업대 단계">
-      {tabs.map(t=><Link key={t.id} href={share(t.id)} role="tab" aria-selected={activeTab===t.id} aria-controls={`color-panel-${t.id}`} id={`color-tab-${t.id}`} className={styles.tab}>{t.label}</Link>)}
+      {tabs.map(t=><Link key={t.id} href={share(t.id)} prefetch={false} role="tab" aria-selected={activeTab===t.id} aria-controls={`color-panel-${t.id}`} id={`color-tab-${t.id}`} className={styles.tab}>{t.label}</Link>)}
     </nav>
 
     {activeTab==='library' ? <section id="color-panel-library" role="tabpanel" aria-labelledby="color-tab-library" className={styles.panel}>
@@ -76,7 +75,7 @@ export function ColorWorkbench(props:Props) {
         <label>채도<select value={query.saturation} onChange={e=>setQueryUrl({...query,saturation:e.target.value,page:'1'},true)}><option value="">전체 채도</option><option value="vivid">선명</option><option value="soft">부드러움</option><option value="balanced">중간</option></select></label>
         <label>사용 맥락<select value={query.context} onChange={e=>setQueryUrl({...query,context:e.target.value,page:'1'},true)}><option value="">전체 맥락</option>{unique(palettes.flatMap(p=>p.contexts??[])).map(v=><option key={v} value={v}>{contextLabel(v)}</option>)}</select></label>
       </div>
-      {visible.length ? <ul className={styles.paletteGrid} data-testid="palette-list">{visible.map(p=><li key={p.id}><Link href={paletteHref(p)} className={styles.paletteCard} aria-current={palette?.id===p.id?'true':undefined} data-palette={shortId(p.id)}>
+      {visible.length ? <ul className={styles.paletteGrid} data-testid="palette-list">{visible.map(p=><li key={p.id}><Link href={paletteHref(p)} prefetch={false} className={styles.paletteCard} aria-current={palette?.id===p.id?'true':undefined} data-palette={shortId(p.id)}>
         <span className={styles.swatches} aria-label={`${p.label} 색상 견본`}>{seedKeys.map(k=>p.seeds?.[k]&&<i key={k} style={{background:p.seeds[k]}} />)}</span>
         <span className={styles.paletteText}><strong>{p.label}</strong><small>{groupLabel(groupOf(p))} · {p.tone?({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[String(p.tone)]??p.tone:''}</small><small>{(p.contexts??[]).slice(0,2).map(contextLabel).join(' · ')}</small></span>
         <span className={styles.check}>{palette?.id===p.id?'선택됨':'선택'}</span>
@@ -88,25 +87,24 @@ export function ColorWorkbench(props:Props) {
     {activeTab==='sets' ? <section id="color-panel-sets" role="tabpanel" aria-labelledby="color-tab-sets" className={styles.panel}>
       <span id="sets" className={styles.anchor} aria-hidden="true" />
       {!palette ? <div className={styles.empty}><strong>먼저 팔레트를 선택하세요.</strong><Link href={share('library')}>팔레트 라이브러리 열기</Link></div> : <>
-        <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>호환 여부는 Core 제안 검증, 점수와 근거는 Core 추천 결과입니다. 두 값은 별도로 표시합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
-        {proposals?.assignments.some(x=>x.source==='derived')?<p className={styles.selectionNotice}>Core 보정 결과: {proposals.assignments.filter(x=>x.source==='derived').map(x=>`${x.slot} ${x.seed}`).join(' · ')}</p>:null}
+        <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
         <ul className={styles.setGrid} data-testid="set-list">{sets.map(set=>{
-          const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), rank=ranked?.ranked.find(x=>x.id===set.id), picked=set.id===selectedSet;
+          const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
           const vars=candidate?.modes?.[mode]?.vars??{};
           const accepted=!!candidate;
-          const rankIndex=ranked?.ranked.findIndex(x=>x.id===set.id)??-1;
           return <li key={set.id} className={styles.setCard} data-set={shortId(set.id)} data-compatible={accepted} data-selected={picked}>
             <div className={styles.setTitle}><div><h4>{set.label}</h4><p>{(set.contexts??[]).slice(0,3).map(contextLabel).join(' · ')}</p></div><span className={accepted?styles.good:styles.bad}>{accepted?'호환':'사용 불가'}</span></div>
-            <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{rank&&rankIndex>=0?`${rankIndex+1}/${ranked?.ranked.length}`:'—'}</b></span><span>추천 점수 <b>{rank?.score??0}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
-            <div className={styles.miniSwatches} aria-label="Core 제안 색상">{['--kit-canvas','--kit-surface','--kit-action','--kit-accent','--kit-chart1','--kit-chart2'].map(k=>vars[k]?<i key={k} title={`${k} ${vars[k]}`} style={{background:vars[k]}} />:null)}</div>
-            {rank?.reasons?.length ? <ul className={styles.reasons}>{rank.reasons.map((r,i)=><li key={`${r.reason}-${i}`}>{r.reason??''}</li>)}</ul> : <p className={styles.muted}>별도 추천 근거 없음 · 유효성은 호환 결과로 판정</p>}
+            <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{candidate?`${candidate.rank}/${proposals?.candidates.length}`:'—'}</b></span><span>추천 점수 <b>{candidate?.score??'—'}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
+            {accepted && candidate.modes[mode] ? <TokenDrivenPreview tokens={vars} compact /> : null}
+            {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
             {denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}
-            {accepted ? <Link href={setHref(set.id)} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
+            {accepted ? <Link href={setHref(set.id)} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
         })}</ul>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
-        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref}>Studio에서 열기</Link><button type="button" onClick={()=>copy(window.location.href,'공유 링크')}>공유 링크 복사</button></div></div>
+        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
+          {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
           {assembled ? <TokenDrivenPreview tokens={tokenMap} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
           <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 선택 조합 외 렌더 0</p>
@@ -117,14 +115,14 @@ export function ColorWorkbench(props:Props) {
       {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>실제 토큰을 아직 조립하지 못했습니다.</strong><Link href={share('sets')}>세트 호환 확인</Link></div> : <>
         <div className={styles.libraryTop}><div><h3 id="tokens">{palette.label} · {sets.find(x=>x.id===selectedSet)?.label}</h3><p>Core 팔레트 원본 시드와 assembleDesign 출력 {tokenEntries.length}개를 함께 보여줍니다. 조합을 바꾸면 미리보기와 내보내기도 함께 바뀝니다.</p></div><span className={styles.counter}>{mode==='light'?'라이트':'다크'} · Core tokens</span></div>
         <TokenDrivenPreview tokens={tokenMap} />
-        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={()=>copy(window.location.href,'공유 링크')}>조합 공유 링크</button></div>
+        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
         {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
         <div className={styles.tokenGroups} data-testid="color-token-list">{tokenGroups.map(([group,rows])=><details key={group} open><summary>{group} <span>{rows.length}</span></summary><ul>{rows.map(([key,value])=><li key={key}><code>{key}</code><span className={styles.tokenValue}><i style={{background:value}} aria-hidden="true" />{value}</span><button type="button" onClick={()=>copy(key.startsWith('seed.')?value:`${key}: ${value};`,key)}>복사</button></li>)}</ul></details>)}</div>
       </>}</section> : null}
 
     {activeTab==='custom' ? <section id="color-panel-custom" role="tabpanel" aria-labelledby="color-tab-custom" className={styles.panel}>
-      <div className={styles.libraryTop}><div><h3>직접 색상 입력</h3><p>3–8개 hex 색을 Core 제안 서비스에 보내 호환 세트와 거부 근거를 확인합니다. 값은 URL에만 담깁니다.</p></div><span className={styles.counter}>저장·공개 캐시 없음</span></div>
-      <form className={styles.seedForm} action="/materials/palettes/custom" method="get"><input type="hidden" name="tab" value="custom"/><label htmlFor="color-seeds">hex 색상 (공백 또는 쉼표로 구분)</label><textarea id="color-seeds" name="seeds" rows={3} value={seedText} onChange={e=>setSeedText(e.target.value)} placeholder="0D6E8E 576B7E 6A52C9" spellCheck={false}/><div className={styles.seedRow}><span>{seedState.seeds.length}/8 · {seedState.invalid.length?'오류 있음':seedState.enough?'검증 요청 가능':'3개 이상 필요'}</span><button type="submit">Core에 제안 요청</button></div></form>
+      <div className={styles.libraryTop}><div><h3>직접 색상 입력</h3><p>3–6개 hex 색을 Core 제안 서비스에 보내 호환 세트와 거부 근거를 확인합니다. 값은 URL에만 담깁니다.</p></div><span className={styles.counter}>저장·공개 캐시 없음</span></div>
+      <form className={styles.seedForm} action="/materials/palettes/custom" method="get">{Object.entries({...query,tab:'custom'}).filter(([key,value])=>key!=='seeds'&&value).map(([key,value])=><input key={key} type="hidden" name={key} value={value} />)}<label htmlFor="color-seeds">hex 색상 (공백 또는 쉼표로 구분)</label><textarea id="color-seeds" name="seeds" rows={3} value={seedText} onChange={e=>setSeedText(e.target.value)} placeholder="0D6E8E 576B7E 6A52C9" spellCheck={false}/><div className={styles.seedRow}><span>{Math.min(seedState.seeds.length,6)}/6 · {seedState.seeds.length>6?'6개까지 입력 가능':seedState.invalid.length?'오류 있음':seedState.enough?'검증 요청 가능':'3개 이상 필요'}</span><button type="submit">Core에 제안 요청</button></div></form>
       {seedState.seeds.length ? <div className={styles.miniSwatches} aria-label="입력 색 견본">{seedState.seeds.map((s,i)=><i key={`${s}-${i}`} title={s} data-invalid={seedState.invalid.includes(s)||undefined} style={{background:/^#[0-9A-F]{6}$/.test(s)?s:undefined}} />)}</div>:null}
       {customError ? <p className={styles.error} role="alert" data-testid="custom-error">{customError}</p>:null}
       {customResult ? <div data-testid="custom-result"><p className={styles.good}>Core 제안 결과 · 호환 {customResult.candidates.length}개 · 거부 {customResult.rejected.length}개</p><p className={styles.selectionNotice}>Core 역할 배정: {customResult.assignments.map(x=>`${x.slot} ${x.seed}${x.source==='derived'?' · 자동 보정':''}`).join(' · ')}</p><ul className={styles.customResults}>{customResult.candidates.map(c=><li key={c.set}><strong>{c.label}</strong><span>호환 · Core 대비 검사 통과</span><div className={styles.miniSwatches}>{Object.entries(c.modes[mode]?.vars??{}).slice(0,6).map(([k,v])=><i key={k} title={`${k} ${v}`} style={{background:v}} />)}</div></li>)}</ul>{customResult.rejected.length?<details className={styles.rejected}><summary>사용 불가 {customResult.rejected.length}개와 사유</summary><ul>{customResult.rejected.map(r=><li key={r.set}><strong>{r.label}</strong><span>{r.reasons.map(x=>x.message).join(' · ')}</span></li>)}</ul></details>:null}</div>:null}
@@ -132,12 +130,29 @@ export function ColorWorkbench(props:Props) {
   </div>;
 }
 
-function TokenDrivenPreview({tokens}:{tokens:Record<string,string>}) {
-  return <div className={styles.tokenPreview} style={tokens as React.CSSProperties} data-testid="token-preview" data-color-source="core"><div className={styles.previewCard}>
-    <div className={styles.previewTop}><div><span className={styles.previewEyebrow}>OVERVIEW</span><h4>분기 성과 요약</h4><p>제품 사용 현황과 주요 변화를 확인합니다.</p></div><button type="button" className={styles.previewButton}>새 리포트</button></div>
-    <div className={styles.previewMetrics}><div><span>월간 활성 사용자</span><strong>24,860</strong><small>지난달보다 12.4% 증가</small></div><div><span>완료율</span><strong>86%</strong><small>목표 범위 안</small></div><div><span>응답 시간</span><strong>142ms</strong><small>안정적</small></div></div>
-    <div className={styles.previewBottom}><label>프로젝트 이름<input value="Northstar" readOnly aria-label="실제 토큰으로 적용된 입력 예시" /></label><div className={styles.previewBadges}><span>정상</span><span>확인 필요</span></div><div className={styles.chart}><div><strong>주간 활성</strong><span>최근 6주</span></div><svg viewBox="0 0 240 72" role="img" aria-label="실제 차트 토큰을 적용한 간단한 추세"><path d="M2 60H238M2 36H238M2 12H238" stroke="var(--kit-chart-grid)" fill="none"/><path d="M4 54 48 42 88 48 128 25 168 32 208 12 236 18" stroke="var(--kit-chart1)" strokeWidth="3" fill="none"/><path d="M4 62 48 57 88 44 128 49 168 37 208 41 236 30" stroke="var(--kit-chart2)" strokeWidth="2" fill="none"/></svg></div></div>
-  </div></div>;
+function TokenDrivenPreview({tokens, compact = false}:{tokens:Record<string,string>;compact?:boolean}) {
+  return <div className={`${styles.tokenPreview} ${compact?styles.compactPreview:''}`} style={tokens as React.CSSProperties}
+    data-testid={compact?'set-color-sample':'token-preview'} data-color-source="core">
+    <div className={styles.previewCard}>
+      <div className={styles.previewTop}>
+        <div><h4>분기 성과 요약</h4><p>제품 사용 현황과 주요 변화를 확인합니다.</p></div>
+        <div className={styles.sampleActions}><span>새 리포트</span><span>상세</span></div>
+      </div>
+      {compact ? null : <div className={styles.previewMetrics}><div><span>월간 활성 사용자</span><strong>24,860</strong><small>지난달보다 12.4% 증가</small></div><div><span>완료율</span><strong>86%</strong><small>목표 범위 안</small></div><div><span>응답 시간</span><strong>142ms</strong><small>안정적</small></div></div>}
+      <div className={styles.previewBottom}>
+        <label>프로젝트 이름<input value="Northstar" readOnly tabIndex={compact?-1:undefined} aria-label="실제 토큰으로 적용된 입력 예시" /></label>
+        <div className={styles.previewBadges}><span>정상</span><span>확인 필요</span></div>
+        <div className={styles.chart}>
+          {compact ? null : <div><strong>주간 활성</strong><span>최근 6주</span></div>}
+          <svg viewBox="0 0 240 72" role="img" aria-label="실제 차트 토큰을 적용한 간단한 추세">
+            <path d="M2 60H238M2 36H238M2 12H238" stroke="var(--kit-chart-grid)" fill="none"/>
+            <path d="M4 54 48 42 88 48 128 25 168 32 208 12 236 18" stroke="var(--kit-chart1)" strokeWidth="3" fill="none"/>
+            <path d="M4 62 48 57 88 44 128 49 168 37 208 41 236 30" stroke="var(--kit-chart2)" strokeWidth="2" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>;
 }
 
 function ContrastEvidence({quality}:{quality?:{ok?:boolean;roles?:number;failures?:{fg?:string;bg?:string;ratio?:number;minimum?:number}[];derived?:{fg?:string;bg?:string;ratio?:number;minimum?:number;ok?:boolean}[]}}){

@@ -6,6 +6,12 @@ export function visiblePalettePage(rows, page = 1) {
   return rows.slice((current - 1) * PALETTE_PAGE_SIZE, current * PALETTE_PAGE_SIZE);
 }
 
+const ENTRY_TAB = {color: 'tokens', palettes: 'library', custom: 'custom', detail: 'sets'};
+
+export function readColorWorkbenchTab(entry, value) {
+  return Object.values(ENTRY_TAB).includes(value) ? value : ENTRY_TAB[entry] ?? 'library';
+}
+
 const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds'];
 export function readColorWorkbenchQuery(search = '') {
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
@@ -19,7 +25,7 @@ export function colorWorkbenchHref(path, state = {}) {
 }
 
 export function normalizeSeedInput(raw) {
-  const values = String(raw ?? '').trim().split(/[\s,]+/).filter(Boolean).slice(0, 8)
+  const values = String(raw ?? '').trim().split(/[\s,]+/).filter(Boolean).slice(0, 7)
     .map(value => (value.startsWith('#') ? value : `#${value}`).toUpperCase());
   const valid = /^#[0-9A-F]{6}$/;
   const invalid = values.filter(value => !valid.test(value));
@@ -36,4 +42,8 @@ export function preferredPaletteContexts(relations = [], subtokenSets = [], fall
   const contextsById = new Map(subtokenSets.map(set => [set.id, set.contexts ?? []]));
   const preferred = [...new Set(relations.filter(relation => relation.type === 'prefers').flatMap(relation => contextsById.get(relation.to) ?? []))];
   return preferred.length ? preferred : [...fallback];
+}
+
+export function designTokenName(cssVariable) {
+  return cssVariable.replace(/^--kit-/, '');
 }

@@ -541,6 +541,11 @@ export function proposeSubtokenSets(input, {sets = SUBTOKEN_SETS, context, mode}
   if (!a.ok) return {ok: false, errors: a.errors, palette: null, assignments: [], ignored: [], candidates: [], rejected: [], evaluations: []};
   const palette = Object.freeze({id: 'palette:user-seeds', kind: 'palette', seeds: Object.freeze(a.seeds)});
 
+  return subtokenMatchResult(palette, {sets, context, mode}, a.assignments, a.ignored);
+}
+
+/** 등록 팔레트는 역할이 이미 배정되어 있으므로 시드를 다시 배정하지 않는다. */
+export function subtokenMatchResult(palette, {sets = SUBTOKEN_SETS, context, mode} = {}, assignments = [], ignored = []) {
   const evaluations = evaluatePaletteSubtokens(palette, {mode, context, sets});
   const candidates = evaluations.ranked.map(r => ({
     set: r.id,
@@ -557,5 +562,5 @@ export function proposeSubtokenSets(input, {sets = SUBTOKEN_SETS, context, mode}
     reasons: r.blockedReasons,
   }));
 
-  return {ok: true, errors: [], palette, assignments: a.assignments, ignored: a.ignored, candidates, rejected, evaluations};
+  return {ok: true, errors: [], palette, assignments, ignored, candidates, rejected, evaluations};
 }

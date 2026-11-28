@@ -20,6 +20,20 @@ const envelope = r => {
 };
 const deepFrozenAnywhere = x => x !== null && typeof x === 'object' && (Object.isFrozen(x) || Object.values(x).some(deepFrozenAnywhere));
 
+test('registered color matches use the exact palette roles and reject ambiguous requests', () => {
+  const result = envelope(service.proposeSubtokenSets({palette: 'palette:acid-green'}));
+  assert.equal(result.ok, true);
+  assert.equal(result.value.palette.id, 'palette:acid-green');
+  assert.equal(result.value.candidates.length + result.value.rejected.length, 25);
+  const standard = result.value.candidates.find(candidate => candidate.set === 'subtoken-set:standard');
+  const assembly = service.assembleDesign({purpose: 'saas-landing', palette: 'palette:acid-green', subtokenSet: standard.set, mode: 'light', candidates: 1}, {include: ['tokens']});
+  assert.equal(assembly.ok, true);
+  assert.equal(standard.modes.light.vars['--kit-info'], assembly.value.candidates[0].value.tokens['--kit-info']);
+  for (const args of [{palette: 'palette:not-registered'}, {palette: 'type-system:editorial'}, {palette: 'palette:acid-green', seeds: ['#010101', '#AABBCC', '#334455']}, {palette: 'palette:acid-green', mode: 'auto'}]) {
+    assert.equal(envelope(service.proposeSubtokenSets(args)).ok, false);
+  }
+});
+
 test('the service exposes the declared platform APIs, including the read-only typography specimen query, and nothing else callable', () => {
   const fns = Object.entries(service).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
   assert.deepEqual(fns, ['applyEdit', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPlatformMaterial', 'getSchema', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 플랫폼 서비스 계약에 컴포넌트 맥락 조립·레이아웃 표본 조립·차트 프리셋 렌더를 정식 반영했다

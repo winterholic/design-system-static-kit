@@ -2,7 +2,7 @@
 import {assembleFamilies} from '../platform/families/index.mjs';
 import {createPlatform} from '../platform/examples/minimal.mjs';
 import {platformEnv} from '../platform/compile.mjs';
-import {proposeSubtokenSets as propose} from '../platform/color.mjs';
+import {proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
 import {formRuntime, controlRuntime, escapeHTML} from '../render.mjs';
 import {ok, fail, guard, isPlain, jsonClone, checkKeys, badRequest} from './envelope.mjs';
 import {diagnostic, hintFor} from './errors.mjs';
@@ -14,7 +14,7 @@ import {cardSelectionRuntimeFor} from '../platform/families/card-extra.mjs';
 import {workPatternRuntimeFor} from '../platform/families/work-patterns.mjs';
 import {mobileDialogRuntimeFor} from '../platform/families/mobile.mjs';
 
-const PROPOSE_KEYS = ['seeds', 'context', 'mode'];
+const PROPOSE_KEYS = ['seeds', 'palette', 'context', 'mode'];
 const REQUEST_KEYS = ['context', 'mode', 'density', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'seeds', 'items', 'actions', 'layouts', 'commerce'];
 const ITEM_KEYS = ['purpose', 'visual', 'variant', 'props', 'content', 'id'];
 const ACTION_KEYS = ['component', 'props'];
@@ -22,12 +22,21 @@ const LAYOUT_KEYS = ['component', 'props'];
 const COMMERCE_KEYS = ['component', 'props'];
 const diag = d => diagnostic(d.code, d.path ?? '$', d.message, hintFor(d.code), {severity: d.severity === 'error' ? undefined : d.severity});
 
-/** 사용자 hex는 요청 동안만 사용한다. 레지스트리·파일·캐시에 기록하지 않는다. */
+/** 등록 팔레트 또는 요청 시드의 서브토큰 호환성 조회. 입력 시드는 요청 동안만 쓴다. */
 export function proposeSubtokenSets(args) {
   return guard(() => {
-    if (!isPlain(args)) return fail([badRequest('$args', '요청은 {seeds} 객체여야 합니다.', '예: {seeds: ["#D2501E", "#6F625A", "#0D6E8E"]}')]);
+    if (!isPlain(args)) return fail([badRequest('$args', '요청은 {palette} 또는 {seeds} 객체여야 합니다.')]);
     const unknown = checkKeys(args, PROPOSE_KEYS, '$args');
     if (unknown) return fail([unknown]);
+    if (args.palette !== undefined) {
+      if (args.seeds !== undefined) return fail([badRequest('$args.seeds', '등록 팔레트와 직접 입력 색을 함께 지정할 수 없습니다.')]);
+      if (typeof args.palette !== 'string') return fail([badRequest('$args.palette', '등록 팔레트 ID 문자열이 필요합니다.')]);
+      if (args.mode !== undefined && !['light', 'dark'].includes(args.mode)) return fail([badRequest('$args.mode', '모드는 light 또는 dark입니다.')]);
+      if (args.context !== undefined && (typeof args.context !== 'string' || !args.context)) return fail([badRequest('$args.context', '맥락 이름이 필요합니다.')]);
+      const palette = platformEnv().registry.get(args.palette);
+      if (palette?.kind !== 'palette') return fail([diagnostic('UNKNOWN_MATERIAL', '$args.palette', `등록되지 않은 팔레트: ${args.palette}`)]);
+      return ok(jsonClone(subtokenMatchResult({id: palette.id, kind: palette.kind, seeds: palette.seeds}, {context: args.context, mode: args.mode})));
+    }
     if (args.seeds === undefined) return fail([badRequest('$args.seeds', 'hex 시드 배열이 필요합니다.')]);
     const result = propose(args.seeds, {context: args.context, mode: args.mode});
     if (!result.ok) return fail(result.errors.map(e => diag({...e, path: '$args.seeds'})));
