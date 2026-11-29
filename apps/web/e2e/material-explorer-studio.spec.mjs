@@ -342,7 +342,7 @@ for (const viewport of VIEWPORTS) {
       await page.keyboard.press('Escape');
 
       // URL 패치와 실제 preview 요청이 같고, 다른 선택값을 보존한 전체 Core 판정을 확인한다.
-      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist&palette=ocean-cool&set=analytics');
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist&palette=ocean-cool&set=standard');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
       const base = await requestNow();
       await page.locator('#s-surface').click();
@@ -352,19 +352,19 @@ for (const viewport of VIEWPORTS) {
       await page.keyboard.press('Escape');
       expect(base.styleContext).toBe('style-context:brutalist');
 
-      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&palette=ocean-cool&set=analytics');
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&palette=ocean-cool&set=standard');
       await page.locator('#s-surface').click();
       const hairlinePlain = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
       await expect(hairlinePlain).not.toHaveAttribute('aria-disabled', 'true');
       await hairlinePlain.click();
       await expect(page).toHaveURL(/surface=hairline-panel/);
       await expect(page).toHaveURL(/palette=ocean-cool/);
-      await expect(page).toHaveURL(/set=analytics/);
+      await expect(page).toHaveURL(/set=standard/);
       const patched = await requestNow();
       expect(patched.surface).toBe('surface:hairline-panel');
       expect(patched.styleContext).toBeUndefined();
       expect(patched.palette).toBe('palette:ocean-cool');
-      expect(patched.subtokenSet).toBe('subtoken-set:analytics');
+      expect(patched.subtokenSet).toBe('subtoken-set:standard');
       await expect(page.getByTestId('swap-error')).toHaveCount(0);
       await page.goto('/studio/assemble?purpose=saas-landing&step=swap&surface=hairline-panel');
       await page.locator('#s-style-context').click();
