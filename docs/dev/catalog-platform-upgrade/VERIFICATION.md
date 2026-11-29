@@ -2879,3 +2879,11 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - `node --test tests/material-coverage.test.mjs tests/material-coverage-manifest.test.mjs`는 20개를 통과했다. 저장본에서 팔레트 목록 `200 !== 210`을 재현한 시험은 생성 뒤 통과했다. 기존 운영 빌드의 Materials 여섯 응답에서 실제 팔레트 ID 210개 외 다른 ID나 Coolors 표기는 없었다.
 - Web 46180049848의 페이지 왕복 실패는 카드 링크의 ID를 부모 li에서 읽어 null을 비교한 명세 오류였다. 처음 카드의 값이 1→2→1→2쪽에 맞게 바뀌는 단언으로 연결했다. 권리 검사의 허용 목록도 공개 API의 끝 페이지까지 사용한다. 승인 Chromium 390px에서 1쪽 acid-green, 2쪽 bordeaux-noir, 뒤로 가기 acid-green을 확인했다.
 - 같은 Web의 공개 레이아웃 검사에서 360px 색상 탭이 넘쳤다. 승인 Chromium 이전 측정의 마지막 탭 끝은 472px였다. 교정 운영 빌드에서 두 모바일 경로의 네 탭 끝이 최대 344px, 높이는 전부 44px였다. 1280px 세트 탭에서도 네 탭이 보이고 높이 44px를 유지한다. 이 측정은 색상 탭 범위이며 전체 레이아웃 E2E는 새 Web에서 추적한다.
+
+## 48. 제목·짧은 표 항목 CSS 교정과 §12.5 폭 검증 (2026-11-29)
+
+- 원본 Web `46184664862`, job `141101763397`은 `4bd44ac40a73e1300bc00e667cabfddc68e12a03`에서 399개 경로를 360·768·1280·1600px로 검사했다. 당시 CSS 두 파일은 기준 `c4e07be5d`에서도 동일했다.
+- 원본 로그의 미면제 오류 58건은 색상 세트 제목 `SMALL_TEXT` 48건(14px, 기준 16px)과 Foundations 기본·Spacing·Motion의 짧은 표 항목 `CELL_TOKEN_BREAK` 10건이다. 추가 경고 6건과 면제 825건은 이 교정에서 바꾸지 않는다.
+- CSS 후보 `046a12717d4fdcc1f8de8cebdf50b33b341598c7`은 `materials.module.css`의 Foundations 전시 표 머리글·첫 열을 한 줄로 유지하고, `color-workbench.module.css`의 compact preview 제목을 `text-sm`에서 `text-md`로 올린다. 검사기·임계값·면제·기존 399경로 및 기존 네 폭은 그대로 둔다.
+- E2E 후보 `f0135f850a61d693f212bb8d08b28456f3a2fe5d`는 승인된 GitHub Web Chromium에서 §12.5의 320·390·768·1024·1280·1440px를 대표 색상 세트와 Foundations 기본·Spacing·Motion에 각각 적용해 제목 크기와 짧은 표 항목의 렌더 줄 수를 직접 확인한다. 기존 399경로 검사는 계속 360·768·1280·1600px로 실행한다.
+- GitHub Web run `46218296885`는 이 E2E 후보 SHA에서 시작했다. 결과 기록은 run 완료 뒤 추가한다.
