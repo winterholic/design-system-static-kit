@@ -36,6 +36,8 @@ export {legacyTokens, styleMaterialIds};
 import {PLATFORM_CATALOG_VERSION} from '../catalog/expression.mjs';
 import {renderState} from './data/states.mjs';
 import {themes} from '../catalog/themes.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
+import {getDomainContext, normalizeDomainContext} from './domain-context.mjs';
 import {AXIS_PREFERENCE_WEIGHT} from './recommend.mjs';
 
 export const PAGE_STAGES = Object.freeze(['normalizePage', 'planPage', 'exploreCandidates', 'evaluateCandidates', 'assembleCandidates', 'verifyCandidates', 'compareCandidates']);
@@ -74,7 +76,7 @@ const STYLE_KINDS = [['surface', 'surface'], ['motion', 'motion'], ['background'
 export function selectStyleMaterials(plan, intent, env) {
   const diagnostics = [], decisions = [], blocked = [];
   const selection = {surface: null, motion: null, background: null, media: null, spacing: null, states: []};
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const anchors = [...(intent.styleContext ? [intent.styleContext] : []), ...pageAxisIds(plan)];
   const target = {...themes[plan.theme].defaults, ...plan.axes};
   const match = m => Object.entries(m.axes).filter(([a, v]) => target[a] === v).map(([a, v]) => ({from: plan.theme, to: m.id, type: 'page-axis', priority: AXIS_PREFERENCE_WEIGHT * (a === 'backdrop' ? 2 : 1), reason: `페이지의 ${a}=${v}와 같은 값을 구현한다`}));
@@ -113,7 +115,7 @@ export function selectStyleMaterials(plan, intent, env) {
 
 /** 요구한 재료는 검사해 그대로 쓰고(다른 값으로 바꾸지 않는다), 없으면 추천 순위의 앞쪽을 쓴다. */
 function listKind(env, intent, plan, {slot, kind, requested, selected, limit, blocked, diagnostics, viable = null, attrErrors = []}) {
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
   if (requested) {
     const d = attr(env, requested, kind, `$.${slot}`, plan.context);
     if (d) { diagnostics.push(d); attrErrors.push(d); return []; }
@@ -170,7 +172,7 @@ export function exploreCandidates(plan, intent, env) {
           const options = given
             ? listKind(env, intent, plan, {slot: `family(${slot.key})`, kind: 'family', requested: given, selected: anchors, limit: 1, blocked, diagnostics: [], attrErrors})
             : (() => {
-              const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
+              const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
               const rec = recommend(env.registry, env.graph, {kind: 'family', ...ctx, selected: anchors});
               for (const b of rec.blocked) if (slot.bases.every(x => env.registry.get(b.id).members[x])) blocked.push({kind: 'family', id: b.id, blocked: b.blocked, base: slot.key, source: 'recommend'});
               for (const r of rec.ranked) { const fam = env.registry.get(r.id); if (slot.bases.every(x => fam.members[x]) && !fits(fam)) blocked.push({kind: 'family', id: r.id, blocked: why(fam).map(e => ({code: e.code, with: slot.key, reason: e.message})), base: slot.key, source: 'recommend'}); }
@@ -223,30 +225,60 @@ export function diversify(passing) {
 
 const selectionOf = (combo, intent) => ({styleContext: intent.styleContext, palette: combo.palette.id, subtokenSet: combo.subtokenSet.id, typeSystem: combo.typeSystem.id, families: Object.fromEntries(Object.entries(combo.families).map(([b, f]) => [b, f.id]))});
 
+/** 계획의 도메인 맥락 정의를 가져온다. 무맥락 및 순수 pageType 호출에서는 null. */
+const domainOf = plan => {
+  const domainId = plan.domainContext
+    ? normalizeDomainContext(plan.domainContext)
+    : (plan.context && plan.context.startsWith('domain:')
+      ? normalizeDomainContext(plan.context)
+      : (plan.context && !pageTypeIds.includes(plan.context) ? normalizeDomainContext(plan.context) : null));
+  return domainId ? getDomainContext(domainId) : null;
+};
+
 /** 조합 전체의 관계 평가. 축 값(페이지 축·패밀리 모양·서체 짝)도 같이 평가되어 X01 등이 forbids로 걸린다. */
 export function evaluateCombo(plan, intent, env, combo) {
   const sel = selectionOf(combo, intent), reg = env.registry;
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const relations = evaluateMaterials(env, {context: plan.context, axes: plan.axes, selection: sel, styleIds: styleMaterialIds(plan.style)});
   const sc = sel.styleContext ? reg.get(sel.styleContext) : null;
   let score = 0;
   for (const e of relations.applied) score += e.type === 'prefers' ? e.priority : e.type === 'avoids' ? -e.priority : 0;
   for (const f of Object.values(sel.families)) for (const b of sc ? axisPreference(reg.get(f), sc) : []) score += b.priority;
   score += typeFit(sel.typeSystem, ctx).score;
+  const domain = domainOf(plan);
+  if (domain) {
+    if (domain.preferredTypeSystems?.includes(sel.typeSystem)) score += 35;
+    if (domain.preferredSubtokenSets?.includes(sel.subtokenSet)) score += 25;
+    for (const f of Object.values(sel.families)) {
+      if (domain.preferredFamilies?.includes(f)) score += 15;
+    }
+  }
   return {selection: sel, relations, score};
 }
 
 /** 후보별 추천 이유: 고른 재료마다 다른 재료·요구와의 관계. */
 function decisionsOf(plan, intent, env, combo, sel) {
-  const reg = env.registry, ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const reg = env.registry, ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const anchors = [sel.styleContext, ...pageAxisIds(plan)].filter(Boolean);
   const picks = [['palette', combo.palette], ['subtokenSet', combo.subtokenSet], ['typeSystem', combo.typeSystem], ...Object.entries(combo.families).map(([b, f]) => [`family(${b})`, f])];
   const ids = picks.map(([, p]) => p.id);
+  const domain = domainOf(plan);
   return picks.map(([slot, p]) => {
     const others = [...ids.filter(x => x !== p.id), ...anchors];
     const s = env.graph.score(p.id, others, ctx);
     const reasons = [...s.reasons];
     if (reg.get(p.id).kind === 'type-system') reasons.push(...typeFit(p.id, ctx).reasons);
+    if (domain) {
+      if (reg.get(p.id).kind === 'type-system' && domain.preferredTypeSystems?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 35, reason: `${domain.label} 맥락에 권장되는 타이포 시스템`});
+      }
+      if (reg.get(p.id).kind === 'subtoken-set' && domain.preferredSubtokenSets?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 25, reason: `${domain.label} 맥락에 권장되는 서브토큰 세트`});
+      }
+      if (reg.get(p.id).kind === 'family' && domain.preferredFamilies?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 15, reason: `${domain.label} 맥락에 권장되는 시각 패밀리`});
+      }
+    }
     const sc = sel.styleContext ? reg.get(sel.styleContext) : null;
     if (sc && reg.get(p.id).kind === 'family') reasons.push(...axisPreference(reg.get(p.id), sc));
     return {slot, id: p.id, source: p.source, score: reasons.reduce((n, r) => n + r.priority, 0), reasons};
@@ -454,12 +486,20 @@ export function assemblePage(request, env) {
   const comparison = compareCandidates(candidates);
   const selected = candidates[0];
   const decisions = [...planned.decisions, ...selected.decisions];
-  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: selected.warnings, decisions};
+  // A domain-scoped family choice is only actionable when this page places a compatible component.
+  // Keep legacy context-free pinned responses byte-identical while explaining a domain request that
+  // otherwise appears to accept a family and silently ignores it.
+  const unusedFamilyWarnings = intent.context ? intent.families.flatMap((family, i) => Object.values(selected.selection.families).includes(family) ? [] : [{
+    code: 'P_FAMILY_UNUSED', path: `$.families[${i}]`, severity: 'info',
+    message: `${family}는 이 페이지에 배치된 컴포넌트에 적용되지 않았습니다. 패밀리가 지원되는 components 항목을 요청하세요.`,
+  }]) : [];
+  const resultCandidates = candidates.map(c => c.id === selected.id && unusedFamilyWarnings.length ? {...c, warnings: [...c.warnings, ...unusedFamilyWarnings]} : c);
+  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates: resultCandidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: [...selected.warnings, ...unusedFamilyWarnings], decisions};
 }
 
 /** 계획의 직렬화 가능한 요약(노드 트리는 싣지 않는다). */
 export function summarizePlan(plan) {
-  return {purpose: plan.purpose, pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
+  return {purpose: plan.purpose, ...(plan.domainContext ? {domainContext: plan.domainContext} : {}), pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
     slots: plan.slots.map(s => ({id: s.id, source: s.source, nodes: s.nodes.map(n => n.type ?? 'component'), reasons: s.reasons})), layout: plan.layout, style: plan.style ?? null, states: plan.states.map(({index, kind, usage, path}) => ({index, kind, usage, path})),
     components: plan.components.map(c => ({base: c.base, auto: c.auto, ...(c.purpose ? {purpose: c.purpose} : {}), ...(c.requestIndex !== undefined ? {requestIndex: c.requestIndex} : {})}))};
 }

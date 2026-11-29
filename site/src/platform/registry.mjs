@@ -10,6 +10,7 @@
  * 레지스트리는 전역 상태가 없다. 같은 입력으로 만든 레지스트리는 같은 순서로 같은 값을 낸다.
  */
 import {PLATFORM_KINDS, validatePlatformMaterial} from './contract.mjs';
+import {resolveContextFilter} from './domain-context.mjs';
 
 export class PlatformError extends Error {
   constructor(message, errors) { super(message); this.name = 'PlatformError'; this.errors = errors; }
@@ -40,7 +41,8 @@ function createKindRegistry(kind, byId, validators = {}) {
     list: () => [...own.values()].sort((a, b) => a.id.localeCompare(b.id)),
     filter({context, tag, minQuality} = {}) {
       const order = ['draft', 'implemented', 'verified'], rank = minQuality ? order.indexOf(minQuality) : -1;
-      return kr.list().filter(m => (!context || m.contexts.includes('any') || m.contexts.includes(context)) && (!tag || m.tags.includes(tag)) && (rank < 0 || order.indexOf(m.quality.status) >= rank));
+      const ctxs = context ? resolveContextFilter(context) : null;
+      return kr.list().filter(m => (!ctxs || m.contexts.includes('any') || ctxs.some(c => m.contexts.includes(c))) && (!tag || m.tags.includes(tag)) && (rank < 0 || order.indexOf(m.quality.status) >= rank));
     },
   };
   if (kind === 'base-component') {

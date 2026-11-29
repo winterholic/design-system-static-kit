@@ -16,8 +16,10 @@ import {axisIds} from './axes.mjs';
 import {axisBans} from '../catalog/axes.mjs';
 import {STATE_KINDS} from './data/states.mjs';
 import {getPurposeFamily, PURPOSE_FAMILY_IDS} from './families/index.mjs';
+import {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} from './domain-context.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
-export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
+export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
 export const PAGE_COMPONENT_KEYS = Object.freeze(['base', 'purpose', 'family', 'props', 'variant', 'content', 'slot', 'id']);
 export const PAGE_CONTENT_KEYS = Object.freeze(['name', 'nav', 'title', 'description', 'actions', 'kpis', 'charts', 'table', 'list', 'hero', 'features', 'featuresTitle', 'quotes', 'faq', 'cta', 'lead', 'sections', 'articles', 'pricing', 'pricingTitle', 'notice', 'products', 'productsTitle', 'status']);
@@ -32,7 +34,7 @@ const GRID_MAX = 12, PRODUCTS_PER_PAGE = 12;
 /** 페이지 목적. patterns는 선호 순서가 아니라 후보 목록이다(데이터 양과 요청이 순서를 정한다). */
 export const PURPOSES = Object.freeze({
   'saas-landing': {label: 'SaaS 랜딩', patterns: ['marketing-landing'], density: 'comfortable'},
-  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace'], density: 'comfortable'},
+  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace', 'admin-settings'], density: 'comfortable'},
   'editorial-docs': {label: '에디토리얼·문서', patterns: ['editorial-article', 'docs-reference'], density: 'comfortable'},
   commerce: {label: '커머스', patterns: ['commerce-listing', 'commerce-detail', 'commerce-checkout'], density: 'comfortable'},
 });
@@ -63,6 +65,48 @@ export function normalizePageRequest(request) {
   if (!plain(request)) return {intent: null, diagnostics: [diag('P_REQUEST', '$', '요청은 객체여야 합니다')]};
   for (const k of Object.keys(request)) if (!PAGE_REQUEST_KEYS.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.${k}`, `지원하지 않는 키: ${k}. 임의 CSS·HTML 경로는 없습니다`, {alternatives: PAGE_REQUEST_KEYS}));
   if (typeof request.purpose !== 'string' || !PURPOSE_IDS.includes(request.purpose)) diagnostics.push(diag('P_PAGE_PURPOSE', '$.purpose', `목적은 ${PURPOSE_IDS.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request.purpose) ?? 'undefined'})`, {alternatives: PURPOSE_IDS}));
+  let domainCtx = null;
+  let explicitPageType = null;
+  const rawContext = request.domainContext !== undefined ? request.domainContext : request.context;
+  const contextKey = request.domainContext !== undefined ? '$.domainContext' : '$.context';
+  if (rawContext !== undefined) {
+    if (typeof rawContext !== 'string' || !isValidDomainContext(rawContext)) {
+      diagnostics.push(diag('P_REQUEST_CONTEXT', contextKey, `알 수 없는 도메인 맥락: ${JSON.stringify(rawContext)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
+    } else {
+      domainCtx = getDomainContext(rawContext);
+      if (typeof request.purpose === 'string' && PURPOSE_IDS.includes(request.purpose) && domainCtx.purpose !== request.purpose) {
+        diagnostics.push(diag('P_CONTEXT_PURPOSE_MISMATCH', contextKey, `'${domainCtx.id}' 도메인 맥락은 '${domainCtx.purpose}' 목적에서 사용합니다(현재 목적: '${request.purpose}')`, {alternatives: domainContextsForPurpose(request.purpose)}));
+      }
+    }
+  }
+  if (request.domainContext !== undefined && request.context !== undefined) {
+    if (typeof request.context !== 'string') {
+      diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', 'context는 문자열이어야 합니다'));
+    } else if (domainCtx) {
+      if (request.context.startsWith('domain:')) {
+        if (isValidDomainContext(request.context)) {
+          const norm = normalizeDomainContext(request.context);
+          if (norm && norm !== domainCtx.id) {
+            diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+          }
+        } else {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
+        }
+      } else if (pageTypeIds.includes(request.context)) {
+        explicitPageType = request.context;
+        if (!domainCtx.pageTypes.includes(request.context)) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `'${request.context}' 페이지 유형은 '${domainCtx.label}'(${domainCtx.id}) 도메인 맥락에 속하지 않습니다`, {alternatives: domainCtx.pageTypes}));
+        }
+      } else if (isValidDomainContext(request.context)) {
+        const norm = normalizeDomainContext(request.context);
+        if (norm && norm !== domainCtx.id) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+        }
+      } else {
+        diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
+      }
+    }
+  }
   const content = request.content ?? {};
   if (!plain(content)) diagnostics.push(diag('P_REQUEST_CONTENT', '$.content', 'content는 객체여야 합니다', {alternatives: PAGE_CONTENT_KEYS}));
   else for (const k of Object.keys(content)) if (!PAGE_CONTENT_KEYS.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.content.${k}`, `지원하지 않는 콘텐츠 키: ${k}`, {alternatives: PAGE_CONTENT_KEYS}));
@@ -90,7 +134,7 @@ export function normalizePageRequest(request) {
   }
   for (const key of ['pattern', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'surface', 'motion', 'background', 'media']) if (request[key] !== undefined && typeof request[key] !== 'string') diagnostics.push(diag('P_REQUEST', `$.${key}`, `${key}는 문자열입니다`));
   const intent = {
-    purpose: request.purpose, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
+    purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
     families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,
   };
@@ -198,9 +242,75 @@ function chartNode(ctx, spec, i) {
   return node;
 }
 
+// ---- 관리 화면(설정) ------------------------------------------------------------------------------------------------
+function fillAdminSettings(ctx) {
+  const c = ctx.content;
+  ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
+
+  if (c.kpis !== undefined) {
+    ctx.unplaced.push({what: '$.content.kpis', reason: 'admin-settings 패턴은 KPI 격자 칸이 없습니다. 지표 표시가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.charts !== undefined && !Array.isArray(c.charts)) {
+    ctx.fail('P_PAGE_CHART', '$.content.charts', 'charts는 차트 객체 배열입니다');
+  } else if (c.charts?.length > 0) {
+    ctx.unplaced.push({what: '$.content.charts', reason: 'admin-settings 패턴은 차트 칸이 없습니다. 차트가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.table !== undefined) {
+    ctx.unplaced.push({what: '$.content.table', reason: 'admin-settings 패턴은 데이터 표 칸이 없습니다. 표 작업이 필요하면 erp-workspace 또는 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: erp-workspace', 'pattern: dashboard-grid']});
+  }
+
+  const panels = [];
+  if (c.list !== undefined) {
+    if (!plain(c.list)) {
+      ctx.fail('P_PAGE_CONTENT', '$.content.list', 'list는 {title?, items?, variant?, state?, stateText?} 객체입니다');
+    } else {
+      const listState = regionState(ctx, c.list, '$.content.list', !(c.list.items?.length));
+      if (listState) panels.push(ctx.stateNode(listState, 'region', stateText(ctx, c.list, '$.content.list'), '$.content.list'));
+      else if (!Array.isArray(c.list.items)) ctx.fail('P_PAGE_CONTENT', '$.content.list.items', 'ready 목록의 items는 배열입니다');
+      else panels.push({type: 'list', title: c.list.title ?? '목록', items: c.list.items, variant: c.list.variant ?? 'card'});
+    }
+  }
+  if (c.sections !== undefined) {
+    if (!Array.isArray(c.sections) || !c.sections.length || c.sections.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string')) {
+      ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다');
+    } else {
+      for (const s of c.sections) {
+        panels.push({type: 'section', title: s.title, children: [{type: 'prose', title: s.title, body: s.body}]});
+      }
+    }
+  }
+
+  if (panels.length) {
+    const slotMax = ctx.slot('panels').max;
+    if (panels.length > slotMax) {
+      ctx.fail('P_PAGE_OVERFLOW', '$.content.sections', `설정 패널 수(${panels.length}개)가 패널 칸 상한(${slotMax}개)을 넘습니다`);
+    } else {
+      ctx.put('panels', panels, 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['panels']);
+  }
+
+  if (c.notice !== undefined) {
+    if (!plain(c.notice) || typeof c.notice.title !== 'string') {
+      ctx.fail('P_PAGE_CONTENT', '$.content.notice', 'notice는 {title, body?, tone?} 입니다');
+    } else {
+      ctx.put('status', [{type: 'notice', tone: c.notice.tone ?? 'info', variant: 'inline', ...pick(c.notice, ['title', 'body', 'tone'])}], 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['status']);
+  }
+
+  fillSkeletonFor(ctx, ['header']);
+}
+
 // ---- 업무 대시보드 --------------------------------------------------------------------------------------------------
 function fillDashboard(ctx) {
+  if (ctx.patternId === 'admin-settings') return fillAdminSettings(ctx);
   const c = ctx.content, hasWork = ctx.patternId === 'erp-workspace';
+  if (c.sections !== undefined) {
+    ctx.unplaced.push({what: '$.content.sections', reason: `${ctx.patternId} 패턴은 설정 본문 섹션을 받지 않습니다. 설정 패턴(admin-settings)만 sections를 배치합니다`, alternatives: ['pattern: admin-settings']});
+  }
   ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
   let kpis = null;
   if (c.kpis !== undefined) {
@@ -412,6 +522,13 @@ const fillContent = ctx => { FILLERS[ctx.intent.purpose](ctx); fillStatus(ctx); 
 function patternOrder(intent) {
   const purpose = PURPOSES[intent.purpose], c = intent.content;
   if (intent.pattern) return [strip('pattern:', intent.pattern)];
+  if (intent.context) {
+    const domain = getDomainContext(intent.context);
+    if (domain?.patterns?.length) {
+      const allowed = domain.patterns.filter(p => purpose.patterns.includes(p));
+      if (allowed.length) return allowed;
+    }
+  }
   const rows = c.table?.rows?.length ?? 0, secs = c.sections?.length ?? 0;
   if (intent.purpose === 'work-dashboard') return rows > TABLE_PAGE_ROWS || (rows > TABLE_TOOLBAR_ROWS && !(c.charts?.length)) ? ['erp-workspace', 'dashboard-grid'] : ['dashboard-grid', 'erp-workspace'];
   if (intent.purpose === 'editorial-docs') return secs > 4 ? ['docs-reference', 'editorial-article'] : ['editorial-article', 'docs-reference'];
@@ -492,7 +609,32 @@ const placeableBases = ctx => [...new Set(ctx.env.registry.kind('base-component'
 export function planPage(intent, env) {
   const purpose = PURPOSES[intent.purpose], diagnostics = [], decisions = [];
   const attempts = [];
-  for (const patternId of patternOrder(intent)) {
+  const orderedPatterns = patternOrder(intent);
+  if (intent.pattern) {
+    const requestedPattern = strip('pattern:', intent.pattern);
+    if (!PATTERNS[requestedPattern] || !purpose.patterns.includes(requestedPattern)) {
+      diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${requestedPattern}을 쓰지 않습니다`, {alternatives: purpose.patterns}));
+      return {plan: null, diagnostics, decisions};
+    }
+  }
+  const matchingPatterns = intent.pageType
+    ? orderedPatterns.filter(id => templates[PATTERNS[id]?.template]?.pageType === intent.pageType)
+    : orderedPatterns;
+  if (!matchingPatterns.length && intent.pageType) {
+    const alternatives = [...new Set(orderedPatterns.map(id => templates[PATTERNS[id]?.template]?.pageType).filter(Boolean))];
+    const domain = intent.context ? getDomainContext(intent.context) : null;
+    diagnostics.push(diag(
+      'P_PAGE_TYPE_UNAVAILABLE',
+      '$.context',
+      `${intent.purpose} 목적${domain ? `과 ${domain.id} 도메인` : ''}에 '${intent.pageType}' 페이지 유형을 만드는 등록 패턴이 없습니다. 가능한 페이지 유형: ${alternatives.join('·') || '없음'}. docs-reference는 현재 editorial-docs 목적에 연결되어 있습니다.`,
+      {
+        alternatives,
+        hint: `현재 가능한 유형을 고르거나, '${intent.pageType}' 조립을 위해 이 목적과 도메인에 맞는 패턴을 등록하세요.`,
+      },
+    ));
+    return {plan: null, diagnostics, decisions};
+  }
+  for (const patternId of matchingPatterns) {
     if (!purpose.patterns.includes(patternId)) { diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${patternId}을 쓰지 않습니다`, {alternatives: purpose.patterns})); return {plan: null, diagnostics, decisions}; }
     const pattern = PATTERNS[patternId], tpl = templates[pattern.template];
     const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
@@ -533,16 +675,24 @@ export function planPage(intent, env) {
   };
   // 스타일 맥락의 축 선호(axisPreferences.shell·width·density, 앞 값이 우선)를 먼저 읽고, 없으면 원본 테마의 기본값을 읽는다.
   const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
+  const domainCtx = intent.context ? getDomainContext(intent.context) : null;
   const prefs = axis => (sc?.axisPreferences?.[axis] ?? []).map(v => [v, 'style-context']);
   choose('shell', shells, intent.shell, [...prefs('shell'), [theme.defaults.shell, 'style-context']]);
   choose('width', widths, intent.width, [...prefs('width'), [theme.defaults.width, 'style-context']]);
   const dense = (c => (c.kpis?.length ?? 0) >= 7 || (c.table?.rows?.length ?? 0) > TABLE_TOOLBAR_ROWS)(intent.content);
-  choose('density', axes.density, intent.density, [[intent.purpose === 'work-dashboard' && dense ? 'compact' : null, 'content'], ...prefs('density'), [theme.defaults.density, 'style-context'], [purpose.density, 'purpose']]);
+  choose('density', axes.density, intent.density, [
+    [intent.purpose === 'work-dashboard' && dense ? 'compact' : null, 'content'],
+    ...(domainCtx?.defaultDensity ? [[domainCtx.defaultDensity, 'domain-context']] : []),
+    ...prefs('density'),
+    [theme.defaults.density, 'style-context'],
+    [purpose.density, 'purpose']
+  ]);
   axesOut.mode = intent.mode; sources.mode = intent.mode === 'light' && !intent.styleContext ? 'default' : 'intent';
   for (const a of ['scale', 'backdrop', 'ornament', 'footer', 'icon', 'weight', 'control']) { axesOut[a] = theme.defaults[a]; sources[a] = 'style-context'; }
   if (diagnostics.length) return {plan: null, diagnostics, decisions};
   const fixes = resolveAxisConflicts({axesOut, sources, allowed: {shell: shells, width: widths, density: axes.density}, intent, env, context: tpl.pageType});
   if (fixes.errors.length) return {plan: null, diagnostics: fixes.errors, decisions};
+  if (domainCtx) decisions.push({slot: 'context.domain', id: domainCtx.id, source: 'intent', reason: `도메인 맥락 ${domainCtx.label} 적용: 기본 패턴 ${domainCtx.patterns[0]}, 기본 밀도 ${domainCtx.defaultDensity}`});
   for (const a of ['shell', 'width', 'density']) decisions.push({slot: `layout.${a}`, id: axesOut[a], source: sources[a], reason: fixes.notes[a] ?? axisReason(a, axesOut[a], sources[a], intent, theme)});
   for (const a of Object.keys(fixes.notes)) if (!['shell', 'width', 'density'].includes(a)) decisions.push({slot: `layout.${a}`, id: axesOut[a], source: sources[a], reason: fixes.notes[a]});
   for (const l of ctx.layout) decisions.push({slot: `layout.${l.rule}`, id: String(l.value), source: 'content', reason: l.reason});
@@ -550,7 +700,7 @@ export function planPage(intent, env) {
   // 컴포넌트 목록: 요청 컴포넌트(번호 = 요청 순서)와 그 뒤의 자동 승격 후보
   const components = [...intent.components.map((c, i) => ({...c, auto: false, requestIndex: i})), ...ctx.auto.map(a => ({...a, auto: true}))];
   const slots = ctx.slots.map(s => ({id: s.id, source: s.source ?? 'empty', reasons: s.reasons, nodes: s.nodes}));
-  return {plan: {purpose: intent.purpose, pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
+  return {plan: {purpose: intent.purpose, ...(intent.context ? {domainContext: intent.context} : {}), pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: intent.pageType ?? intent.context ?? tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
 }
 
 const ruleIdOf = reason => /^(X\d\d):/.exec(reason)?.[1] ?? null;
