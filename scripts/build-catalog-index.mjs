@@ -15,10 +15,11 @@ import {
 import {PLATFORM_KINDS} from '../src/platform/contract.mjs';
 import {buildDesignDocument, catalogRows, curatedDesignRefs, renderComponentView} from '../apps/web/lib/api/preview-recipes.mjs';
 import {toPreviewSvg} from '../apps/web/lib/api/preview-svg.mjs';
-import {CATALOG_VERSION, ENGINE_VERSION, previewKeyOf} from '../apps/web/lib/api/preview-keys.mjs';
+import {CATALOG_VERSION, ENGINE_VERSION, EXPLORE_COMPARE_PREVIEW_SIZE, previewKeyOf} from '../apps/web/lib/api/preview-keys.mjs';
 // 웹이 정한 데이터(사례 목록, 비교 샘플, designId 문법)를 복사하지 않고 그대로 읽는다. 세 파일은 외부 import 가 없는 순수 TS 다.
 import {formatDesignId, resetArgs} from '../apps/web/features/explore/id.ts';
 import {PLATFORM_CASES} from '../apps/web/features/platform/cases.ts';
+import {patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
 import {SAMPLES} from '../apps/web/features/platform/samples.ts';
 import {caseRequest, purposeRequest, typeRequest, allPlatformMaterials} from './lib/preview-requests.mjs';
 import {CATALOG_CATEGORIES, classifyCatalogMaterial} from '../apps/web/features/components/catalog-model.mjs';
@@ -93,6 +94,19 @@ for (const k of PLATFORM_CASES) {
   const r = assembleDesign(request, {include: ['standalone']});
   if (!r.ok || !r.value.candidates[0]) { skip('platform', k.id, errorText(r), {kind: 'assemble', request}); continue; }
   await emit({target: {kind: 'assemble', request}, kind: 'platform', id: k.id, title: `${k.title} 미리보기`, html: r.value.candidates[0].value.standalone});
+}
+
+// Only the default work-dashboard pair is public and prebuilt. Other comparison requests use the live render route.
+for (const layout of ['dashboard-grid', 'settings-layout']) {
+  const pattern = patternOfLayout(layout);
+  if (!pattern) throw new Error(`Explore comparison layout has no page pattern: ${layout}`);
+  const request = {purpose: 'work-dashboard', candidates: 1, pattern};
+  const r = assembleDesign(request, {include: ['standalone']});
+  if (!r.ok || !r.value.candidates[0]) throw new Error(`Explore comparison ${layout}: ${errorText(r)}`);
+  await emit({
+    target: {kind: 'assemble', request}, kind: 'explore-layout', id: layout,
+    title: '미리보기', html: r.value.candidates[0].value.standalone, size: EXPLORE_COMPARE_PREVIEW_SIZE,
+  });
 }
 
 // 4. 목적 패밀리: 실제 Core 출력으로 기본 미리보기와 사용 가능한 모든 시각 패밀리 변형을 미리 만든다.

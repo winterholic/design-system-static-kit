@@ -24,8 +24,8 @@ export function previewRefusal(target: PreviewTarget): string | null {
  * 사전 생성 때 이미 조립해 본 요청이면 다시 조립하지 않고 결과(가능/불가와 이유)를 돌려준다. 처음 보는 요청이면 null.
  * 목록이 선택지마다 조립해 보는 검사(probeDesign)가 목록 요청에서 Core 컴파일을 되풀이하지 않게 한다.
  */
-export function pregeneratedProbe(request: Record<string, unknown>): {ok: true} | {ok: false; reason: string} | null {
-  const key = previewKeyOf({kind: 'assemble', request, width: 1280});
+export function pregeneratedProbe(request: Record<string, unknown>, width = 1280): {ok: true} | {ok: false; reason: string} | null {
+  const key = previewKeyOf({kind: 'assemble', request, width});
   if (items[key]) return {ok: true};
   const reason = skipped.get(key);
   return reason === undefined ? null : {ok: false, reason};

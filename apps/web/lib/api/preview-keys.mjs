@@ -6,6 +6,7 @@ import {LruCache, computePreviewCacheKey} from './cache.mjs';
 
 export const ENGINE_VERSION = `${PLATFORM_CONTRACT_VERSION}/${CONTRACT_VERSION}`;
 export const CATALOG_VERSION = catalogSnapshot().version;
+export const EXPLORE_COMPARE_PREVIEW_SIZE = {width: 390, height: 720};
 
 // 요청 안의 임의 문자열도 조회 대상이 되므로(REST·렌더 주소) 메모에도 상한을 둔다.
 const versionMemo = new LruCache(1000);

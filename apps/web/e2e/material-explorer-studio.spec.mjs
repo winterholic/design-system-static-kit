@@ -212,6 +212,7 @@ for (const viewport of VIEWPORTS) {
       expect(settings.pattern).toBe('admin-settings');
       expect(keysDiffering(overview, settings)).toEqual(['pattern']);
       await expect(page.getByTestId('compare-unavailable')).toHaveCount(0);
+      await expect(page.locator('[data-testid=compare-result] [data-preview=static]')).toHaveCount(2);
       await expectImagesPainted(page);
       // SaaS 랜딩은 받는 레이아웃이 없다: 두 결과 모두 이유가 보인다.
       await page.goto('/explore/materials?purpose=saas-landing&compare=layout');

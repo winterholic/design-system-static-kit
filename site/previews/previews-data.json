@@ -2,7 +2,7 @@
   "schemaVersion": "previews/1.0",
   "engineVersion": "0.9.0/1.3.0",
   "catalogVersion": "2.4.0",
-  "totalPreviews": 1914,
+  "totalPreviews": 1916,
   "skipped": [
     {
       "kind": "purpose-family",
@@ -9060,6 +9060,18 @@
       "height": 360,
       "htmlHash": "1d075c48ca438e188bf037b356750b2f"
     },
+    "683e3c68e536127f7c51d45bac364e65": {
+      "kind": "explore-layout",
+      "id": "settings-layout",
+      "ids": [
+        "explore-layout:settings-layout"
+      ],
+      "path": "/previews/683e3c68e536127f7c51d45bac364e65.svg",
+      "title": "미리보기",
+      "width": 390,
+      "height": 720,
+      "htmlHash": "4d4ef68da23c32506f07b2999733fa57"
+    },
     "688205c149c9fd905d0304a98864f1b4": {
       "kind": "purpose-family",
       "id": "purpose:media.file-preview",
@@ -13163,6 +13175,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "aee0fc34d0fc3c21794c85014aef9a19"
+    },
+    "965fc10a1627b5056586df526e24776a": {
+      "kind": "explore-layout",
+      "id": "dashboard-grid",
+      "ids": [
+        "explore-layout:dashboard-grid"
+      ],
+      "path": "/previews/965fc10a1627b5056586df526e24776a.svg",
+      "title": "미리보기",
+      "width": 390,
+      "height": 720,
+      "htmlHash": "0f44252efae76c6cb1b63600623c704f"
     },
     "96a3f1799e2e6494a2cc81e40a34ae63": {
       "kind": "purpose-family",

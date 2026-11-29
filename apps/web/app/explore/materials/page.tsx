@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
+import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {readState, requestOf, withMaterialChoice, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {material, materials, probeDesign} from '@/features/platform/platform.server';
 import {chartPresetChoices} from '@/features/platform/chart-compare.server';
@@ -8,6 +9,7 @@ import {withChartPreset} from '@/features/platform/chart-compare.mjs';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {renderSrc} from '@/features/platform/render-url';
 import {PURPOSES, shortId} from '@/features/platform/labels';
+import {EXPLORE_COMPARE_PREVIEW_SIZE} from '@/lib/api/preview-keys.mjs';
 import type {AssembleRequest} from '@/features/platform/types';
 import styles from '@/features/platform/platform.module.css';
 
@@ -60,6 +62,9 @@ function requestFor(state: AssembleState, axis: Axis, value: string): AssembleRe
 }
 const stateFor = (state: AssembleState, axis: Axis, value: string) => axis.kind === 'chart-preset' ? state : withMaterialChoice(state, axis.key, idOf(axis, value));
 
+const probeComparison = (request: AssembleRequest) =>
+  pregeneratedProbe(request, EXPLORE_COMPARE_PREVIEW_SIZE.width) ?? probeDesign(request);
+
 /** Core 가 이 선택을 받는지 시험해 못 받으면 이유를 붙인다. layout 은 페이지 패턴이 있는 재료만 조립 요청으로 고를 수 있다. */
 function withReasons(state: AssembleState, axis: Axis, options: Option[]): Option[] {
   return options.map(option => {
@@ -69,7 +74,7 @@ function withReasons(state: AssembleState, axis: Axis, options: Option[]): Optio
     }
     const request = requestFor(state, axis, option.value);
     if (!request) return {...option, reason: '페이지 목적을 먼저 고르세요.'};
-    const probe = probeDesign(request);
+    const probe = probeComparison(request);
     return probe.ok ? option : {...option, reason: probe.reason};
   });
 }
@@ -95,7 +100,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
     const option = options.find(o => o.value === value);
     if (!option) return null;
     const request = requestFor(state, selectedAxis, value);
-    const probe = request ? probeDesign(request) : null;
+    const probe = request ? probeComparison(request) : null;
     return {option, request, probe, studio: probe?.ok && selectedAxis.kind !== 'chart-preset' ? writeState({...stateFor(state, selectedAxis, value), step: 'swap'}) : null};
   });
   return <PageShell eyebrow="Explore · Materials" title="재료 조합 비교" lead="등록된 재료를 골라 같은 페이지 목적에 적용합니다. 비교 결과는 Core 조립·검증을 거친 선택 두 개만 보여 줍니다.">
@@ -118,7 +123,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
         {sides.map((side, index) => side ? <article className={styles.materialResult} key={`${index}-${side.option.value}`} data-testid="compare-result" data-side={index === 0 ? 'left' : 'right'} data-value={side.option.value} data-request={side.request ? JSON.stringify(side.request) : undefined}>
           <h3>{index === 0 ? '기준' : '비교'} · {side.option.label}</h3>
           {side.request && side.probe?.ok
-            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} width={390} height={720} />
+            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} {...EXPLORE_COMPARE_PREVIEW_SIZE} preview={{kind: 'assemble', request: side.request}} />
             : <p role="status" className="note" data-testid="compare-unavailable">이 조합은 선택할 수 없습니다. 이유: {side.option.reason ?? (side.probe && !side.probe.ok ? side.probe.reason : 'Core 검증 결과가 없습니다.')}</p>}
           {side.studio ? <Link className={styles.chipLink} href={side.studio}>이 조합을 Studio에서 편집</Link> : null}
         </article> : <p key={index} className={styles.meta}>이 축에 비교할 재료가 부족합니다.</p>)}

@@ -2,10 +2,13 @@
 // 같지 않으면 캐시 키가 달라져 목록 카드가 정적 미리보기를 못 찾는다(그 경우 카드는 동적 SVG 로 내려가 "목록 요청 컴파일 0회"가 깨진다).
 import assert from 'node:assert/strict';
 import {register} from 'node:module';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {canonicalize} from '../apps/web/lib/api/cache.mjs';
 import {previewKeyOf} from '../apps/web/lib/api/preview-keys.mjs';
 import {caseRequest} from '../scripts/lib/preview-requests.mjs';
+import {toPreviewSvg} from '../apps/web/lib/api/preview-svg.mjs';
+import {assembleDesign} from '../src/service/index.mjs';
 
 // 웹의 순수 TS(assemble-state.ts 는 확장자 없는 상대 import 를 쓴다)를 Studio 단위 시험과 같은 로더로 읽는다.
 register('../apps/web/features/studio/node-ts-loader.mjs', import.meta.url);
@@ -29,4 +32,24 @@ test('요청이 하나라도 다르면 키가 달라 다른 요청의 그림이 
   assert.notEqual(previewKeyOf({kind: 'assemble', request: {...request, mode: 'dark'}}), previewKeyOf({kind: 'assemble', request}));
   assert.notEqual(previewKeyOf({kind: 'assemble', request: {...request, content: {title: 'x'}}}), previewKeyOf({kind: 'assemble', request}));
   assert.notEqual(previewKeyOf({kind: 'assemble', request, width: 390}), previewKeyOf({kind: 'assemble', request, width: 1280}));
+});
+
+test('Explore 업무 대시보드의 기본 비교 미리보기는 정확한 Core 요청으로 사전 생성한다', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
+  for (const layout of ['dashboard-grid', 'settings-layout']) {
+    const request = requestOf(readState(new URLSearchParams({purpose: 'work-dashboard', layout})));
+    const target = {kind: 'assemble', request, width: 390};
+    const key = previewKeyOf(target);
+    const preview = manifest.items[key];
+    assert.ok(preview, `${layout}: 기본 비교 미리보기가 등록된다`);
+    assert.equal(preview.height, 720);
+    assert.equal(preview.path, `/previews/${key}.svg`);
+
+    const result = assembleDesign(request, {include: ['standalone']});
+    assert.equal(result.ok, true);
+    const svg = toPreviewSvg(result.value.candidates[0].value.standalone, preview);
+    assert.equal(readFileSync(new URL(`../site${preview.path}`, import.meta.url), 'utf8'), svg);
+    const edited = {...request, content: {title: '나만의 대시보드'}};
+    assert.equal(manifest.items[previewKeyOf({...target, request: edited})], undefined);
+  }
 });
