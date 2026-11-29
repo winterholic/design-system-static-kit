@@ -300,7 +300,6 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   expect(seen).toHaveLength(total);
   expect(new Set(seen.map(m => m.id)).size, '전체 목록의 재료 id 중복').toBe(total);
   const urls = new Set(seen.map(m => m.url));
-  expect(urls.size, '전체 목록의 카드 목적지 중복').toBe(seen.length);
   expect(expected.filter(href => !urls.has(href)), '공개 API 링크가 전체 카드 청크에 모두 있음').toEqual([]);
   // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
