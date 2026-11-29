@@ -137,7 +137,8 @@ export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; 
     probeCache.set(key, known);
     return known;
   }
-  const r = assembleDesign(req as AssembleRequest);
+  recordCompile('assembleDesign');
+  const r = call<AssembleValue>('assembleDesign', req, {include: []});
   const out = r.ok ? {ok: true as const} : {ok: false as const, reason: r.errors.map(e => e.message).join(' ')};
   probeCache.set(key, out);
   return out;

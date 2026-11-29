@@ -374,6 +374,7 @@ for (const viewport of VIEWPORTS) {
         await page.locator(`#${id}`).click();
         await page.locator(`[data-select-popup=${id}] [data-value="${value}"]`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('data-value', value);
+        await expect(page).toHaveURL(new RegExp(value));
       };
       await choose('s-palette', values.palette);
       await choose('s-layout', values.layout);
