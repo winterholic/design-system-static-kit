@@ -92,8 +92,12 @@ test('Components catalog chunks and search index expose all public components, p
     page++;
   }
   const totalChunkMaterials = Object.values(chunks).flatMap(c => c.materials ?? []);
-  assert.equal(page - 1, 32, 'must have exactly 32 chunks in current snapshot');
-  assert.equal(page - 1, Math.ceil(totalChunkMaterials.length / 24), 'chunk count matches material count divided by 24');
+  const chunkCount = page - 1;
+  assert.equal(chunkCount, Math.ceil(totalChunkMaterials.length / 24), 'chunk count matches material count divided by 24');
+  assert.ok(chunkCount >= 32, 'chunk count satisfies baseline of at least 32 chunks');
+  for (const [chunkName, chunk] of Object.entries(chunks)) {
+    assert.ok((chunk.materials ?? []).length <= 24, `${chunkName} materials count (${chunk.materials?.length}) must not exceed 24`);
+  }
 
   // Parity between search index and chunk materials
   assert.equal(searchIndex.length, totalChunkMaterials.length, 'search index and chunk items count parity');
@@ -101,9 +105,11 @@ test('Components catalog chunks and search index expose all public components, p
   assert.equal(new Set(totalChunkMaterials.map(m => m.id)).size, totalChunkMaterials.length, 'no duplicate IDs in chunks');
   assert.ok(searchIndex.length >= 756, 'search index contains at least 756 inventory items');
 
-  // All 523 unique destinations inspected
-  const uniqueDestinations = new Set([...searchIndex.map(m => m.url), ...totalChunkMaterials.map(m => m.url)].filter(Boolean));
-  assert.ok(uniqueDestinations.size >= 523, 'catalog destinations contain at least 523 unique URLs');
+  // Destination parity and coverage between search index and chunks
+  const searchUrls = new Set(searchIndex.map(m => m.url).filter(Boolean));
+  const chunkUrls = new Set(totalChunkMaterials.map(m => m.url).filter(Boolean));
+  assert.deepEqual([...searchUrls].sort(), [...chunkUrls].sort(), 'search index and chunk destinations must form identical URL sets');
+  assert.ok(searchUrls.size >= 523, 'catalog destinations contain at least 523 unique URLs');
 
   const parts = listCatalog({kind: 'components', filter: {catalogVersion: '2.6.0'}, limit: 200}).value.items
     .filter(item => item.type !== 'page').map(item => `component:${item.type}`);
@@ -207,21 +213,92 @@ test('Components chunk and search-index audit catches omissions and duplicates i
     'Generator resolution must reject layout:bento with diagnostic containing ID and both URLs'
   );
 
-  // 7. Positive test: Legitimate inventory additions pass audit without failing on rigid counts
-  const legitId = 'component:new-custom-button';
-  const legitUrl = '/components/new-custom-button';
-  const expandedSearch = [...searchIndex, {id: legitId, url: legitUrl}];
+  // 7. Positive test: Legitimate additions across chunk boundaries (756 -> 769 IDs, 32 -> 33 chunks, 523 -> 536 unique destinations)
+  const addedCount = 13;
+  const syntheticItems = Array.from({length: addedCount}, (_, i) => ({
+    id: `component:synthetic-control-${i + 1}`,
+    url: `/components/synthetic-control-${i + 1}`,
+  }));
+  const expandedSearch = [...searchIndex, ...syntheticItems];
   const expandedChunks = JSON.parse(JSON.stringify(chunks));
-  const chunkWithRoom = Object.values(expandedChunks).find(c => (c.materials ?? []).length < 24);
-  assert.ok(chunkWithRoom, 'Found chunk with capacity for legitimate addition');
-  chunkWithRoom.materials.push({id: legitId, url: legitUrl});
+  const chunk32 = expandedChunks['all-32.json'];
+  assert.equal((chunk32.materials ?? []).length, 12, 'chunk 32 starts with 12 items');
+  chunk32.materials.push(...syntheticItems.slice(0, 12));
+  assert.equal(chunk32.materials.length, 24, 'chunk 32 filled to 24-item limit');
+  expandedChunks['all-33.json'] = {
+    page: 33,
+    materials: [syntheticItems[12]],
+  };
+
+  assert.equal(expandedSearch.length, 769, 'search index expanded to 769 IDs');
+  assert.equal(Object.keys(expandedChunks).length, 33, 'chunks expanded to 33 chunks');
+  const expandedDestinations = new Set([
+    ...expandedSearch.map(m => m.url),
+    ...Object.values(expandedChunks).flatMap(c => c.materials ?? []).map(m => m.url),
+  ].filter(Boolean));
+  assert.equal(expandedDestinations.size, 523 + addedCount, 'new unique destinations permitted');
+
   const resLegit = auditComponentCatalog({
     searchIndex: expandedSearch,
     chunks: expandedChunks,
-    expectedInventory: [...expectedInventory, legitId],
+    expectedInventory: [...expectedInventory, ...syntheticItems.map(m => m.id)],
   });
-  assert.equal(resLegit.ok, true, 'Legitimate addition should pass audit');
+  assert.equal(resLegit.ok, true, 'Legitimate additions across chunk boundaries pass audit');
   assert.deepEqual(resLegit.errors, []);
   const resolvedLegitIds = resolveComponentCatalogIds(expandedSearch, expandedChunks);
-  assert.ok(resolvedLegitIds.includes(legitId), 'Generator resolves legitimately added component');
+  assert.ok(syntheticItems.every(item => resolvedLegitIds.includes(item.id)), 'Generator resolves all 13 newly added component IDs across chunk boundary');
+
+  // 8. Negative test: omission in the new 33rd chunk detected
+  const chunksWith33Omission = JSON.parse(JSON.stringify(expandedChunks));
+  chunksWith33Omission['all-33.json'].materials = [];
+  const resOmit33 = auditComponentCatalog({
+    searchIndex: expandedSearch,
+    chunks: chunksWith33Omission,
+    expectedInventory: [...expectedInventory, syntheticItems[12].id],
+  });
+  assert.equal(resOmit33.ok, false);
+  assert.ok(resOmit33.errors.some(e => e.includes(syntheticItems[12].id) && (e.includes('missing in chunks') || e.includes('Public inventory missing'))));
+
+  // 9. Negative test: duplicate in 33rd chunk and search index detected
+  const chunksWith33Dupe = JSON.parse(JSON.stringify(expandedChunks));
+  chunksWith33Dupe['all-33.json'].materials.push(syntheticItems[12]);
+  const resDupe33 = auditComponentCatalog({searchIndex: expandedSearch, chunks: chunksWith33Dupe, expectedInventory});
+  assert.equal(resDupe33.ok, false);
+  assert.ok(resDupe33.errors.some(e => e.includes('Duplicate ID in chunks')));
+
+  const searchWithDupe769 = [...expandedSearch, syntheticItems[12]];
+  const resDupeSearch769 = auditComponentCatalog({searchIndex: searchWithDupe769, chunks: expandedChunks, expectedInventory});
+  assert.equal(resDupeSearch769.ok, false);
+  assert.ok(resDupeSearch769.errors.some(e => e.includes('Duplicate ID in search index')));
+
+  // 10. Negative test: URL mismatch on 33rd chunk item detected by audit and generator rejection
+  const searchWith33Mismatch = expandedSearch.map(m =>
+    m.id === syntheticItems[12].id ? {...m, url: '/components/synthetic-mismatch-url'} : m
+  );
+  const resMismatch33 = auditComponentCatalog({searchIndex: searchWith33Mismatch, chunks: expandedChunks, expectedInventory});
+  assert.equal(resMismatch33.ok, false);
+  assert.ok(
+    resMismatch33.errors.some(
+      e => e.includes(syntheticItems[12].id) && e.includes('/components/synthetic-mismatch-url') && e.includes(syntheticItems[12].url)
+    ),
+    'Error message must contain 33rd chunk item ID and both URLs'
+  );
+  assert.throws(
+    () => resolveComponentCatalogIds(searchWith33Mismatch, expandedChunks),
+    (err) => {
+      assert.ok(err instanceof Error);
+      assert.ok(err.message.includes(syntheticItems[12].id));
+      assert.ok(err.message.includes('/components/synthetic-mismatch-url'));
+      return true;
+    },
+    'Generator resolution must reject 33rd chunk URL mismatch'
+  );
+
+  // 11. Negative test: 24 item upper bound violation in chunk detected
+  const chunksExceedingCap = JSON.parse(JSON.stringify(expandedChunks));
+  chunksExceedingCap['all-32.json'].materials.push({id: 'component:cap-exceeder', url: '/components/cap-exceeder'});
+  const searchExceedingCap = [...expandedSearch, {id: 'component:cap-exceeder', url: '/components/cap-exceeder'}];
+  const resCap = auditComponentCatalog({searchIndex: searchExceedingCap, chunks: chunksExceedingCap, expectedInventory});
+  assert.equal(resCap.ok, false);
+  assert.ok(resCap.errors.some(e => e.includes('Chunk all-32.json exceeds 24 items (25)')));
 });
