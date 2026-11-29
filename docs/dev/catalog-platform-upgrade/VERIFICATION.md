@@ -2879,3 +2879,120 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - `node --test tests/material-coverage.test.mjs tests/material-coverage-manifest.test.mjs`는 20개를 통과했다. 저장본에서 팔레트 목록 `200 !== 210`을 재현한 시험은 생성 뒤 통과했다. 기존 운영 빌드의 Materials 여섯 응답에서 실제 팔레트 ID 210개 외 다른 ID나 Coolors 표기는 없었다.
 - Web 46180049848의 페이지 왕복 실패는 카드 링크의 ID를 부모 li에서 읽어 null을 비교한 명세 오류였다. 처음 카드의 값이 1→2→1→2쪽에 맞게 바뀌는 단언으로 연결했다. 권리 검사의 허용 목록도 공개 API의 끝 페이지까지 사용한다. 승인 Chromium 390px에서 1쪽 acid-green, 2쪽 bordeaux-noir, 뒤로 가기 acid-green을 확인했다.
 - 같은 Web의 공개 레이아웃 검사에서 360px 색상 탭이 넘쳤다. 승인 Chromium 이전 측정의 마지막 탭 끝은 472px였다. 교정 운영 빌드에서 두 모바일 경로의 네 탭 끝이 최대 344px, 높이는 전부 44px였다. 1280px 세트 탭에서도 네 탭이 보이고 높이 44px를 유지한다. 이 측정은 색상 탭 범위이며 전체 레이아웃 E2E는 새 Web에서 추적한다.
+
+## 48. Vercel 실제 운영 배포 버전 식별 체계 및 QA 산출물 복사 검토 (TASK-TRG-04)
+
+### 48.1 버전 식별 엔드포인트 (/api/version) 구현 및 계약 검증
+
+Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/api/version/route.ts`를 구현했다. Track G(TASK-TRG-04)는 `apps/web/app/api/**` 소유 트랙(Track A)으로부터 TASK-LEDGER의 `crossTrackFiles`를 통해 진입 허가를 받았다.
+
+1. **응답 데이터 구조 및 공식 계약 버전 재사용**:
+   - `gitCommitSha`, `commitSha`: 빌드 시점에 확정된 40자리 전체 Git Commit SHA. Git 정보가 없거나 미설정된 경우 임의 placeholder를 채우지 않고 명시적 `null`을 반환한다.
+   - `catalogVersion`: Core 서비스의 `validateBlueprint({}).catalogVersion`을 직접 호출하여 얻은 공식 카탈로그 계약 버전(`2.4.0`).
+   - `platformContractVersion`: `@winterholic/design-system-static-kit/service`에서 공개 export된 `PLATFORM_CONTRACT_VERSION`(`0.9.0`).
+   - `contractVersion`: `@winterholic/design-system-static-kit/service`에서 공개 export된 `CONTRACT_VERSION`(`1.3.0`).
+   - `engineVersion`: CONTRACTS.md §5.2 규격에 따라 플랫폼 계약과 서비스 계약의 조합인 `${PLATFORM_CONTRACT_VERSION}/${CONTRACT_VERSION}`(`0.9.0/1.3.0`).
+   - `compilerVersion`: 하위 호환성을 위해 `engineVersion`과 동일한 값(`0.9.0/1.3.0`)을 제공.
+   - `buildId`: Next.js 프로덕션 빌드에서 생성된 실제 `.next/BUILD_ID` 값을 파일시스템에서 직접 읽어 일치 보장.
+
+2. **빌드 시점 고정(Lock-in) 및 런타임 환경 변수 오염 방지**:
+   - `apps/web/next.config.mjs`에서 빌드 시점(`phase-production-build`)에 환경 변수(`VERCEL_GIT_COMMIT_SHA`, `NEXT_PUBLIC_GIT_SHA`, `GIT_COMMIT_SHA`, `GITHUB_SHA`, 또는 `git rev-parse HEAD`)를 평가하여 Next.js `env.STATIC_KIT_BUILD_GIT_SHA`로 번들에 컴파일 타임 상수로 인라인 주입한다.
+   - 서버가 `next start`로 기동된 후 런타임 프로세스 환경 변수(`GIT_COMMIT_SHA` 등)가 변경되더라도, 이미 컴파일된 번들의 상수 및 빌드 시점 저장본에 의해 응답 값이 오염되지 않음을 검증했다.
+
+3. **엔드포인트 보안 및 메서드 제한**:
+   - `GET`: HTTP 200 JSON (`Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`).
+   - `HEAD`: HTTP 200 (헤더만 반환).
+   - `POST`, `PUT`, `PATCH`, `DELETE`: HTTP 405 Method Not Allowed (`Allow: GET, HEAD`).
+   - 서버 비밀키, 내부 토큰, 기타 `process.env` 전체가 누출되지 않도록 화이트리스트된 8개 키만 직렬화한다.
+
+4. **단위 및 계약 테스트 (`tests/api-version.test.mjs`)**:
+   - RED-GREEN 사이클: 구현 전 핸들러 모듈 부재로 실패(RED) 확인 후 구현 완료하여 4개 테스트 전수 통과(GREEN).
+   ```text
+   ✔ /api/version 핸들러 모듈이 존재하고 필요한 메서드를 export 한다 (20.6ms)
+   ✔ GET /api/version 응답 규격과 공식 계약 버전 일치 검증 (10.1ms)
+   ✔ HEAD /api/version 응답 헤더 검증 (0.1ms)
+   ✔ 지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를 반환한다 (0.1ms)
+   ℹ tests 4, pass 4, fail 0
+   ```
+
+### 48.2 로컬 운영 모드 (next start) HTTP 실측 및 격리 검증
+
+운영 환경 모드(`next start -p 3000`)를 실행하고 Node.js `fetch`를 통해 다각도 검증을 수행했다.
+
+1. **기준 빌드 실측**:
+   - Commit SHA: `c4e07be5d7abf335bdbc0d95f3e8d831b3ce2fb5`
+   - Build ID: `dd1lSzxr-nf7OS_u7B0QG`
+   - `.next/BUILD_ID` 파일 내용과 `/api/version` 응답의 `buildId` 일치 확인 (`true`).
+   - `catalogVersion: "2.4.0"`, `platformContractVersion: "0.9.0"`, `contractVersion: "1.3.0"`, `engineVersion: "0.9.0/1.3.0"`.
+
+2. **빌드 시점 SHA 락인 및 런타임 환경 변수 불변성 검증**:
+   - `GIT_COMMIT_SHA=1111111111111111111111111111111111111111`로 프로덕션 빌드 수행.
+   - `GIT_COMMIT_SHA=9999999999999999999999999999999999999999 npx next start`로 기동.
+   - HTTP GET `/api/version` 실측: `gitCommitSha === "1111111111111111111111111111111111111111"` 확인 (`true`). 런타임 환경 변수로 교체되지 않음 확인.
+   - 당시 생성된 Build ID `iF2e84M7uazV4yYYHwcH8`와 `.next/BUILD_ID` 일치 확인.
+
+3. **누락 대조(Missing Check) 검증**:
+   - `DSK_NO_GIT=1 GIT_COMMIT_SHA=`로 Git 및 환경 변수를 모두 차단한 상태에서 프로덕션 빌드 수행.
+   - `GIT_COMMIT_SHA=7777777777777777777777777777777777777777 npx next start`로 기동.
+   - HTTP GET `/api/version` 실측: `gitCommitSha === null && commitSha === null` 확인 (`true`). 임의 값이나 빈 문자열 대신 엄격한 `null` 반환 확인.
+   - 당시 생성된 Build ID `JrhpmGaEI9r7NcfvvlNxY`와 `.next/BUILD_ID` 일치 확인.
+
+4. **원본 REST v1 계약 격리 확인**:
+   - `/api/version` 추가 후에도 기존 REST v1 채널(`/api/v1/*`)의 봉투 규격이 변경되지 않음을 검증.
+   - `GET /api/v1/catalog?kind=themes&limit=1`: HTTP 200, `ok: true`, `catalogVersion: "2.4.0"`, `contractVersion: "1.3.0"`, `items` 정상 응답.
+   - `GET /api/v1/openapi.json`: HTTP 200, OpenAPI 스펙 정상 반환.
+   - `node --test tests/channel-rest.test.mjs`: 11개 테스트 전수 통과 (ETag, Rate Limit, Method Not Allowed, Schema 등).
+
+### 48.3 sync-static QA 산출물 복사 범위 및 분리 가능성 조사
+
+`apps/web/scripts/sync-static.mjs`가 루트 `site/`에서 `apps/web/public/`으로 복사하는 파일 전체(5,392개 파일, 약 258.23 MB)를 전수 계측하고 QA 트리와 호환 의존 경로로 나누어 분석했다.
+
+#### 산출물 전수 계측표
+
+| 구분 | 경로 | 파일 수 | 용량 (Bytes) | 용량 (MB) | 점유율 (%) | 성격 및 의존처 |
+|---|---|---:|---:|---:|---:|---|
+| **QA** | `test-lab/` | 2,538 | 155,951,795 | 148.73 MB | 57.6% | 내부 시각 검증 및 회귀 표본. `next.config.mjs`에서 `noindex, nofollow` 적용 |
+| **QA** | `src/` | 175 | 3,093,718 | 2.95 MB | 1.1% | `/combos/render.html`이 `../src/combos/render.mjs`를 불러 쓰기 위해 복사 |
+| **QA** | `combos/render.html` | 1 | 381 | 0.00 MB | 0.0% | 레거시 콤보 렌더용 HTML (구형 앱 경로) |
+| *소계 (QA)* | *3개 경로* | *2,714* | *159,045,894* | *151.68 MB* | **58.7%** | **운영 배포 시 분리 검토 대상** |
+| **호환** | `previews/` | 1,915 | 80,240,065 | 76.52 MB | 29.6% | 카드 목록 사전 생성 SVG 썸네일 (결정론적 캐시 키, 영구 캐시 필수) |
+| **호환** | `examples/` | 695 | 21,685,914 | 20.68 MB | 8.0% | 템플릿/테마 정적 HTML 미리보기 및 예시 |
+| **호환** | `fonts/` | 6 | 3,871,657 | 3.69 MB | 1.4% | 웹 서체 폰트 파일 (Pretendard 등) |
+| **호환** | `gallery/` | 1 | 2,733,039 | 2.61 MB | 1.0% | 오프라인 정적 갤러리 단일 HTML |
+| **호환** | `v1/` | 2 | 979,129 | 0.93 MB | 0.4% | `catalog.json`(788KB), `blueprint.schema.json`(191KB) 공개 REST API |
+| **호환** | `catalog-chunks/` | 51 | 929,743 | 0.89 MB | 0.3% | 카탈로그 청크 JSON 분할 데이터 |
+| **호환** | `catalog-index.json` | 1 | 595,145 | 0.57 MB | 0.2% | 탐색 및 검색용 경량 카탈로그 인덱스 |
+| **호환** | `search-index.json` | 1 | 533,536 | 0.51 MB | 0.2% | 부품 검색 토큰 색인 |
+| **호환** | `docs/` | 6 | 157,407 | 0.15 MB | 0.1% | 정적 문서 HTML 사본 |
+| *소계 (호환)* | *9개 경로* | *2,678* | *111,725,635* | *106.55 MB* | **41.3%** | **공개 계약 및 UI 렌더링 필수 자산** |
+| **전체 합계** | `apps/web/public` | **5,392** | **270,771,529** | **258.23 MB** | **100.0%** | |
+
+#### 실제 HTTP 접근 시험
+
+운영 모드(`next start`)에서 각 경로의 응답 상태를 실측했다:
+- `GET /v1/catalog.json`: 200 OK (788,034 bytes) - 외부 통합 및 CLI 필수 계약.
+- `GET /v1/blueprint.schema.json`: 200 OK (191,095 bytes) - 블루프린트 검증 스키마.
+- `GET /gallery` 및 `/gallery/index.html`: 200 OK (2,733,039 bytes) - 오프라인 갤러리 rewrite 정상 동작.
+- `GET /previews/00194c992e4554babd6ad64234cbca79.svg`: 200 OK (`image/svg+xml`, `Cache-Control: public, max-age=31536000, immutable`).
+- `GET /examples/dashboard-overview/index.html`: 200 OK (63,218 bytes).
+- `GET /test-lab/index.html`: 200 OK (26,749 bytes, `X-Robots-Tag: noindex, nofollow`).
+- `GET /test-lab/viewer.html`: 200 OK (5,941 bytes).
+- `GET /combos/render.html`: 200 OK (381 bytes).
+- `GET /src/combos/render.mjs`: 200 OK (831 bytes).
+
+#### 분리 가능 범위 및 권고사항
+
+1. **분리 가능 범위 (약 151.7 MB, 전체의 58.7% 절감 가능)**:
+   - `test-lab/` (148.7 MB, 2,538개 파일): 운영 서비스 사용자가 직접 접근할 필요가 없는 내부 QA 전용 표본이다. `next.config.mjs`에서도 이미 검색 엔진 색인 차단(`noindex, nofollow`) 헤더를 부여하고 있다.
+   - `src/` (3.0 MB, 175개 파일) 및 `combos/render.html`: 옛 콤보 렌더러가 외부 `/src/**` 스크립트를 참조하여 남아있는 부산물이다. `/combos`는 이미 Next.js 라우트인 `/dev/qa/combos`로 리다이렉트되므로, 콤보 렌더러가 번들 내부 모듈을 참조하도록 마이그레이션하면 `src/` 복사를 전면 배제할 수 있다.
+   - 이 둘을 운영 배포에서 분리할 경우, Vercel 정적 자산 배포 용량이 258.2 MB에서 106.6 MB로 58.7% 대폭 감소하여 배포 업로드 시간 단축 및 서버리스 함수 콜드스타트 추적 부담이 경감된다.
+
+2. **분리 시 주의점 및 계약 보존 원칙**:
+   - REQUEST.md §13.2 ("운영에 불필요한 실험 자료는 별도 경로나 배포 대상으로 분리하되 기존 공개 URL 계약을 무단으로 제거하지 않는다")를 준수해야 한다.
+   - `/examples/**`, `/v1/**`, `/gallery`, `/previews/**`, `/catalog-chunks/**`, `/fonts/**`는 외부 API 호환성 및 화면 렌더링(미리보기 iframe 0개 정책 준수)에 필수적이므로 반드시 운영 `public/`에 유지되어야 한다.
+   - 분리 구현 방안: `apps/web/scripts/sync-static.mjs`에 `INCLUDE_QA_ASSETS` 환경 변수 분기를 두어, 프로덕션 Vercel 빌드에서는 기본적으로 QA 자산을 제외하고, QA 전용 환경이나 로컬 테스트(`npm run test:lab`)에서만 포함하도록 설정하는 방안을 제안한다.
+
+### 48.4 Vercel 실제 운영 배포 상태 및 후속 조치
+
+- **기존 운영 관측 증거**: 2026-11-29 운영 Vercel CLI 배포 식별자 `dpl_Ft4DSwMxkAztAUEdutm98ksds4n2` (READY), `/api/version` 404, `/v1/catalog.json` 200 (2.4.0).
+- **실제 배포 권한 및 계획**: 본 Run의 지침에 따라 승인되지 않은 push, Vercel 설정 쓰기, 운영 배포는 수행하지 않았다. 실제 운영 배포 및 Vercel 환경에서의 실측은 TASK-TRG-03 통합 후속 단계에서 별도 세션으로 실행된다.

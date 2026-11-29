@@ -1,0 +1,81 @@
+// /api/version 엔드포인트 계약 시험 (Static Kit §13.1, TASK-TRG-04)
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, validateBlueprint} from '../src/service/index.mjs';
+
+const webRoot = resolve(import.meta.dirname, '../apps/web');
+const routePath = resolve(webRoot, 'app/api/version/route.ts');
+const buildIdPath = resolve(webRoot, '.next/BUILD_ID');
+
+test('/api/version 핸들러 모듈이 존재하고 필요한 메서드를 export 한다', async () => {
+  assert.ok(existsSync(routePath), 'apps/web/app/api/version/route.ts 파일이 존재해야 한다');
+  const mod = await import(routePath);
+  assert.equal(typeof mod.GET, 'function', 'GET 핸들러가 export 되어야 한다');
+  assert.equal(typeof mod.HEAD, 'function', 'HEAD 핸들러가 export 되어야 한다');
+  assert.equal(typeof mod.POST, 'function', 'POST 핸들러가 export 되어야 한다 (405)');
+  assert.equal(typeof mod.PUT, 'function', 'PUT 핸들러가 export 되어야 한다 (405)');
+  assert.equal(typeof mod.DELETE, 'function', 'DELETE 핸들러가 export 되어야 한다 (405)');
+});
+
+test('GET /api/version 응답 규격과 공식 계약 버전 일치 검증', async () => {
+  const mod = await import(routePath);
+  const res = await mod.GET();
+  assert.equal(res.status, 200, 'GET /api/version은 HTTP 200이어야 한다');
+  assert.equal(res.headers.get('content-type'), 'application/json; charset=utf-8');
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+
+  const data = await res.json();
+
+  // 공식 계약 버전 재사용 검증
+  const expectedCatalogVersion = validateBlueprint({}).catalogVersion;
+  assert.equal(data.catalogVersion, expectedCatalogVersion, 'catalogVersion은 서비스 계약 버전(2.4.0)이어야 한다');
+  assert.equal(data.contractVersion, CONTRACT_VERSION, 'contractVersion은 서비스 계약 버전(1.3.0)이어야 한다');
+  assert.equal(data.platformContractVersion, PLATFORM_CONTRACT_VERSION, 'platformContractVersion은 플랫폼 계약 버전(0.8.0)이어야 한다');
+  assert.equal(data.engineVersion, `${PLATFORM_CONTRACT_VERSION}/${CONTRACT_VERSION}`, 'engineVersion은 플랫폼/서비스 조합(0.8.0/1.3.0)이어야 한다');
+  assert.equal(data.compilerVersion, `${PLATFORM_CONTRACT_VERSION}/${CONTRACT_VERSION}`, 'compilerVersion은 engineVersion과 동일해야 한다');
+
+  // SHA 필드 검증: 40자리 hex 또는 null (임의 값 불가)
+  if (data.commitSha !== null) {
+    assert.match(data.commitSha, /^[0-9a-f]{40}$/i, 'commitSha는 40자리 hex여야 한다');
+  }
+  assert.equal(data.gitCommitSha, data.commitSha, 'gitCommitSha와 commitSha는 동일해야 한다');
+
+  // Build ID 검증: .next/BUILD_ID가 존재하면 정확히 일치해야 한다
+  if (existsSync(buildIdPath)) {
+    const expectedBuildId = readFileSync(buildIdPath, 'utf8').trim();
+    assert.equal(data.buildId, expectedBuildId, 'buildId는 실제 .next/BUILD_ID와 일치해야 한다');
+  }
+
+  // 비밀 및 환경 전체 유출 방지 검증: 허용된 키 외에 다른 키가 노출되지 않아야 한다
+  const allowedKeys = new Set([
+    'gitCommitSha',
+    'commitSha',
+    'catalogVersion',
+    'platformContractVersion',
+    'contractVersion',
+    'engineVersion',
+    'compilerVersion',
+    'buildId',
+  ]);
+  for (const key of Object.keys(data)) {
+    assert.ok(allowedKeys.has(key), `허용되지 않은 키 노출: ${key}`);
+  }
+});
+
+test('HEAD /api/version 응답 헤더 검증', async () => {
+  const mod = await import(routePath);
+  const res = await mod.HEAD();
+  assert.equal(res.status, 200, 'HEAD /api/version은 HTTP 200이어야 한다');
+  assert.equal(res.headers.get('content-type'), 'application/json; charset=utf-8');
+});
+
+test('지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를 반환한다', async () => {
+  const mod = await import(routePath);
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const res = await mod[method]();
+    assert.equal(res.status, 405, `${method}는 405여야 한다`);
+    assert.equal(res.headers.get('allow'), 'GET, HEAD');
+  }
+});
