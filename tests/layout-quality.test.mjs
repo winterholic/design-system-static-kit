@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync, unlinkSync, mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
 
@@ -72,8 +74,47 @@ test('공개 경로 필터는 Next 내부 경로·내부 QA·/render·비문서 
   ]);
 });
 
-test('prerender manifest와 크롤링 경로를 합치면 기존 399개 쿼리 상태를 유지하고 빠진 206개를 중복 없이 추가한다', () => {
-  // 1. 소형 인라인 샘플로 동작 계약 검증
+test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes 구조·빈 공개 정적 경로를 거부한다', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'manifest-test-'));
+  const missingPath = join(dir, 'missing-prerender-manifest.json');
+  const badJsonPath = join(dir, 'bad-json.json');
+  writeFileSync(badJsonPath, '{"routes": invalid-json');
+
+  try {
+    // 1. 파일 누락: 파일이 존재하지 않으면 경로와 원인을 명시하여 거부한다
+    assert.throws(
+      () => loadPrerenderRoutes(missingPath),
+      err => err instanceof Error && err.message.includes(missingPath) && err.message.includes('존재하지 않습니다')
+    );
+
+    // 2. 잘못된 JSON: 파싱 오류를 경로와 함께 명시하여 거부한다
+    assert.throws(
+      () => loadPrerenderRoutes(badJsonPath),
+      err => err instanceof Error && err.message.includes(badJsonPath) && err.message.includes('JSON 파싱 실패')
+    );
+
+    // 3. 잘못된 routes 구조: routes 필드가 없거나 객체가 아니면 거부한다
+    assert.throws(() => loadPrerenderRoutes({routes: 'not-an-object'}), /routes 객체/);
+    assert.throws(() => loadPrerenderRoutes({routes: null}), /routes 객체/);
+    assert.throws(() => loadPrerenderRoutes({routes: [1, 2, 3]}), /routes 객체/);
+    assert.throws(() => loadPrerenderRoutes('not-an-object-and-not-file'), /존재하지 않습니다/);
+
+    // 4. 빈 공개 정적 경로: routes가 비어 있거나 내부 경로만 있어 필터 후 0개면 거부한다
+    assert.throws(() => loadPrerenderRoutes({routes: {}}), /비어 있습니다/);
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'/_not-found': {}, '/_global-error': {}, '/dev/qa': {}, '/robots.txt': {}}}),
+      /공개 정적 경로를 찾을 수 없습니다/
+    );
+
+    // 5. manifest 옵션 미지정(undefined/null) 시 기존 탐색기 호환을 위해 에러 없이 빈 배열 반환
+    assert.deepEqual(loadPrerenderRoutes(undefined), []);
+    assert.deepEqual(loadPrerenderRoutes(null), []);
+  } finally {
+    try { unlinkSync(badJsonPath); } catch {}
+  }
+});
+
+test('prerender manifest와 크롤링 경로를 합치면 기존 쿼리 상태를 유지하고 빠진 공개 경로를 중복 없이 추가한다', () => {
   const crawled = ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors'];
   const manifest = {
     routes: {
@@ -92,27 +133,9 @@ test('prerender manifest와 크롤링 경로를 합치면 기존 399개 쿼리 �
   const merged = mergeDiscoveredPaths(crawled, staticRoutes);
   assert.deepEqual(merged, ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors', '/explore/b', '/docs/core']);
   assert.equal(new Set(merged).size, merged.length, '중복이 없어야 한다');
-
-  // 2. 실제 운영 빌드 manifest와 399개 경로 파일이 존재할 경우 차집합 206개 및 합집합 605개 증명
-  const routesFile = '/private/tmp/dsk-layout-followup.EjTJb8/routes.json';
-  const manifestFile = '/private/tmp/dsk-layout-8width.Kd6728/apps/web/.next/prerender-manifest.json';
-  if (existsSync(routesFile) && existsSync(manifestFile)) {
-    const prev399 = JSON.parse(readFileSync(routesFile, 'utf8'));
-    assert.equal(prev399.length, 399);
-    const prodStatic = loadPrerenderRoutes(manifestFile);
-    assert.equal(prodStatic.length, 286, '제외 필터 적용 후 정적 빌드 공개 경로는 286개');
-    const prevPathnames = new Set(prev399.map(p => p.split('?')[0]));
-    const diff = prodStatic.filter(p => !prevPathnames.has(p.split('?')[0]));
-    assert.equal(diff.length, 206, '이전 399개에 없는 빠진 공개 빌드 경로는 정확히 206개');
-    const combined = mergeDiscoveredPaths(prev399, prodStatic);
-    assert.equal(combined.length, 605, '399 + 206 = 605개');
-    assert.equal(new Set(combined).size, 605, '605개 모두 고유');
-    // 시작 399개는 이전과 순서와 내용이 동일
-    assert.deepEqual(combined.slice(0, 399), prev399);
-  }
 });
 
-test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤링 결과와 통합한다', async () => {
+test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤링 결과와 통합하고 잘못된 manifest는 실패한다', async () => {
   const page = {
     goto: async () => {},
     $$eval: async () => ['/explore/existing'],
@@ -124,8 +147,23 @@ test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤�
       '/_global-error': {},
     },
   };
+  // 1. 유효한 manifest는 정적 경로와 통합
   const paths = await discoverPaths(page, 'http://localhost', ['/'], {manifest});
   assert.deepEqual(paths, ['/', '/explore/existing', '/explore/new-page']);
+
+  // 2. manifest 옵션 없이 호출하는 기존 탐색기는 오류 없이 크롤링 경로만 반환
+  const pathsWithoutManifest = await discoverPaths(page, 'http://localhost', ['/']);
+  assert.deepEqual(pathsWithoutManifest, ['/', '/explore/existing']);
+
+  // 3. 잘못되거나 누락된 manifest가 주어지면 조용히 무시하지 않고 명시적으로 실패한다 (반례 재현 방지)
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: '/non/existent/prerender-manifest.json'}),
+    /존재하지 않습니다/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {}}}),
+    /비어 있습니다/
+  );
 });
 
 test('CI JSON 증거 구조는 공개 경로 집합, URL×폭 식별자, 판정 요약을 담는다', () => {

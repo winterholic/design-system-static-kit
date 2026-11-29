@@ -119,25 +119,55 @@ export function filterPublicRoutes(routes, {exclude = DEFAULT_EXCLUDE_ROUTE} = {
   return routes.filter(r => Boolean(r) && !exclude.test(r));
 }
 
-/** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다 */
+/** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다.
+ *  manifest 가 주어졌는데 파일 누락·잘못된 JSON·잘못된 routes 구조·빈 공개 정적 경로이면 원인과 대상을 명시한 오류를 던진다. */
 export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
-  if (!manifest) return [];
-  let routesObj = null;
+  if (manifest === undefined || manifest === null) return [];
+  const label = typeof manifest === 'string'
+    ? manifest
+    : manifest instanceof URL
+      ? fileURLToPath(manifest)
+      : 'manifest object';
+
+  let raw = manifest;
   if (typeof manifest === 'string' || manifest instanceof URL) {
     const filePath = manifest instanceof URL ? fileURLToPath(manifest) : manifest;
-    if (!existsSync(filePath)) return [];
-    try {
-      const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
-      routesObj = parsed.routes ?? parsed;
-    } catch {
-      return [];
+    if (!existsSync(filePath)) {
+      throw new Error(`prerender manifest 파일이 존재하지 않습니다: ${filePath}`);
     }
-  } else if (typeof manifest === 'object') {
-    routesObj = manifest.routes ?? manifest;
+    let content;
+    try {
+      content = readFileSync(filePath, 'utf8');
+    } catch (err) {
+      throw new Error(`prerender manifest 파일을 읽을 수 없습니다 (${filePath}): ${err.message}`);
+    }
+    try {
+      raw = JSON.parse(content);
+    } catch (err) {
+      throw new Error(`prerender manifest JSON 파싱 실패 (${filePath}): ${err.message}`);
+    }
   }
-  if (!routesObj) return [];
-  const keys = Array.isArray(routesObj) ? routesObj : Object.keys(routesObj);
-  return filterPublicRoutes(keys, {exclude});
+
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error(`prerender manifest 구조가 유효한 객체가 아닙니다: ${label}`);
+  }
+
+  const routesObj = ('routes' in raw) ? raw.routes : raw;
+  if (typeof routesObj !== 'object' || routesObj === null || Array.isArray(routesObj)) {
+    throw new Error(`prerender manifest에 유효한 routes 객체가 없습니다: ${label}`);
+  }
+
+  const keys = Object.keys(routesObj);
+  if (keys.length === 0) {
+    throw new Error(`prerender manifest의 routes가 비어 있습니다: ${label}`);
+  }
+
+  const publicRoutes = filterPublicRoutes(keys, {exclude});
+  if (publicRoutes.length === 0) {
+    throw new Error(`prerender manifest에서 유효한 공개 정적 경로를 찾을 수 없습니다(모두 제외됨): ${label}`);
+  }
+
+  return publicRoutes;
 }
 
 /** 기존 크롤링된 경로(쿼리 상태 보존)와 정적 빌드 경로를 중복 없이 합친다. */
@@ -175,7 +205,7 @@ export async function discoverPaths(page, base, seeds = ['/'], {exclude = DEFAUL
   }
   for (const e of extra) found.add(e);
   const crawled = [...found];
-  if (manifest) {
+  if (manifest !== undefined && manifest !== null) {
     const staticPaths = loadPrerenderRoutes(manifest, {exclude});
     return mergeDiscoveredPaths(crawled, staticPaths);
   }
