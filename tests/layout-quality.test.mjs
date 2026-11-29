@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync, writeFileSync, unlinkSync, mkdtempSync} from 'node:fs';
+import {readFileSync, writeFileSync, unlinkSync, mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
@@ -278,22 +278,6 @@ test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤�
     async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'/route\\sub': {}}}}),
     /상대 경로|비정상/
   );
-});
-
-test('실제 운영 prerender manifest 286개와 기존 routes 399개가 605개로 합쳐지고 8폭 4840개를 산출한다', () => {
-  const manifestPath = '/private/tmp/dsk-layout-8width.Kd6728/apps/web/.next/prerender-manifest.json';
-  const routesPath = '/private/tmp/dsk-layout-followup.EjTJb8/routes.json';
-  if (!existsSync(manifestPath) || !existsSync(routesPath)) return;
-  const crawled = JSON.parse(readFileSync(routesPath, 'utf8'));
-  assert.equal(crawled.length, 399);
-  const staticRoutes = loadPrerenderRoutes(manifestPath);
-  assert.equal(staticRoutes.length, 286);
-  const merged = mergeDiscoveredPaths(crawled, staticRoutes);
-  assert.equal(merged.length, 605);
-  // 기존 399개 배열 순서와 값 일치
-  assert.deepEqual(merged.slice(0, 399), crawled);
-  // 8폭 기대 4840
-  assert.equal(merged.length * DEFAULT_WIDTHS.length, 4840);
 });
 
 test('CI JSON 증거 구조는 공개 경로 집합, URL×폭 식별자, 판정 요약을 담는다', () => {
