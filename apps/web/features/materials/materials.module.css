@@ -209,6 +209,8 @@
 .foundationTab[aria-current="page"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); }
 .foundationTab:focus-visible, .detailLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .exhibitSection { min-width: 0; }
+.exhibitSection .table th,
+.exhibitSection .table td:first-of-type { white-space: nowrap; }
 .exhibitHeader { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0 0 var(--space-5); }
 .exhibitHeader h2 { margin: 0 0 var(--space-2); font-size: var(--text-2xl); line-height: var(--leading-tight); }
 .exhibitHeader p { margin-top: 0; }
