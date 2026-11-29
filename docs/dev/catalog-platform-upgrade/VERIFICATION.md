@@ -2879,3 +2879,12 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - `node --test tests/material-coverage.test.mjs tests/material-coverage-manifest.test.mjs`는 20개를 통과했다. 저장본에서 팔레트 목록 `200 !== 210`을 재현한 시험은 생성 뒤 통과했다. 기존 운영 빌드의 Materials 여섯 응답에서 실제 팔레트 ID 210개 외 다른 ID나 Coolors 표기는 없었다.
 - Web 46180049848의 페이지 왕복 실패는 카드 링크의 ID를 부모 li에서 읽어 null을 비교한 명세 오류였다. 처음 카드의 값이 1→2→1→2쪽에 맞게 바뀌는 단언으로 연결했다. 권리 검사의 허용 목록도 공개 API의 끝 페이지까지 사용한다. 승인 Chromium 390px에서 1쪽 acid-green, 2쪽 bordeaux-noir, 뒤로 가기 acid-green을 확인했다.
 - 같은 Web의 공개 레이아웃 검사에서 360px 색상 탭이 넘쳤다. 승인 Chromium 이전 측정의 마지막 탭 끝은 472px였다. 교정 운영 빌드에서 두 모바일 경로의 네 탭 끝이 최대 344px, 높이는 전부 44px였다. 1280px 세트 탭에서도 네 탭이 보이고 높이 44px를 유지한다. 이 측정은 색상 탭 범위이며 전체 레이아웃 E2E는 새 Web에서 추적한다.
+
+## 48. 컴포넌트 카탈로그 노출 근거 및 청크·검색 색인 전수 검사 교정 (2026-11-29)
+
+- `c4e07be5d` 기준 `/components`의 `proveSurface`가 리팩터링된 `apps/web/app/components/page.tsx`에서 사라진 `componentRows`, `purposeFamilies`, `"type !== 'page'"` 문자열을 요구하여 `missingTokens`로 `web:/components` 노출 근거가 0개로 판정되던 결함을 재현했다.
+- `CatalogList.tsx` 클라이언트 컴포넌트와 `page.tsx`가 실제 읽는 청크(`site/catalog-chunks/*.json`) 및 검색 색인(`site/search-index.json`)을 증거 경로로 교정하고, 탐색 가능한 실제 컴포넌트 뷰(`url.startsWith('/components')`) ID 270개를 집계했다.
+- 이로써 목적·복합 125종(`purpose-family`)과 레이아웃 24종(`layout`), 컴포넌트 64종을 누락·중복 없이 수집하고, 팔레트나 서브토큰 세트 등 컴포넌트 뷰가 없는 재료는 `/components` 노출 증거에서 제외했다.
+- `tests/material-coverage.test.mjs`에 전체 청크 및 검색 색인의 누락·중복 검출 음성 시험(`auditComponentCatalog` 네거티브 4종)과 생성본 일치 시험을 추가하고 RED/GREEN 검증을 완료했다.
+- CI에서 60초 타임아웃을 유발하던 `apps/web/e2e/catalog-lists.spec.mjs:220`의 523개 URL 순차 HTTP 검사를 동시성 배치(25개)로 최적화하고 공개 서비스 인벤토리에 레이아웃 24종을 추가 대조하도록 교정하여, 테스트 13종이 35.8초 만에 결정론적으로 통과함을 확인했다.
+- 매니페스트 재생성 결과 1,741개 재료와 406개 요구 항목을 유지하며 `coverage:materials:check`에서 zero drift (`MANIFEST MATCH`)를 확인했다. 보호 경로 `site/v1`, `site/`, `src/`, `apps/web/features/{explore,studio}` diff 0을 검증했다.

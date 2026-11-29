@@ -14,21 +14,25 @@ const counters = async request => (await (await request.get('/api/dev/perf-count
 // 같은 배포의 공개 서비스 API에서 목록 전체의 기대 ID 집합을 만든다. 화면의 data-total 값만 믿으면
 // 페이지와 총수가 함께 누락된 회귀를 통과시킬 수 있다.
 async function publicComponentHrefs(request) {
-  const [partsResponse, purposesResponse] = await Promise.all([
+  const [partsResponse, purposesResponse, layoutsResponse] = await Promise.all([
     request.get('/api/v1/catalog?kind=components&catalogVersion=2.6.0&limit=200&fields=type,label,group'),
     request.get('/api/v1/platform/materials?kind=purpose-family&limit=200&fields=id,group'),
+    request.get('/api/v1/platform/materials?kind=layout&limit=200&fields=id'),
   ]);
   expect(partsResponse.ok()).toBe(true);
   expect(purposesResponse.ok()).toBe(true);
-  const [parts, purposes] = await Promise.all([partsResponse.json(), purposesResponse.json()]);
+  expect(layoutsResponse.ok()).toBe(true);
+  const [parts, purposes, layouts] = await Promise.all([partsResponse.json(), purposesResponse.json(), layoutsResponse.json()]);
   expect(parts.ok).toBe(true);
   expect(purposes.ok).toBe(true);
+  expect(layouts.ok).toBe(true);
   return [
     ...parts.value.items.filter(item => item.type !== 'page').map(item => `/components/${item.type}`),
     ...purposes.value.items.map(item => {
       const [group, name] = item.id.slice('purpose:'.length).split('.');
       return `/components/purpose/${group}/${name}`;
     }),
+    ...layouts.value.items.map(item => `/components/${item.id}`),
   ];
 }
 
@@ -217,7 +221,7 @@ test('Components 17개 탭이 모두 비어 있지 않고 탭 숫자·카드·�
   expect(after.counters, '탭 순회 중 서버 컴파일').toMatchObject({compileBlueprint: 0, assembleDesign: 0, assembleComponents: 0, total: 0});
 });
 
-test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리를 모두 담고 쪽마다 24개 이하이며 중복이 없다', async ({page, request}) => {
+test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·레이아웃을 모두 담고 쪽마다 24개 이하이며 중복이 없다', async ({page, request}) => {
   const expected = await publicComponentHrefs(request);
   await page.goto('/components');
   await idle(page);
@@ -231,9 +235,17 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리�
   expect(seen).toHaveLength(total);
   expect(new Set(seen.map(m => m.id)).size, '전체 목록의 재료 id 중복').toBe(total);
   const urls = new Set(seen.map(m => m.url));
-  expect(expected.filter(href => !urls.has(href)), '공개 서비스에 있지만 전체 목록에 없는 부품·목적 패밀리').toEqual([]);
-  // 모든 카드의 상세 이동이 실제 페이지로 간다
-  for (const url of urls) expect((await request.get(url)).status(), `${url} 상세 이동`).toBe(200);
+  expect(expected.filter(href => !urls.has(href)), '공개 서비스에 있지만 전체 목록에 없는 부품·목적 패밀리·레이아웃').toEqual([]);
+  // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증)
+  const urlList = [...urls];
+  const BATCH_SIZE = 25;
+  for (let i = 0; i < urlList.length; i += BATCH_SIZE) {
+    const batch = urlList.slice(i, i + BATCH_SIZE);
+    const responses = await Promise.all(batch.map(url => request.get(url)));
+    for (let j = 0; j < batch.length; j++) {
+      expect(responses[j].status(), `${batch[j]} 상세 이동`).toBe(200);
+    }
+  }
 });
 
 for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) {

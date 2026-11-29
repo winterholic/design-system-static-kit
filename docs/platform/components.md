@@ -352,20 +352,20 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:k-10-figure-and-caption` | Figure and Caption | 복합 패턴 | direct | verified | purpose:media.figure-caption |
 | `req:comp:k-11-quote` | Quote | 독립 재료 | direct | verified | component:quote |
 | `req:comp:k-12-rich-text-content` | Rich Text Content | 독립 재료 | direct | verified | component:prose |
-| `req:comp:l-01-stack` | Stack | 독립 재료 | direct | renderable | component:stack |
+| `req:comp:l-01-stack` | Stack | 독립 재료 | direct | catalog-visible | component:stack |
 | `req:comp:l-02-cluster` | Cluster | 독립 재료 | direct | catalog-visible | layout-primitive:cluster |
 | `req:comp:l-03-grid` | Grid | 독립 재료 | direct | verified | component:grid |
 | `req:comp:l-04-responsive-grid` | Responsive Grid | 독립 재료 | direct | catalog-visible | layout:equal-grid, layout-primitive:flow |
 | `req:comp:l-05-split` | Split | 독립 재료 | direct | verified | layout-primitive:split, component:split |
 | `req:comp:l-06-bento` | Bento | 복합 패턴 | direct | verified | layout-primitive:bento, component:bento |
-| `req:comp:l-07-container` | Container | 독립 재료 | direct | renderable | component:container |
+| `req:comp:l-07-container` | Container | 독립 재료 | direct | catalog-visible | component:container |
 | `req:comp:l-08-section` | Section | 독립 재료 | direct | verified | component:section |
-| `req:comp:l-09-center` | Center | 독립 재료 | direct | renderable | layout:centered-hero |
+| `req:comp:l-09-center` | Center | 독립 재료 | direct | catalog-visible | layout:centered-hero |
 | `req:comp:l-10-sidebar-layout` | Sidebar Layout | 복합 패턴 | direct | verified | component:aside |
 | `req:comp:l-11-master-detail-layout` | Master-detail Layout | 복합 패턴 | direct | verified | component:master-detail |
-| `req:comp:l-12-sticky-region` | Sticky Region | 복합 패턴 | direct | renderable | layout:sticky-action-layout |
-| `req:comp:l-13-scroll-area` | Scroll Area | 복합 패턴 | direct | renderable | layout:master-detail |
-| `req:comp:l-14-resizable-panel` | Resizable Panel | 복합 패턴 | direct | renderable | component:resizable-panel |
+| `req:comp:l-12-sticky-region` | Sticky Region | 복합 패턴 | direct | catalog-visible | layout:sticky-action-layout |
+| `req:comp:l-13-scroll-area` | Scroll Area | 복합 패턴 | direct | catalog-visible | layout:master-detail |
+| `req:comp:l-14-resizable-panel` | Resizable Panel | 복합 패턴 | direct | catalog-visible | component:resizable-panel |
 | `req:comp:m-01-filter-toolbar` | Filter Toolbar | 복합 패턴 | direct | verified | purpose:work.filter-toolbar |
 | `req:comp:m-02-search-toolbar` | Search Toolbar | 복합 패턴 | direct | verified | purpose:work.search-toolbar |
 | `req:comp:m-03-bulk-action-toolbar` | Bulk Action Toolbar | 복합 패턴 | direct | verified | purpose:work.bulk-action-toolbar |

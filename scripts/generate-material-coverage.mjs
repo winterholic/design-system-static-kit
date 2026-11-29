@@ -689,8 +689,24 @@ function buildSurfaces() {
   const studioAxes = catalogRows('axes', {fields: ['axis', 'values']}).filter(a => a.axis !== 'mode');
   const colorWorkbenchPage = 'apps/web/features/platform/color-workbench-page.tsx';
   const colorWorkbenchIds = () => [...platformList('palette'), ...platformList('subtoken-set')];
+  const componentCatalogPage = 'apps/web/features/components/CatalogList.tsx';
+  const componentCatalogIds = () => {
+    const searchIndexFile = 'site/search-index.json';
+    if (!exists(searchIndexFile)) return [];
+    const searchIndex = JSON.parse(read(searchIndexFile));
+    const chunkIds = new Set();
+    let page = 1;
+    while (exists(`site/catalog-chunks/all-${page}.json`)) {
+      const chunk = JSON.parse(read(`site/catalog-chunks/all-${page}.json`));
+      for (const m of chunk.materials ?? []) chunkIds.add(m.id);
+      page++;
+    }
+    return searchIndex
+      .filter(m => m.url && m.url.startsWith('/components') && chunkIds.has(m.id))
+      .map(m => m.id);
+  };
   const defs = [
-    {id: 'web:/components', role: 'catalog', files: ['apps/web/app/components/page.tsx', 'apps/web/features/components/spec.server.ts'], needs: ['componentRows', 'purposeFamilies', "type !== 'page'"], ids: () => [...component2_6.filter(id => id !== 'component:page'), ...purposeIds]},
+    {id: 'web:/components', role: 'catalog', files: ['apps/web/app/components/page.tsx', componentCatalogPage], needs: ['CatalogList', '/catalog-chunks/', '/search-index.json'], ids: componentCatalogIds},
     {id: 'web:/components/[componentId]', role: 'detail', files: ['apps/web/app/components/[componentId]/page.tsx'], needs: ['generateStaticParams', 'componentRows'], ids: () => component2_6},
     {id: 'web:/components/purpose/[group]/[name]', role: 'detail', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx'], needs: ['purposeFamilies', 'purpose:${group}.${name}'], ids: () => purposeIds},
     {id: 'web:/materials/palettes', role: 'catalog', files: ['apps/web/app/materials/palettes/page.tsx', colorWorkbenchPage], needs: ['entry="palettes"', "materials('palette')"], ids: () => platformList('palette')},
