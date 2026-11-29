@@ -32,14 +32,10 @@
         "role": "catalog",
         "files": [
           "apps/web/app/components/page.tsx",
-          "apps/web/features/components/spec.server.ts"
+          "apps/web/features/components/CatalogList.tsx"
         ],
-        "proven": false,
-        "missingTokens": [
-          "purposeFamilies",
-          "type !== 'page'"
-        ],
-        "materials": 0
+        "proven": true,
+        "materials": 270
       },
       "web:/components/[componentId]": {
         "role": "detail",
@@ -241,8 +237,8 @@
         "missing": 18,
         "metadata-only": 0,
         "defined": 5,
-        "renderable": 84,
-        "catalog-visible": 76,
+        "renderable": 25,
+        "catalog-visible": 135,
         "assemblable": 1,
         "verified": 222
       },
@@ -373,8 +369,8 @@
         "missing": 0,
         "metadata-only": 427,
         "defined": 26,
-        "renderable": 407,
-        "catalog-visible": 182,
+        "renderable": 332,
+        "catalog-visible": 257,
         "assemblable": 4,
         "verified": 695
       },
@@ -430,7 +426,7 @@
         "assemblableVerified": 0,
         "distinctOutputs": 44,
         "byStatus": {
-          "renderable": 44
+          "catalog-visible": 44
         }
       },
       "color-token": {
@@ -479,7 +475,7 @@
         "assemblableVerified": 0,
         "distinctOutputs": 24,
         "byStatus": {
-          "renderable": 24
+          "catalog-visible": 24
         }
       },
       "layout-component": {
@@ -488,7 +484,7 @@
         "assemblableVerified": 0,
         "distinctOutputs": 7,
         "byStatus": {
-          "renderable": 7
+          "catalog-visible": 7
         }
       },
       "layout-primitive": {
@@ -2578,7 +2574,7 @@
       "section": "§6.2 L",
       "name": "Stack",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "component:stack"
       ]
@@ -2641,7 +2637,7 @@
       "section": "§6.2 L",
       "name": "Container",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "component:container"
       ]
@@ -2661,7 +2657,7 @@
       "section": "§6.2 L",
       "name": "Center",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:centered-hero"
       ]
@@ -2691,7 +2687,7 @@
       "section": "§6.2 L",
       "name": "Sticky Region",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:sticky-action-layout"
       ]
@@ -2701,7 +2697,7 @@
       "section": "§6.2 L",
       "name": "Scroll Area",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:master-detail"
       ]
@@ -2711,7 +2707,7 @@
       "section": "§6.2 L",
       "name": "Resizable Panel",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "component:resizable-panel"
       ]
@@ -4189,7 +4185,7 @@
       "section": "§9.1",
       "name": "Vertical Bar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-monthly-closing",
         "chart-preset:marketing-channel-roas",
@@ -4203,7 +4199,7 @@
       "section": "§9.1",
       "name": "Horizontal Bar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-feature-adoption",
         "chart-preset:erp-inventory-aging"
@@ -4215,7 +4211,7 @@
       "section": "§9.1",
       "name": "Grouped Bar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-grouped-bar"
       ],
@@ -4226,7 +4222,7 @@
       "section": "§9.1",
       "name": "Stacked Bar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-cost-breakdown",
         "chart-preset:erp-quarterly-revenue"
@@ -4238,7 +4234,7 @@
       "section": "§9.1",
       "name": "100% Stacked Bar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-normalized-stack"
       ],
@@ -4249,7 +4245,7 @@
       "section": "§9.1",
       "name": "Line",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-traffic-lines",
         "chart-preset:finance-monthly-close",
@@ -4263,7 +4259,7 @@
       "section": "§9.1",
       "name": "Multi-line",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-multiline"
       ],
@@ -4274,7 +4270,7 @@
       "section": "§9.1",
       "name": "Step Line",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:finance-step-rate"
       ],
@@ -4285,7 +4281,7 @@
       "section": "§9.1",
       "name": "Area",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:campaign-weekly-growth",
         "chart-preset:finance-drawdown-area"
@@ -4297,7 +4293,7 @@
       "section": "§9.1",
       "name": "Stacked Area",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-stacked-area"
       ],
@@ -4308,7 +4304,7 @@
       "section": "§9.1",
       "name": "Pie",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:marketing-channel-pie"
       ],
@@ -4319,7 +4315,7 @@
       "section": "§9.1",
       "name": "Donut",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:marketing-channel-share"
       ],
@@ -4330,7 +4326,7 @@
       "section": "§9.1",
       "name": "Scatter",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-cohort-scatter",
         "chart-preset:finance-risk-return-scatter"
@@ -4342,7 +4338,7 @@
       "section": "§9.1",
       "name": "Bubble",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-bubble-segments"
       ],
@@ -4353,7 +4349,7 @@
       "section": "§9.1",
       "name": "Heatmap",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-retention-heatmap",
         "chart-preset:operations-activity-heatmap"
@@ -4365,7 +4361,7 @@
       "section": "§9.1",
       "name": "Treemap",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-treemap-costs"
       ],
@@ -4376,7 +4372,7 @@
       "section": "§9.1",
       "name": "Radar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-radar-capability"
       ],
@@ -4387,7 +4383,7 @@
       "section": "§9.1",
       "name": "Waterfall",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-growth-bridge",
         "chart-preset:erp-budget-bridge",
@@ -4400,7 +4396,7 @@
       "section": "§9.1",
       "name": "Funnel",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:marketing-conversion-funnel"
       ],
@@ -4411,7 +4407,7 @@
       "section": "§9.1",
       "name": "Gauge",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:finance-gauge-risk"
       ],
@@ -4422,7 +4418,7 @@
       "section": "§9.1",
       "name": "Bullet",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-bullet-target"
       ],
@@ -4433,7 +4429,7 @@
       "section": "§9.1",
       "name": "Sparkline",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:mobile-sparkline"
       ],
@@ -4444,7 +4440,7 @@
       "section": "§9.1",
       "name": "Candlestick",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:finance-price-candles",
         "chart-preset:mobile-stock-candles"
@@ -4456,7 +4452,7 @@
       "section": "§9.1",
       "name": "OHLC",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:finance-price-ohlc"
       ],
@@ -4467,7 +4463,7 @@
       "section": "§9.1",
       "name": "Histogram",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-session-histogram",
         "chart-preset:erp-lead-time-histogram"
@@ -4479,7 +4475,7 @@
       "section": "§9.1",
       "name": "Box Plot",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:finance-box-volatility"
       ],
@@ -4490,7 +4486,7 @@
       "section": "§9.1",
       "name": "Combination Chart",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:analytics-combination-volume"
       ],
@@ -4501,7 +4497,7 @@
       "section": "§9.1",
       "name": "Calendar Heatmap",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-calendar-activity"
       ],
@@ -4512,7 +4508,7 @@
       "section": "§9.1",
       "name": "Progress Chart",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "chart-preset:erp-progress-completion"
       ],
@@ -4523,7 +4519,7 @@
       "section": "§9.2",
       "name": "Single Column",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:single-column"
       ]
@@ -4533,7 +4529,7 @@
       "section": "§9.2",
       "name": "Two Column",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:two-column"
       ]
@@ -4543,7 +4539,7 @@
       "section": "§9.2",
       "name": "Three Column",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:three-column"
       ]
@@ -4553,7 +4549,7 @@
       "section": "§9.2",
       "name": "Equal Grid",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:equal-grid"
       ]
@@ -4563,7 +4559,7 @@
       "section": "§9.2",
       "name": "Asymmetric Grid",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:asymmetric-grid"
       ]
@@ -4573,7 +4569,7 @@
       "section": "§9.2",
       "name": "Masonry",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:masonry"
       ]
@@ -4583,7 +4579,7 @@
       "section": "§9.2",
       "name": "Bento",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:bento"
       ]
@@ -4593,7 +4589,7 @@
       "section": "§9.2",
       "name": "Sidebar Main",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:sidebar-main"
       ]
@@ -4603,7 +4599,7 @@
       "section": "§9.2",
       "name": "Double Sidebar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:double-sidebar"
       ]
@@ -4613,7 +4609,7 @@
       "section": "§9.2",
       "name": "Master-detail",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:master-detail"
       ]
@@ -4623,7 +4619,7 @@
       "section": "§9.2",
       "name": "Dashboard Grid",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:dashboard-grid"
       ]
@@ -4633,7 +4629,7 @@
       "section": "§9.2",
       "name": "KPI Strip",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:kpi-strip"
       ]
@@ -4643,7 +4639,7 @@
       "section": "§9.2",
       "name": "Editorial Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:editorial-layout"
       ]
@@ -4653,7 +4649,7 @@
       "section": "§9.2",
       "name": "Split Hero",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:split-hero"
       ]
@@ -4663,7 +4659,7 @@
       "section": "§9.2",
       "name": "Centered Hero",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:centered-hero"
       ]
@@ -4673,7 +4669,7 @@
       "section": "§9.2",
       "name": "Media Hero",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:media-hero"
       ]
@@ -4683,7 +4679,7 @@
       "section": "§9.2",
       "name": "Product Detail Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:product-detail-layout"
       ]
@@ -4693,7 +4689,7 @@
       "section": "§9.2",
       "name": "Commerce Grid",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:commerce-grid"
       ]
@@ -4703,7 +4699,7 @@
       "section": "§9.2",
       "name": "Settings Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:settings-layout"
       ]
@@ -4713,7 +4709,7 @@
       "section": "§9.2",
       "name": "Documentation Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:documentation-layout"
       ]
@@ -4723,7 +4719,7 @@
       "section": "§9.2",
       "name": "Mobile Stack",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:mobile-stack"
       ]
@@ -4733,7 +4729,7 @@
       "section": "§9.2",
       "name": "Sticky Action Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:sticky-action-layout"
       ]
@@ -4743,7 +4739,7 @@
       "section": "§9.2",
       "name": "Form Layout",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:form-layout"
       ]
@@ -4753,7 +4749,7 @@
       "section": "§9.2",
       "name": "Multi-step Form",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "catalog-visible",
       "materialIds": [
         "layout:multi-step-form"
       ]
@@ -13204,6 +13200,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:button-control",
@@ -13282,6 +13279,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:card-surface",
@@ -13371,6 +13369,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:data-table",
@@ -13452,6 +13451,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:feedback-message",
@@ -13544,6 +13544,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:input-control",
@@ -13624,6 +13625,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:modal-dialog",
@@ -13702,6 +13704,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:navigation-menu",
@@ -13783,6 +13786,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:select-control",
@@ -13864,6 +13868,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:tabs-control",
@@ -13950,6 +13955,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "catalogVia": "component:tooltip",
@@ -14008,8 +14014,8 @@
       "requirementIds": [
         "req:chart:14-bubble"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14029,8 +14035,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14074,8 +14082,8 @@
       "requirementIds": [
         "req:chart:13-scatter"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14095,8 +14103,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14140,8 +14150,8 @@
       "requirementIds": [
         "req:chart:27-combination-chart"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14161,8 +14171,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14206,8 +14218,8 @@
       "requirementIds": [
         "req:chart:02-horizontal-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14227,8 +14239,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14272,8 +14286,8 @@
       "requirementIds": [
         "req:chart:03-grouped-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14293,8 +14307,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14338,8 +14354,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14359,8 +14375,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14404,8 +14422,8 @@
       "requirementIds": [
         "req:chart:07-multi-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14425,8 +14443,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14470,8 +14490,8 @@
       "requirementIds": [
         "req:chart:17-radar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14491,8 +14511,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14536,8 +14558,8 @@
       "requirementIds": [
         "req:chart:15-heatmap"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14557,8 +14579,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14602,8 +14626,8 @@
       "requirementIds": [
         "req:chart:25-histogram"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14623,8 +14647,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14668,8 +14694,8 @@
       "requirementIds": [
         "req:chart:10-stacked-area"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14689,8 +14715,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14734,8 +14762,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14755,8 +14783,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14800,8 +14830,8 @@
       "requirementIds": [
         "req:chart:09-area"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14821,8 +14851,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14866,8 +14898,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14887,8 +14919,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14932,8 +14966,8 @@
       "requirementIds": [
         "req:chart:21-bullet"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14953,8 +14987,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -14998,8 +15034,8 @@
       "requirementIds": [
         "req:chart:28-calendar-heatmap"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15019,8 +15055,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15064,8 +15102,8 @@
       "requirementIds": [
         "req:chart:04-stacked-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15085,8 +15123,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15130,8 +15170,8 @@
       "requirementIds": [
         "req:chart:02-horizontal-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15151,8 +15191,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15196,8 +15238,8 @@
       "requirementIds": [
         "req:chart:25-histogram"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15217,8 +15259,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15262,8 +15306,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15283,8 +15327,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15328,8 +15374,8 @@
       "requirementIds": [
         "req:chart:05-100-stacked-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15349,8 +15395,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15394,8 +15442,8 @@
       "requirementIds": [
         "req:chart:29-progress-chart"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15415,8 +15463,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15460,8 +15510,8 @@
       "requirementIds": [
         "req:chart:04-stacked-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15481,8 +15531,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15526,8 +15578,8 @@
       "requirementIds": [
         "req:chart:16-treemap"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15547,8 +15599,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15592,8 +15646,8 @@
       "requirementIds": [
         "req:chart:26-box-plot"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15613,8 +15667,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15658,8 +15714,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15679,8 +15735,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15724,8 +15782,8 @@
       "requirementIds": [
         "req:chart:09-area"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15745,8 +15803,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15790,8 +15850,8 @@
       "requirementIds": [
         "req:chart:20-gauge"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15811,8 +15871,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15856,8 +15918,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15877,8 +15939,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15922,8 +15986,8 @@
       "requirementIds": [
         "req:chart:23-candlestick"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15943,8 +16007,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -15988,8 +16054,8 @@
       "requirementIds": [
         "req:chart:24-ohlc"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16009,8 +16075,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16054,8 +16122,8 @@
       "requirementIds": [
         "req:chart:13-scatter"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16075,8 +16143,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16120,8 +16190,8 @@
       "requirementIds": [
         "req:chart:08-step-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16141,8 +16211,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16186,8 +16258,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16207,8 +16279,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16252,8 +16326,8 @@
       "requirementIds": [
         "req:chart:11-pie"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16273,8 +16347,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16318,8 +16394,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16339,8 +16415,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16384,8 +16462,8 @@
       "requirementIds": [
         "req:chart:12-donut"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16405,8 +16483,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16450,8 +16530,8 @@
       "requirementIds": [
         "req:chart:19-funnel"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16471,8 +16551,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16516,8 +16598,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16537,8 +16619,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16582,8 +16666,8 @@
       "requirementIds": [
         "req:chart:22-sparkline"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16603,8 +16687,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16648,8 +16734,8 @@
       "requirementIds": [
         "req:chart:23-candlestick"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16669,8 +16755,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16714,8 +16802,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16735,8 +16823,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16780,8 +16870,8 @@
       "requirementIds": [
         "req:chart:15-heatmap"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16801,8 +16891,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -16846,8 +16938,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16867,8 +16959,10 @@
         },
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -32267,6 +32361,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32350,6 +32445,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32420,6 +32516,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32490,6 +32587,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32601,6 +32699,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32673,6 +32772,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32743,6 +32843,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -32973,6 +33074,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33094,6 +33196,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33138,8 +33241,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -33156,8 +33259,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -33229,6 +33334,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33297,6 +33403,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33377,6 +33484,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33423,8 +33531,8 @@
       "requirementIds": [
         "req:comp:l-07-container"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -33441,8 +33549,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -33512,6 +33622,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33606,6 +33717,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33676,6 +33788,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33847,6 +33960,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33920,6 +34034,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -33993,6 +34108,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34109,6 +34225,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34180,6 +34297,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34258,6 +34376,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34334,6 +34453,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34411,6 +34531,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34542,6 +34663,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34649,6 +34771,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34719,6 +34842,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34787,6 +34911,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34855,6 +34980,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -34948,6 +35074,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35016,6 +35143,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35087,6 +35215,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35221,6 +35350,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35296,6 +35426,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35372,6 +35503,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35476,6 +35608,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35585,6 +35718,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35665,6 +35799,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35812,6 +35947,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35882,6 +36018,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -35956,6 +36093,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36024,6 +36162,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36101,6 +36240,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36176,6 +36316,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36252,6 +36393,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36328,6 +36470,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36396,6 +36539,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36442,8 +36586,8 @@
       "requirementIds": [
         "req:comp:l-14-resizable-panel"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -36460,8 +36604,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -36501,8 +36647,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -36519,8 +36665,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -36586,6 +36734,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36630,8 +36779,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -36648,8 +36797,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -36731,6 +36882,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36834,6 +36986,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36911,6 +37064,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -36997,6 +37151,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37043,8 +37198,8 @@
       "requirementIds": [
         "req:comp:l-01-stack"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -37061,8 +37216,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -37128,6 +37285,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37204,6 +37362,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37248,8 +37407,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -37266,8 +37425,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -37335,6 +37496,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37403,6 +37565,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37492,6 +37655,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37580,6 +37744,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37699,6 +37864,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37777,6 +37943,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37851,6 +38018,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37921,6 +38089,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -37999,6 +38168,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -38069,6 +38239,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -38177,6 +38348,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/[componentId]"
       ],
       "detailPageExists": true,
@@ -46119,6 +46291,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46185,6 +46358,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46247,6 +46421,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46311,6 +46486,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46378,6 +46554,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46440,6 +46617,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/materials/foundations"
       ],
       "detailPageExists": false,
@@ -46480,8 +46658,8 @@
       "requirementIds": [
         "req:layout:05-asymmetric-grid"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46498,8 +46676,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46544,8 +46724,8 @@
       "requirementIds": [
         "req:layout:07-bento"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46562,8 +46742,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46620,8 +46802,8 @@
         "req:comp:l-09-center",
         "req:layout:15-centered-hero"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46638,8 +46820,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46690,8 +46874,8 @@
       "requirementIds": [
         "req:layout:18-commerce-grid"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46708,8 +46892,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46760,8 +46946,8 @@
       "requirementIds": [
         "req:layout:11-dashboard-grid"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46778,8 +46964,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46830,8 +47018,8 @@
       "requirementIds": [
         "req:layout:20-documentation-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46848,8 +47036,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46900,8 +47090,8 @@
       "requirementIds": [
         "req:layout:09-double-sidebar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46918,8 +47108,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -46964,8 +47156,8 @@
       "requirementIds": [
         "req:layout:13-editorial-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46982,8 +47174,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47035,8 +47229,8 @@
         "req:comp:l-04-responsive-grid",
         "req:layout:04-equal-grid"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47053,8 +47247,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47110,8 +47306,8 @@
       "requirementIds": [
         "req:layout:23-form-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47128,8 +47324,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47180,8 +47378,8 @@
       "requirementIds": [
         "req:layout:12-kpi-strip"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47198,8 +47396,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47244,8 +47444,8 @@
       "requirementIds": [
         "req:layout:06-masonry"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47262,8 +47462,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47315,8 +47517,8 @@
         "req:comp:l-13-scroll-area",
         "req:layout:10-master-detail"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47333,8 +47535,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47385,8 +47589,8 @@
       "requirementIds": [
         "req:layout:16-media-hero"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47403,8 +47607,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47455,8 +47661,8 @@
       "requirementIds": [
         "req:layout:21-mobile-stack"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47473,8 +47679,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47525,8 +47733,8 @@
       "requirementIds": [
         "req:layout:24-multi-step-form"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47543,8 +47751,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47595,8 +47805,8 @@
       "requirementIds": [
         "req:layout:17-product-detail-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47613,8 +47823,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47665,8 +47877,8 @@
       "requirementIds": [
         "req:layout:19-settings-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47683,8 +47895,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47735,8 +47949,8 @@
       "requirementIds": [
         "req:layout:08-sidebar-main"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47753,8 +47967,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47805,8 +48021,8 @@
       "requirementIds": [
         "req:layout:01-single-column"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47823,8 +48039,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47875,8 +48093,8 @@
       "requirementIds": [
         "req:layout:14-split-hero"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47893,8 +48111,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -47946,8 +48166,8 @@
         "req:comp:l-12-sticky-region",
         "req:layout:22-sticky-action-layout"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47964,8 +48184,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -48010,8 +48232,8 @@
       "requirementIds": [
         "req:layout:03-three-column"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48028,8 +48250,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -48080,8 +48304,8 @@
       "requirementIds": [
         "req:layout:02-two-column"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48098,8 +48322,10 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
       "studioAssemblable": false,
@@ -95149,6 +95375,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95230,6 +95457,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95313,6 +95541,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95390,6 +95619,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95471,6 +95701,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95551,6 +95782,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95635,6 +95867,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95716,6 +95949,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95800,6 +96034,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95882,6 +96117,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -95964,6 +96200,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96045,6 +96282,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96123,6 +96361,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96208,6 +96447,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96288,6 +96528,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96368,6 +96609,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96455,6 +96697,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96535,6 +96778,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96621,6 +96865,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96701,6 +96946,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96790,6 +97036,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96870,6 +97117,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -96952,6 +97200,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97047,6 +97296,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97137,6 +97387,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97222,6 +97473,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97300,6 +97552,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97389,6 +97642,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97465,6 +97719,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97540,6 +97795,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97630,6 +97886,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97715,6 +97972,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97796,6 +98054,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97882,6 +98141,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -97970,6 +98230,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98045,6 +98306,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98129,6 +98391,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98222,6 +98485,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98308,6 +98572,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98384,6 +98649,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98460,6 +98726,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98536,6 +98803,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98612,6 +98880,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98688,6 +98957,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98764,6 +99034,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98840,6 +99111,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -98924,6 +99196,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99010,6 +99283,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99091,6 +99365,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99173,6 +99448,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99249,6 +99525,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99325,6 +99602,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99401,6 +99679,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99477,6 +99756,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99553,6 +99833,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99629,6 +99910,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99705,6 +99987,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99781,6 +100064,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99866,6 +100150,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -99956,6 +100241,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100042,6 +100328,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100118,6 +100405,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100194,6 +100482,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100270,6 +100559,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100346,6 +100636,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100422,6 +100713,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100501,6 +100793,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100584,6 +100877,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100662,6 +100956,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100743,6 +101038,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100819,6 +101115,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100895,6 +101192,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -100973,6 +101271,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101051,6 +101350,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101127,6 +101427,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101209,6 +101510,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101288,6 +101590,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101372,6 +101675,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101455,6 +101759,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101535,6 +101840,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101613,6 +101919,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101693,6 +102000,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101777,6 +102085,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101859,6 +102168,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -101946,6 +102256,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102028,6 +102339,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102105,6 +102417,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102183,6 +102496,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102266,6 +102580,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102348,6 +102663,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102431,6 +102747,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102507,6 +102824,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102583,6 +102901,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102676,6 +102995,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102769,6 +103089,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102854,6 +103175,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -102940,6 +103262,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103016,6 +103339,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103093,6 +103417,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103169,6 +103494,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103258,6 +103584,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103342,6 +103669,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103443,6 +103771,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103526,6 +103855,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103603,6 +103933,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103678,6 +104009,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103753,6 +104085,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103828,6 +104161,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103905,6 +104239,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -103980,6 +104315,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104061,6 +104397,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104147,6 +104484,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104226,6 +104564,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104305,6 +104644,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104391,6 +104731,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104472,6 +104813,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104553,6 +104895,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104637,6 +104980,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104718,6 +105062,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104797,6 +105142,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104881,6 +105227,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -104965,6 +105312,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -105044,6 +105392,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -105125,6 +105474,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
@@ -105206,6 +105556,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,
