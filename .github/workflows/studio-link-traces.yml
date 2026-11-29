@@ -23,16 +23,29 @@ jobs:
       - run: npm ci
       - run: npm --workspace apps/web run build
       - run: npx playwright install --with-deps chromium
-      - name: Run the four target clicks with successful traces
+      - name: Warm the built routes, then run four traced clicks
         working-directory: apps/web
-        run: >-
-          npx playwright test
-          e2e/material-explorer-studio.spec.mjs e2e/w6b-scenarios.spec.mjs
-          --grep 'Studio 에서 충돌하는 주소 상태|시나리오 C: 대시보드 목적'
-          --trace on --output=test-results/studio-links
-          --reporter=list,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-link-results.json
+        run: |
+          npm run start -- -p 4310 > "$RUNNER_TEMP/studio-next.log" 2>&1 &
+          server_pid=$!
+          cleanup() { pkill -TERM -P "$server_pid" 2>/dev/null || true; kill "$server_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail --output /dev/null http://127.0.0.1:4310/studio; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          for route in \
+            '/studio/assemble?purpose=work-dashboard&step=swap' \
+            '/studio/assemble?purpose=work-dashboard&step=direction'; do
+            curl --silent --show-error --fail --output /dev/null \
+              --write-out "warm-up route=$route status=%{http_code} ttfb_s=%{time_starttransfer}\n" \
+              "http://127.0.0.1:4310$route"
+          done
+          WEB_REUSE=1 PLAYWRIGHT_JSON_OUTPUT_FILE=test-results/studio-link-results.json \
+            npx playwright test e2e/studio-link-traces.spec.mjs \
+              --trace on --output=test-results/studio-links --reporter=list,json
       - name: Verify exactly four successful target cases and traces
         if: always()
         working-directory: apps/web
