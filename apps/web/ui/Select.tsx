@@ -209,8 +209,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-labelledby={ids.labelId} aria-activedescendant={activeId}
         aria-required={required || undefined} aria-invalid={error ? true : undefined} aria-describedby={describedBy(ids, {hint, error})}
         data-value={value} data-open={open} {...rest}
-        onClick={() => (open ? close() : openList())} onKeyDown={onKeyDown} onKeyUp={e => { if (e.key === ' ') e.preventDefault(); }}
-        onBlur={() => { if (open) close(); }}>
+        onClick={() => (open ? close() : openList())} onKeyDown={onKeyDown} onKeyUp={e => { if (e.key === ' ') e.preventDefault(); }}>
         <span className={cx(styles.value, shown === null && styles.placeholder)}>{shown ?? placeholder}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>

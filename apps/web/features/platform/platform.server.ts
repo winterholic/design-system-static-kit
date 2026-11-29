@@ -33,6 +33,7 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   recordCompile('assembleDesign');
   const result = call<AssembleValue>('assembleDesign', request, {include: WEB_INCLUDE});
   if (result.ok) previewCache.set(key, result);
+  else probeCache.set(key, {ok: false, reason: result.errors.map(error => error.message).join(' ')});
   return result;
 };
 
@@ -127,13 +128,26 @@ export function typographyControls(typeSystem: string, contexts: string[]): Typo
 
 /** 선택지 시험용 조립: 거부 여부와 이유만 남기고(본문은 버린다) 같은 요청은 서버 프로세스 안의 상한 있는 캐시를 거친다. */
 export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; reason: string} {
-  // 사전 생성 때 이미 조립해 본 요청이면 목록 요청에서 다시 컴파일하지 않는다.
-  const known = pregeneratedProbe({...request, candidates: 1} as Record<string, unknown>);
-  if (known) return known;
-  const key = previewKeyOf({kind: 'assemble', request: {...request, candidates: 1} as Record<string, any>, width: null});
+  const req = {...request, candidates: 1} as Record<string, unknown>;
+  const key = previewKeyOf({kind: 'assemble', request: req as Record<string, any>, width: null});
   const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;
   if (hit) return hit;
-  const r = assembleDesign({...request, candidates: 1});
+  // The exact full request may already have gone through the preview path during this render.
+  // Reuse only a success stored under the same versioned full-request key.
+  const preview = previewCache.get(key) as Envelope<AssembleValue> | undefined;
+  if (preview?.ok) {
+    const known = {ok: true as const};
+    probeCache.set(key, known);
+    return known;
+  }
+  // 사전 생성 때 이미 조립해 본 요청이면 목록 요청에서 다시 컴파일하지 않는다.
+  const known = pregeneratedProbe(req);
+  if (known) {
+    probeCache.set(key, known);
+    return known;
+  }
+  recordCompile('assembleDesign');
+  const r = call<AssembleValue>('assembleDesign', req, {include: []});
   const out = r.ok ? {ok: true as const} : {ok: false as const, reason: r.errors.map(e => e.message).join(' ')};
   probeCache.set(key, out);
   return out;
