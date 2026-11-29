@@ -9,6 +9,7 @@ import {writeState} from '@/features/platform/assemble-state';
 import {PURPOSES, first, purposeOf, shortId} from '@/features/platform/labels';
 import {SAMPLES} from '@/features/platform/samples';
 import styles from '@/features/platform/platform.module.css';
+import matStyles from '@/features/materials/materials.module.css';
 import type {Material} from '@/features/platform/types';
 
 const OTHER_KINDS = [
@@ -85,8 +86,8 @@ export default async function StylesPage({searchParams}: Props) {
     <PageShell eyebrow="Materials" title="표면·모션·상태" lead="스타일 맥락은 모서리, 그림자, 모션, 배경, 셸의 선호를 한 묶음으로 정합니다. 같은 페이지에 맥락만 바꿔 적용해 차이를 비교하세요.">
       <MaterialsNav current="styles" />
       <div className={styles.toolbar}>
-        <div className={styles.seg} role="group" aria-label="페이지 유형">
-          {PURPOSES.map(p => <Link key={p.id} href={q({purpose: p.id, with: []})} replace scroll={false} className={styles.segItem} aria-current={p.id === purpose.id ? 'true' : undefined}>{p.label}</Link>)}
+        <div className={`${styles.seg} ${matStyles.purposeSeg}`} role="group" aria-label="페이지 유형">
+          {PURPOSES.map(p => <Link key={p.id} href={q({purpose: p.id, with: []})} replace scroll={false} className={`${styles.segItem} ${matStyles.purposeSegItem}`} aria-current={p.id === purpose.id ? 'true' : undefined}>{p.label}</Link>)}
         </div>
       </div>
       <p className={styles.meta}>{purpose.label}에 맞는 스타일 맥락 {fitting.length}개 중 최대 4개를 골라 비교합니다.</p>
