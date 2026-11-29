@@ -26,11 +26,16 @@ jobs:
       - run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/catalog-lists.spec.mjs --output=test-results/catalog-lists --reporter=list,json
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/catalog-lists-results.json
       - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
+        if: github.event_name != 'workflow_dispatch'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
       - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
-        if: always()
+        if: always() && github.event_name != 'workflow_dispatch'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
       - uses: actions/upload-artifact@v4
