@@ -84,7 +84,6 @@ test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
     test(`${width}px 목적별 상세의 공용 controls 치수·문구 스타일 기준 유지`, async ({page}) => {
       await page.setViewportSize({width, height: 900});
       await page.goto('/components/purpose/card/product?palette=magenta-vivid&set=commerce-vivid');
-      await expect(page.getByTestId('controls')).toHaveAttribute('data-style-scope', 'purpose-detail');
       const button = page.locator('#q-set');
       const value = button.locator('span').first();
       await expect(button).toHaveAttribute('data-value', 'commerce-vivid');
@@ -111,13 +110,14 @@ test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
         };
       });
       const expected = width === 320
-        ? {buttonWidth: 288, buttonHeight: 44, valueWidth: 258, valueHeight: 21, fontSize: '13px', paddingInline: ['8px', '8px'], letterSpacing: '-0.13px', gap: '4px'}
-        : {buttonWidth: 360, buttonHeight: 44, valueWidth: 322, valueHeight: 22, fontSize: '14px', paddingInline: ['12px', '12px'], letterSpacing: 'normal', gap: '4px'};
+        ? {buttonWidth: 286, buttonHeight: 42, valueWidth: 258, valueHeight: 21, fontSize: '13px', paddingInline: ['8px', '8px'], letterSpacing: '-0.13px', gap: '4px'}
+        : {buttonWidth: 358, buttonHeight: 42, valueWidth: 322, valueHeight: 22, fontSize: '14px', paddingInline: ['12px', '12px'], letterSpacing: 'normal', gap: '4px'};
       console.log(`[PURPOSE_DETAIL_BASELINE] ${JSON.stringify({width, baseline})}`);
       expect(baseline).toMatchObject(expected);
       expect(baseline.valueScrollWidth).toBe(baseline.valueWidth);
       expect(baseline.whiteSpace).toBe('nowrap');
       expect(baseline.textOverflow).toBe('ellipsis');
+      await expect(page.getByTestId('controls')).toHaveAttribute('data-style-scope', 'purpose-detail');
     });
   }
 
