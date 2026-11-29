@@ -162,8 +162,9 @@ test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
           textOverflow: valueStyle.textOverflow,
         };
       });
+      // 360px 이하에서는 페이지 좌우 여백이 8px라 컨트롤과 문구가 16px 넓어진다.
       const expected = width === 320
-        ? {buttonWidth: 286, buttonHeight: 42, valueWidth: 258, valueHeight: 21, fontSize: '13px', paddingInline: ['8px', '8px'], letterSpacing: '-0.13px', gap: '4px'}
+        ? {buttonWidth: 302, buttonHeight: 42, valueWidth: 274, valueHeight: 21, fontSize: '13px', paddingInline: ['8px', '8px'], letterSpacing: '-0.13px', gap: '4px'}
         : {buttonWidth: 358, buttonHeight: 42, valueWidth: 322, valueHeight: 22, fontSize: '14px', paddingInline: ['12px', '12px'], letterSpacing: 'normal', gap: '4px'};
       console.log(`[PURPOSE_DETAIL_BASELINE] ${JSON.stringify({width, baseline})}`);
       expect(baseline).toMatchObject(expected);
