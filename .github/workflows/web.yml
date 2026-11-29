@@ -24,8 +24,14 @@ jobs:
       - run: npm --workspace apps/web run test:boundary
       - run: npm --workspace apps/web run test:unit
       - run: npm --workspace apps/web run build
+      - name: Record API version build identity
+        run: node -e "const fs=require('node:fs'); const {execFileSync}=require('node:child_process'); fs.mkdirSync('apps/web/test-results',{recursive:true}); fs.writeFileSync('apps/web/test-results/api-version-build.json', JSON.stringify({checkoutSha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),buildId:fs.readFileSync('apps/web/.next/BUILD_ID','utf8').trim()},null,2)+'\\n')"
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
+      - name: Run /api/version HTTP checks
+        run: npm --workspace apps/web run test:e2e -- e2e/compat.spec.mjs -g '/api/version' --output=test-results/api-version --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/api-version-results.json
       - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
