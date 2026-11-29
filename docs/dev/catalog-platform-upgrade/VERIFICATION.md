@@ -2915,3 +2915,55 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - 판정 및 인계: 선택 컨트롤 UI 및 320px 레이아웃 미세 조정은 Explore·Studio 및 UI 작업자 소유다. 본 작업에서는 임계값 완화나 임의 면제를 적용하지 않고 정직하게 계측 결과를 기록했다. 현재 후보 자체에서 미해결된 UI 요소는 부분으로 기록하고 통합 후 전체 재검증에 넘긴다.
 - 고정 경로 보호 검증: `git diff --exit-code c4e07be5d..HEAD -- site/v1 site/examples ':(glob)**/*legacy*hash*'`는 차이 0건으로 끝났다.
 - 아티팩트 및 JSON 실물: run 46224549241의 아티팩트 `web-layout-evidence`(ID `15295692250`)에서 `layout-results.json`(666,438 bytes)을 확보하여 outbox에 보존했다.
+
+## 50. 320px 모바일 본문 읽기 폭 공통 레이아웃 원인 실측 및 교정 (2026-11-29)
+
+- Linux run `46224549241` 원본의 `BODY_NARROW_COLUMN` 242건(157개 경로)을 렌더러·DOM 구조·스타일 단위로 분석했다:
+  - 홈페이지 (1건, 1개 경로): `apps/web/app/page.tsx` + `home.module.css`의 `div.page > section > div.studio > div > p`. 가용 폭 256px(25.1ch) < 28ch.
+  - 문서 (90건, 10개 경로):
+    - Next.js 기반 (`docs/core/*`, `docs/guide/*`, `docs/integrations/*` 5개 경로 42건): `ul > li` (248px / 24.4ch), `p.note` (253px / 24.9ch).
+    - 정적 HTML 문서 (`docs/*.html` 5개 파일 48건): `<p>` (270px / 26.5ch), `ul/ol > li` (248px / 24.4ch), `blockquote` (280px / 27.8ch).
+  - 재료 (131건, 126개 경로):
+    - 타이포그래피 specimen (`materials/typography?preset=...` 121건): `p.note[data-testid="type-control-unavailable"]` (253px / 24.9ch).
+    - 비교 및 스타일 그리드 (`materials/typography?system=...`, `materials/styles` 10건): `ul.grid > li.cell > p.note` (253px / 24.9ch).
+  - Studio (20건, 20개 경로):
+    - 새 시작 상태 대화상자 안내 문단 (`studio?axes=...` 18건): `dialog div.dialogBody > p` (248px / 24.4ch).
+    - 조립 direction 단계 (`studio/assemble?step=direction` 2건): `ul.grid > li.cell > p.note` (253px / 24.9ch).
+- 근본 원인:
+  - 320px 뷰포트에서 28ch(약 285.6px)를 확보하기 위한 최대 허용 총 좌우 여백은 34.4px(한쪽당 17.2px)이다.
+  - 기존 스타일은 `--gutter: clamp(16px, 4vw, 32px)`로 320px에서 16px*2(32px)를 소모한 상태에서, 카드 패딩 32px(가용 256px), `.note` 여백 35px(가용 253px), 리스트 브라우저 기본 패딩 40px(가용 248px), 정적 문서 이중 패딩 50px(가용 270px) 등이 추가되어 가용 폭이 248~256px(24.4~25.1ch)로 줄어들었다.
+- 원인별 교정:
+  1) `apps/web/app/globals.css`:
+     - `@media (max-width: 360px)`에서 `:root { --gutter: 8px; }`를 선언해 320px 가용 페이지 폭을 288px에서 304px로 확장 (390/768/1280px 불변).
+     - `.prose ul, .prose ol`: 기본 들여쓰기 선언 및 `@media (max-width: 480px)`에서 `padding-inline-start: var(--space-3)` (12px)로 최적화.
+     - `.note`: `@media (max-width: 480px)`에서 `padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2)` (좌측 8px, 우측 4px)로 인라인 여백 축소.
+  2) `apps/web/features/home/home.module.css`:
+     - `.studio` 카드: `@media (max-width: 480px) { padding: var(--space-4) var(--space-2); }`로 좌우 여백을 8px로 축소.
+  3) `apps/web/features/studio/studio.module.css`:
+     - `.dialogBody`: `@media (max-width: 480px) { padding: var(--space-4) var(--space-2); }`, `@media (max-width: 360px) { padding: var(--space-3) var(--space-1); }`로 모바일 패딩 축소.
+  4) `scripts/md.mjs`:
+     - 정적 문서 스타일에 `@media(max-width:360px){main{padding-inline:4px}section{padding:14px 6px}ul,ol{padding-left:10px}blockquote{padding-inline:8px}}` 반영 후 `node scripts/docs.mjs` 및 `npm run build`로 `docs/*.html`, `site/docs/*.html` 재생성.
+- 변경 후 대표 경로 10개 실측 결과 (@320px Chromium):
+  - 홈 Studio 안내 문단: containerWidth 288px, chWidth 9.8px, measureCh 29.5ch (기존 256px / 25.1ch → 해결, 0건)
+  - Composition 리스트 항목: containerWidth 292px, measureCh 29.9ch (기존 248px / 24.4ch → 해결, 0건)
+  - Blueprint note: containerWidth 301px, measureCh 30.8ch (기존 253px / 24.9ch → 해결, 0건)
+  - Design 요약 문단: containerWidth 298px, measureCh 30.5ch (기존 270px / 26.5ch → 해결, 0건)
+  - Design 리스트 항목: containerWidth 288px, measureCh 29.5ch (기존 248px / 24.4ch → 해결, 0건)
+  - Typography blockquote: containerWidth 292px, measureCh 29.9ch (기존 280px / 27.8ch → 해결, 0건)
+  - 재료 타이포그래피 note: containerWidth 301px, measureCh 30.8ch (기존 253px / 24.9ch → 해결, 0건)
+  - Studio 대화상자 문단: containerWidth 294px, measureCh 30.1ch (기존 248px / 24.4ch → 해결, 0건)
+  - Studio assemble note: containerWidth 301px, measureCh 30.8ch (기존 253px / 24.9ch → 해결, 0건)
+  - 390·768·1280px 대표 검증: 390px (33~36ch), 768px (34~69ch), 1280px (34~75ch)로 읽기 폭·가로 넘침(0건)·글자 크기(16px) 이상 없음.
+  - 관련 orphan: 본문 폭 확장으로 끝줄 단어 고립(BODY_ORPHAN)이 대표 경로군 전체에서 0건으로 해소됨.
+- 남은 수치(별도 범위):
+  - Studio 조립 선택 컨트롤 3곳의 긴 라벨 잘림 (`TRUNCATED` 3건 @320px: Commerce Vivid 314px/246px, Premium Dark 297px/246px, Editorial Paper 262px/246px).
+  - 컨트롤 줄바꿈 (`CONTROL_WRAP` 2건, `LABEL_WRAP` 2건) 등 별도 범위 UI 항목.
+- 검증 결과:
+  - `npm --workspace apps/web run test:boundary`: 9 passed.
+  - `node --test tests/layout-quality.test.mjs`: 28 passed.
+  - `npm --workspace apps/web run test:unit`: 110 passed.
+  - `git diff --check`: 차이 0건.
+  - `git diff --exit-code c4e07be5d..HEAD -- site/v1 site/examples ':(glob)**/*legacy*hash*'`: 차이 0건.
+- 보존 증거:
+  - Playwright 실측 원시 JSON: `docs/evidence/layout-320px-verification.json` (저장소 및 outbox 동시 보존).
+  - 320px 대표 스크린샷 5장: `home-320px.png`, `docs-composition-320px.png`, `docs-design-320px.png`, `materials-typography-320px.png`, `studio-dialog-320px.png` (outbox 보존).
