@@ -203,12 +203,8 @@ test('없는 경로는 not-found 화면과 404', async ({request}) => {
   expect(await res.text()).toContain('이 주소에는 페이지가 없습니다');
 });
 
-// Web CI 및 표준 운영 빌드에서 실제 checkout의 전체 SHA 결정 (GITHUB_SHA 또는 git rev-parse HEAD)
+// 표준 빌드의 기대 SHA는 환경 변수가 아니라 실제 checkout HEAD에서 독립적으로 결정한다.
 export function resolveExpectedGitSha(cwd = root) {
-  const envSha = process.env.GITHUB_SHA?.trim();
-  if (envSha && /^[0-9a-f]{40}$/i.test(envSha)) {
-    return envSha.toLowerCase();
-  }
   try {
     const headSha = execSync('git rev-parse HEAD', {cwd, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8'}).trim();
     if (/^[0-9a-f]{40}$/i.test(headSha)) {

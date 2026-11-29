@@ -1,13 +1,64 @@
 // /api/version 엔드포인트 계약 시험 (Static Kit §13.1, TASK-TRG-04)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, validateBlueprint} from '../src/service/index.mjs';
+import {assertVersionResponse, resolveExpectedGitSha} from '../apps/web/e2e/compat.spec.mjs';
 
 const webRoot = resolve(import.meta.dirname, '../apps/web');
 const routePath = resolve(webRoot, 'app/api/version/route.ts');
 const buildIdPath = resolve(webRoot, '.next/BUILD_ID');
+
+test('표준 E2E 기대 SHA는 GITHUB_SHA가 아니라 실제 checkout HEAD다', () => {
+  const previous = process.env.GITHUB_SHA;
+  process.env.GITHUB_SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  try {
+    const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: webRoot, encoding: 'utf8'}).trim();
+    assert.equal(resolveExpectedGitSha(webRoot), checkoutSha);
+  } finally {
+    if (previous === undefined) delete process.env.GITHUB_SHA;
+    else process.env.GITHUB_SHA = previous;
+  }
+});
+
+test('E2E GET 계약은 다른 SHA, null SHA, 누락·빈·다른 BUILD_ID를 거부한다', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'api-version-e2e-'));
+  const buildIdFile = resolve(dir, 'BUILD_ID');
+  const expectedSha = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const response = {
+    catalogVersion: '2.4.0',
+    platformContractVersion: '0.9.0',
+    contractVersion: '1.3.0',
+    engineVersion: '0.9.0/1.3.0',
+    compilerVersion: '0.9.0/1.3.0',
+    buildId: 'fixture-build-id',
+    commitSha: expectedSha,
+    gitCommitSha: expectedSha,
+  };
+  try {
+    writeFileSync(buildIdFile, 'fixture-build-id\n');
+    assert.doesNotThrow(() => assertVersionResponse(response, {buildIdFile, expectedSha}));
+
+    for (const shaPair of [
+      ['cccccccccccccccccccccccccccccccccccccccc', 'cccccccccccccccccccccccccccccccccccccccc'],
+      [null, null],
+    ]) {
+      assert.throws(() => assertVersionResponse({...response, commitSha: shaPair[0], gitCommitSha: shaPair[1]}, {buildIdFile, expectedSha}));
+    }
+
+    rmSync(buildIdFile);
+    assert.throws(() => assertVersionResponse(response, {buildIdFile, expectedSha}));
+    writeFileSync(buildIdFile, '\n');
+    assert.throws(() => assertVersionResponse(response, {buildIdFile, expectedSha}));
+    writeFileSync(buildIdFile, 'different-build-id\n');
+    assert.throws(() => assertVersionResponse(response, {buildIdFile, expectedSha}));
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
 
 // Next.js 런타임 호출 환경 재현 (빌드 시점에 번들에 인라인되는 환경 변수 상수를 테스트 환경에 주입)
 if (!process.env.STATIC_KIT_BUILD_ID && existsSync(buildIdPath)) {
@@ -66,6 +117,20 @@ test('GET /api/version 응답 규격과 공식 계약 버전 일치 검증', asy
   ]);
   for (const key of Object.keys(data)) {
     assert.ok(allowedKeys.has(key), `허용되지 않은 키 노출: ${key}`);
+  }
+});
+
+test('의도적 무-SHA Node 실행은 두 SHA 필드를 null로 반환한다', async () => {
+  const mod = await import(routePath);
+  const previous = process.env.STATIC_KIT_BUILD_GIT_SHA;
+  delete process.env.STATIC_KIT_BUILD_GIT_SHA;
+  try {
+    const data = await (await mod.GET()).json();
+    assert.equal(data.commitSha, null);
+    assert.equal(data.gitCommitSha, null);
+  } finally {
+    if (previous === undefined) delete process.env.STATIC_KIT_BUILD_GIT_SHA;
+    else process.env.STATIC_KIT_BUILD_GIT_SHA = previous;
   }
 });
 
