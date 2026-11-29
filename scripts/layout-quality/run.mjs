@@ -9,12 +9,17 @@
  *    node scripts/layout-quality/run.mjs --base http://127.0.0.1:4310 --paths /,/docs --widths 320,360,390,768,1024,1280,1440,1600 [--crawl] [--exemptions file.mjs] [--json out.json] [--fail-on error|warn]
  *    node scripts/layout-quality/run.mjs --file out/my-page/index.html
  */
+import {readFileSync, existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {layoutProbe, LAYOUT_OPTIONS} from './probe.mjs';
 
 export const REQUEST_WIDTHS = [320, 390, 768, 1024, 1280, 1440];
 export const LEGACY_WIDTHS = [360, 768, 1280, 1600];
 export const DEFAULT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1600];
 const SEVERITY_ORDER = {error: 3, warn: 2, info: 1};
+
+/** Next 내부 경로·내부 QA·/render 및 비문서 정적 파일을 배제하는 명시적 필터 */
+export const DEFAULT_EXCLUDE_ROUTE = /^\/(api|dev|_next|_global-error|_not-found|examples|gallery|v1|test-lab|src)(\/|$)|\.(json|png|svg|css|js|txt|xml|ico)$|\/render(\/|$)|^\/_/;
 
 export function mergeOptions(overrides = {}) {
   const o = LAYOUT_OPTIONS, t = o.thresholds, x = overrides.thresholds ?? {};
@@ -109,8 +114,58 @@ export function assertScanCoverage(urls, results, widths = DEFAULT_WIDTHS) {
   return results.length;
 }
 
-/** 시작 경로들의 같은 출처 내부 링크를 따라 공개 페이지 목록을 만든다(깊이 1). 파일·API·내부 도구 경로는 뺀다. */
-export async function discoverPaths(page, base, seeds = ['/'], {exclude = /^\/(api|dev|_next|examples|gallery|v1|test-lab|src)(\/|$)|\.(json|png|svg|css|js|txt|xml|ico)$|\/render$/, extra = []} = {}) {
+/** 경로 목록에서 공개 페이지만 남긴다 */
+export function filterPublicRoutes(routes, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
+  return routes.filter(r => Boolean(r) && !exclude.test(r));
+}
+
+/** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다 */
+export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
+  if (!manifest) return [];
+  let routesObj = null;
+  if (typeof manifest === 'string' || manifest instanceof URL) {
+    const filePath = manifest instanceof URL ? fileURLToPath(manifest) : manifest;
+    if (!existsSync(filePath)) return [];
+    try {
+      const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+      routesObj = parsed.routes ?? parsed;
+    } catch {
+      return [];
+    }
+  } else if (typeof manifest === 'object') {
+    routesObj = manifest.routes ?? manifest;
+  }
+  if (!routesObj) return [];
+  const keys = Array.isArray(routesObj) ? routesObj : Object.keys(routesObj);
+  return filterPublicRoutes(keys, {exclude});
+}
+
+/** 기존 크롤링된 경로(쿼리 상태 보존)와 정적 빌드 경로를 중복 없이 합친다. */
+export function mergeDiscoveredPaths(crawledPaths, staticPaths = []) {
+  const crawledPathnames = new Set(crawledPaths.map(p => p.split('?')[0]));
+  const missing = [];
+  const seenStatic = new Set();
+  for (const p of staticPaths) {
+    const pathname = p.split('?')[0];
+    if (!crawledPathnames.has(pathname) && !seenStatic.has(pathname)) {
+      seenStatic.add(pathname);
+      missing.push(p);
+    }
+  }
+  return [...crawledPaths, ...missing];
+}
+
+/** CI JSON 보고서 첨부용 원시 자료(공개 경로 집합, URL×폭 식별자, 판정 요약)를 구성한다 */
+export function buildScanEvidence({paths = [], results = [], summary = {}} = {}) {
+  return {
+    paths: [...paths],
+    pairs: results.map(r => `${r.page} @${r.width}px`),
+    summary,
+  };
+}
+
+/** 시작 경로들의 같은 출처 내부 링크를 따라 공개 페이지 목록을 만든다(깊이 1). manifest 가 주어지면 빠진 정적 빌드 경로도 합친다. */
+export async function discoverPaths(page, base, seeds = ['/'], {exclude = DEFAULT_EXCLUDE_ROUTE, extra = [], manifest} = {}) {
   const found = new Set(seeds);
   for (const seed of seeds) {
     await page.goto(new URL(seed, base).href, {waitUntil: 'load'});
@@ -119,7 +174,12 @@ export async function discoverPaths(page, base, seeds = ['/'], {exclude = /^\/(a
     for (const h of hrefs) if (h && !exclude.test(h)) found.add(h);
   }
   for (const e of extra) found.add(e);
-  return [...found];
+  const crawled = [...found];
+  if (manifest) {
+    const staticPaths = loadPrerenderRoutes(manifest, {exclude});
+    return mergeDiscoveredPaths(crawled, staticPaths);
+  }
+  return crawled;
 }
 
 export function summarize(results, {failOn = 'error'} = {}) {
@@ -186,9 +246,11 @@ async function main() {
     const sum = summarize(results, {failOn: get('--fail-on') ?? 'error'});
     console.log(formatReport(results));
     console.log(JSON.stringify(sum));
-    if (get('--json')) await writeFile(get('--json'), JSON.stringify({summary: sum, results}, null, 2));
+    if (get('--json')) {
+      const evidence = buildScanEvidence({paths: urls, results, summary: sum});
+      await writeFile(get('--json'), JSON.stringify({...evidence, results}, null, 2));
+    }
     process.exitCode = sum.pass ? 0 : 1;
   } finally { await browser.close(); }
 }
-import {fileURLToPath} from 'node:url';
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

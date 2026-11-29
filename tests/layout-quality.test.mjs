@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
+import {existsSync, readFileSync} from 'node:fs';
+import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
 
 // 브라우저 없이 확인하는 검사기 배선: 면제 규칙, 옵션 병합, 요약·보고 형식.
@@ -21,6 +22,130 @@ test('페이지 탐색은 다운로드 링크를 열지 않고 내부 페이지 
   const paths = await discoverPaths(page, 'http://localhost', ['/', '/docs']);
   assert.deepEqual(paths, ['/', '/docs', '/materials', '/platform/render?part=html', '/docs/guide']);
   assert.deepEqual(selectors, ['a[href^="/"]:not([download])', 'a[href^="/"]:not([download])']);
+});
+
+test('공개 경로 필터는 Next 내부 경로·내부 QA·/render·비문서 파일을 정확히 제외한다', () => {
+  assert.equal(typeof filterPublicRoutes, 'function');
+  const samples = [
+    // Next 내부 경로
+    '/_global-error',
+    '/_not-found',
+    '/_next/static/chunks/app.js',
+    // 내부 QA 페이지
+    '/dev/qa',
+    '/dev',
+    // /render 경로
+    '/render',
+    '/render/view',
+    // 공개 문서가 아닌 파일
+    '/robots.txt',
+    '/sitemap.xml',
+    '/icon.ico',
+    '/catalog.json',
+    '/image.png',
+    '/logo.svg',
+    '/app.css',
+    '/bundle.js',
+    // 내부 API / 예제
+    '/api/health',
+    '/examples/demo',
+    // 정상 공개 경로 (유지되어야 함)
+    '/',
+    '/explore',
+    '/explore/agency-home',
+    '/docs',
+    '/docs/core',
+    '/docs/guide',
+    '/materials',
+    '/materials/typography',
+  ];
+  const passed = filterPublicRoutes(samples);
+  assert.deepEqual(passed, [
+    '/',
+    '/explore',
+    '/explore/agency-home',
+    '/docs',
+    '/docs/core',
+    '/docs/guide',
+    '/materials',
+    '/materials/typography',
+  ]);
+});
+
+test('prerender manifest와 크롤링 경로를 합치면 기존 399개 쿼리 상태를 유지하고 빠진 206개를 중복 없이 추가한다', () => {
+  // 1. 소형 인라인 샘플로 동작 계약 검증
+  const crawled = ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors'];
+  const manifest = {
+    routes: {
+      '/': {},
+      '/_not-found': {},
+      '/dev/qa': {},
+      '/explore': {},
+      '/explore/a': {},
+      '/explore/b': {},
+      '/docs/core': {},
+      '/robots.txt': {},
+    },
+  };
+  const staticRoutes = loadPrerenderRoutes(manifest);
+  assert.deepEqual(staticRoutes, ['/', '/explore', '/explore/a', '/explore/b', '/docs/core']);
+  const merged = mergeDiscoveredPaths(crawled, staticRoutes);
+  assert.deepEqual(merged, ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors', '/explore/b', '/docs/core']);
+  assert.equal(new Set(merged).size, merged.length, '중복이 없어야 한다');
+
+  // 2. 실제 운영 빌드 manifest와 399개 경로 파일이 존재할 경우 차집합 206개 및 합집합 605개 증명
+  const routesFile = '/private/tmp/dsk-layout-followup.EjTJb8/routes.json';
+  const manifestFile = '/private/tmp/dsk-layout-8width.Kd6728/apps/web/.next/prerender-manifest.json';
+  if (existsSync(routesFile) && existsSync(manifestFile)) {
+    const prev399 = JSON.parse(readFileSync(routesFile, 'utf8'));
+    assert.equal(prev399.length, 399);
+    const prodStatic = loadPrerenderRoutes(manifestFile);
+    assert.equal(prodStatic.length, 286, '제외 필터 적용 후 정적 빌드 공개 경로는 286개');
+    const prevPathnames = new Set(prev399.map(p => p.split('?')[0]));
+    const diff = prodStatic.filter(p => !prevPathnames.has(p.split('?')[0]));
+    assert.equal(diff.length, 206, '이전 399개에 없는 빠진 공개 빌드 경로는 정확히 206개');
+    const combined = mergeDiscoveredPaths(prev399, prodStatic);
+    assert.equal(combined.length, 605, '399 + 206 = 605개');
+    assert.equal(new Set(combined).size, 605, '605개 모두 고유');
+    // 시작 399개는 이전과 순서와 내용이 동일
+    assert.deepEqual(combined.slice(0, 399), prev399);
+  }
+});
+
+test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤링 결과와 통합한다', async () => {
+  const page = {
+    goto: async () => {},
+    $$eval: async () => ['/explore/existing'],
+  };
+  const manifest = {
+    routes: {
+      '/explore/existing': {},
+      '/explore/new-page': {},
+      '/_global-error': {},
+    },
+  };
+  const paths = await discoverPaths(page, 'http://localhost', ['/'], {manifest});
+  assert.deepEqual(paths, ['/', '/explore/existing', '/explore/new-page']);
+});
+
+test('CI JSON 증거 구조는 공개 경로 집합, URL×폭 식별자, 판정 요약을 담는다', () => {
+  const paths = ['http://localhost/a', 'http://localhost/b'];
+  const results = [
+    {page: 'http://localhost/a', width: 320, scanned: {text: 100}},
+    {page: 'http://localhost/a', width: 360, scanned: {text: 100}},
+    {page: 'http://localhost/b', width: 320, scanned: {text: 100}},
+    {page: 'http://localhost/b', width: 360, scanned: {text: 100}},
+  ];
+  const summary = {pass: true, failing: 0, bySeverity: {}};
+  const evidence = buildScanEvidence({paths, results, summary});
+  assert.deepEqual(evidence.paths, paths);
+  assert.deepEqual(evidence.pairs, [
+    'http://localhost/a @320px',
+    'http://localhost/a @360px',
+    'http://localhost/b @320px',
+    'http://localhost/b @360px',
+  ]);
+  assert.deepEqual(evidence.summary, summary);
 });
 
 test('공개 경로·폭 조합은 각각 한 번 계측되고 총계 하한은 누락·중복을 대신하지 못한다', async () => {
@@ -114,7 +239,6 @@ test('상단바 검사는 셸과 배너를 선택하고 내비게이션 스크�
 // 레이아웃 패턴 24종(REQUEST §9.2, TASK-TRE-03). 선언만 하고 렌더에서 쓰지 않는 값이 없는지, 슬롯 계약이 거부하는지, 관계 그래프를 거치는지를 본다.
 // 브라우저 실측(가로 스크롤·슬롯 위치)은 scripts/layouts/measure.mjs가 만든 screens/layouts/measurements.json이 증거이고,
 // 아래 시험이 그 증거가 지금 코드의 출력과 맞는지(해시) 확인한다.
-import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createPlatform} from '../src/platform/index.mjs';
 import {LAYOUTS, LAYOUT_KEYS, validateLayout} from '../src/platform/data/layouts.mjs';

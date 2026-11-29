@@ -1,7 +1,7 @@
 // 브라우저 레이아웃 검사(B단계): 공개 페이지 전체를 320·360·390·768·1024·1280·1440·1600px 8개 폭에서 역할 기반으로 잰다.
 // 검사기 자체와 픽스처 증명은 루트 e2e/layout-quality.spec.mjs, 규칙 설명은 docs/layout-quality.md.
 import {expect, test} from '@playwright/test';
-import {checkPage, checkUrls, discoverPaths, assertScanCoverage, formatReport, summarize, DEFAULT_WIDTHS, REQUEST_WIDTHS} from '../../../scripts/layout-quality/run.mjs';
+import {checkPage, checkUrls, discoverPaths, assertScanCoverage, buildScanEvidence, formatReport, summarize, DEFAULT_WIDTHS, REQUEST_WIDTHS} from '../../../scripts/layout-quality/run.mjs';
 import {EXEMPTIONS} from './layout-quality.exemptions.mjs';
 
 const REQUEST_VIEW = [
@@ -13,9 +13,10 @@ const REQUEST_VIEW = [
 // 공개 목록 페이지에서 한 단계 아래 링크를 따라가 페이지 집합을 만든다(문서·컴포넌트·Explore 상세 포함). 내부 QA(/dev)·API·정적 산출물 경로는 제외한다.
 const SEEDS = ['/', '/explore', '/explore?page=2', '/components', '/docs', '/docs/integrations', '/docs/guide/principles', '/studio', '/materials', '/materials/color', '/materials/typography', '/materials/typography?preset=erp', '/materials/typography?preset=document', '/materials/typography?preset=marketing', '/materials/foundations', '/materials/foundations/radius', '/materials/foundations/density', '/materials/foundations/elevation', '/materials/foundations/icon'];
 
-test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상단 바 정렬 검사를 통과한다(면제는 사유 있는 것만)', async ({page, baseURL, browser}) => {
+test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상단 바 정렬 검사를 통과한다(면제는 사유 있는 것만)', async ({page, baseURL, browser}, testInfo) => {
   test.setTimeout(1_800_000);
-  const paths = await discoverPaths(page, baseURL, SEEDS);
+  const manifest = new URL('../.next/prerender-manifest.json', import.meta.url);
+  const paths = await discoverPaths(page, baseURL, SEEDS, {manifest});
   expect(paths.length, '검사한 공개 페이지 수').toBeGreaterThan(100);
   expect(paths, '공개 경로 중복').toHaveLength(new Set(paths).size);
   expect(SEEDS.filter(path => !paths.includes(path)), '시작 경로 누락').toEqual([]);
@@ -24,6 +25,11 @@ test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상�
   assertScanCoverage(urls, results, DEFAULT_WIDTHS);
   const sum = summarize(results, {failOn: 'warn'});
   console.log(`layout-quality: pages=${paths.length} widths=${DEFAULT_WIDTHS} ${JSON.stringify({bySeverity: sum.bySeverity, exempt: sum.exempt, scanned: sum.scanned})}`);
+  const evidence = buildScanEvidence({paths, results, summary: sum});
+  await testInfo.attach('layout-quality-summary', {
+    contentType: 'application/json',
+    body: JSON.stringify(evidence, null, 2),
+  });
   const active = results.map(r => ({...r, findings: r.findings.filter(f => !f.exempt && f.severity !== 'info')}));
   expect(formatReport(active), '미면제 발견').toBe('');
   expect(sum.pass).toBe(true);
