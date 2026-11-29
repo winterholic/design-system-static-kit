@@ -3001,7 +3001,7 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 1. **Web E2E 테스트 슈트 연동 및 단언 교정 (`apps/web/e2e/compat.spec.mjs`)**:
    - 기존 Playwright E2E에 `/api/version` 엔드포인트의 HTTP 응답 계약(200 OK, Content-Type, Cache-Control, catalogVersion·contractVersion 계약 버전 일치, HEAD 200, POST/PUT/DELETE 405 Method Not Allowed)을 보존하면서, 실제 빌드와 다른 커밋이나 기준 파일이 없는 상태를 거부하도록 교정했다:
      - **필수 BUILD_ID 대조**: 실제 `.next/BUILD_ID` 파일을 필수 입력으로 읽어 `data.buildId`와 일치 대조(기준 파일 누락 시 단언 실패).
-     - **전체 Commit SHA 엄격 대조**: 표준 운영 빌드 Web CI에서 해당 checkout의 실제 전체 SHA(`GITHUB_SHA` 또는 `git rev-parse HEAD` 40자리 hex)와 `data.commitSha`, `data.gitCommitSha`가 정확히 일치하도록 단언(다른 40자리 SHA 또는 `null` 시 단언 실패). 의도적 무-SHA 빌드는 Node 계약(`tests/api-version.test.mjs`)에서 별도로 검증한다.
+     - **전체 Commit SHA 엄격 대조**: 표준 운영 빌드 Web E2E는 `git rev-parse HEAD`에서 checkout SHA를 독립적으로 얻고, 그 전체 SHA와 `data.commitSha`, `data.gitCommitSha`가 정확히 일치하도록 단언한다(다른 40자리 SHA 또는 `null` 시 단언 실패). `GITHUB_SHA`는 기대값 계산에 사용하지 않는다. 의도적 무-SHA 빌드는 Node 계약(`tests/api-version.test.mjs`)에서 별도로 검증한다.
    - 후보 GET 단언(`assertVersionResponse`)에 대한 대조 실행 증거:
      - 동일 SHA/ID (양성 fixture): 성공 (PASS)
      - 다른 40자리 SHA (음성 fixture): `expect(data.commitSha).toBe(expectedSha)` 실패 포착 (PASS)
@@ -3013,9 +3013,9 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
      ```text
      $ npm --workspace apps/web run test:e2e -- e2e/compat.spec.mjs -g '/api/version' --list
      Listing tests:
-       [chromium] › compat.spec.mjs:253:3 › /api/version 배포 식별 및 계약 E2E 검증 › GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치
-       [chromium] › compat.spec.mjs:266:3 › /api/version 배포 식별 및 계약 E2E 검증 › HEAD /api/version 헤더 검증
-       [chromium] › compat.spec.mjs:273:3 › /api/version 배포 식별 및 계약 E2E 검증 › 지원하지 않는 메서드는 405 Method Not Allowed
+       [chromium] › compat.spec.mjs:249:3 › /api/version 배포 식별 및 계약 E2E 검증 › GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치
+       [chromium] › compat.spec.mjs:262:3 › /api/version 배포 식별 및 계약 E2E 검증 › HEAD /api/version 헤더 검증
+       [chromium] › compat.spec.mjs:269:3 › /api/version 배포 식별 및 계약 E2E 검증 › 지원하지 않는 메서드는 405 Method Not Allowed
      Total: 3 tests in 1 file
      ```
    - 로컬 무인 세션의 Standard Command Sandbox 모드에서는 루프백 네트워크 연결이 보안 차단(`connect EPERM 127.0.0.1`)되므로 실제 HTTP 실행을 위한 `webServer` 구동을 반복하거나 우회하지 않으며, 실제 HTTP 실측은 Web CI(`web.yml`) 및 포트 접근이 허용된 독립 Linux 환경에서 실행된다.
@@ -3036,3 +3036,23 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 
 - **기존 운영 관측 증거**: 2026-11-29 운영 Vercel CLI 배포 식별자 `dpl_Ft4DSwMxkAztAUEdutm98ksds4n2` (READY), `/api/version` 404, `/v1/catalog.json` 200 (2.4.0).
 - **실제 배포 권한 및 계획**: 본 Run의 지침에 따라 승인되지 않은 push, Vercel 설정 쓰기, 운영 배포는 수행하지 않았다. 실제 운영 배포 및 Vercel 환경에서의 실측은 TASK-TRG-03 통합 후속 단계에서 별도 세션으로 실행된다.
+
+### 48.5 GITHUB_SHA 오기대값 회귀 교정 및 Linux 운영 빌드 HTTP 증거
+
+2026-11-29 검증 전용 브랜치 `codex/deploy-version-checkout-20261129`에서 확인했다. 실제 checkout의 기대 SHA는 공급자 환경 변수에서 가져오지 않고 `git rev-parse HEAD`로 구한다. 회귀 테스트는 `GITHUB_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`를 주입해도 표준 기대 SHA가 현재 checkout HEAD와 같음을 확인한다. GET 검증 fixture는 응답의 두 SHA 필드가 서로 같은 다른 SHA이거나 둘 다 `null`인 경우, `.next/BUILD_ID` 파일이 누락·빈 값·다른 값인 경우를 거부한다. 실제 Build ID를 둔 양성 fixture는 통과한다.
+
+#### Linux GitHub Actions 실측
+
+- 실행: [Web workflow run 46225842624](https://github.com/winterholic/design-system-static-kit/actions/runs/46225842624), job `web` ID `141230596558`.
+- 실행 checkout 전체 SHA: `200164cb941febb6dc6545ace0909a1ab26d9482`. 이는 코드/회귀 교정 커밋 `94f89c90288539499649e2687a6d8b7316077581` 다음의 검증 전용 workflow 커밋이다. 두 커밋 사이에서 `/api/version` 제품 코드·회귀 시험 파일에는 diff가 없다.
+- CI 환경: Ubuntu `26.04.1`, Node `22.23.5`. Next.js 운영 빌드, Build ID 기록 및 typecheck가 성공했다.
+- 빌드 산출물 기록: 실제 `.next/BUILD_ID`는 `74fcadd654b792ede21075ee3da7ff56`; CI가 기록한 `checkoutSha`는 위 run SHA와 같다.
+- 실제 HTTP E2E: 2026-11-29 04:43:10 UTC, Playwright Chromium, 1 worker. GET 계약·HEAD 헤더·지원하지 않는 메서드 405 세 건이 모두 통과했다. 결과 JSON 통계는 `expected=3`, `unexpected=0`, `skipped=0`, `duration=1.877s`다.
+- 보존한 원본 증거: `docs/evidence/deploy-version-checkout-20261129/api-version-build.json`, `docs/evidence/deploy-version-checkout-20261129/api-version-results.json`. GitHub Actions artifact `web-evidence` (artifact ID `15297217961`)에도 같은 결과와 당시 전체 워크플로 산출물이 있다.
+- 원격 `main` 관측값: `c4e07be5d7abf335bdbc0d95f3e8d831b3ce2fb5` (검증 당시 `ls-remote`). main에는 쓰지 않았다.
+
+#### 실행 경계 및 남은 별도 발견
+
+- 전체 workflow run의 마지막 상태는 `cancelled`다. 배포 식별 빌드/typecheck/HTTP 단계는 모두 success이며, 후속 기존 layout E2E 두 단계가 실패했다. 이들은 API 변경 파일 밖의 화면 계측이다. 첫 단계 결과 JSON은 313 tests 중 17 unexpected를 기록했고, 별도 전수 검사는 공개 경로 399개×4폭에서 미면제 error 58건·warning 6건을 기록했다. 로그 예시는 `SMALL_TEXT`(“분기 성과 요약”), 여러 `CELL_TOKEN_BREAK`(Foundation 표 토큰), `TRUNCATED`(Studio 세트 이름)다. 이 범위 밖 UI 문제는 이번 작업에서 수정하지 않았다.
+- 기존 로컬 HTTP E2E의 루프백/Chromium 실패는 재실행하지 않았다. 실제 요청 기반 HTTP 실행은 Linux GitHub Actions에서 완료했다.
+- `site/v1`, `site/examples`, 고정 해시 fixture, 폼과 공개 호환 URL은 이 브랜치 diff에 없다. 운영 Vercel 변경·배포는 수행하지 않았다.
