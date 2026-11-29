@@ -184,10 +184,10 @@ function CompareStep({state, here}: StepProps) {
 }
 
 /** 고를 수 없는 이유: 추천이 막은 것 → 맥락 밖 → Core 조립이 이 요청에서 거부한 것 순서로 붙인다. 이유가 없으면 고를 수 있다. */
-function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe: (m: Material) => AssembleRequest, tail?: (m: Material) => string | null) {
+function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest) | null, tail?: (m: Material) => string | null) {
   return mats.map(m => {
     let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    if (!reason) { const p = probeDesign(probe(m)); if (!p.ok) reason = p.reason; }
+    if (!reason && probe) { const p = probeDesign(probe(m)); if (!p.ok) reason = p.reason; }
     return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
   });
 }
@@ -246,7 +246,7 @@ function SwapStep({state, here}: StepProps) {
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
         <div className={styles.controls} data-testid="swap-controls">
-          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, pals.blocked, m => ({purpose: request.purpose, ...(request.subtokenSet ? {subtokenSet: request.subtokenSet} : {}), palette: m.id}))} />
+          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, pals.blocked, state.set ? (m => ({purpose: request.purpose, subtokenSet: request.subtokenSet, palette: m.id})) : null)} />
           <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => ({purpose: request.purpose, ...(request.palette ? {palette: request.palette} : {}), subtokenSet: m.id}))} />
           <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => ({purpose: request.purpose, typeSystem: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
           <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={options(materials('family'), null, fams.blocked, m => ({purpose: request.purpose, ...(request.components ? {components: request.components} : {}), families: [m.id]}))} />
