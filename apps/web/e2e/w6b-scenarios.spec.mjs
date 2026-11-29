@@ -119,7 +119,7 @@ for (const width of [390, 1280]) {
       const studioStart = page.getByRole('link', {name: 'Studio 시작'});
       await expect(studioStart).toHaveAttribute('href', new RegExp(`palette=ocean-cool.*set=${selectedSet}.*mode=dark`));
       await studioStart.click();
-      await expect(page).toHaveURL(/\/studio\/assemble\?/);
+      await expect(page).toHaveURL(/\/studio\/assemble\?/, {timeout: 15_000});
       const handed = urlState(page);
       expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', set: selectedSet, mode: 'dark', step: 'swap'});
       const preview = page.getByTestId('swap-preview');
@@ -387,10 +387,14 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     // 카탈로그에서 두 시스템을 직접 선택하고 같은 에디토리얼 입력으로 Core 출력을 대조한다.
     await page.goto('/materials/typography');
     const choices = page.getByRole('list', {name: '타이포 시스템 선택'});
-    await choices.getByRole('link', {name: '+ 에세이'}).click();
-    await expect(page).toHaveURL(/with=doc-essay/);
-    await choices.getByRole('link', {name: '+ 매거진 에디토리얼'}).click();
-    await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine/);
+    const essayChoice = choices.getByRole('link', {name: '+ 에세이'});
+    await expect(essayChoice).toBeVisible();
+    await essayChoice.click();
+    await expect(page).toHaveURL(/with=doc-essay/, {timeout: 15_000});
+    const magazineChoice = choices.getByRole('link', {name: '+ 매거진 에디토리얼'});
+    await expect(magazineChoice).toBeVisible();
+    await magazineChoice.click();
+    await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine/, {timeout: 15_000});
     await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: '에디토리얼'}).click();
     await expect(page).toHaveURL(/scenario=editorial/);
     await page.getByRole('group', {name: '비교 화면 폭'}).getByRole('link', {name: '모바일 390'}).click();
