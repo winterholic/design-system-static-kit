@@ -1,144 +1,183 @@
 import {expect, test} from '@playwright/test';
-import {checkPage, formatReport, summarize} from '../../../scripts/layout-quality/run.mjs';
+import {checkPage} from '../../../scripts/layout-quality/run.mjs';
 import {EXEMPTIONS} from './layout-quality.exemptions.mjs';
-import {pick} from './helpers/select.mjs';
 
 const URLS = [
   {
     name: 'Commerce Vivid',
     url: '/studio/assemble?purpose=commerce&palette=magenta-vivid&set=commerce-vivid&type=shop-catalog&family=bold&step=swap',
+    set: 'commerce-vivid',
+    label: '강조색이 선명한 커머스(Commerce Vivid)',
+    clickBackTo: 'commerce-vivid',
   },
   {
     name: 'Premium Dark',
     url: '/studio/assemble?purpose=saas-landing&palette=dusk-violet&set=premium-dark&type=mkt-brand&step=swap',
+    set: 'premium-dark',
+    label: '어두운 배경의 프리미엄(Premium Dark)',
+    clickBackTo: 'premium-dark',
   },
 ];
 
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1600];
+const byName = name => URLS.find(item => item.name === name);
 
-test.describe('Studio 서브토큰 세트 선택값 잘림 및 레이아웃 검증', () => {
-  for (const {name, url} of URLS) {
+test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
+  for (const scenario of URLS) {
     for (const width of WIDTHS) {
-      test(`${name} - ${width}px: #s-set 치수 및 layoutProbe 결과`, async ({page}) => {
-        await page.goto(url);
-        await page.waitForSelector('#s-set');
-
-        // 1. 치수 측정
+      test(`${scenario.name} - ${width}px: 정확한 선택값과 가로 넘침 검사`, async ({page}) => {
         await page.setViewportSize({width, height: 900});
-        const measurements = await page.evaluate(() => {
-          const btn = document.querySelector('#s-set');
-          const val = btn?.querySelector('span'); // .value
-          const docEl = document.documentElement;
+        await page.goto(scenario.url);
+        await expect(page.getByTestId('swap-controls')).toHaveAttribute('data-style-scope', 'studio-swap');
+        const setButton = page.locator('#s-set');
+        const value = setButton.locator('span').first();
+        await expect(setButton).toHaveAttribute('data-value', scenario.set);
+        await expect(value).toHaveText(scenario.label);
 
+        const measurements = await page.evaluate(() => {
+          const button = document.querySelector('#s-set');
+          const valueEl = button?.querySelector('span');
+          const docEl = document.documentElement;
           return {
-            windowInnerWidth: window.innerWidth,
+            viewportWidth: window.innerWidth,
             docClientWidth: docEl.clientWidth,
             docScrollWidth: docEl.scrollWidth,
             hasHorizontalOverflow: docEl.scrollWidth > docEl.clientWidth,
-            button: btn ? {
-              id: btn.id,
-              clientWidth: btn.clientWidth,
-              scrollWidth: btn.scrollWidth,
-            } : null,
-            valueEl: val ? {
-              text: val.textContent,
-              clientWidth: val.clientWidth,
-              scrollWidth: val.scrollWidth,
-              isTruncated: val.scrollWidth > val.clientWidth + 1,
-              textOverflow: getComputedStyle(val).textOverflow,
-              overflow: getComputedStyle(val).overflow,
-              whiteSpace: getComputedStyle(val).whiteSpace,
+            button: button ? {value: button.getAttribute('data-value'), clientWidth: button.clientWidth} : null,
+            value: valueEl ? {
+              text: valueEl.textContent,
+              clientWidth: valueEl.clientWidth,
+              scrollWidth: valueEl.scrollWidth,
+              clientHeight: valueEl.clientHeight,
+              scrollHeight: valueEl.scrollHeight,
+              isTruncated: valueEl.scrollWidth > valueEl.clientWidth + 1 || valueEl.scrollHeight > valueEl.clientHeight + 1,
+              whiteSpace: getComputedStyle(valueEl).whiteSpace,
+              textOverflow: getComputedStyle(valueEl).textOverflow,
+              overflow: getComputedStyle(valueEl).overflow,
             } : null,
           };
         });
 
-        // 2. layout-quality checkPage 실행
-        const checkResults = await checkPage(page, {widths: [width], label: `${name} ${width}px`, exemptions: EXEMPTIONS});
-        const findings = checkResults.flatMap(r => r.findings);
-        const setFindings = findings.filter(f => 
-          f.locator?.includes('s-set') || f.text?.includes('Vivid') || f.text?.includes('Dark')
-        );
-        const setTruncated = setFindings.filter(f => f.code === 'TRUNCATED');
-        const overflowFindings = findings.filter(f => f.code === 'OVERFLOW_X');
+        const checked = await checkPage(page, {widths: [width], label: scenario.name, exemptions: EXEMPTIONS});
+        const findings = checked.flatMap(result => result.findings);
+        const setFindings = findings.filter(f => f.locator?.includes('s-set') || f.text?.includes(scenario.label));
+        const setTruncated = setFindings.filter(f => f.code === 'TRUNCATED' && !f.exempt);
+        const overflowFindings = findings.filter(f => f.code === 'OVERFLOW_X' && !f.exempt);
+        const receipt = {
+          scenario: scenario.name,
+          width,
+          selected: {value: measurements.button?.value, text: measurements.value?.text},
+          measurements,
+          layoutQuality: {setTruncated: setTruncated.length, overflowX: overflowFindings.length, findings},
+        };
+        console.log(`[STUDIO_SET_RECEIPT] ${JSON.stringify(receipt)}`);
 
-        console.log(`[MEASURE] ${name} @ ${width}px: button.w=${measurements.button?.clientWidth}, val.scrollW=${measurements.valueEl?.scrollWidth}, val.clientW=${measurements.valueEl?.clientWidth}, val.text="${measurements.valueEl?.text}", isTruncated=${measurements.valueEl?.isTruncated}, TRUNCATED_findings=${setTruncated.length}, OVERFLOW_X=${overflowFindings.length}`);
-        if (findings.length > 0) {
-          console.log(`[FINDINGS] ${name} @ ${width}px:`, JSON.stringify(findings, null, 2));
-        }
-
-        expect(measurements.hasHorizontalOverflow, `${width}px에서 화면 가로 넘침 없음`).toBe(false);
-        expect(measurements.valueEl?.isTruncated, `${width}px에서 서브토큰 세트 잘림 없음`).toBe(false);
-        expect(setTruncated.length, `${width}px에서 layout-quality TRUNCATED 경고 0건`).toBe(0);
+        expect(measurements.hasHorizontalOverflow, `${width}px 문서 가로 넘침 없음`).toBe(false);
+        expect(measurements.value?.isTruncated, `${width}px 선택 문구가 잘리지 않음`).toBe(false);
+        expect(setTruncated, `${width}px layout checker 대상 TRUNCATED 없음`).toEqual([]);
+        expect(overflowFindings, `${width}px layout checker 대상 OVERFLOW_X 없음`).toEqual([]);
       });
     }
   }
 
-  test('좁은 폭(320px)에서 키보드·포커스·기존 선택 및 실제 클릭 동작 검증', async ({page}) => {
-    await page.setViewportSize({width: 320, height: 900});
-    await page.goto('/studio/assemble?purpose=commerce&palette=magenta-vivid&set=commerce-vivid&type=shop-catalog&family=bold&step=swap');
-    
-    const setBtn = page.locator('#s-set');
-    await expect(setBtn).toBeVisible();
+  for (const width of [320, 1280]) {
+    test(`${width}px 목적별 상세의 공용 controls 치수·문구 스타일 기준 유지`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      await page.goto('/components/purpose/card/product?palette=magenta-vivid&set=commerce-vivid');
+      await expect(page.getByTestId('controls')).toHaveAttribute('data-style-scope', 'purpose-detail');
+      const button = page.locator('#q-set');
+      const value = button.locator('span').first();
+      await expect(button).toHaveAttribute('data-value', 'commerce-vivid');
+      await expect(value).toHaveText('강조색이 선명한 커머스(Commerce Vivid)');
+      const baseline = await page.evaluate(() => {
+        const button = document.querySelector('#q-set');
+        const value = button?.querySelector('span');
+        if (!button || !value) throw new Error('목적별 상세 서브토큰 컨트롤을 찾지 못함');
+        const controlStyle = getComputedStyle(button);
+        const valueStyle = getComputedStyle(value);
+        return {
+          buttonWidth: button.clientWidth,
+          buttonHeight: button.clientHeight,
+          valueWidth: value.clientWidth,
+          valueHeight: value.clientHeight,
+          valueScrollWidth: value.scrollWidth,
+          valueText: value.textContent,
+          fontSize: controlStyle.fontSize,
+          paddingInline: [controlStyle.paddingLeft, controlStyle.paddingRight],
+          letterSpacing: controlStyle.letterSpacing,
+          gap: controlStyle.gap,
+          whiteSpace: valueStyle.whiteSpace,
+          textOverflow: valueStyle.textOverflow,
+        };
+      });
+      const expected = width === 320
+        ? {buttonWidth: 288, buttonHeight: 44, valueWidth: 258, valueHeight: 21, fontSize: '13px', paddingInline: ['8px', '8px'], letterSpacing: '-0.13px', gap: '4px'}
+        : {buttonWidth: 360, buttonHeight: 44, valueWidth: 322, valueHeight: 22, fontSize: '14px', paddingInline: ['12px', '12px'], letterSpacing: 'normal', gap: '4px'};
+      console.log(`[PURPOSE_DETAIL_BASELINE] ${JSON.stringify({width, baseline})}`);
+      expect(baseline).toMatchObject(expected);
+      expect(baseline.valueScrollWidth).toBe(baseline.valueWidth);
+      expect(baseline.whiteSpace).toBe('nowrap');
+      expect(baseline.textOverflow).toBe('ellipsis');
+    });
+  }
 
-    // 1. 기존 선택값 보존 확인
-    await expect(setBtn).toHaveAttribute('data-value', 'commerce-vivid');
-    await expect(setBtn.locator('span').first()).toContainText('Commerce Vivid');
+  for (const [width, scenarioName] of [[320, 'Commerce Vivid'], [1280, 'Premium Dark']]) {
+    const scenario = byName(scenarioName);
+    test(`${width}px 키보드 선택·실제 클릭·쿼리 보존 (${scenario.name})`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      await page.goto(scenario.url);
+      const initialUrl = new URL(page.url());
+      const setButton = page.locator('#s-set');
+      const popup = page.locator('[data-select-popup="s-set"]');
+      await expect(setButton).toHaveAttribute('data-value', scenario.set);
 
-    // 2. 포커스 동작 확인
-    await setBtn.focus();
-    await expect(setBtn).toBeFocused();
+      // /set=/ 는 변경 전 URL에도 참이다. 새 값의 명시 검사가 아니면 오통과한다.
+      const broadPredicate = /set=/.test(page.url());
+      expect(broadPredicate).toBe(true);
+      expect(initialUrl.searchParams.get('set')).toBe(scenario.set);
+      expect(initialUrl.searchParams.get('set')).not.toBe('standard');
+      console.log(`[INITIAL_URL_COUNTEREXAMPLE] ${JSON.stringify({url: initialUrl.href, broadSetPredicate: broadPredicate, setBefore: initialUrl.searchParams.get('set'), requiredChangedValue: 'standard', broadPredicateIsInsufficient: true})}`);
 
-    // 3. 키보드로 열기 (Space 키)
-    await page.keyboard.press('Space');
-    const sheet = page.locator('[data-select-popup="s-set"]');
-    await expect(sheet).toBeVisible();
+      await setButton.focus();
+      await expect(setButton).toBeFocused();
+      await page.keyboard.press(width < 720 ? 'Space' : 'Enter');
+      await expect(popup).toBeVisible();
+      const standard = popup.locator('[role="option"][data-value="standard"]');
+      await expect(standard).toBeVisible();
+      const standardId = await standard.getAttribute('id');
+      await page.keyboard.press('Home');
+      for (let i = 0; i < 100 && await setButton.getAttribute('aria-activedescendant') !== standardId; i++) {
+        await page.keyboard.press('ArrowDown');
+      }
+      await expect(setButton).toHaveAttribute('aria-activedescendant', standardId);
+      await expect(setButton).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(popup).not.toBeVisible();
+      await expect(setButton).toHaveAttribute('data-value', 'standard');
+      await expect.poll(() => new URL(page.url()).searchParams.get('set')).toBe('standard');
+      await expect(setButton).toBeFocused();
 
-    // 4. 키보드 화살표 이동 및 Escape 닫기
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Escape');
-    await expect(sheet).not.toBeVisible();
-    await expect(setBtn).toBeFocused();
+      const afterKeyboard = new URL(page.url());
+      const beforeRest = [...initialUrl.searchParams.entries()].filter(([key]) => key !== 'set').sort();
+      const afterRest = [...afterKeyboard.searchParams.entries()].filter(([key]) => key !== 'set').sort();
+      expect(afterRest).toEqual(beforeRest);
+      expect(afterKeyboard.searchParams.get('purpose')).toBe(initialUrl.searchParams.get('purpose'));
+      expect(afterKeyboard.searchParams.get('palette')).toBe(initialUrl.searchParams.get('palette'));
+      expect(afterKeyboard.searchParams.get('type')).toBe(initialUrl.searchParams.get('type'));
+      expect(afterKeyboard.searchParams.get('step')).toBe('swap');
 
-    // 5. 실제 마우스 클릭으로 열고 다른 옵션(standard) 선택 변경 확인
-    await setBtn.click();
-    const standardOpt = page.locator('[data-select-popup="s-set"] [data-value="standard"]');
-    await expect(standardOpt).toBeVisible();
-    await standardOpt.click();
-
-    // 바텀시트가 닫히고 URL 및 버튼 값이 standard로 변경됨 확인
-    await expect(page.locator('[data-select-popup="s-set"]')).not.toBeVisible();
-    await expect(setBtn).toHaveAttribute('data-value', 'standard');
-    await expect(page).toHaveURL(/set=standard/);
-    await expect(setBtn).toBeFocused();
-  });
-
-  test('데스크톱(1280px)에서 키보드·포커스·기존 선택 및 실제 클릭 동작 검증', async ({page}) => {
-    await page.setViewportSize({width: 1280, height: 900});
-    await page.goto('/studio/assemble?purpose=saas-landing&palette=dusk-violet&set=premium-dark&type=mkt-brand&step=swap');
-    
-    const setBtn = page.locator('#s-set');
-    await expect(setBtn).toBeVisible();
-
-    // 1. 기존 선택값 보존 확인
-    await expect(setBtn).toHaveAttribute('data-value', 'premium-dark');
-    await expect(setBtn.locator('span').first()).toContainText('Premium Dark');
-
-    // 2. 포커스 동작 확인
-    await setBtn.focus();
-    await expect(setBtn).toBeFocused();
-
-    // 3. 키보드로 열기 (Enter 키)
-    await page.keyboard.press('Enter');
-    const popup = page.locator('[data-select-popup="s-set"]');
-    await expect(popup).toBeVisible();
-
-    // 4. 키보드로 다른 옵션(standard)으로 이동 후 Enter로 선택
-    await page.keyboard.press('Home');
-    await page.keyboard.press('Enter');
-
-    // 팝업이 닫히고 선택 반영 확인
-    await expect(popup).not.toBeVisible();
-    await expect(page).toHaveURL(/set=/);
-    await expect(setBtn).toBeFocused();
-  });
+      await setButton.click();
+      await expect(popup).toBeVisible();
+      const clickedOption = popup.locator(`[role="option"][data-value="${scenario.clickBackTo}"]`);
+      await expect(clickedOption).toBeVisible();
+      await clickedOption.click();
+      await expect(popup).not.toBeVisible();
+      await expect(setButton).toHaveAttribute('data-value', scenario.clickBackTo);
+      await expect.poll(() => new URL(page.url()).searchParams.get('set')).toBe(scenario.clickBackTo);
+      await expect(setButton).toBeFocused();
+      const afterClick = new URL(page.url());
+      expect([...afterClick.searchParams.entries()].filter(([key]) => key !== 'set').sort()).toEqual(beforeRest);
+      console.log(`[STUDIO_SET_INTERACTION] ${JSON.stringify({width, clickedSet: afterClick.searchParams.get('set'), url: afterClick.href, focused: true, preservedQuery: afterRest})}`);
+    });
+  }
 });
