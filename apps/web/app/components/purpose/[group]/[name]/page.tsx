@@ -61,7 +61,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {notes.length ? <div className="note" role="status" data-testid="auto-adjusted">{notes.map(n => <p key={n}>{n}</p>)}</div> : null}
 
       <div className={styles.split}>
-        <div className={styles.controls} data-testid="controls">
+        <div className={`${styles.controls} ${styles.componentControls}`} data-testid="controls" data-style-scope="purpose-detail">
           <section aria-labelledby="c-visual"><h2 id="c-visual" className={styles.ctlTitle}>시각 패밀리</h2>
             <ul className={styles.chips}>{VISUALS.map(v => chip(VISUAL_LABEL[v] ?? v, here({visual: v}), cq.visual === v, visualOk[v]))}</ul></section>
           {Object.entries(fam.variants).map(([axis, values]) => (

@@ -251,11 +251,11 @@ function SwapStep({state, here}: StepProps) {
     <section aria-labelledby="swap-title">
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
-        <div className={styles.controls} data-testid="swap-controls">
+        <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
           {/* The tested fast path applies only to valid requests without a subtoken set; recheck exact requests when a set or an existing Core error can affect acceptance. */}
           {/* Existing errors outside palette/set cannot be repaired by adding a palette. For valid requests, exact probes correct recommendation false positives against a selected set. */}
           <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? (m => choiceRequest('palette', shortId(m.id))) : state.set ? (m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null) : null)} />
-          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)))} />
+          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)))} className={styles.studioSetControl} />
           <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
           <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={options(materials('family'), null, fams.blocked, m => choiceRequest('family', shortId(m.id)))} />
           <SwapSelect id="s-style-context" label="디자인 맥락" param="style" value={state.style ?? ''} placeholder="Core 추천" options={contextOptions} />
