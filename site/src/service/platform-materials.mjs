@@ -10,6 +10,7 @@
  * 던지지 않는 같은 봉투를 돌려준다.
  */
 import {PLATFORM_KINDS} from '../platform/contract.mjs';
+import {isValidDomainContext, DOMAIN_CONTEXT_IDS} from '../platform/domain-context.mjs';
 import {axisDefs} from '../catalog/axes.mjs';
 import {recommend} from '../platform/recommend.mjs';
 import {platformEnv} from '../platform/compile.mjs';
@@ -114,7 +115,8 @@ export function getTypographySpecimen(q) {
 
 const ctxOf = (q, path) => {
   for (const [k, allowed] of [['mode', MODES], ['density', DENSITIES]]) if (q[k] !== undefined && !allowed.includes(q[k])) return badRequest(`${path}.${k}`, `${k}는 ${list(allowed)} 중 하나입니다.`);
-  if (q.context !== undefined && (typeof q.context !== 'string' || !q.context)) return badRequest(`${path}.context`, 'context는 페이지 유형 문자열입니다.', 'listCatalog({kind:"pageTypes"})의 id입니다.');
+  if (q.context !== undefined && (typeof q.context !== 'string' || !q.context)) return badRequest(`${path}.context`, 'context는 페이지 유형 또는 도메인 맥락 문자열입니다.', 'listCatalog({kind:"pageTypes"}) 또는 도메인 맥락 id입니다.');
+  if (q.domainContext !== undefined && (typeof q.domainContext !== 'string' || !isValidDomainContext(q.domainContext))) return badRequest(`${path}.domainContext`, `알 수 없는 domainContext: ${String(q.domainContext)}`, `허용값: ${list(DOMAIN_CONTEXT_IDS)}`);
   return null;
 };
 const idList = (value, path, registry) => {
@@ -126,7 +128,7 @@ const idList = (value, path, registry) => {
 export function recommendMaterials(q) {
   return guard(() => {
     if (!isPlain(q)) return fail([badRequest('$args', '조회 인자는 객체여야 합니다.', '예: {kind: "palette", context: "dashboard"}')]);
-    const badKey = checkKeys(q, ['kind', 'context', 'mode', 'density', 'styleContext', 'selected', 'fit'], '$args');
+    const badKey = checkKeys(q, ['kind', 'context', 'domainContext', 'mode', 'density', 'styleContext', 'selected', 'fit'], '$args');
     if (badKey) return fail([badKey]);
     if (typeof q.kind !== 'string' || !PLATFORM_KINDS.includes(q.kind)) return fail([badRequest('$args.kind', `알 수 없는 kind: ${String(q.kind)}`, `허용값: ${list(PLATFORM_KINDS)}`)]);
     const bad = ctxOf(q, '$args');
@@ -135,7 +137,7 @@ export function recommendMaterials(q) {
     if (q.styleContext !== undefined && (typeof q.styleContext !== 'string' || registry.get(q.styleContext)?.kind !== 'style-context')) return fail([unknown('$args.styleContext', q.styleContext, 'style-context')]);
     if (q.selected !== undefined) { const e = idList(q.selected, '$args.selected', registry); if (e) return fail([e]); }
     if (q.fit !== undefined && typeof q.fit !== 'boolean') return fail([badRequest('$args.fit', 'fit은 true 또는 false입니다.')]);
-    const r = recommend(registry, graph, {kind: q.kind, context: q.context, mode: q.mode, density: q.density, styleContext: q.styleContext ?? null, selected: q.selected ?? [], fit: q.fit ?? false});
+    const r = recommend(registry, graph, {kind: q.kind, context: q.context, domainContext: q.domainContext ?? null, mode: q.mode, density: q.density, styleContext: q.styleContext ?? null, selected: q.selected ?? [], fit: q.fit ?? false});
     return ok(jsonClone(r));
   });
 }
@@ -143,7 +145,7 @@ export function recommendMaterials(q) {
 export function checkCompatibility(q) {
   return guard(() => {
     if (!isPlain(q)) return fail([badRequest('$args', '조회 인자는 객체여야 합니다.', '예: {ids: ["palette:static-kit", "subtoken-set:standard"]}')]);
-    const badKey = checkKeys(q, ['ids', 'context', 'mode', 'density'], '$args');
+    const badKey = checkKeys(q, ['ids', 'context', 'domainContext', 'mode', 'density'], '$args');
     if (badKey) return fail([badKey]);
     const {registry, graph} = platformEnv();
     const e = idList(q.ids, '$args.ids', registry);
@@ -151,7 +153,7 @@ export function checkCompatibility(q) {
     if (q.ids.length < 2) return fail([badRequest('$args.ids', '호환성은 재료 둘 이상으로 확인합니다.')]);
     const bad = ctxOf(q, '$args');
     if (bad) return fail([bad]);
-    const r = graph.evaluate(q.ids, {...(q.context ? {context: q.context} : {}), ...(q.mode ? {mode: q.mode} : {}), ...(q.density ? {density: q.density} : {})});
+    const r = graph.evaluate(q.ids, {...(q.context ? {context: q.context} : {}), ...(q.domainContext ? {domainContext: q.domainContext} : {}), ...(q.mode ? {mode: q.mode} : {}), ...(q.density ? {density: q.density} : {})});
     return ok(jsonClone(r));
   });
 }

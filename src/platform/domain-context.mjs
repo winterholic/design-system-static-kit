@@ -13,7 +13,15 @@
 
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
-export const DOMAIN_CONTEXTS = Object.freeze({
+const deepFreeze = v => {
+  if (v && typeof v === 'object' && !Object.isFrozen(v)) {
+    Object.values(v).forEach(deepFreeze);
+    Object.freeze(v);
+  }
+  return v;
+};
+
+export const DOMAIN_CONTEXTS = deepFreeze({
   'saas-landing': {
     id: 'saas-landing',
     label: 'SaaS 랜딩',
@@ -24,7 +32,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'spacious'],
     preferredThemes: ['trust', 'devtool', 'aurora', 'solar', 'neon'],
     preferredTypeSystems: ['type-system:mkt-launch', 'type-system:mkt-brand', 'type-system:mkt-atelier'],
-    preferredSubtokenSets: ['subtoken-set:brand-tinted', 'subtoken-set:standard'],
+    preferredSubtokenSets: ['subtoken-set:tinted', 'subtoken-set:standard'],
     preferredFamilies: ['family:soft', 'family:bold', 'family:quiet'],
     status: 'implemented',
     deficiencies: null,
@@ -39,7 +47,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'spacious'],
     preferredThemes: ['aurora', 'solar', 'neon', 'trust'],
     preferredTypeSystems: ['type-system:mkt-brand', 'type-system:mkt-expressive', 'type-system:mkt-launch'],
-    preferredSubtokenSets: ['subtoken-set:brand-tinted', 'subtoken-set:standard'],
+    preferredSubtokenSets: ['subtoken-set:tinted', 'subtoken-set:standard'],
     preferredFamilies: ['family:bold', 'family:soft'],
     status: 'partial',
     deficiencies: '마케팅 캠페인 전용 hero 변형(비디오·이벤트 카운트다운) 및 멀티 티어 프로모션 배너 패턴 부재',
@@ -69,7 +77,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'compact'],
     preferredThemes: ['enterprise', 'workspace', 'insight'],
     preferredTypeSystems: ['type-system:work-insight', 'type-system:work-product-neutral'],
-    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:brand-tinted'],
+    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:tinted'],
     preferredFamilies: ['family:bold', 'family:soft'],
     status: 'partial',
     deficiencies: '고객 360 파이프라인(리드 단계·상호작용 타임라인 피드) 전용 패턴 부재(dashboard-grid로 대체)',
@@ -159,7 +167,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['spacious', 'comfortable'],
     preferredThemes: ['editorial', 'paper', 'journal', 'academic'],
     preferredTypeSystems: ['type-system:doc-essay', 'type-system:doc-magazine', 'type-system:doc-modern'],
-    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:brand-tinted'],
+    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:tinted'],
     preferredFamilies: ['family:editorial', 'family:quiet'],
     status: 'implemented',
     deficiencies: null,
@@ -174,7 +182,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'compact'],
     preferredThemes: ['manual', 'devtool', 'civic'],
     preferredTypeSystems: ['type-system:doc-dev-docs', 'type-system:doc-handbook'],
-    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:brand-tinted'],
+    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:tinted'],
     preferredFamilies: ['family:editorial', 'family:quiet'],
     status: 'implemented',
     deficiencies: null,
@@ -206,8 +214,8 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     preferredTypeSystems: ['type-system:mobile-app', 'type-system:mobile-friendly', 'type-system:mobile-feed'],
     preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:soft-pastel'],
     preferredFamilies: ['family:soft', 'family:bold'],
-    status: 'implemented',
-    deficiencies: null,
+    status: 'partial',
+    deficiencies: '모바일 전용 레이아웃 템플릿(mobile-navigation·mobile-form) 직결 미지원(work-dashboard의 dashboard-grid로 우회)',
   },
   social: {
     id: 'social',
@@ -219,7 +227,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'spacious'],
     preferredThemes: ['clarity', 'trust'],
     preferredTypeSystems: ['type-system:mobile-feed', 'type-system:doc-modern'],
-    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:brand-tinted'],
+    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:tinted'],
     preferredFamilies: ['family:soft', 'family:bold'],
     status: 'partial',
     deficiencies: '실시간 피드 스트림 및 소셜 인터랙션(댓글 스레드·반응 바) 전용 패턴 부재',
@@ -234,7 +242,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
     allowedDensities: ['comfortable', 'spacious'],
     preferredThemes: ['academic', 'manual', 'journal'],
     preferredTypeSystems: ['type-system:doc-edu-learning', 'type-system:doc-edu-academic', 'type-system:doc-edu-friendly'],
-    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:brand-tinted'],
+    preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:tinted'],
     preferredFamilies: ['family:quiet', 'family:editorial'],
     status: 'partial',
     deficiencies: '학습 코스 강의 목록, 퀴즈 모듈 및 진도율 트래커 템플릿 부재',
@@ -259,7 +267,7 @@ export const DOMAIN_CONTEXTS = Object.freeze({
 export const DOMAIN_CONTEXT_IDS = Object.freeze(Object.keys(DOMAIN_CONTEXTS));
 
 /** 도메인 별칭 정규화 */
-export const DOMAIN_ALIASES = Object.freeze({
+export const DOMAIN_ALIASES = deepFreeze({
   'e-commerce': 'commerce',
   documentation: 'docs',
   'developer-tool': 'devtool',
@@ -270,7 +278,7 @@ export const DOMAIN_ALIASES = Object.freeze({
 /** 입력받은 context id를 정규화된 도메인 맥락 id로 반환 */
 export function normalizeDomainContext(id) {
   if (typeof id !== 'string') return null;
-  const direct = id.toLowerCase().trim();
+  const direct = id.toLowerCase().trim().replace(/^domain:/, '');
   if (DOMAIN_CONTEXTS[direct]) return direct;
   if (DOMAIN_ALIASES[direct]) return DOMAIN_ALIASES[direct];
   return null;
@@ -298,15 +306,25 @@ export function domainContextsForPurpose(purpose) {
  * context 필터를 재료 매칭용 배열로 확장한다.
  * - 기존 pageType인 경우: [context] (기존 호출 100% 호환 보존)
  * - domainContext인 경우: [domainContext.id, ...domainContext.pageTypes]
+ * - 명시적 domain 접두사(domain:docs) 또는 isDomain 옵션인 경우: docs/commerce 등 기존 pageType과 이름이 겹쳐도 도메인 맥락으로 확장
  */
-export function resolveContextFilter(context) {
+export function resolveContextFilter(context, {isDomain = false} = {}) {
   if (!context || typeof context !== 'string') return [];
-  if (pageTypeIds.includes(context)) {
-    return [context];
+  const clean = context.trim();
+  if (clean.startsWith('domain:')) {
+    const domain = getDomainContext(clean);
+    if (domain) return [...new Set([domain.id, ...domain.pageTypes])];
   }
-  const domain = getDomainContext(context);
+  if (isDomain) {
+    const domain = getDomainContext(clean);
+    if (domain) return [...new Set([domain.id, ...domain.pageTypes])];
+  }
+  if (pageTypeIds.includes(clean)) {
+    return [clean];
+  }
+  const domain = getDomainContext(clean);
   if (domain) {
     return [...new Set([domain.id, ...domain.pageTypes])];
   }
-  return [context];
+  return [clean];
 }

@@ -8,7 +8,7 @@
 
 import {materialAxisIds} from './axes.mjs';
 import {typeFit} from './type.mjs';
-import {getDomainContext} from './domain-context.mjs';
+import {getDomainContext, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
 /** 스타일 맥락의 축 선호(axisPreferences: {축: [선호 순서]})와 패밀리 모양이 맞으면 앞 순위일수록 큰 가산. */
@@ -50,9 +50,14 @@ export function recommend(registry, graph, {kind, context, domainContext = null,
   const ctx = Object.fromEntries(Object.entries({context, domainContext, mode, density}).filter(([, v]) => v !== undefined));
   const sc = styleContext ? registry.get(styleContext) : null;
   const anchors = [...selected, ...(sc ? [sc.id] : [])];
-  const pool = registry.kind(kind).filter({context});
-  const domainId = domainContext ?? (context && !pageTypeIds.includes(context) ? context : null);
+  const domainId = domainContext
+    ? normalizeDomainContext(domainContext)
+    : (context && context.startsWith('domain:')
+      ? normalizeDomainContext(context)
+      : (context && !pageTypeIds.includes(context) ? normalizeDomainContext(context) : null));
   const domain = domainId ? getDomainContext(domainId) : null;
+  const filterContext = context && context.startsWith('domain:') ? context : (domain && (!context || pageTypeIds.includes(context) && domainContext) ? `domain:${domain.id}` : context);
+  const pool = registry.kind(kind).filter({context: filterContext});
   const scored = pool.map(m => {
     const s = graph.score(m.id, anchors, ctx);
     if (kind === 'purpose-family') {

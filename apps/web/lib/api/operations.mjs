@@ -141,6 +141,7 @@ export const OPERATIONS = [
     body: {passthrough: true, required: ['purpose'], properties: {
       purpose: {type: 'string', enum: ['saas-landing', 'work-dashboard', 'editorial-docs', 'commerce'], description: '페이지 목적'},
       context: {type: 'string', description: '제품 도메인 맥락(erp, saas-landing, docs, commerce, finance 등)'},
+      domainContext: {type: 'string', description: '제품 도메인 맥락(erp, saas-landing, docs, commerce, finance 등)'},
       pattern: {type: 'string', description: '레이아웃 패턴(목적이 허용하는 것). 없으면 콘텐츠 양이 고른다'},
       content: {type: 'object', description: '콘텐츠 구조: title, description, kpis, table, charts, list, hero, features, faq, cta, sections, products, status 등'},
       components: {type: 'array', items: {type: 'object'}, description: '[{base, family?, props?, content, slot?}] 기반 컴포넌트를 슬롯에 놓는다'},
@@ -202,14 +203,14 @@ export const OPERATIONS = [
   {
     id: 'recommendMaterials', method: 'POST', path: '/api/v1/recommend', summary: '재료 추천', cost: COST.validate,
     description: '한 종류의 재료를 맥락·이미 고른 재료에 비춰 점수 순으로 돌려줍니다. 막힌 후보는 blocked에 코드와 이유가 있습니다.',
-    body: {passthrough: true, required: ['kind'], properties: {kind: {type: 'string'}, context: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}, styleContext: {type: 'string'}, selected: {type: 'array', items: {type: 'string'}}, fit: {type: 'boolean'}}},
+    body: {passthrough: true, required: ['kind'], properties: {kind: {type: 'string'}, context: {type: 'string'}, domainContext: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}, styleContext: {type: 'string'}, selected: {type: 'array', items: {type: 'string'}}, fit: {type: 'boolean'}}},
     parse: ({body}) => ({args: body}),
     call: args => recommendMaterials(args),
   },
   {
     id: 'checkCompatibility', method: 'POST', path: '/api/v1/compatibility', summary: '재료 묶음 호환성', cost: COST.validate,
     description: '재료 id 둘 이상이 함께 쓸 수 있는지 판정합니다. 위반은 code·reason과 함께, 적용된 관계와 계산 관계 결과를 함께 돌려줍니다.',
-    body: {passthrough: true, required: ['ids'], properties: {ids: {type: 'array', items: {type: 'string'}}, context: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}}},
+    body: {passthrough: true, required: ['ids'], properties: {ids: {type: 'array', items: {type: 'string'}}, context: {type: 'string'}, domainContext: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}}},
     parse: ({body}) => ({args: body}),
     call: args => checkCompatibility(args),
   },

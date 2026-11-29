@@ -73,7 +73,7 @@ export const TOOLS = [
   {
     name: 'assemble_design', title: '디자인 조립(복수 후보)', run: 'assemble',
     description: '목적(purpose: saas-landing | work-dashboard | editorial-docs | commerce)과 콘텐츠로 페이지를 조립해 후보를 최대 8개 돌려준다. 후보마다 호환 검사·품질 검사·추천 이유(decisions[].reasons)와 value(html·css·tokens·manifest·blueprint)가 있고 막힌 재료·조합은 blocked 에 이유와 함께 나온다. 요청에 없는 값은 고르고, 있는 값은 검사해 그대로 쓴다. 응답이 크므로 include 로 필요한 항목만 받아라(기본 manifest 만, 본문은 include:["html","css"]). value.blueprint 는 Blueprint 2.7.0 이라 compile_design 으로 같은 출력을 다시 만들 수 있다. 임의 HTML·CSS 는 받지 않는다.',
-    input: loose({purpose: z.string().describe('saas-landing | work-dashboard | editorial-docs | commerce'), context: z.string().optional().describe('제품 도메인 맥락: erp | saas-landing | docs | commerce | finance 등'), content: anyObject.optional().describe('콘텐츠: title, description, kpis, table, charts, list, hero, features, faq, cta, sections, products, status'), components: z.array(anyObject).optional().describe('[{base, family?, props?, content, slot?}]'), pattern: z.string().optional(), shell: z.string().optional(), width: z.string().optional(), density: z.string().optional(), mode: z.string().optional().describe('light | dark'), styleContext: z.string().optional(), palette: z.string().optional(), subtokenSet: z.string().optional(), typeSystem: z.string().optional(), families: z.array(z.string()).optional(), surface: z.string().optional(), motion: z.string().optional(), background: z.string().optional(), media: z.string().optional(), states: anyObject.optional(), candidates: z.number().optional().describe('1~8, 기본 3'), include: z.array(z.string()).optional().describe('html, css, tokens, manifest, blueprint, script, standalone. 기본 ["manifest"]'), catalogVersion}),
+    input: loose({purpose: z.string().describe('saas-landing | work-dashboard | editorial-docs | commerce'), context: z.string().optional().describe('제품 도메인 맥락: erp | saas-landing | docs | commerce | finance 등'), domainContext: z.string().optional().describe('제품 도메인 맥락: erp | saas-landing | docs | commerce | finance 등'), content: anyObject.optional().describe('콘텐츠: title, description, kpis, table, charts, list, hero, features, faq, cta, sections, products, status'), components: z.array(anyObject).optional().describe('[{base, family?, props?, content, slot?}]'), pattern: z.string().optional(), shell: z.string().optional(), width: z.string().optional(), density: z.string().optional(), mode: z.string().optional().describe('light | dark'), styleContext: z.string().optional(), palette: z.string().optional(), subtokenSet: z.string().optional(), typeSystem: z.string().optional(), families: z.array(z.string()).optional(), surface: z.string().optional(), motion: z.string().optional(), background: z.string().optional(), media: z.string().optional(), states: anyObject.optional(), candidates: z.number().optional().describe('1~8, 기본 3'), include: z.array(z.string()).optional().describe('html, css, tokens, manifest, blueprint, script, standalone. 기본 ["manifest"]'), catalogVersion}),
     output: envelopeOf(z.looseObject({selected: z.string(), candidates: z.array(anyObject), blocked: z.array(anyObject), comparison: anyObject, plan: anyObject, decisions: z.array(anyObject)})), cost: COST.assemble,
   },
   {
@@ -118,13 +118,13 @@ export const TOOLS = [
   {
     name: 'recommend_materials', title: '재료 추천', run: 'recommendMaterials',
     description: '한 종류(kind)의 플랫폼 재료를 맥락(context)·모드·밀도·스타일 맥락·이미 고른 재료(selected)에 비춰 점수 순으로 받는다. 막힌 후보는 blocked 에 코드와 이유가 있다.',
-    input: loose({kind: z.string().optional(), context: z.string().optional(), mode: z.string().optional(), density: z.string().optional(), styleContext: z.string().optional(), selected: z.array(z.string()).optional(), fit: z.boolean().optional(), catalogVersion}),
+    input: loose({kind: z.string().optional(), context: z.string().optional(), domainContext: z.string().optional(), mode: z.string().optional(), density: z.string().optional(), styleContext: z.string().optional(), selected: z.array(z.string()).optional(), fit: z.boolean().optional(), catalogVersion}),
     output: envelopeOf(z.looseObject({kind: z.string(), ranked: z.array(anyObject), blocked: z.array(anyObject)})), cost: COST.validate,
   },
   {
     name: 'check_compatibility', title: '재료 묶음 호환성', run: 'checkCompatibility',
     description: '플랫폼 재료 id 둘 이상이 함께 쓸 수 있는지 판정한다. 위반은 code·reason 과 함께, 적용된 관계와 계산 관계(대비 게이트 등) 결과를 함께 준다.',
-    input: loose({ids: z.array(z.string()).optional(), context: z.string().optional(), mode: z.string().optional(), density: z.string().optional(), catalogVersion}),
+    input: loose({ids: z.array(z.string()).optional(), context: z.string().optional(), domainContext: z.string().optional(), mode: z.string().optional(), density: z.string().optional(), catalogVersion}),
     output: envelopeOf(z.looseObject({ok: z.boolean(), violations: z.array(anyObject), applied: z.array(anyObject), checks: z.array(anyObject)})), cost: COST.validate,
   },
   {

@@ -18,7 +18,7 @@ import {STATE_KINDS} from './data/states.mjs';
 import {getPurposeFamily, PURPOSE_FAMILY_IDS} from './families/index.mjs';
 import {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} from './domain-context.mjs';
 
-export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
+export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
 export const PAGE_COMPONENT_KEYS = Object.freeze(['base', 'purpose', 'family', 'props', 'variant', 'content', 'slot', 'id']);
 export const PAGE_CONTENT_KEYS = Object.freeze(['name', 'nav', 'title', 'description', 'actions', 'kpis', 'charts', 'table', 'list', 'hero', 'features', 'featuresTitle', 'quotes', 'faq', 'cta', 'lead', 'sections', 'articles', 'pricing', 'pricingTitle', 'notice', 'products', 'productsTitle', 'status']);
@@ -65,13 +65,15 @@ export function normalizePageRequest(request) {
   for (const k of Object.keys(request)) if (!PAGE_REQUEST_KEYS.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.${k}`, `지원하지 않는 키: ${k}. 임의 CSS·HTML 경로는 없습니다`, {alternatives: PAGE_REQUEST_KEYS}));
   if (typeof request.purpose !== 'string' || !PURPOSE_IDS.includes(request.purpose)) diagnostics.push(diag('P_PAGE_PURPOSE', '$.purpose', `목적은 ${PURPOSE_IDS.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request.purpose) ?? 'undefined'})`, {alternatives: PURPOSE_IDS}));
   let domainCtx = null;
-  if (request.context !== undefined) {
-    if (typeof request.context !== 'string' || !isValidDomainContext(request.context)) {
-      diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
+  const rawContext = request.domainContext !== undefined ? request.domainContext : request.context;
+  const contextKey = request.domainContext !== undefined ? '$.domainContext' : '$.context';
+  if (rawContext !== undefined) {
+    if (typeof rawContext !== 'string' || !isValidDomainContext(rawContext)) {
+      diagnostics.push(diag('P_REQUEST_CONTEXT', contextKey, `알 수 없는 도메인 맥락: ${JSON.stringify(rawContext)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
     } else {
-      domainCtx = getDomainContext(request.context);
+      domainCtx = getDomainContext(rawContext);
       if (typeof request.purpose === 'string' && PURPOSE_IDS.includes(request.purpose) && domainCtx.purpose !== request.purpose) {
-        diagnostics.push(diag('P_CONTEXT_PURPOSE_MISMATCH', '$.context', `'${domainCtx.id}' 도메인 맥락은 '${domainCtx.purpose}' 목적에서 사용합니다(현재 목적: '${request.purpose}')`, {alternatives: domainContextsForPurpose(request.purpose)}));
+        diagnostics.push(diag('P_CONTEXT_PURPOSE_MISMATCH', contextKey, `'${domainCtx.id}' 도메인 맥락은 '${domainCtx.purpose}' 목적에서 사용합니다(현재 목적: '${request.purpose}')`, {alternatives: domainContextsForPurpose(request.purpose)}));
       }
     }
   }
@@ -577,7 +579,7 @@ export function planPage(intent, env) {
   // 컴포넌트 목록: 요청 컴포넌트(번호 = 요청 순서)와 그 뒤의 자동 승격 후보
   const components = [...intent.components.map((c, i) => ({...c, auto: false, requestIndex: i})), ...ctx.auto.map(a => ({...a, auto: true}))];
   const slots = ctx.slots.map(s => ({id: s.id, source: s.source ?? 'empty', reasons: s.reasons, nodes: s.nodes}));
-  return {plan: {purpose: intent.purpose, domainContext: intent.context ?? null, pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: intent.context ?? tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
+  return {plan: {purpose: intent.purpose, ...(intent.context ? {domainContext: intent.context} : {}), pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: intent.context ?? tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
 }
 
 const ruleIdOf = reason => /^(X\d\d):/.exec(reason)?.[1] ?? null;

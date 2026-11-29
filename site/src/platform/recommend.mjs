@@ -8,6 +8,8 @@
 
 import {materialAxisIds} from './axes.mjs';
 import {typeFit} from './type.mjs';
+import {getDomainContext, normalizeDomainContext} from './domain-context.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
 /** 스타일 맥락의 축 선호(axisPreferences: {축: [선호 순서]})와 패밀리 모양이 맞으면 앞 순위일수록 큰 가산. */
 export const AXIS_PREFERENCE_WEIGHT = 10;
@@ -44,11 +46,18 @@ export const axisPreference = (candidate, styleContext) => styleAxisBonus(candid
  * request: {kind, context?, mode?, density?, styleContext?: id, selected?: [id], fit?: boolean}
  * 반환: {kind, ranked: [{id, score, reasons}], blocked: [{id, blocked: [{code, reason, with}]}]}
  */
-export function recommend(registry, graph, {kind, context, mode, density, styleContext = null, selected = [], fit = false} = {}) {
-  const ctx = Object.fromEntries(Object.entries({context, mode, density}).filter(([, v]) => v !== undefined));
+export function recommend(registry, graph, {kind, context, domainContext = null, mode, density, styleContext = null, selected = [], fit = false} = {}) {
+  const ctx = Object.fromEntries(Object.entries({context, domainContext, mode, density}).filter(([, v]) => v !== undefined));
   const sc = styleContext ? registry.get(styleContext) : null;
   const anchors = [...selected, ...(sc ? [sc.id] : [])];
-  const pool = registry.kind(kind).filter({context});
+  const domainId = domainContext
+    ? normalizeDomainContext(domainContext)
+    : (context && context.startsWith('domain:')
+      ? normalizeDomainContext(context)
+      : (context && !pageTypeIds.includes(context) ? normalizeDomainContext(context) : null));
+  const domain = domainId ? getDomainContext(domainId) : null;
+  const filterContext = context && context.startsWith('domain:') ? context : (domain && (!context || pageTypeIds.includes(context) && domainContext) ? `domain:${domain.id}` : context);
+  const pool = registry.kind(kind).filter({context: filterContext});
   const scored = pool.map(m => {
     const s = graph.score(m.id, anchors, ctx);
     if (kind === 'purpose-family') {
@@ -75,6 +84,20 @@ export function recommend(registry, graph, {kind, context, mode, density, styleC
     // fit: true이면 타이포 시스템의 맥락(페이지 유형·밀도) 적합성 표(type.mjs typeFit)도 점수와 이유에 더한다(타이포 작업의 요청, 계약 0.3.0).
     // 기본은 꺼 둔다: 기존 순위를 고정한 시험(tests/platform-type.test.mjs 등)이 있어, 그 작업이 기대 순위를 옮긴 뒤 기본을 켠다. 페이지 파이프라인은 켠다.
     if (fit && kind === 'type-system') { const f = typeFit(m.id, ctx); s.score += f.score; s.reasons.push(...f.reasons); }
+    if (domain) {
+      if (domain.preferredTypeSystems?.includes(m.id)) {
+        s.score += 35;
+        s.reasons.push({from: domain.id, to: m.id, type: 'prefers', priority: 35, reason: `${domain.label} 맥락에 권장되는 타이포 시스템`});
+      }
+      if (domain.preferredSubtokenSets?.includes(m.id)) {
+        s.score += 25;
+        s.reasons.push({from: domain.id, to: m.id, type: 'prefers', priority: 25, reason: `${domain.label} 맥락에 권장되는 서브토큰 세트`});
+      }
+      if (domain.preferredFamilies?.includes(m.id)) {
+        s.score += 15;
+        s.reasons.push({from: domain.id, to: m.id, type: 'prefers', priority: 15, reason: `${domain.label} 맥락에 권장되는 시각 패밀리`});
+      }
+    }
     // 재료가 가진 축 값(패밀리 모양·서체 짝)이 고른 재료·요구한 축 값과 금지 관계인지. 같은 쌍은 한 번만 적는다.
     // 스타일 맥락 기록의 forbid가 가진 모양 금지는 아래 styleAxisBonus가 옛 코드(P_REL_STYLE_FORBID)로 보고하므로 여기서 같은 사실을 다시 적지 않는다.
     const legacyBan = (axisId, a) => { const [axis, value] = axisId.slice('axis-value:'.length).split('.'); return a === sc?.id && sc.forbid[axis]?.includes(value); };

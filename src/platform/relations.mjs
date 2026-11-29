@@ -21,7 +21,8 @@ export function defineCheck({id, kinds, reason, run}) {
 export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).every(([k, values]) => {
   if (ctx[k] === undefined) return false;
   if (k === 'context') {
-    const expanded = resolveContextFilter(ctx[k]);
+    const isDomain = Boolean(ctx.domainContext);
+    const expanded = resolveContextFilter(ctx[k], {isDomain});
     return values.includes(ctx[k]) || values.some(v => expanded.includes(v));
   }
   return values.includes(ctx[k]);

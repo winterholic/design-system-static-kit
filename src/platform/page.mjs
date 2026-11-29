@@ -459,7 +459,7 @@ export function assemblePage(request, env) {
 
 /** 계획의 직렬화 가능한 요약(노드 트리는 싣지 않는다). */
 export function summarizePlan(plan) {
-  return {purpose: plan.purpose, domainContext: plan.domainContext ?? null, pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
+  return {purpose: plan.purpose, ...(plan.domainContext ? {domainContext: plan.domainContext} : {}), pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
     slots: plan.slots.map(s => ({id: s.id, source: s.source, nodes: s.nodes.map(n => n.type ?? 'component'), reasons: s.reasons})), layout: plan.layout, style: plan.style ?? null, states: plan.states.map(({index, kind, usage, path}) => ({index, kind, usage, path})),
     components: plan.components.map(c => ({base: c.base, auto: c.auto, ...(c.purpose ? {purpose: c.purpose} : {}), ...(c.requestIndex !== undefined ? {requestIndex: c.requestIndex} : {})}))};
 }
