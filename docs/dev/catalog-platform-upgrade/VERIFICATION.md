@@ -2887,4 +2887,6 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - CSS 후보 `046a12717d4fdcc1f8de8cebdf50b33b341598c7`은 `materials.module.css`의 Foundations 전시 표 머리글·첫 열을 한 줄로 유지하고, `color-workbench.module.css`의 compact preview 제목을 `text-sm`에서 `text-md`로 올린다. 검사기·임계값·면제·기존 399경로 및 기존 네 폭은 그대로 둔다.
 - E2E 후보 `9527b2a02ac3c3ba726e72da184ffecbed716652`는 승인된 GitHub Web Chromium에서 §12.5의 320·390·768·1024·1280·1440px를 대표 색상 세트와 Foundations 기본·Spacing·Motion에 각각 적용해 모든 미리보기 제목 크기와 짧은 표 항목의 렌더 줄 수를 직접 확인한다. 기존 399경로 검사는 계속 360·768·1280·1600px로 실행한다.
 - 첫 GitHub Web run `46218296885`의 399경로×기존 4폭 결과는 `error=0`, `warn=6`, `exempt=825`였다. 원래 오류 58건은 사라졌으며 기존 검사기는 경고 6건으로 실패했다. 경고 위치는 Studio 조립의 잘린 선택값 두 곳뿐이다. 같은 run의 추가 6폭 테스트는 색상 제목 26개를 찾았으나 기존 단일 제목 수 단언에서 멈춰 320px 뒤 폭과 표 줄바꿈을 확인하지 못했다.
-- 색상 제목이 세트별로 반복 렌더되는 것을 확인하고 개수 고정을 제거해 모든 제목을 재도록 고쳤다. 수정 후보 run `46220035411`은 SHA `9527b2a02`에서 시작했으며, 이 run에서 6폭과 전체 경로 재검증 결과를 기록한다.
+- 수정 후보 run `46220035411`의 §12.5 검사는 승인 GitHub Chromium에서 통과했다(4 화면×6폭). 모든 색상 미리보기 제목과 Foundations 제목은 16px 이상이었고, 기본·Spacing·Motion의 표 항목 10개는 각 요청 폭에서 한 줄이었다.
+- 같은 run의 기존 전수 검사는 399경로×360·768·1280·1600px를 모두 측정해 `error=0`, `warn=6`, `exempt=825`를 기록했다. 기존 58 오류는 0이 됐지만 Studio 조립 선택값 2곳의 `TRUNCATED` 경고가 세 폭씩 남아 assertion은 실패했다. 이를 지우기 위한 면제·임계값 변경이나 Studio 흐름 수정은 하지 않았다. 일반 E2E 단계는 309 passed·18 failed, Web run 최종 상태는 `cancelled`였다.
+- 범위 누락: 지정 대표 4 화면은 여섯 요청 폭 전부 확인했다. 399경로 전체는 기존 네 폭으로 실행했으며 399×여섯 요청 폭 조합은 실행하지 않았다. `git diff --exit-code c4e07be5d..HEAD -- site/v1 site/examples ':(glob)**/*legacy*hash*'`는 차이 없이 끝났다.
