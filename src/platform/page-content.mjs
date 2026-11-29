@@ -34,7 +34,7 @@ const GRID_MAX = 12, PRODUCTS_PER_PAGE = 12;
 /** 페이지 목적. patterns는 선호 순서가 아니라 후보 목록이다(데이터 양과 요청이 순서를 정한다). */
 export const PURPOSES = Object.freeze({
   'saas-landing': {label: 'SaaS 랜딩', patterns: ['marketing-landing'], density: 'comfortable'},
-  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace'], density: 'comfortable'},
+  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace', 'admin-settings'], density: 'comfortable'},
   'editorial-docs': {label: '에디토리얼·문서', patterns: ['editorial-article', 'docs-reference'], density: 'comfortable'},
   commerce: {label: '커머스', patterns: ['commerce-listing', 'commerce-detail', 'commerce-checkout'], density: 'comfortable'},
 });
@@ -240,8 +240,64 @@ function chartNode(ctx, spec, i) {
   return node;
 }
 
+// ---- 관리 화면(설정) ------------------------------------------------------------------------------------------------
+function fillAdminSettings(ctx) {
+  const c = ctx.content;
+  ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
+
+  if (c.kpis !== undefined) {
+    ctx.unplaced.push({what: '$.content.kpis', reason: 'admin-settings 패턴은 KPI 격자 칸이 없습니다. 지표 표시가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.charts !== undefined && Array.isArray(c.charts) && c.charts.length > 0) {
+    ctx.unplaced.push({what: '$.content.charts', reason: 'admin-settings 패턴은 차트 칸이 없습니다. 차트가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.table !== undefined) {
+    ctx.unplaced.push({what: '$.content.table', reason: 'admin-settings 패턴은 데이터 표 칸이 없습니다. 표 작업이 필요하면 erp-workspace 또는 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: erp-workspace', 'pattern: dashboard-grid']});
+  }
+
+  const panels = [];
+  if (c.list !== undefined) {
+    const listState = regionState(ctx, c.list, '$.content.list', !(c.list.items?.length));
+    const list = listState ? ctx.stateNode(listState, 'region', stateText(ctx, c.list, '$.content.list'), '$.content.list') : {type: 'list', title: c.list.title ?? '목록', items: c.list.items, variant: c.list.variant ?? 'card'};
+    panels.push(list);
+  }
+  if (c.sections !== undefined) {
+    if (!Array.isArray(c.sections) || !c.sections.length || c.sections.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string')) {
+      ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다');
+    } else {
+      for (const s of c.sections) {
+        panels.push({type: 'section', title: s.title, children: [{type: 'prose', title: s.title, body: s.body}]});
+      }
+    }
+  }
+
+  if (panels.length) {
+    const slotMax = ctx.slot('panels').max;
+    if (panels.length > slotMax) {
+      ctx.fail('P_PAGE_OVERFLOW', '$.content.sections', `설정 패널 수(${panels.length}개)가 패널 칸 상한(${slotMax}개)을 넘습니다`);
+    } else {
+      ctx.put('panels', panels, 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['panels']);
+  }
+
+  if (c.notice !== undefined) {
+    if (!plain(c.notice) || typeof c.notice.title !== 'string') {
+      ctx.fail('P_PAGE_CONTENT', '$.content.notice', 'notice는 {title, body?, tone?} 입니다');
+    } else {
+      ctx.put('status', [{type: 'notice', tone: c.notice.tone ?? 'info', variant: 'inline', ...pick(c.notice, ['title', 'body', 'tone'])}], 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['status']);
+  }
+
+  fillSkeletonFor(ctx, ['header']);
+}
+
 // ---- 업무 대시보드 --------------------------------------------------------------------------------------------------
 function fillDashboard(ctx) {
+  if (ctx.patternId === 'admin-settings') return fillAdminSettings(ctx);
   const c = ctx.content, hasWork = ctx.patternId === 'erp-workspace';
   ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
   let kpis = null;

@@ -109,8 +109,8 @@ export const DOMAIN_CONTEXTS = deepFreeze({
     preferredTypeSystems: ['type-system:work-dev-console', 'type-system:work-console'],
     preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:data-dense'],
     preferredFamilies: ['family:bold', 'family:editorial'],
-    status: 'partial',
-    deficiencies: '2.7.0 assemblePage 슬롯에 admin-settings 템플릿 직결 미지원(dashboard-grid/erp-workspace로 우회)',
+    status: 'implemented',
+    deficiencies: null,
   },
   finance: {
     id: 'finance',
