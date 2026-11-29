@@ -33,6 +33,7 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   recordCompile('assembleDesign');
   const result = call<AssembleValue>('assembleDesign', request, {include: WEB_INCLUDE});
   if (result.ok) previewCache.set(key, result);
+  else probeCache.set(key, {ok: false, reason: result.errors.map(error => error.message).join(' ')});
   return result;
 };
 
@@ -131,6 +132,14 @@ export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; 
   const key = previewKeyOf({kind: 'assemble', request: req as Record<string, any>, width: null});
   const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;
   if (hit) return hit;
+  // The exact full request may already have gone through the preview path during this render.
+  // Reuse only a success stored under the same versioned full-request key.
+  const preview = previewCache.get(key) as Envelope<AssembleValue> | undefined;
+  if (preview?.ok) {
+    const known = {ok: true as const};
+    probeCache.set(key, known);
+    return known;
+  }
   // 사전 생성 때 이미 조립해 본 요청이면 목록 요청에서 다시 컴파일하지 않는다.
   const known = pregeneratedProbe(req);
   if (known) {
