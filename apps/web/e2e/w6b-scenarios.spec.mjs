@@ -71,7 +71,11 @@ for (const width of [390, 1280]) {
       // 같은 팔레트·모드에서 호환 세트 두 개를 실제 선택하고 카드 미리보기의 색 토큰을 Core와 대조한다.
       const colorProposal = service.proposeSubtokenSets({palette: 'palette:ocean-cool'});
       expect(colorProposal.ok).toBe(true);
-      const compatibleSets = await grid.locator('li[data-compatible="true"]').evaluateAll(rows => rows.slice(0, 2).map(row => row.dataset.set));
+      const paletteCompatibleSets = await grid.locator('li[data-compatible="true"]').evaluateAll(rows => rows.map(row => row.dataset.set));
+      const compatibleSets = paletteCompatibleSets.filter(set => ['light', 'dark'].every(mode => service.assembleDesign({
+        purpose: 'saas-landing', candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${set}`,
+        typeSystem: 'type-system:doc-exp-mixed-serif', mode,
+      }, {include: ['tokens']}).ok)).slice(0, 2);
       expect(compatibleSets).toHaveLength(2);
       const compareSelectedSet = async (set, mode = 'light') => {
         const card = grid.locator(`li[data-set="${set}"]`);
@@ -384,8 +388,11 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await page.goto('/materials/typography');
     const choices = page.getByRole('list', {name: '타이포 시스템 선택'});
     await choices.getByRole('link', {name: '+ 에세이'}).click();
+    await expect(page).toHaveURL(/with=doc-essay/);
     await choices.getByRole('link', {name: '+ 매거진 에디토리얼'}).click();
+    await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine/);
     await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: '에디토리얼'}).click();
+    await expect(page).toHaveURL(/scenario=editorial/);
     await page.getByRole('group', {name: '비교 화면 폭'}).getByRole('link', {name: '모바일 390'}).click();
     await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine.*scenario=editorial.*width=390/);
     const typeCards = page.getByTestId('type-grid').locator('li[data-system]');
@@ -400,6 +407,7 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
 
     // 호환되지 않는 운영 콘솔도 실제로 선택해 Core의 불가 이유를 확인한다.
     await choices.getByRole('link', {name: '+ 운영 콘솔'}).click();
+    await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine%2Cwork-console/);
     const rejectedConsole = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
     await expect(rejectedConsole.getByRole('status')).toContainText('Core가 이 조합을 허용하지 않습니다.');
     await expect(rejectedConsole.getByRole('status')).toContainText(/dashboard 맥락용이 아닙니다/);
