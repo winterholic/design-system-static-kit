@@ -1,5 +1,5 @@
 // 기존 URL 호환 시험 (03-interfaces.md 5.2·5.4절). 상태 코드, Location, 바이트 동일성, noindex.
-import {readdirSync, readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {join, relative, resolve} from 'node:path';
 import {expect, test} from '@playwright/test';
 import {treeHash} from '../scripts/tree-hash.mjs';
@@ -197,4 +197,59 @@ test('없는 경로는 not-found 화면과 404', async ({request}) => {
   const res = await request.get('/this/does/not/exist');
   expect(res.status()).toBe(404);
   expect(await res.text()).toContain('이 주소에는 페이지가 없습니다');
+});
+
+test.describe('/api/version 배포 식별 및 계약 E2E 검증', () => {
+  test('GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치', async ({request}) => {
+    const res = await request.get('/api/version');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toBe('application/json; charset=utf-8');
+    expect(res.headers()['cache-control']).toBe('no-store');
+
+    const data = await res.json();
+    expect(data.catalogVersion).toBe('2.4.0');
+    expect(data.platformContractVersion).toBe('0.9.0');
+    expect(data.contractVersion).toBe('1.3.0');
+    expect(data.engineVersion).toBe('0.9.0/1.3.0');
+    expect(data.compilerVersion).toBe('0.9.0/1.3.0');
+
+    // BUILD_ID 검증: .next/BUILD_ID 파일이 존재하면 일치 확인
+    expect(typeof data.buildId).toBe('string');
+    expect(data.buildId.length).toBeGreaterThan(0);
+    const buildIdFile = resolve(import.meta.dirname, '../.next/BUILD_ID');
+    if (existsSync(buildIdFile)) {
+      const expectedId = readFileSync(buildIdFile, 'utf8').trim();
+      expect(data.buildId).toBe(expectedId);
+    }
+
+    // Git Commit SHA 검증: 40자리 hex 또는 null
+    if (data.commitSha !== null) {
+      expect(data.commitSha).toMatch(/^[0-9a-f]{40}$/i);
+    }
+    expect(data.gitCommitSha).toBe(data.commitSha);
+
+    // 허용 키 화이트리스트 검증 (비밀 및 환경 전체 누출 방지)
+    const allowedKeys = new Set([
+      'gitCommitSha', 'commitSha', 'catalogVersion', 'platformContractVersion',
+      'contractVersion', 'engineVersion', 'compilerVersion', 'buildId'
+    ]);
+    for (const key of Object.keys(data)) {
+      expect(allowedKeys.has(key)).toBe(true);
+    }
+  });
+
+  test('HEAD /api/version 헤더 검증', async ({request}) => {
+    const res = await request.head('/api/version');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toBe('application/json; charset=utf-8');
+    expect(res.headers()['cache-control']).toBe('no-store');
+  });
+
+  test('지원하지 않는 메서드는 405 Method Not Allowed', async ({request}) => {
+    for (const method of ['post', 'put', 'delete', 'patch']) {
+      const res = await request[method]('/api/version');
+      expect(res.status()).toBe(405);
+      expect(res.headers()['allow']).toBe('GET, HEAD');
+    }
+  });
 });

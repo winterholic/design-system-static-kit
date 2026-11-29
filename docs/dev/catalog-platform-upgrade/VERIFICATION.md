@@ -2895,28 +2895,38 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
    - `compilerVersion`: 하위 호환성을 위해 `engineVersion`과 동일한 값(`0.9.0/1.3.0`)을 제공.
    - `buildId`: Next.js 빌드 시점에 단일 값으로 정의되어 `generateBuildId`와 `env.STATIC_KIT_BUILD_ID`에 동시 고정된 실제 `.next/BUILD_ID` 값을 반환한다.
 
-2. **빌드 시점 고정(Lock-in) 및 런타임 환경 변수·파일배치 격리**:
-   - `apps/web/next.config.mjs`에서 빌드 시점(`phase-production-build`)에 환경 변수(`VERCEL_GIT_COMMIT_SHA`, `NEXT_PUBLIC_GIT_SHA`, `GIT_COMMIT_SHA`, `GITHUB_SHA`, 또는 `git rev-parse HEAD`)를 평가하여 `STATIC_KIT_BUILD_GIT_SHA`로 번들에 컴파일 타임 상수로 인라인 주입한다.
-   - 또한 단일 빌드 ID를 생성/평가하여 `generateBuildId`의 반환값과 `STATIC_KIT_BUILD_ID`를 일치시키고 번들에 인라인 상수화한다.
+2. **빌드 시점 SHA 평가 및 fallback 교정 (`resolveBuildGitSha`)**:
+   - `apps/web/next.config.mjs`의 `resolveBuildGitSha`에서 공급자 환경 변수(`VERCEL_GIT_COMMIT_SHA`, `NEXT_PUBLIC_GIT_SHA`, `GIT_COMMIT_SHA`, `GITHUB_SHA`)를 순서대로 평가할 때, 상위 후보가 빈 문자열이거나 유효하지 않은 형식이면 즉시 종료하지 않고 건너뛰어(skip) 유효한 하위 후보 또는 `git rev-parse HEAD`를 사용하도록 교정했다.
+   - `DSK_NO_GIT=1`로 의도적으로 Git을 차단하거나 모든 소스가 확인 불가능한 경우 엄격하게 빈 문자열(`''`)을 반환하여 진단 응답에서 `null`을 유지한다.
+   - 상위 후보에 잘못된 값(`VERCEL_GIT_COMMIT_SHA=""` 또는 `"invalid"`)과 하위 후보에 유효한 값(`GIT_COMMIT_SHA="1111..."`)이 공존할 때 하위 값을 정상 채택하는 RED-GREEN 단위 테스트를 통과했다.
+
+3. **빌드 시점 고정(Lock-in) 및 과거 cwd 파일 의존 제거**:
+   - `apps/web/next.config.mjs`에서 단일 빌드 ID를 생성/평가하여 `generateBuildId` 반환값과 `STATIC_KIT_BUILD_ID`를 일치시키고 번들에 인라인 상수화한다.
    - 이전 빌드 파일(`.next/build-git-sha.txt`) 읽기 로직을 전면 배제하여 이전 빌드 산출물이 새 빌드의 SHA 또는 ID를 오염시키지 않도록 보장했다.
+   - `apps/web/app/api/version/route.ts`에 과거 테스트 통과용으로 남아있던 `findFile`, `fs`, `path` 기반 cwd 파일 탐색 의존을 완전히 제거했다.
    - 서버리스 패키지나 독립 실행 환경에서 `process.cwd()`가 빈 디렉터리이거나 `.next/BUILD_ID` 파일이 파일시스템에 존재하지 않더라도, 번들 내 컴파일 타임 상수를 통해 정확한 실제 Build ID를 반환한다.
 
-3. **엔드포인트 보안 및 메서드 제한**:
+4. **엔드포인트 보안 및 메서드 제한**:
    - `GET`: HTTP 200 JSON (`Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`).
    - `HEAD`: HTTP 200 (헤더만 반환).
    - `POST`, `PUT`, `PATCH`, `DELETE`: HTTP 405 Method Not Allowed (`Allow: GET, HEAD`).
    - 서버 비밀키, 내부 토큰, 기타 `process.env` 전체가 누출되지 않도록 화이트리스트된 8개 키만 직렬화한다.
 
-4. **단위 및 계약 테스트 (`tests/api-version.test.mjs`)**:
-   - RED-GREEN 사이클: 빈 cwd 환경에서 컴파일된 route module 실행 시 기존의 `fs.readFileSync` 의존으로 `buildId: null` 실패(RED)를 확인한 후, 인라인 상수 주입 교정을 통해 6개 테스트 전수 통과(GREEN).
+5. **단위 및 계약 테스트 (`tests/api-version.test.mjs`)**:
+   - RED-GREEN 사이클:
+     1) 빈 cwd 환경에서 컴파일된 route module 실행 시 기존의 `fs.readFileSync` 의존으로 `buildId: null` 실패(RED)를 확인한 후, 인라인 상수 주입 교정을 통해 통과(GREEN).
+     2) 상위 환경 변수에 잘못된 값이나 빈 문자열이 있을 때 다음 후보로 넘어가지 못하고 빈 문자열을 반환하던 결함(RED)을 확인한 후, 루프 건너뛰기 교정을 통해 통과(GREEN).
+     3) `.next` 빌드 산출물이 없을 때는 컴파일 검사 2건을 성공으로 세지 않고 `t.skip`으로 명시적 스킵 처리하도록 교정.
+   - 단위 테스트 7개 전수 통과:
    ```text
-   ✔ /api/version 핸들러 모듈이 존재하고 필요한 메서드를 export 한다 (20.2ms)
-   ✔ GET /api/version 응답 규격과 공식 계약 버전 일치 검증 (11.5ms)
-   ✔ HEAD /api/version 응답 헤더 검증 (0.2ms)
-   ✔ 지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를 반환한다 (0.2ms)
-   ✔ 컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 실제 Build ID와 Git SHA가 유지된다 (82.5ms)
-   ✔ 컴파일된 route module은 런타임 환경 변수 조작에 대해 SHA가 불변이다 (0.5ms)
-   ℹ tests 6, pass 6, fail 0
+   ✔ /api/version 핸들러 모듈이 존재하고 필요한 메서드를 export 한다 (21.1ms)
+   ✔ GET /api/version 응답 규격과 공식 계약 버전 일치 검증 (10.8ms)
+   ✔ HEAD /api/version 응답 헤더 검증 (0.1ms)
+   ✔ 지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를 반환한다 (0.1ms)
+   ✔ resolveBuildGitSha: 상위 후보가 잘못되었거나 빈 문자열일 때 건너뛰고 유효한 하위 후보 또는 git HEAD를 사용한다 (12.5ms)
+   ✔ 컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 실제 Build ID와 Git SHA가 유지된다 (85.7ms)
+   ✔ 컴파일된 route module은 런타임 환경 변수 조작에 대해 SHA가 불변이다 (0.6ms)
+   ℹ tests 7, pass 7, fail 0
    ```
 
 ### 48.2 연속 2빌드 독립성 및 빈 cwd 격리 실측 검증
@@ -2948,7 +2958,7 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 5. **원본 REST v1 계약 격리 확인**:
    - `/api/version` 추가 후에도 기존 REST v1 채널(`/api/v1/*`)의 봉투 규격이 변경되지 않음을 검증.
    - `node --test tests/channel-rest.test.mjs`: 11개 테스트 전수 통과.
-   - 전체 범위 검증: `node --test tests/api-version.test.mjs tests/channel-rest.test.mjs` (총 17개 테스트 전수 통과).
+   - 전체 범위 검증: `node --test tests/api-version.test.mjs tests/channel-rest.test.mjs` (총 18개 테스트 전수 통과).
    - 웹 경계 검증: `npm --workspace apps/web run test:boundary` (9개 테스트 전수 통과).
 
 ### 48.3 sync-static QA 산출물 복사 범위 및 분리 가능성 조사
@@ -2962,7 +2972,7 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 | **QA** | `test-lab/` | 2,538 | 155,951,795 | 155.95 MB | 148.73 MiB | 57.6% | 내부 시각 검증 및 회귀 표본. `next.config.mjs`에서 `noindex, nofollow` 적용 |
 | **QA** | `src/` | 175 | 3,093,718 | 3.09 MB | 2.95 MiB | 1.1% | `/combos/render.html`이 `../src/combos/render.mjs`를 불러 쓰기 위해 복사 |
 | **QA** | `combos/render.html` | 1 | 381 | 0.00 MB | 0.00 MiB | 0.0% | 레거시 콤보 렌더용 HTML (구형 앱 경로) |
-| *소계 (QA)* | *3개 경로* | *2,714* | *159,045,894* | *159.05 MB* | *151.68 MiB* | **58.7%** | **운영 배포 시 분리 검토 대상** |
+| *소계 (QA)* | *3개 경로* | *2,714* | *159,045,894* | *159.05 MB* | *151.68 MiB* | **58.7%** | **운영 배포 시 분리 검토 대상 후보** |
 | **호환** | `previews/` | 1,915 | 80,240,065 | 80.24 MB | 76.52 MiB | 29.6% | 카드 목록 사전 생성 SVG 썸네일 (결정론적 캐시 키, 영구 캐시 필수) |
 | **호환** | `examples/` | 695 | 21,685,914 | 21.69 MB | 20.68 MiB | 8.0% | 템플릿/테마 정적 HTML 미리보기 및 예시 |
 | **호환** | `fonts/` | 6 | 3,871,657 | 3.87 MB | 3.69 MiB | 1.4% | 웹 서체 폰트 파일 (Pretendard 등) |
@@ -2975,23 +2985,35 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 | *소계 (호환)* | *9개 경로* | *2,678* | *111,725,635* | *111.73 MB* | *106.55 MiB* | **41.3%** | **공개 계약 및 UI 렌더링 필수 자산** |
 | **전체 합계** | `apps/web/public` | **5,392** | **270,771,529** | **270.77 MB** | **258.23 MiB** | **100.0%** | |
 
-#### 공개 URL 계약 및 호환 시험 기록
+#### 파일 인벤토리 및 정적 구성 확인
 
-운영 배포 시 유지되어야 하는 공개 URL 계약 대상 자산들의 실측 상태를 확인했다:
-- `GET /v1/catalog.json`: 788,034 Bytes - 외부 통합 및 CLI 필수 계약 (정상 정적 제공).
-- `GET /v1/blueprint.schema.json`: 191,095 Bytes - 블루프린트 검증 스키마 (정상 정적 제공).
-- `GET /gallery` 및 `/gallery/index.html`: 2,733,039 Bytes - 오프라인 갤러리 rewrite 정상 매핑.
-- `GET /previews/*.svg`: 80,240,065 Bytes (1,915개) - `next.config.mjs`의 `immutable, max-age=31536000` 헤더와 결합하여 CDN 영구 캐시 유지.
-- `GET /examples/**`: 21,685,914 Bytes (695개) - 템플릿/테마 예시 정적 HTML 접근 보장.
-- `GET /test-lab/index.html` (26,749 Bytes) 및 `/test-lab/viewer.html` (5,941 Bytes): 내부 시각 검증용이며 `X-Robots-Tag: noindex, nofollow` 헤더 적용.
-- `GET /combos/render.html` (381 Bytes) 및 `GET /src/combos/render.mjs` (831 Bytes): 구형 렌더러 참조 경로 호환 유지.
+로컬 파일시스템 및 `next.config.mjs` 라우팅·헤더 구성에서 계약 대상 자산들의 구성을 확인했다:
+- `v1/catalog.json`: 788,034 Bytes - 외부 통합 및 CLI 필수 계약 파일 존재 및 JSON 규격 확인.
+- `v1/blueprint.schema.json`: 191,095 Bytes - 블루프린트 검증 스키마 파일 존재 확인.
+- `gallery/index.html`: 2,733,039 Bytes - 오프라인 갤러리 단일 파일 존재 및 rewrite 구성 확인.
+- `previews/*.svg`: 80,240,065 Bytes (1,915개) - 파일 존재 및 `next.config.mjs`의 영구 캐시 헤더(`Cache-Control: public, max-age=31536000, immutable`) 구성 확인.
+- `examples/**`: 21,685,914 Bytes (695개) - 템플릿/테마 예시 정적 HTML 자산 인벤토리 확인.
+- `test-lab/index.html` (26,749 Bytes) 및 `test-lab/viewer.html` (5,941 Bytes): 내부 시각 검증용 파일 존재 및 `X-Robots-Tag: noindex, nofollow` 헤더 구성 확인.
+- `combos/render.html` (381 Bytes) 및 `src/combos/render.mjs` (831 Bytes): 구형 렌더러 참조 파일 존재 확인.
+
+#### 실제 HTTP E2E 검증 체계 및 환경별 실행 상태
+
+1. **Web E2E 테스트 슈트 연동 (`apps/web/e2e/compat.spec.mjs`)**:
+   - 기존 Playwright E2E에 `/api/version` 엔드포인트의 HTTP 응답 계약(200 OK, Content-Type, Cache-Control, catalogVersion·contractVersion 계약 버전 일치, commitSha 유효성, 실제 .next/BUILD_ID 일치, 화이트리스트 키 검증, HEAD 200, POST/PUT/DELETE 405 Method Not Allowed) 검증 테스트를 통합했다.
+2. **무인 세션 샌드박스 환경 미실행 증거**:
+   - 로컬 무인 세션의 Standard Command Sandbox 모드에서는 루프백 네트워크 연결이 보안 차단(`connect EPERM 127.0.0.1`)되어 Playwright의 사전 포트 리슨 검사 단계에서 실행이 중단되었다:
+     ```text
+     $ WEB_PORT=4389 npx playwright test e2e/compat.spec.mjs -g "배포 식별"
+     Error: http://127.0.0.1:4389 is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+     ```
+   - 이 HTTP E2E 테스트는 포트 접근이 허용된 Web CI 및 독립 환경에서 실행된다.
 
 #### 분리 가능 범위 및 권고사항
 
-1. **분리 가능 범위 (159.05 MB / 151.68 MiB, 전체 용량의 58.7% 절감 가능)**:
+1. **분리 가능 범위 (후보 자산의 로컬 바이트 비중 58.7%)**:
    - `test-lab/` (155.95 MB / 148.73 MiB, 2,538개 파일): 운영 서비스 사용자가 직접 접근할 필요가 없는 내부 QA 전용 표본이다. `next.config.mjs`에서도 이미 검색 엔진 색인 차단(`noindex, nofollow`) 헤더를 부여하고 있다.
    - `src/` (3.09 MB / 2.95 MiB, 175개 파일) 및 `combos/render.html`: 옛 콤보 렌더러가 외부 `/src/**` 스크립트를 참조하여 남아있는 부산물이다. `/combos`는 이미 Next.js 라우트인 `/dev/qa/combos`로 리다이렉트되므로, 콤보 렌더러가 번들 내부 모듈을 참조하도록 마이그레이션하면 `src/` 복사를 전면 배제할 수 있다.
-   - 이 둘을 운영 배포에서 분리할 경우, Vercel 정적 자산 배포 용량이 270.77 MB(258.23 MiB)에서 111.73 MB(106.55 MiB)로 58.7% 대폭 감소하여 배포 업로드 시간 단축 및 서버리스 함수 콜드스타트 추적 부담이 경감된다.
+   - **58.7%는 이 세 QA 후보 자산이 차지하는 로컬 바이트 비중(159.05 MB / 151.68 MiB)**을 의미하며, 검증되지 않은 배포 시간이나 서버리스 콜드 스타트 단축 효과 등은 단정하지 않는다.
 
 2. **분리 시 주의점 및 계약 보존 원칙**:
    - REQUEST.md §13.2 ("운영에 불필요한 실험 자료는 별도 경로나 배포 대상으로 분리하되 기존 공개 URL 계약을 무단으로 제거하지 않는다")를 준수해야 한다.
