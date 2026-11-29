@@ -4,8 +4,12 @@ on:
     branches: ['verify/studio-subtoken-final-20261129']
 permissions:
   contents: read
+env:
+  ORIGINAL_PRODUCT_SHA: b328a6d79
+  UNSCOPED_CANDIDATE_SHA: 7bb577f6a
+  PRODUCT_SHA: eac9489b336a5a24ce75197aaaabebecf13cd762
 jobs:
-  baseline-red:
+  candidate-red:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -16,50 +20,89 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Restore pre-fix source while keeping the new assertions
-        run: |
-          BASE_SHA="$(git rev-parse HEAD^^)"
-          git checkout "$BASE_SHA" -- apps/web/app/components/purpose/'[group]'/'[name]'/page.tsx apps/web/app/studio/assemble/page.tsx apps/web/features/platform/AssembleControls.tsx apps/web/features/platform/platform.module.css
-          mkdir -p apps/web/test-results
-          echo "$BASE_SHA" > apps/web/test-results/studio-red-base-sha.txt
+      - name: Pin product source and restore only the unscoped candidate CSS
         shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "$ORIGINAL_PRODUCT_SHA^{commit}"
+          git cat-file -e "$UNSCOPED_CANDIDATE_SHA^{commit}"
+          git cat-file -e "$PRODUCT_SHA^{commit}"
+          git checkout "$PRODUCT_SHA"
+          git checkout "$UNSCOPED_CANDIDATE_SHA" -- apps/web/features/platform/platform.module.css
+          mkdir -p apps/web/test-results
+          {
+            echo "original_product_sha=$(git rev-parse "$ORIGINAL_PRODUCT_SHA^{commit}")"
+            echo "unscoped_candidate_sha=$(git rev-parse "$UNSCOPED_CANDIDATE_SHA^{commit}")"
+            echo "product_sha=$PRODUCT_SHA"
+            echo "candidate_css_blob=$(git rev-parse "$UNSCOPED_CANDIDATE_SHA:apps/web/features/platform/platform.module.css")"
+            echo "correction_css_blob=$(git rev-parse "$PRODUCT_SHA:apps/web/features/platform/platform.module.css")"
+          } | tee apps/web/test-results/studio-red-source.txt
       - run: npm ci
       - run: npm --workspace apps/web run build
-      - name: Record baseline Build ID
+      - name: Record unscoped CSS Build ID
         run: cat apps/web/.next/BUILD_ID | tee apps/web/test-results/studio-red-build-id.txt
       - run: npx playwright install --with-deps chromium
-      - name: Run the new assertions against the unscoped baseline (expected RED)
+      - name: Run all Studio comparisons on the unscoped candidate CSS (expected one RED)
         id: red
+        continue-on-error: true
+        shell: bash
         run: |
           set +e
+          set -o pipefail
           npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-red --reporter=list,json 2>&1 | tee apps/web/test-results/studio-red-playwright.log
-          rc=$?
+          rc=${PIPESTATUS[0]}
           set -e
           echo "PLAYWRIGHT_RED_EXIT=$rc"
-          if [ "$rc" -eq 0 ]; then
-            echo "Expected the unscoped baseline assertions to fail"
-            exit 1
-          fi
-          echo "Observed the expected baseline RED"
+          exit "$rc"
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-red-results.json
+      - name: Require the measured Editorial overflow as the sole RED
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const results = JSON.parse(fs.readFileSync('apps/web/test-results/studio-red-results.json', 'utf8'));
+          const log = fs.readFileSync('apps/web/test-results/studio-red-playwright.log', 'utf8');
+          const line = log.split('\n').find(row => row.includes('[STUDIO_EDITORIAL_PAPER_RECEIPT]'));
+          if (!line) throw new Error('Editorial Paper receipt missing; RED is not proven');
+          const receipt = JSON.parse(line.slice(line.indexOf('{')));
+          if (receipt.selectedValue !== 'editorial-warm') throw new Error('Wrong Editorial Paper value in RED receipt');
+          const m = receipt.measurements;
+          const clipping = m.button.scrollWidth > m.button.clientWidth ||
+            m.value.scrollWidth > m.value.clientWidth || m.value.scrollHeight > m.value.clientHeight;
+          const layoutFailure = receipt.layoutProbe.findings.some(f => f.code === 'TRUNCATED' || f.code === 'OVERFLOW_X');
+          if (!clipping && !layoutFailure) throw new Error('RED did not contain measured clipping or layout findings');
+          if (results.stats.unexpected !== 1 || results.stats.skipped !== 0) {
+            throw new Error(`Expected exactly one unexpected test and no skips, got ${JSON.stringify(results.stats)}`);
+          }
+          const expectedDetail = log.split('\n').filter(row => row.includes('[PURPOSE_DETAIL_BASELINE]'));
+          if (expectedDetail.length !== 2) throw new Error(`Expected 320px and 1280px purpose-detail receipts, got ${expectedDetail.length}`);
+          console.log(JSON.stringify({expectedRed: true, clipping, layoutFailure, stats: results.stats, receipt}));
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: studio-subtoken-red
+          name: studio-subtoken-candidate-red
           path: apps/web/test-results/
           retention-days: 14
 
-  final-green:
-    needs: baseline-red
+  corrected-green:
+    needs: candidate-red
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Check out and assert the exact corrected product SHA
+        run: |
+          git checkout "$PRODUCT_SHA"
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          git rev-parse HEAD | tee /tmp/studio-product-sha.txt
       - run: npm ci
       - name: Boundary tests
         run: npm --workspace apps/web run test:boundary
@@ -68,19 +111,20 @@ jobs:
       - name: Production build and TypeScript check
         run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
-      - name: Record final Build ID and correction SHA
+      - name: Record corrected Build ID and source SHA
         run: |
           mkdir -p apps/web/test-results
           cat apps/web/.next/BUILD_ID | tee apps/web/test-results/studio-green-build-id.txt
           git rev-parse HEAD | tee apps/web/test-results/studio-green-sha.txt
+          test "$(cat apps/web/test-results/studio-green-sha.txt)" = "$PRODUCT_SHA"
       - run: npx playwright install --with-deps chromium
-      - name: Run corrected Studio Chromium reproduction
+      - name: Run corrected Studio and Editorial Paper Chromium comparisons
         run: npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-green --reporter=list,json 2>&1 | tee apps/web/test-results/studio-green-playwright.log
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-green-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: studio-subtoken-green
+          name: studio-subtoken-corrected-green
           path: apps/web/test-results/
           retention-days: 14
