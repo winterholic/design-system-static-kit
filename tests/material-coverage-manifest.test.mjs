@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {SUBTOKEN_SET_MAPPINGS} from '../src/platform/data/subtoken-sets.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -414,6 +415,16 @@ test('checked-in MATERIAL-COVERAGE.json passes all contract invariants', () => {
   // 기본 규모 단언
   assert.ok(manifest.materials.length >= 1700, `Expected >= 1700 materials, got ${manifest.materials.length}`);
   assert.ok(manifest.requirements.length >= 400, `Expected >= 400 requirements, got ${manifest.requirements.length}`);
+});
+
+test('every §4.4 subtoken requirement links to its registered material', () => {
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const requirements = manifest.requirements.filter(row => row.section === '§4.4');
+  assert.ok(requirements.length >= 25);
+  assert.deepEqual(
+    requirements.map(({name, coverage, materialIds}) => ({name, coverage, materialIds})),
+    SUBTOKEN_SET_MAPPINGS.map(({name, id}) => ({name, coverage: 'direct', materialIds: [id]})),
+  );
 });
 
 test('manifest accepts valid status and evidence distributions without hardcoded nonzero counts', () => {
