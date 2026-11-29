@@ -39,6 +39,13 @@ export const PURPOSES = Object.freeze({
   commerce: {label: '커머스', patterns: ['commerce-listing', 'commerce-detail', 'commerce-checkout'], density: 'comfortable'},
 });
 export const PURPOSE_IDS = Object.freeze(Object.keys(PURPOSES));
+const MOBILE_PATTERNS = ['mobile-navigation', 'mobile-form'];
+const COMMON_PAGE_CONTENT = ['name', 'nav', 'title', 'description', 'actions', 'status'];
+
+export function pagePatternsFor(purpose, domainContext) {
+  const patterns = PURPOSES[purpose].patterns;
+  return purpose === 'work-dashboard' && domainContext === 'mobile-app' ? [...patterns, ...MOBILE_PATTERNS] : patterns;
+}
 
 const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const diag = (code, path, message, extra = {}) => ({code, path, severity: 'error', message, ...extra});
@@ -108,8 +115,9 @@ export function normalizePageRequest(request) {
     }
   }
   const content = request.content ?? {};
-  if (!plain(content)) diagnostics.push(diag('P_REQUEST_CONTENT', '$.content', 'content는 객체여야 합니다', {alternatives: PAGE_CONTENT_KEYS}));
-  else for (const k of Object.keys(content)) if (!PAGE_CONTENT_KEYS.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.content.${k}`, `지원하지 않는 콘텐츠 키: ${k}`, {alternatives: PAGE_CONTENT_KEYS}));
+  const contentKeys = domainCtx?.id === 'mobile-app' ? [...PAGE_CONTENT_KEYS, 'form'] : PAGE_CONTENT_KEYS;
+  if (!plain(content)) diagnostics.push(diag('P_REQUEST_CONTENT', '$.content', 'content는 객체여야 합니다', {alternatives: contentKeys}));
+  else for (const k of Object.keys(content)) if (!contentKeys.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.content.${k}`, `지원하지 않는 콘텐츠 키: ${k}`, {alternatives: contentKeys}));
   const components = request.components ?? [];
   if (!Array.isArray(components)) diagnostics.push(diag('P_REQUEST_COMPONENTS', '$.components', 'components는 배열입니다'));
   else components.forEach((c, i) => {
@@ -225,6 +233,56 @@ function fillSkeletonFor(ctx, ids) {
   }
 }
 
+function placedList(ctx, list, variant) {
+  const keys = ['title', 'items', 'variant', 'state'];
+  if (!plain(list) || (list.items !== undefined && !Array.isArray(list.items))) {
+    ctx.fail('P_PAGE_CONTENT', '$.content.list', 'list는 {title?, items?, variant?, state?} 객체입니다');
+    return null;
+  }
+  for (const key of Object.keys(list)) {
+    if (!keys.includes(key)) ctx.fail('P_PAGE_CONTENT', `$.content.list.${key}`, `지원하지 않는 목록 키: ${key}`, keys);
+  }
+  return {type: 'list', title: list.title ?? '목록', items: list.items ?? [], variant: list.variant ?? variant, ...pick(list, ['state'])};
+}
+
+function fillMobile(ctx) {
+  const c = ctx.content;
+  const formPage = ctx.patternId === 'mobile-form';
+  const bodyKey = formPage ? 'form' : 'list';
+  const allowed = [...COMMON_PAGE_CONTENT, bodyKey];
+  if (formPage) allowed.push('notice');
+  for (const key of Object.keys(c)) {
+    if (!allowed.includes(key)) ctx.unplaced.push({what: `$.content.${key}`, reason: `${ctx.patternId} 패턴에는 ${key} 콘텐츠를 놓을 칸이 없습니다`, alternatives: formPage ? ['pattern: mobile-navigation'] : ['pattern: mobile-form', 'pattern: dashboard-grid']});
+  }
+
+  const body = c[bodyKey];
+  const explicitHeader = [c.title, c.description, c.actions, body].some(value => value !== undefined);
+  const header = explicitHeader ? {type: 'page-header', title: c.title ?? body?.title ?? ctx.skeleton[0].title, ...pick(c, ['description'])} : pageHeader(ctx);
+  if (c.actions !== undefined) {
+    if (!Array.isArray(c.actions) || !c.actions.every(plain)) ctx.fail('P_PAGE_CONTENT', '$.content.actions', 'actions는 {label, href?, variant?} 배열입니다');
+    else header.actions = c.actions.map(action);
+  }
+  ctx.put('header', [header], explicitHeader ? 'content' : 'skeleton');
+
+  if (formPage) {
+    if (body !== undefined) {
+      if (!plain(body) || Object.hasOwn(body, 'type')) ctx.fail('P_PAGE_CONTENT', '$.content.form', 'form은 {title, fields, submitLabel, intro?, variant?} 객체입니다');
+      else ctx.put('form', [{...body, type: 'form'}], 'content');
+    }
+    if (c.notice !== undefined) {
+      if (!plain(c.notice)) ctx.fail('P_PAGE_CONTENT', '$.content.notice', 'notice는 {title, body?, tone?} 객체입니다');
+      else ctx.put('help', [{tone: 'info', ...c.notice, type: 'notice'}], 'content');
+    }
+    fillSkeletonFor(ctx, ['form']);
+  } else {
+    if (body !== undefined) {
+      const list = placedList(ctx, body, 'divided');
+      if (list) ctx.put('items', [list], 'content');
+    }
+    fillSkeletonFor(ctx, ['items']);
+  }
+}
+
 function chartNode(ctx, spec, i) {
   const path = `$.content.charts[${i}]`;
   if (!plain(spec)) { ctx.fail('P_PAGE_CHART', path, '차트는 {preset?, kind?, title?, caption?, unit?, categories?, series?} 객체입니다'); return null; }
@@ -306,6 +364,14 @@ function fillAdminSettings(ctx) {
 
 // ---- 업무 대시보드 --------------------------------------------------------------------------------------------------
 function fillDashboard(ctx) {
+  if (MOBILE_PATTERNS.includes(ctx.patternId)) return fillMobile(ctx);
+  if (ctx.intent.context === 'mobile-app') {
+    const allowed = [...COMMON_PAGE_CONTENT, 'list', 'sections', 'kpis', 'charts', 'table'];
+    if (ctx.patternId === 'admin-settings') allowed.push('notice');
+    for (const key of Object.keys(ctx.content)) {
+      if (!allowed.includes(key)) ctx.unplaced.push({what: `$.content.${key}`, reason: `${ctx.patternId} 패턴에는 ${key} 콘텐츠를 놓을 칸이 없습니다`, alternatives: key === 'form' ? ['pattern: mobile-form'] : []});
+    }
+  }
   if (ctx.patternId === 'admin-settings') return fillAdminSettings(ctx);
   const c = ctx.content, hasWork = ctx.patternId === 'erp-workspace';
   if (c.sections !== undefined) {
@@ -463,13 +529,20 @@ function fillEditorial(ctx) {
   const secs = c.sections;
   if (c.articles !== undefined && (!Array.isArray(c.articles) || c.articles.length < 2)) ctx.fail('P_PAGE_CONTENT', '$.content.articles', 'articles는 2개 이상의 글 배열입니다');
   if (secs !== undefined && (!Array.isArray(secs) || !secs.length || secs.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string'))) { ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다'); return; }
-  const lead = c.lead !== undefined ? {type: 'prose', title: '개요', body: c.lead, variant: 'lead'} : null;
+  const socialList = ctx.intent.context === 'social' && c.list !== undefined;
+  const leadText = socialList && !secs?.length && c.lead === undefined ? c.description : c.lead;
+  const lead = leadText !== undefined ? {type: 'prose', title: '개요', body: leadText, variant: 'lead'} : null;
   const prose = s => ({type: 'prose', title: s.title, body: s.body});
   if (!docs) {
     const nodes = [];
     if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article')) nodes.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
     if (lead) nodes.push(lead);
     (secs ?? []).forEach((s, i) => nodes.push(prose(s, i)));
+    if (socialList) {
+      if (!lead && !secs?.length) ctx.fail('P_PAGE_CONTENT', '$.content.list', '글 패턴에서 게시물 목록을 배치하려면 description, lead 또는 sections로 읽을 본문을 함께 주세요');
+      const list = placedList(ctx, c.list, 'divided');
+      if (list) nodes.push(list);
+    }
     if (nodes.length) {
       const slotMax = ctx.slot('body').max;
       if (nodes.length > slotMax) ctx.fail('P_PAGE_OVERFLOW', '$.content.sections', `본문 구역 ${nodes.length}개(리드 포함)는 에디토리얼 패턴의 본문 칸(최대 ${slotMax}개)을 넘습니다. 문서 패턴(docs-reference)이 더 많은 구역을 받습니다`);
@@ -477,6 +550,7 @@ function fillEditorial(ctx) {
     } else fillSkeletonFor(ctx, ['body', 'lead']);
     if (c.notice) ctx.put('aside', [{type: 'notice', tone: 'info', variant: 'inline', ...pick(c.notice, ['title', 'body', 'tone'])}], 'content');
   } else {
+    if (socialList) ctx.unplaced.push({what: '$.content.list', reason: '게시물 목록은 social의 editorial-article 패턴에서 배치합니다', alternatives: ['pattern: editorial-article']});
     // 문서: 본문 한 구역 안에 항목을 쌓는다(구역 하나는 자식을 최대 12개 받는다)
     const items = [...(lead ? [lead] : []), ...(secs ?? []).map(prose)];
     if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article')) items.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
@@ -519,20 +593,22 @@ const FILLERS = {'work-dashboard': fillDashboard, 'saas-landing': fillLanding, '
 const fillContent = ctx => { FILLERS[ctx.intent.purpose](ctx); fillStatus(ctx); };
 
 /** 어떤 패턴이 이 콘텐츠에 맞는가: 선호 순서. 요청한 패턴이 있으면 그것만. */
-function patternOrder(intent) {
-  const purpose = PURPOSES[intent.purpose], c = intent.content;
+function patternOrder(intent, allowedPatterns) {
+  const c = intent.content;
   if (intent.pattern) return [strip('pattern:', intent.pattern)];
   if (intent.context) {
     const domain = getDomainContext(intent.context);
     if (domain?.patterns?.length) {
-      const allowed = domain.patterns.filter(p => purpose.patterns.includes(p));
+      if (intent.context === 'mobile-app' && c.form !== undefined) return ['mobile-form'];
+      const allowed = domain.patterns.filter(p => allowedPatterns.includes(p));
+      if (intent.context === 'mobile-app' && !intent.pageType) return allowed.filter(p => p !== 'mobile-form');
       if (allowed.length) return allowed;
     }
   }
   const rows = c.table?.rows?.length ?? 0, secs = c.sections?.length ?? 0;
   if (intent.purpose === 'work-dashboard') return rows > TABLE_PAGE_ROWS || (rows > TABLE_TOOLBAR_ROWS && !(c.charts?.length)) ? ['erp-workspace', 'dashboard-grid'] : ['dashboard-grid', 'erp-workspace'];
   if (intent.purpose === 'editorial-docs') return secs > 4 ? ['docs-reference', 'editorial-article'] : ['editorial-article', 'docs-reference'];
-  return purpose.patterns;
+  return allowedPatterns;
 }
 
 // ---- 컴포넌트 배치 ----------------------------------------------------------------------------------------------------
@@ -609,11 +685,12 @@ const placeableBases = ctx => [...new Set(ctx.env.registry.kind('base-component'
 export function planPage(intent, env) {
   const purpose = PURPOSES[intent.purpose], diagnostics = [], decisions = [];
   const attempts = [];
-  const orderedPatterns = patternOrder(intent);
+  const allowedPatterns = pagePatternsFor(intent.purpose, intent.context);
+  const orderedPatterns = patternOrder(intent, allowedPatterns);
   if (intent.pattern) {
     const requestedPattern = strip('pattern:', intent.pattern);
-    if (!PATTERNS[requestedPattern] || !purpose.patterns.includes(requestedPattern)) {
-      diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${requestedPattern}을 쓰지 않습니다`, {alternatives: purpose.patterns}));
+    if (!Object.hasOwn(PATTERNS, requestedPattern) || !allowedPatterns.includes(requestedPattern)) {
+      diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${requestedPattern}을 쓰지 않습니다`, {alternatives: allowedPatterns}));
       return {plan: null, diagnostics, decisions};
     }
   }
@@ -635,7 +712,6 @@ export function planPage(intent, env) {
     return {plan: null, diagnostics, decisions};
   }
   for (const patternId of matchingPatterns) {
-    if (!purpose.patterns.includes(patternId)) { diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${patternId}을 쓰지 않습니다`, {alternatives: purpose.patterns})); return {plan: null, diagnostics, decisions}; }
     const pattern = PATTERNS[patternId], tpl = templates[pattern.template];
     const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
     const themeId = (sc?.reuses ?? []).map(r => /^theme:(.+)$/.exec(r)?.[1]).find(t => t && themes[t]) ?? tpl.theme;

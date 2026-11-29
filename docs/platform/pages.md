@@ -37,6 +37,9 @@ assemblePage({
 
 요구한 재료(`palette` 등)는 검사해 그대로 쓰고 `decisions[].source: 'intent'`로 남긴다. 요구하지 않은 재료는 추천 순위에서 고른다.
 
+- `purpose: 'work-dashboard', domainContext: 'mobile-app', context: 'listing'`은 `mobile-navigation`으로 `content.list`를 배치한다. `context: 'auth'`에서는 `mobile-form`으로 `content.form: {title, fields, submitLabel, intro?, variant?}`를 배치한다. 필드는 카탈로그의 기존 form 노드 필드 계약을 따른다.
+- `purpose: 'editorial-docs', domainContext: 'social', context: 'article'`은 `editorial-article`에서 `content.list` 게시물을 입력 순서대로 배치한다. 함께 읽을 본문은 `content.sections`, `content.lead`, `content.description` 중 하나로 제공한다.
+
 ## 3. 데이터 양이 배치를 바꾼다
 
 | 입력 | 규칙 | 근거 기록 |

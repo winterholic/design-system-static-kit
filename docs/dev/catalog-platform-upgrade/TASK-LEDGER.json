@@ -2,16 +2,16 @@
   "version": "1.3.0",
   "updatedAt": "2026-11-29",
   "summary": {
-    "totalTasks": 52,
+    "totalTasks": 53,
     "byStatus": {
-      "Verified": 30,
-      "Implemented": 9,
-      "Pending": 11,
-      "In Progress": 1,
+      "Verified": 31,
+      "Implemented": 11,
+      "Pending": 8,
+      "In Progress": 2,
       "Completed": 1
     },
     "byTrack": {
-      "Track G": 9,
+      "Track G": 10,
       "Track A": 4,
       "Track B": 4,
       "Track C": 3,
@@ -6757,6 +6757,46 @@
           "file": "apps/web/e2e/foundations-categories.spec.mjs",
           "ownerTrack": "Track F",
           "reason": "390px·1280px E2E 명세에 backgroundSize 24px 24px 및 border 1px solid 회귀 단언 추가"
+        }
+      ]
+    },
+    {
+      "taskId": "TASK-TRG-06",
+      "title": "Mobile App 탐색·인증 및 Social 게시물 조립",
+      "goal": "§10.3에서 Mobile App의 등록 패턴 두 개와 Social의 사용자 게시물을 실제 Blueprint 및 HTML 출력에 연결한다.",
+      "scope": "Core 페이지 계획, 도메인 레지스트리, 조립 요청 문서와 공개 채널 계약 시험",
+      "track": "Track G",
+      "dependencies": [
+        "TASK-TRG-05"
+      ],
+      "modifiedFiles": [
+        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
+        "docs/platform/pages.md",
+        "site/gallery/index.html",
+        "site/src/platform/domain-context.mjs",
+        "site/src/platform/page-content.mjs",
+        "src/platform/domain-context.mjs",
+        "src/platform/page-content.mjs",
+        "tests/platform-contract-domain-context.test.mjs"
+      ],
+      "completionCriteria": "Mobile App 목록·폼과 Social 게시물 콘텐츠가 HTML에 남고 Blueprint 재컴파일 바이트가 같음. Core/REST/MCP 동일 응답과 무맥락 네 목적 응답 해시 보존. 보호 경로 diff 0 및 별도 공급자 검증 후 통합.",
+      "tests": [
+        "node --test tests/platform-contract-domain-context.test.mjs tests/platform-pipeline-page.test.mjs tests/platform-service.test.mjs",
+        "npm run verify"
+      ],
+      "commit": "",
+      "status": "Implemented",
+      "unresolvedIssues": "Mobile App의 설정·일반 폼 및 Social 실시간 피드·소셜 인터랙션, Studio 연결과 독립 검증이 남았다.",
+      "crossTrackFiles": [
+        {
+          "file": "src/platform/page-content.mjs",
+          "ownerTrack": "Track A",
+          "reason": "기존 페이지 계획에 도메인별 패턴과 사용자 콘텐츠를 연결"
+        },
+        {
+          "file": "tests/platform-contract-domain-context.test.mjs",
+          "ownerTrack": "Track A",
+          "reason": "채널 일치와 기존 네 목적 무맥락 출력 해시를 계약 시험에서 확인"
         }
       ]
     }
