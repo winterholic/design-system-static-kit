@@ -426,6 +426,7 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     const erpPreview = erpCard.locator('img');
     await expect(erpPreview).toBeVisible();
     await expect(erpPreview).toHaveAttribute('alt', /ERP 대시보드/);
+    await erpPreview.scrollIntoViewIfNeeded();
     await expect.poll(() => erpPreview.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   });
 
