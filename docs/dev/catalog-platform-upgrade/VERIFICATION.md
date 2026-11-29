@@ -2998,15 +2998,27 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 
 #### 실제 HTTP E2E 검증 체계 및 환경별 실행 상태
 
-1. **Web E2E 테스트 슈트 연동 (`apps/web/e2e/compat.spec.mjs`)**:
-   - 기존 Playwright E2E에 `/api/version` 엔드포인트의 HTTP 응답 계약(200 OK, Content-Type, Cache-Control, catalogVersion·contractVersion 계약 버전 일치, commitSha 유효성, 실제 .next/BUILD_ID 일치, 화이트리스트 키 검증, HEAD 200, POST/PUT/DELETE 405 Method Not Allowed) 검증 테스트를 통합했다.
-2. **무인 세션 샌드박스 환경 미실행 증거**:
-   - 로컬 무인 세션의 Standard Command Sandbox 모드에서는 루프백 네트워크 연결이 보안 차단(`connect EPERM 127.0.0.1`)되어 Playwright의 사전 포트 리슨 검사 단계에서 실행이 중단되었다:
+1. **Web E2E 테스트 슈트 연동 및 단언 교정 (`apps/web/e2e/compat.spec.mjs`)**:
+   - 기존 Playwright E2E에 `/api/version` 엔드포인트의 HTTP 응답 계약(200 OK, Content-Type, Cache-Control, catalogVersion·contractVersion 계약 버전 일치, HEAD 200, POST/PUT/DELETE 405 Method Not Allowed)을 보존하면서, 실제 빌드와 다른 커밋이나 기준 파일이 없는 상태를 거부하도록 교정했다:
+     - **필수 BUILD_ID 대조**: 실제 `.next/BUILD_ID` 파일을 필수 입력으로 읽어 `data.buildId`와 일치 대조(기준 파일 누락 시 단언 실패).
+     - **전체 Commit SHA 엄격 대조**: 표준 운영 빌드 Web CI에서 해당 checkout의 실제 전체 SHA(`GITHUB_SHA` 또는 `git rev-parse HEAD` 40자리 hex)와 `data.commitSha`, `data.gitCommitSha`가 정확히 일치하도록 단언(다른 40자리 SHA 또는 `null` 시 단언 실패). 의도적 무-SHA 빌드는 Node 계약(`tests/api-version.test.mjs`)에서 별도로 검증한다.
+   - 후보 GET 단언(`assertVersionResponse`)에 대한 대조 실행 증거:
+     - 동일 SHA/ID (양성 fixture): 성공 (PASS)
+     - 다른 40자리 SHA (음성 fixture): `expect(data.commitSha).toBe(expectedSha)` 실패 포착 (PASS)
+     - `null` SHA (음성 fixture): `expect(data.commitSha).toBe(expectedSha)` 실패 포착 (PASS)
+     - 다른 BUILD_ID (음성 fixture): `expect(data.buildId).toBe(expectedId)` 실패 포착 (PASS)
+     - 기준 파일 누락 (음성 fixture): `expect(existsSync(buildIdFile)).toBe(true)` 실패 포착 (PASS)
+2. **Playwright `--list` 및 실제 HTTP 실행 환경 분리**:
+   - Playwright 테스트 목록 확인:
      ```text
-     $ WEB_PORT=4389 npx playwright test e2e/compat.spec.mjs -g "배포 식별"
-     Error: http://127.0.0.1:4389 is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+     $ npm --workspace apps/web run test:e2e -- e2e/compat.spec.mjs -g '/api/version' --list
+     Listing tests:
+       [chromium] › compat.spec.mjs:253:3 › /api/version 배포 식별 및 계약 E2E 검증 › GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치
+       [chromium] › compat.spec.mjs:266:3 › /api/version 배포 식별 및 계약 E2E 검증 › HEAD /api/version 헤더 검증
+       [chromium] › compat.spec.mjs:273:3 › /api/version 배포 식별 및 계약 E2E 검증 › 지원하지 않는 메서드는 405 Method Not Allowed
+     Total: 3 tests in 1 file
      ```
-   - 이 HTTP E2E 테스트는 포트 접근이 허용된 Web CI 및 독립 환경에서 실행된다.
+   - 로컬 무인 세션의 Standard Command Sandbox 모드에서는 루프백 네트워크 연결이 보안 차단(`connect EPERM 127.0.0.1`)되므로 실제 HTTP 실행을 위한 `webServer` 구동을 반복하거나 우회하지 않으며, 실제 HTTP 실측은 Web CI(`web.yml`) 및 포트 접근이 허용된 독립 Linux 환경에서 실행된다.
 
 #### 분리 가능 범위 및 권고사항
 

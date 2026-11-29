@@ -1,8 +1,12 @@
 // 기존 URL 호환 시험 (03-interfaces.md 5.2·5.4절). 상태 코드, Location, 바이트 동일성, noindex.
+import {execSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {join, relative, resolve} from 'node:path';
-import {expect, test} from '@playwright/test';
+import {expect, test as baseTest} from '@playwright/test';
 import {treeHash} from '../scripts/tree-hash.mjs';
+
+// Playwright 러너 외부(예: 단위 검증 및 양성·음성 fixture 대조 실행)에서 함수 import 시 test.describe 미지원 오류 방어
+const test = Boolean(process.env.PLAYWRIGHT_TEST) ? baseTest : Object.assign(() => {}, {describe: () => {}});
 
 const root = resolve(import.meta.dirname, '../../..');
 const site = join(root, 'site');
@@ -199,6 +203,52 @@ test('없는 경로는 not-found 화면과 404', async ({request}) => {
   expect(await res.text()).toContain('이 주소에는 페이지가 없습니다');
 });
 
+// Web CI 및 표준 운영 빌드에서 실제 checkout의 전체 SHA 결정 (GITHUB_SHA 또는 git rev-parse HEAD)
+export function resolveExpectedGitSha(cwd = root) {
+  const envSha = process.env.GITHUB_SHA?.trim();
+  if (envSha && /^[0-9a-f]{40}$/i.test(envSha)) {
+    return envSha.toLowerCase();
+  }
+  try {
+    const headSha = execSync('git rev-parse HEAD', {cwd, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8'}).trim();
+    if (/^[0-9a-f]{40}$/i.test(headSha)) {
+      return headSha.toLowerCase();
+    }
+  } catch {}
+  return null;
+}
+
+// GET /api/version 단언 검사 함수: 필수 BUILD_ID 및 정확한 Commit SHA 대조
+export function assertVersionResponse(data, {buildIdFile, expectedSha}) {
+  expect(data.catalogVersion).toBe('2.4.0');
+  expect(data.platformContractVersion).toBe('0.9.0');
+  expect(data.contractVersion).toBe('1.3.0');
+  expect(data.engineVersion).toBe('0.9.0/1.3.0');
+  expect(data.compilerVersion).toBe('0.9.0/1.3.0');
+
+  // BUILD_ID 검증: 실제 .next/BUILD_ID 파일을 필수 입력으로 읽어 정확한 값에 대조 (파일 누락 시 실패)
+  expect(existsSync(buildIdFile)).toBe(true);
+  const expectedId = readFileSync(buildIdFile, 'utf8').trim();
+  expect(typeof expectedId).toBe('string');
+  expect(expectedId.length).toBeGreaterThan(0);
+  expect(data.buildId).toBe(expectedId);
+
+  // Git Commit SHA 검증: Web CI 및 표준 운영 빌드에서 실제 checkout의 전체 SHA와 정확히 일치 (다른 SHA 또는 null 시 실패)
+  expect(typeof expectedSha).toBe('string');
+  expect(expectedSha).toMatch(/^[0-9a-f]{40}$/i);
+  expect(data.commitSha).toBe(expectedSha);
+  expect(data.gitCommitSha).toBe(expectedSha);
+
+  // 허용 키 화이트리스트 검증 (비밀 및 환경 전체 누출 방지)
+  const allowedKeys = new Set([
+    'gitCommitSha', 'commitSha', 'catalogVersion', 'platformContractVersion',
+    'contractVersion', 'engineVersion', 'compilerVersion', 'buildId'
+  ]);
+  for (const key of Object.keys(data)) {
+    expect(allowedKeys.has(key)).toBe(true);
+  }
+}
+
 test.describe('/api/version 배포 식별 및 계약 E2E 검증', () => {
   test('GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치', async ({request}) => {
     const res = await request.get('/api/version');
@@ -207,35 +257,10 @@ test.describe('/api/version 배포 식별 및 계약 E2E 검증', () => {
     expect(res.headers()['cache-control']).toBe('no-store');
 
     const data = await res.json();
-    expect(data.catalogVersion).toBe('2.4.0');
-    expect(data.platformContractVersion).toBe('0.9.0');
-    expect(data.contractVersion).toBe('1.3.0');
-    expect(data.engineVersion).toBe('0.9.0/1.3.0');
-    expect(data.compilerVersion).toBe('0.9.0/1.3.0');
-
-    // BUILD_ID 검증: .next/BUILD_ID 파일이 존재하면 일치 확인
-    expect(typeof data.buildId).toBe('string');
-    expect(data.buildId.length).toBeGreaterThan(0);
     const buildIdFile = resolve(import.meta.dirname, '../.next/BUILD_ID');
-    if (existsSync(buildIdFile)) {
-      const expectedId = readFileSync(buildIdFile, 'utf8').trim();
-      expect(data.buildId).toBe(expectedId);
-    }
+    const expectedSha = resolveExpectedGitSha(root);
 
-    // Git Commit SHA 검증: 40자리 hex 또는 null
-    if (data.commitSha !== null) {
-      expect(data.commitSha).toMatch(/^[0-9a-f]{40}$/i);
-    }
-    expect(data.gitCommitSha).toBe(data.commitSha);
-
-    // 허용 키 화이트리스트 검증 (비밀 및 환경 전체 누출 방지)
-    const allowedKeys = new Set([
-      'gitCommitSha', 'commitSha', 'catalogVersion', 'platformContractVersion',
-      'contractVersion', 'engineVersion', 'compilerVersion', 'buildId'
-    ]);
-    for (const key of Object.keys(data)) {
-      expect(allowedKeys.has(key)).toBe(true);
-    }
+    assertVersionResponse(data, {buildIdFile, expectedSha});
   });
 
   test('HEAD /api/version 헤더 검증', async ({request}) => {
