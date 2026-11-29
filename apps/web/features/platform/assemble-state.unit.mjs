@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readState, requestOf, withQueryChoice, writeState} from './assemble-state.ts';
-import {assembleDesign} from '@winterholic/design-system-static-kit/service';
+import {assembleDesign, listPlatformMaterials} from '@winterholic/design-system-static-kit/service';
 
 const stateFrom = search => readState(new URLSearchParams(search));
 
@@ -92,5 +92,18 @@ test('layout change preserves Core material compatibility and matches probe requ
     assert.equal(req[expectedSlot], expectedId);
     const res = assembleDesign(req);
     assert.equal(res.ok, true, `layout=erp-workspace에서 ${key}=${value}는 Core 조립 성공`);
+  }
+});
+
+test('palette options without subtoken-set are mutually independent with all page axes in Core assembly', () => {
+  const allPalettes = listPlatformMaterials({kind: 'palette', limit: 200}).value.items;
+  assert.equal(allPalettes.length, 200, '전체 팔레트 200종');
+  // subtoken-set 이 없을 때는 어떤 purpose, layout, component 상태에서도 팔레트 단독으로 거부되지 않는다.
+  const dashboard = stateFrom('purpose=work-dashboard&layout=dashboard-grid&component=card-surface&density=compact&step=swap');
+  for (const sample of ['ocean-cool', 'acid-green', 'clay-earth', 'slate-neutral', 'amber-glow']) {
+    const patched = withQueryChoice(dashboard, 'palette', sample);
+    const req = requestOf(patched);
+    const res = assembleDesign(req);
+    assert.equal(res.ok, true, `set 미선택 시 palette=${sample}는 Core 조립 항상 성공`);
   }
 });
