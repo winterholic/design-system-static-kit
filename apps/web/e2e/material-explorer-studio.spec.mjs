@@ -432,14 +432,20 @@ test('Studio 에서 Core 가 받는다고 표시한 선택은 모두 실제로 �
   }
 });
 
-test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
-  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
-  await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
-  await page.getByTestId('swap-repair').click();
-  await expect(page).not.toHaveURL(/set=accent-dominant/);
-  await expect(page.getByTestId('swap-error')).toHaveCount(0);
-  await expect(page.getByTestId('swap-preview')).toBeVisible();
-});
+for (const viewport of VIEWPORTS) {
+  test.describe(`${viewport.name} repair`, () => {
+    test.use({viewport: {width: viewport.width, height: viewport.height}});
+
+    test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
+      await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
+      await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
+      await page.getByTestId('swap-repair').click();
+      await expect(page).not.toHaveURL(/set=accent-dominant/);
+      await expect(page.getByTestId('swap-error')).toHaveCount(0);
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+    });
+  });
+}
 
 test('Explore 재료 비교는 예전 공유 링크(left=palette:… 같은 전체 id)와 비교 축 별칭을 그대로 받는다', async ({page}) => {
   await page.goto('/explore/materials?purpose=work-dashboard&palette=slate-neutral&set=standard&compare=palette&left=palette:ocean-cool&right=palette:forest-green');
