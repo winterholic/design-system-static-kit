@@ -183,15 +183,12 @@ function CompareStep({state, here}: StepProps) {
   );
 }
 
-/** 추천은 안내로만 쓰고, 활성 여부는 현재 URL 전체를 반영한 Core probe로 결정한다. */
+/** 고를 수 없는 이유: 추천이 막은 것 → 맥락 밖 → Core 조립이 이 요청에서 거부한 것 순서로 붙인다. 이유가 없으면 고를 수 있다. */
 function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest) | null, tail?: (m: Material) => string | null) {
   return mats.map(m => {
-    const recommendation = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    if (!probe) return {value: shortId(m.id), label: m.label, ...(recommendation ? {disabled: true, reason: recommendation} : {})};
-    const result = probeDesign(probe(m));
-    if (!result.ok) return {value: shortId(m.id), label: m.label, disabled: true, reason: result.reason};
-    const hint = recommendation ? `Core는 이 선택을 받지만 추천 후보는 아닙니다. ${recommendation}` : null;
-    return {value: shortId(m.id), label: m.label, ...(hint ? {hint} : {})};
+    let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
+    if (!reason && probe) { const p = probeDesign(probe(m)); if (!p.ok) reason = p.reason; }
+    return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
   });
 }
 

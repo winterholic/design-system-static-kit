@@ -489,9 +489,12 @@ test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 �
   await expect(mixedSerif).not.toHaveAttribute('aria-disabled', 'true');
   await mixedSerif.click();
   await expect(page).toHaveURL(/type=doc-exp-mixed-serif/);
-  await expect(page.getByTestId('swap-preview')).toHaveAttribute('data-request', JSON.stringify({
+  await expect.poll(async () => {
+    const attr = await page.getByTestId('swap-preview').getAttribute('data-request');
+    return attr ? JSON.parse(attr) : null;
+  }).toEqual({
     purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article', typeSystem: 'type-system:doc-exp-mixed-serif',
-  }));
+  });
   await expect(page.getByTestId('swap-error')).toHaveCount(0);
 
   await page.goto(`${url}&type=tech-erp`);
