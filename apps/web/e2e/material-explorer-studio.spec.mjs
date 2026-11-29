@@ -478,6 +478,30 @@ test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택
   await expect(page.getByTestId('swap-preview')).toBeVisible();
 });
 
+test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 허용하고 거부 조합은 막는다', async ({page}) => {
+  const url = '/studio/assemble?purpose=editorial-docs&layout=editorial-layout&step=swap';
+  await page.goto(url);
+  const initial = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+  expect(initial).toEqual({purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article'});
+
+  await page.locator('#s-type').click();
+  const mixedSerif = page.locator('[data-select-popup=s-type] [data-value="doc-exp-mixed-serif"]');
+  await expect(mixedSerif).not.toHaveAttribute('aria-disabled', 'true');
+  await mixedSerif.click();
+  await expect(page).toHaveURL(/type=doc-exp-mixed-serif/);
+  await expect(page.getByTestId('swap-preview')).toHaveAttribute('data-request', JSON.stringify({
+    purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article', typeSystem: 'type-system:doc-exp-mixed-serif',
+  }));
+  await expect(page.getByTestId('swap-error')).toHaveCount(0);
+
+  await page.goto(`${url}&type=tech-erp`);
+  await expect(page.getByTestId('swap-error')).toContainText('article');
+  await page.locator('#s-type').click();
+  const erp = page.locator('[data-select-popup=s-type] [data-value="tech-erp"]');
+  await expect(erp).toHaveAttribute('aria-disabled', 'true');
+  await expect(erp).toHaveAttribute('title', /article/);
+});
+
 test('Explore 재료 비교는 예전 공유 링크(left=palette:… 같은 전체 id)와 비교 축 별칭을 그대로 받는다', async ({page}) => {
   await page.goto('/explore/materials?purpose=work-dashboard&palette=slate-neutral&set=standard&compare=palette&left=palette:ocean-cool&right=palette:forest-green');
   await expect(page.getByRole('heading', {name: '팔레트 계열 비교'})).toBeVisible();
