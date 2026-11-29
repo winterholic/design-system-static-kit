@@ -1,0 +1,43 @@
+name: Validate Studio option fixes (temporary smoke)
+on:
+  push:
+    branches: ['codex/studio-option-ci-smoke-*']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/platform-cache.test.mjs tests/platform-service-assemble.test.mjs
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run build
+      - name: Record product SHA and Build ID
+        run: |
+          mkdir -p apps/web/test-results
+          CHECKED_SHA="$(git rev-parse HEAD~1)"
+          BUILD_ID="$(cat apps/web/.next/BUILD_ID)"
+          printf '{"checked_sha":"%s","ci_sha":"%s","build_id":"%s","run_id":"%s"}\n' "$CHECKED_SHA" "$GITHUB_SHA" "$BUILD_ID" "$GITHUB_RUN_ID" > apps/web/test-results/validation.json
+      - run: npx playwright install --with-deps chromium
+      - name: Linux Chromium targeted regressions
+        working-directory: apps/web
+        run: npm run test:e2e -- e2e/material-explorer-studio.spec.mjs e2e/typography-catalog.spec.mjs --grep '(Studio 선택 10종이 실제 미리보기 출력에 반영된다|Studio 단계 이동·새로고침·뒤로 가기 뒤에도 선택이 복원된다|Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다|비교 모드: Core 가 받지 않는 조합은 이유를 보이고 깨진 Studio 링크를 만들지 않는다)' --output=test-results/smoke --reporter=list,json
+        env:
+          API_RATE_BUDGET: '10000'
+          NODE_OPTIONS: '--experimental-strip-types --experimental-loader=./features/studio/node-ts-loader.mjs'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/smoke-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-option-smoke-${{ github.run_id }}
+          path: apps/web/test-results/
+          retention-days: 14
