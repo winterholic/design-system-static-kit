@@ -1840,15 +1840,17 @@
         "TASK-TRG-03"
       ],
       "modifiedFiles": [
-        "docs/dev/catalog-platform-upgrade/VERIFICATION.md"
+        "docs/dev/catalog-platform-upgrade/VERIFICATION.md",
+        "apps/web/next.config.mjs"
       ],
       "completionCriteria": "Vercel 프로덕션 빌드 성공, /api/version 정상 응답, 성능 목표(LCP/INP/CLS) 운영 실측 기록",
       "tests": [
-        "tests/channel-rest.test.mjs"
+        "tests/channel-rest.test.mjs",
+        "tests/api-version.test.mjs"
       ],
       "commit": null,
-      "status": "Pending",
-      "unresolvedIssues": "Vercel 운영 배포 환경의 권한 상태에 따른 실측 가능 여부 확인 필요",
+      "status": "In Progress",
+      "unresolvedIssues": "로컬 프로덕션 빌드, /api/version 구현 및 SHA/Build ID 검증, QA 산출물 복사 전수 조사 완료. Vercel 실제 운영 배포 및 운영 실측은 TASK-TRG-03 후속 단계에서 별도 실행",
       "createFiles": [
         "apps/web/app/api/version/route.ts"
       ],

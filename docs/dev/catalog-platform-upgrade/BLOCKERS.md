@@ -79,14 +79,15 @@
 
 ## BLK-006: Vercel 실제 운영 배포 버전 식별 체계 부재
 
-- **상태**: `OPEN` (Track G / TASK-TRG-04 담당)
+- **상태**: `RESOLVED (Local Ready / Pending Production Deploy)` (Track G / TASK-TRG-04 담당)
 - **영향 범위**: `apps/web/`, 배포 환경 진단
 - **증상**:
   - 현재 웹사이트에서 현재 배포된 Git Commit SHA, Catalog Version, 플랫폼 계약 버전(`PLATFORM_CONTRACT_VERSION`)·서비스 계약 버전(`CONTRACT_VERSION`)을 외부에서 명확히 식별할 수 있는 엔드포인트 부재. (`Compiler Version`이라는 상수는 코드에 없다.)
   - 로컬 환경의 검증 결과와 운영 환경 배포 상태의 일치 여부 확인 어려움.
-- **해결 방안**:
-  - `apps/web/app/api/version/route.ts` 구현하여 빌드 메타데이터(Git SHA, Catalog Version, 두 계약 버전, Build ID) 노출. `apps/web/app/api/**`는 Track A 소유이므로 TASK-TRG-04는 `crossTrackFiles`로 허가를 받는다.
-  - Phase 11에서 Vercel 실제 운영 배포 환경의 정상 동작 실측.
+- **해결 방안 및 결과**:
+  - `apps/web/app/api/version/route.ts` 구현하여 빌드 메타데이터(Git SHA, Catalog Version, 두 계약 버전, Build ID) 노출 완료. `apps/web/next.config.mjs`에서 빌드 시점 Git SHA를 고정해 런타임 환경 변수 변경으로 바뀌지 않도록 처리.
+  - 로컬 `next start`에서 `.next/BUILD_ID` 일치, SHA 락인 및 누락 대조(`null`), REST v1 격리 검증 완료(`tests/api-version.test.mjs`, `tests/channel-rest.test.mjs`).
+  - Vercel 실제 운영 배포 환경의 최종 실측은 TASK-TRG-03 후속 단계에서 수행.
 
 ---
 
