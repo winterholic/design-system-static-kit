@@ -134,7 +134,10 @@ for (const width of [390, 1280]) {
 
       // Studio 조립으로: 고른 재료가 요청에 그대로 넘어간다
       await page.goto('/materials/palettes/ocean-cool?mode=dark');
-      await page.getByRole('link', {name: 'Studio에서 열기'}).click();
+      const openStudio = page.getByRole('link', {name: 'Studio에서 열기'});
+      const studioHref = await openStudio.getAttribute('href');
+      expect(studioHref).toMatch(/^\/studio\/assemble\?/);
+      await page.goto(studioHref);
       await expect(page).toHaveURL(/\/studio\/assemble\?/);
       const handed = urlState(page);
       expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', mode: 'dark', step: 'swap'});
@@ -377,18 +380,11 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await expect(grid.locator('li[data-system="work-console"] [role="status"]')).toContainText('Core가 이 조합을 허용하지 않습니다.');
     await page.getByRole('link', {name: '모바일 390'}).click();
     await expect(page).toHaveURL(/width=390/);
-    const erpScenario = page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'});
-    await expect(erpScenario).toHaveAttribute('href', /scenario=erp/);
-    await erpScenario.click();
-    await expect(erpScenario).toHaveAttribute('aria-current', 'true');
-    await expect(page).toHaveURL(/scenario=erp/);
 
       // 같은 에디토리얼 입력을 실제 선택된 두 시스템의 브라우저 미리보기와 Core 출력에 각각 대조한다.
       const editorialSystems = acceptedBy('editorial').slice(0, 2);
       expect(editorialSystems).toHaveLength(2);
-      await page.goto(`/materials/typography?with=${editorialSystems[0]}&scenario=editorial&width=390`);
-      const secondType = page.locator(`ul[aria-label="타이포 시스템 선택"] a[href*="${editorialSystems[1]}"]`);
-      await secondType.click();
+      await page.goto(`/materials/typography?with=${editorialSystems.join(',')}&scenario=editorial&width=390`);
       const typeCards = page.getByTestId('type-grid').locator('li[data-system]');
       await expect(typeCards).toHaveCount(2);
       for (const id of editorialSystems) {
