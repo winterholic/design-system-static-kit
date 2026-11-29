@@ -17,6 +17,7 @@ import {axisBans} from '../catalog/axes.mjs';
 import {STATE_KINDS} from './data/states.mjs';
 import {getPurposeFamily, PURPOSE_FAMILY_IDS} from './families/index.mjs';
 import {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} from './domain-context.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
 export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
@@ -74,6 +75,24 @@ export function normalizePageRequest(request) {
       domainCtx = getDomainContext(rawContext);
       if (typeof request.purpose === 'string' && PURPOSE_IDS.includes(request.purpose) && domainCtx.purpose !== request.purpose) {
         diagnostics.push(diag('P_CONTEXT_PURPOSE_MISMATCH', contextKey, `'${domainCtx.id}' 도메인 맥락은 '${domainCtx.purpose}' 목적에서 사용합니다(현재 목적: '${request.purpose}')`, {alternatives: domainContextsForPurpose(request.purpose)}));
+      }
+    }
+  }
+  if (request.domainContext !== undefined && request.context !== undefined) {
+    if (typeof request.context !== 'string') {
+      diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', 'context는 문자열이어야 합니다'));
+    } else if (domainCtx) {
+      if (isValidDomainContext(request.context)) {
+        const norm = normalizeDomainContext(request.context);
+        if (norm && norm !== domainCtx.id) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+        }
+      } else if (pageTypeIds.includes(request.context)) {
+        if (!domainCtx.pageTypes.includes(request.context)) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `'${request.context}' 페이지 유형은 '${domainCtx.label}'(${domainCtx.id}) 도메인 맥락에 속하지 않습니다`, {alternatives: domainCtx.pageTypes}));
+        }
+      } else {
+        diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
       }
     }
   }

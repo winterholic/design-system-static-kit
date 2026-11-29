@@ -341,3 +341,153 @@ test('Criterion 4: Channel consistency across Core, REST, and MCP SDK with posit
   assert.equal(mismatchMcp.isError, true);
   assert.equal(json(mismatchMcp.structuredContent), json(mismatchCore), 'MCP must return identical P_CONTEXT_PURPOSE_MISMATCH diagnostic');
 });
+
+test('Criterion 5: Reject constructor and __proto__ across Core, REST, and MCP SDK', async () => {
+  const client = await mcpConnect('modern');
+  const json = x => JSON.stringify(x);
+
+  for (const malicious of ['constructor', '__proto__']) {
+    // 1. assembleDesign rejects with P_REQUEST_CONTEXT
+    const reqCore = assembleDesign({
+      purpose: 'work-dashboard',
+      context: malicious,
+      content: {title: '보안 테스트'},
+    });
+    assert.equal(reqCore.ok, false);
+    assert.ok(reqCore.errors.some(e => e.code === 'P_REQUEST_CONTEXT'), `${malicious} in context must produce P_REQUEST_CONTEXT`);
+
+    const reqDomainCore = assembleDesign({
+      purpose: 'work-dashboard',
+      domainContext: malicious,
+      content: {title: '보안 테스트'},
+    });
+    assert.equal(reqDomainCore.ok, false);
+    assert.ok(reqDomainCore.errors.some(e => e.code === 'P_REQUEST_CONTEXT'), `${malicious} in domainContext must produce P_REQUEST_CONTEXT`);
+
+    // REST and MCP parity for assemble
+    const restRes = await rest('POST', '/api/v1/assemble', {body: {purpose: 'work-dashboard', context: malicious, content: {title: 't'}}});
+    assert.equal(restRes.text, json(reqCore));
+
+    const mcpRes = await client.callTool({name: 'assemble_design', arguments: {purpose: 'work-dashboard', context: malicious, content: {title: 't'}}});
+    assert.equal(mcpRes.isError, true);
+    assert.equal(json(mcpRes.structuredContent), json(reqCore));
+
+    // 2. recommendMaterials produces identical BAD_REQUEST diagnosis as other unknown contexts
+    const recCore = recommendMaterials({kind: 'type-system', domainContext: malicious});
+    assert.equal(recCore.ok, false);
+    assert.equal(recCore.errors[0].code, 'BAD_REQUEST');
+    assert.equal(recCore.errors[0].path, '$args.domainContext');
+    assert.match(recCore.errors[0].message, new RegExp(`알 수 없는 domainContext: ${malicious}`));
+
+    const recRest = await rest('POST', '/api/v1/recommend', {body: {kind: 'type-system', domainContext: malicious}});
+    assert.equal(recRest.text, json(recCore));
+
+    const recMcp = await client.callTool({name: 'recommend_materials', arguments: {kind: 'type-system', domainContext: malicious}});
+    assert.equal(recMcp.isError, true);
+    assert.equal(json(recMcp.structuredContent), json(recCore));
+
+    // 3. checkCompatibility produces identical BAD_REQUEST diagnosis
+    const compCore = checkCompatibility({ids: ['type-system:work-console', 'style-context:workspace'], domainContext: malicious});
+    assert.equal(compCore.ok, false);
+    assert.equal(compCore.errors[0].code, 'BAD_REQUEST');
+    assert.equal(compCore.errors[0].path, '$args.domainContext');
+    assert.match(compCore.errors[0].message, new RegExp(`알 수 없는 domainContext: ${malicious}`));
+
+    const compRest = await rest('POST', '/api/v1/compatibility', {body: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: malicious}});
+    assert.equal(compRest.text, json(compCore));
+
+    const compMcp = await client.callTool({name: 'check_compatibility', arguments: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: malicious}});
+    assert.equal(compMcp.isError, true);
+    assert.equal(json(compMcp.structuredContent), json(compCore));
+  }
+});
+
+test('Criterion 6: Parity between domainContext:erp and context:domain:erp in relations, recommend, and compatibility', async () => {
+  const client = await mcpConnect('modern');
+  const json = x => JSON.stringify(x);
+
+  // 1. Core compatibility parity
+  const compDomain = checkCompatibility({ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp'});
+  const compContext = checkCompatibility({ids: ['type-system:work-console', 'style-context:workspace'], context: 'domain:erp'});
+  assert.equal(compDomain.ok, true);
+  assert.equal(compContext.ok, true);
+  assert.equal(json(compDomain.value.applied), json(compContext.value.applied));
+  // Verify the conditional toWorkspace edge is applied (when.context matched ERP domain)
+  const toWsDomain = compDomain.value.applied.find(e => e.from === 'type-system:work-console' && e.to === 'style-context:workspace');
+  assert.ok(toWsDomain, 'toWorkspace relation must be applied under domainContext:erp');
+  assert.equal(toWsDomain.priority, 30);
+
+  // REST and MCP parity for compatibility
+  const restCompDomain = await rest('POST', '/api/v1/compatibility', {body: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp'}});
+  assert.equal(restCompDomain.text, json(compDomain));
+  const mcpCompDomain = await client.callTool({name: 'check_compatibility', arguments: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp'}});
+  assert.equal(json(mcpCompDomain.structuredContent), json(compDomain));
+
+  // 2. Core recommendation parity
+  const recDomain = recommendMaterials({kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'erp'});
+  const recContext = recommendMaterials({kind: 'type-system', styleContext: 'style-context:workspace', context: 'domain:erp'});
+  assert.equal(recDomain.ok, true);
+  assert.equal(recContext.ok, true);
+
+  const wcDomain = recDomain.value.ranked.find(r => r.id === 'type-system:work-console');
+  const wcContext = recContext.value.ranked.find(r => r.id === 'type-system:work-console');
+  assert.ok(wcDomain && wcContext);
+  assert.equal(wcDomain.score, wcContext.score);
+  assert.equal(wcDomain.score, 75); // 10 (styleContext) + 30 (toWorkspace) + 35 (erp preference)
+  assert.equal(json(wcDomain.reasons), json(wcContext.reasons));
+
+  // REST and MCP parity for recommend
+  const restRecDomain = await rest('POST', '/api/v1/recommend', {body: {kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'erp'}});
+  assert.equal(restRecDomain.text, json(recDomain));
+  const mcpRecDomain = await client.callTool({name: 'recommend_materials', arguments: {kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'erp'}});
+  assert.equal(json(mcpRecDomain.structuredContent), json(recDomain));
+});
+
+test('Criterion 7: Consistency check when both existing pageType and domain are provided', async () => {
+  const client = await mcpConnect('modern');
+  const json = x => JSON.stringify(x);
+
+  // 1. Positive case: pageType dashboard is part of ERP domain pageTypes
+  const validAssemble = assembleDesign({
+    purpose: 'work-dashboard',
+    domainContext: 'erp',
+    context: 'dashboard',
+    content: {title: '일관성 테스트'},
+  });
+  assert.equal(validAssemble.ok, true);
+
+  const validRec = recommendMaterials({kind: 'type-system', domainContext: 'erp', context: 'dashboard'});
+  assert.equal(validRec.ok, true);
+
+  const validComp = checkCompatibility({ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp', context: 'dashboard'});
+  assert.equal(validComp.ok, true);
+
+  // 2. Negative case: pageType landing does not belong to ERP domain
+  const mismatchAssemble = assembleDesign({
+    purpose: 'work-dashboard',
+    domainContext: 'erp',
+    context: 'landing',
+    content: {title: '불일치 테스트'},
+  });
+  assert.equal(mismatchAssemble.ok, false);
+  assert.ok(mismatchAssemble.errors.some(e => e.code === 'P_REQUEST_CONTEXT' && e.path === '$.context'));
+
+  const mismatchAssembleRest = await rest('POST', '/api/v1/assemble', {body: {purpose: 'work-dashboard', domainContext: 'erp', context: 'landing', content: {title: 't'}}});
+  assert.equal(mismatchAssembleRest.text, json(mismatchAssemble));
+
+  const mismatchRec = recommendMaterials({kind: 'type-system', domainContext: 'erp', context: 'landing'});
+  assert.equal(mismatchRec.ok, false);
+  assert.equal(mismatchRec.errors[0].code, 'BAD_REQUEST');
+  assert.equal(mismatchRec.errors[0].path, '$args.context');
+
+  const mismatchRecRest = await rest('POST', '/api/v1/recommend', {body: {kind: 'type-system', domainContext: 'erp', context: 'landing'}});
+  assert.equal(mismatchRecRest.text, json(mismatchRec));
+
+  const mismatchComp = checkCompatibility({ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp', context: 'landing'});
+  assert.equal(mismatchComp.ok, false);
+  assert.equal(mismatchComp.errors[0].code, 'BAD_REQUEST');
+  assert.equal(mismatchComp.errors[0].path, '$args.context');
+
+  const mismatchCompRest = await rest('POST', '/api/v1/compatibility', {body: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp', context: 'landing'}});
+  assert.equal(mismatchCompRest.text, json(mismatchComp));
+});

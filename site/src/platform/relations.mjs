@@ -10,6 +10,7 @@
  */
 import {CLOSED_PAIRS} from './contract.mjs';
 import {resolveContextFilter} from './domain-context.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
 /** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다. */
 export function defineCheck({id, kinds, reason, run}) {
@@ -19,12 +20,27 @@ export function defineCheck({id, kinds, reason, run}) {
 
 /** 조건은 모두 AND, 값 목록은 OR. 맥락에 그 키가 없으면 조건부 관계는 적용하지 않는다. */
 export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).every(([k, values]) => {
-  if (ctx[k] === undefined) return false;
   if (k === 'context') {
-    const isDomain = Boolean(ctx.domainContext);
-    const expanded = resolveContextFilter(ctx[k], {isDomain});
-    return values.includes(ctx[k]) || values.some(v => expanded.includes(v));
+    if (ctx.context === undefined && ctx.domainContext === undefined) return false;
+    if (ctx.context !== undefined && ctx.domainContext !== undefined) {
+      if (values.includes(ctx.context)) return true;
+      if (values.includes(ctx.domainContext)) return true;
+      const isDomain = ctx.context.startsWith('domain:') || !pageTypeIds.includes(ctx.context);
+      if (isDomain) {
+        const expanded = resolveContextFilter(ctx.context, {isDomain: true});
+        return values.some(v => expanded.includes(v));
+      }
+      return false;
+    }
+    if (ctx.domainContext !== undefined) {
+      const expanded = resolveContextFilter(ctx.domainContext, {isDomain: true});
+      return values.includes(ctx.domainContext) || values.some(v => expanded.includes(v));
+    }
+    const isDomain = ctx.context.startsWith('domain:') || !pageTypeIds.includes(ctx.context);
+    const expanded = resolveContextFilter(ctx.context, {isDomain});
+    return values.includes(ctx.context) || values.some(v => expanded.includes(v));
   }
+  if (ctx[k] === undefined) return false;
   return values.includes(ctx[k]);
 });
 

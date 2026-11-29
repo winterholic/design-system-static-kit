@@ -18372,8 +18372,8 @@ const DOMAIN_ALIASES = deepFreeze({
 function normalizeDomainContext(id) {
   if (typeof id !== 'string') return null;
   const direct = id.toLowerCase().trim().replace(/^domain:/, '');
-  if (DOMAIN_CONTEXTS[direct]) return direct;
-  if (DOMAIN_ALIASES[direct]) return DOMAIN_ALIASES[direct];
+  if (Object.hasOwn(DOMAIN_CONTEXTS, direct)) return direct;
+  if (Object.hasOwn(DOMAIN_ALIASES, direct)) return DOMAIN_ALIASES[direct];
   return null;
 }
 
@@ -24376,6 +24376,7 @@ const {axisBans} = __m("catalog/axes.mjs");
 const {STATE_KINDS} = __m("platform/data/states.mjs");
 const {getPurposeFamily, PURPOSE_FAMILY_IDS} = __m("platform/families/index.mjs");
 const {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} = __m("platform/domain-context.mjs");
+const {pageTypeIds} = __m("catalog/pagetypes.mjs");
 
 const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
@@ -24433,6 +24434,24 @@ function normalizePageRequest(request) {
       domainCtx = getDomainContext(rawContext);
       if (typeof request.purpose === 'string' && PURPOSE_IDS.includes(request.purpose) && domainCtx.purpose !== request.purpose) {
         diagnostics.push(diag('P_CONTEXT_PURPOSE_MISMATCH', contextKey, `'${domainCtx.id}' 도메인 맥락은 '${domainCtx.purpose}' 목적에서 사용합니다(현재 목적: '${request.purpose}')`, {alternatives: domainContextsForPurpose(request.purpose)}));
+      }
+    }
+  }
+  if (request.domainContext !== undefined && request.context !== undefined) {
+    if (typeof request.context !== 'string') {
+      diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', 'context는 문자열이어야 합니다'));
+    } else if (domainCtx) {
+      if (isValidDomainContext(request.context)) {
+        const norm = normalizeDomainContext(request.context);
+        if (norm && norm !== domainCtx.id) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+        }
+      } else if (pageTypeIds.includes(request.context)) {
+        if (!domainCtx.pageTypes.includes(request.context)) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `'${request.context}' 페이지 유형은 '${domainCtx.label}'(${domainCtx.id}) 도메인 맥락에 속하지 않습니다`, {alternatives: domainCtx.pageTypes}));
+        }
+      } else {
+        diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
       }
     }
   }
@@ -25945,6 +25964,7 @@ __defs["platform/relations.mjs"] = function (exports, __m) {
  */
 const {CLOSED_PAIRS} = __m("platform/contract.mjs");
 const {resolveContextFilter} = __m("platform/domain-context.mjs");
+const {pageTypeIds} = __m("catalog/pagetypes.mjs");
 
 /** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다. */
 function defineCheck({id, kinds, reason, run}) {
@@ -25954,12 +25974,27 @@ function defineCheck({id, kinds, reason, run}) {
 
 /** 조건은 모두 AND, 값 목록은 OR. 맥락에 그 키가 없으면 조건부 관계는 적용하지 않는다. */
 const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).every(([k, values]) => {
-  if (ctx[k] === undefined) return false;
   if (k === 'context') {
-    const isDomain = Boolean(ctx.domainContext);
-    const expanded = resolveContextFilter(ctx[k], {isDomain});
-    return values.includes(ctx[k]) || values.some(v => expanded.includes(v));
+    if (ctx.context === undefined && ctx.domainContext === undefined) return false;
+    if (ctx.context !== undefined && ctx.domainContext !== undefined) {
+      if (values.includes(ctx.context)) return true;
+      if (values.includes(ctx.domainContext)) return true;
+      const isDomain = ctx.context.startsWith('domain:') || !pageTypeIds.includes(ctx.context);
+      if (isDomain) {
+        const expanded = resolveContextFilter(ctx.context, {isDomain: true});
+        return values.some(v => expanded.includes(v));
+      }
+      return false;
+    }
+    if (ctx.domainContext !== undefined) {
+      const expanded = resolveContextFilter(ctx.domainContext, {isDomain: true});
+      return values.includes(ctx.domainContext) || values.some(v => expanded.includes(v));
+    }
+    const isDomain = ctx.context.startsWith('domain:') || !pageTypeIds.includes(ctx.context);
+    const expanded = resolveContextFilter(ctx.context, {isDomain});
+    return values.includes(ctx.context) || values.some(v => expanded.includes(v));
   }
+  if (ctx[k] === undefined) return false;
   return values.includes(ctx[k]);
 });
 

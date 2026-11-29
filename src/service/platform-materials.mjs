@@ -10,7 +10,8 @@
  * 던지지 않는 같은 봉투를 돌려준다.
  */
 import {PLATFORM_KINDS} from '../platform/contract.mjs';
-import {isValidDomainContext, DOMAIN_CONTEXT_IDS} from '../platform/domain-context.mjs';
+import {isValidDomainContext, DOMAIN_CONTEXT_IDS, getDomainContext, normalizeDomainContext} from '../platform/domain-context.mjs';
+import {pageTypeIds} from '../catalog/pagetypes.mjs';
 import {axisDefs} from '../catalog/axes.mjs';
 import {recommend} from '../platform/recommend.mjs';
 import {platformEnv} from '../platform/compile.mjs';
@@ -116,7 +117,19 @@ export function getTypographySpecimen(q) {
 const ctxOf = (q, path) => {
   for (const [k, allowed] of [['mode', MODES], ['density', DENSITIES]]) if (q[k] !== undefined && !allowed.includes(q[k])) return badRequest(`${path}.${k}`, `${k}는 ${list(allowed)} 중 하나입니다.`);
   if (q.context !== undefined && (typeof q.context !== 'string' || !q.context)) return badRequest(`${path}.context`, 'context는 페이지 유형 또는 도메인 맥락 문자열입니다.', 'listCatalog({kind:"pageTypes"}) 또는 도메인 맥락 id입니다.');
+  if (q.context !== undefined && typeof q.context === 'string' && q.context.startsWith('domain:') && !isValidDomainContext(q.context)) return badRequest(`${path}.context`, `알 수 없는 domainContext: ${q.context.replace(/^domain:/, '')}`, `허용값: ${list(DOMAIN_CONTEXT_IDS)}`);
   if (q.domainContext !== undefined && (typeof q.domainContext !== 'string' || !isValidDomainContext(q.domainContext))) return badRequest(`${path}.domainContext`, `알 수 없는 domainContext: ${String(q.domainContext)}`, `허용값: ${list(DOMAIN_CONTEXT_IDS)}`);
+  if (q.context !== undefined && q.domainContext !== undefined && typeof q.context === 'string' && typeof q.domainContext === 'string' && isValidDomainContext(q.domainContext)) {
+    const domain = getDomainContext(q.domainContext);
+    if (domain) {
+      if (isValidDomainContext(q.context)) {
+        const norm = normalizeDomainContext(q.context);
+        if (norm && norm !== domain.id) return badRequest(`${path}.context`, `context '${q.context}'와 domainContext '${q.domainContext}'가 서로 다른 도메인 맥락입니다.`);
+      } else if (pageTypeIds.includes(q.context)) {
+        if (!domain.pageTypes.includes(q.context)) return badRequest(`${path}.context`, `'${q.context}' 페이지 유형은 '${domain.label}'(${domain.id}) 도메인 맥락에 속하지 않습니다.`, `허용 페이지 유형: ${list(domain.pageTypes)}`);
+      }
+    }
+  }
   return null;
 };
 const idList = (value, path, registry) => {

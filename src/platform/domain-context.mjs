@@ -279,8 +279,8 @@ export const DOMAIN_ALIASES = deepFreeze({
 export function normalizeDomainContext(id) {
   if (typeof id !== 'string') return null;
   const direct = id.toLowerCase().trim().replace(/^domain:/, '');
-  if (DOMAIN_CONTEXTS[direct]) return direct;
-  if (DOMAIN_ALIASES[direct]) return DOMAIN_ALIASES[direct];
+  if (Object.hasOwn(DOMAIN_CONTEXTS, direct)) return direct;
+  if (Object.hasOwn(DOMAIN_ALIASES, direct)) return DOMAIN_ALIASES[direct];
   return null;
 }
 
