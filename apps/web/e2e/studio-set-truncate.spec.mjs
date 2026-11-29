@@ -1,5 +1,6 @@
 import {expect, test} from '@playwright/test';
 import {checkPage} from '../../../scripts/layout-quality/run.mjs';
+import {layoutProbe, LAYOUT_OPTIONS} from '../../../scripts/layout-quality/probe.mjs';
 import {EXEMPTIONS} from './layout-quality.exemptions.mjs';
 
 const URLS = [
@@ -23,6 +24,58 @@ const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1600];
 const byName = name => URLS.find(item => item.name === name);
 
 test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
+  test('320px Editorial Paper: editorial-warm 전체 표시와 layoutProbe 통과', async ({page}) => {
+    await page.setViewportSize({width: 320, height: 900});
+    await page.goto('/studio/assemble?purpose=editorial-docs&palette=clay-earth&set=editorial-warm&type=doc-essay&step=swap');
+    const button = page.locator('#s-set');
+    const value = button.locator('span').first();
+    await expect(button).toHaveAttribute('data-value', 'editorial-warm');
+    await expect(value).toHaveText('따뜻한 에디토리얼(Editorial Paper)');
+    await expect.poll(async () => page.evaluate(() => document.fonts.ready.then(() => true))).toBe(true);
+
+    const measurements = await page.evaluate(() => {
+      const button = document.querySelector('#s-set');
+      const value = button?.querySelector('span');
+      const doc = document.documentElement;
+      if (!button || !value) throw new Error('Editorial Paper 서브토큰 컨트롤을 찾지 못함');
+      const style = getComputedStyle(value);
+      return {
+        viewportWidth: innerWidth,
+        docClientWidth: doc.clientWidth,
+        docScrollWidth: doc.scrollWidth,
+        button: {clientWidth: button.clientWidth, scrollWidth: button.scrollWidth},
+        value: {
+          text: value.textContent,
+          clientWidth: value.clientWidth,
+          scrollWidth: value.scrollWidth,
+          clientHeight: value.clientHeight,
+          scrollHeight: value.scrollHeight,
+          whiteSpace: style.whiteSpace,
+          overflowWrap: style.overflowWrap,
+          textOverflow: style.textOverflow,
+        },
+      };
+    });
+    const layout = await page.evaluate(layoutProbe, LAYOUT_OPTIONS);
+    const findings = layout.findings.filter(f => ['TRUNCATED', 'OVERFLOW_X'].includes(f.code));
+    const receipt = {
+      product: 'Editorial Paper',
+      width: 320,
+      selectedValue: await button.getAttribute('data-value'),
+      expectedText: '따뜻한 에디토리얼(Editorial Paper)',
+      measurements,
+      layoutProbe: {findings, scanned: layout.scanned, counts: layout.counts},
+    };
+    console.log(`[STUDIO_EDITORIAL_PAPER_RECEIPT] ${JSON.stringify(receipt)}`);
+
+    expect(measurements.docScrollWidth, '320px 문서 가로 넘침 없음').toBeLessThanOrEqual(measurements.docClientWidth);
+    expect(measurements.button.scrollWidth, '#s-set이 가로로 잘리지 않음').toBeLessThanOrEqual(measurements.button.clientWidth);
+    expect(measurements.value.scrollWidth, '#s-set 문구가 가로로 잘리지 않음').toBeLessThanOrEqual(measurements.value.clientWidth);
+    expect(measurements.value.scrollHeight, '#s-set 문구가 세로로 잘리지 않음').toBeLessThanOrEqual(measurements.value.clientHeight);
+    expect(findings.filter(f => f.code === 'TRUNCATED'), 'layoutProbe TRUNCATED 없음').toEqual([]);
+    expect(findings.filter(f => f.code === 'OVERFLOW_X'), 'layoutProbe OVERFLOW_X 없음').toEqual([]);
+  });
+
   for (const scenario of URLS) {
     for (const width of WIDTHS) {
       test(`${scenario.name} - ${width}px: 정확한 선택값과 가로 넘침 검사`, async ({page}) => {
