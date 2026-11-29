@@ -36,12 +36,19 @@ test('요청이 하나라도 다르면 키가 달라 다른 요청의 그림이 
 
 test('Explore 업무 대시보드의 기본 비교 미리보기는 정확한 Core 요청으로 사전 생성한다', () => {
   const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
-  for (const layout of ['dashboard-grid', 'settings-layout']) {
-    const request = requestOf(readState(new URLSearchParams({purpose: 'work-dashboard', layout})));
+  const defaults = [
+    ['layout', 'dashboard-grid'],
+    ['layout', 'settings-layout'],
+    ['style', 'bank'],
+    ['style', 'cloud'],
+  ];
+  for (const [axis, choice] of defaults) {
+    const params = new URLSearchParams({purpose: 'work-dashboard', [axis]: choice});
+    const request = requestOf(readState(params));
     const target = {kind: 'assemble', request, width: 390};
     const key = previewKeyOf(target);
     const preview = manifest.items[key];
-    assert.ok(preview, `${layout}: 기본 비교 미리보기가 등록된다`);
+    assert.ok(preview, `${axis}=${choice}: 기본 비교 미리보기가 등록된다`);
     assert.equal(preview.height, 720);
     assert.equal(preview.path, `/previews/${key}.svg`);
 
