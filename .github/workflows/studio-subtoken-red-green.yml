@@ -30,13 +30,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run the new assertions against the unscoped baseline (expected RED)
         id: red
-        continue-on-error: true
-        run: npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-red --reporter=list,json 2>&1 | tee apps/web/test-results/studio-red-playwright.log
+        run: |
+          set +e
+          npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-red --reporter=list,json 2>&1 | tee apps/web/test-results/studio-red-playwright.log
+          rc=$?
+          set -e
+          echo "PLAYWRIGHT_RED_EXIT=$rc"
+          if [ "$rc" -eq 0 ]; then
+            echo "Expected the unscoped baseline assertions to fail"
+            exit 1
+          fi
+          echo "Observed the expected baseline RED"
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-red-results.json
-      - name: Require a baseline failure
-        if: always()
-        run: test '${{ steps.red.outcome }}' = failure
       - uses: actions/upload-artifact@v4
         if: always()
         with:
