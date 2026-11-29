@@ -502,7 +502,7 @@ test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 �
   await page.locator('#s-type').click();
   const erp = page.locator('[data-select-popup=s-type] [data-value="tech-erp"]');
   await expect(erp).toHaveAttribute('aria-disabled', 'true');
-  await expect(erp).toHaveAttribute('title', /article/);
+  await expect(erp).toHaveAttribute('title', /맥락용|article/);
 
   const coldUrl = `${url}&type=doc-exp-mixed-serif&c_title=Studio%20option%20cold%20warm%20probe`;
   await request.post('/api/dev/perf-counters');
