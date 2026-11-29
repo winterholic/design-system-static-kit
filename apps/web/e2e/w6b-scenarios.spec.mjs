@@ -8,6 +8,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {toPreviewSvg} from '../lib/api/preview-svg.mjs';
 import {typeRequest} from '../../../scripts/lib/preview-requests.mjs';
+import {SCENARIOS} from '../features/platform/type-scenarios.mjs';
 
 const bytes = text => Buffer.from(text, 'utf8');
 // 목록·카드의 미리보기는 iframe 이 아니라 <img> 다. 사전 생성이 없는 요청(사용자가 고른 조합)은 /platform/render?...&part=svg 로 컴파일된 SVG 다.
@@ -382,7 +383,15 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await expect(page).toHaveURL(/width=390/);
 
       // 같은 에디토리얼 입력을 실제 선택된 두 시스템의 브라우저 미리보기와 Core 출력에 각각 대조한다.
-      const editorialSystems = acceptedBy('editorial').slice(0, 2);
+      const typeMaterials = service.listPlatformMaterials({kind: 'type-system', limit: 200});
+      expect(typeMaterials.ok).toBe(true);
+      const editorialSystems = typeMaterials.value.items.filter(item => service.assembleDesign({
+        purpose: SCENARIOS.editorial.purpose,
+        content: SCENARIOS.editorial.content,
+        typeSystem: item.id,
+        mode: 'light',
+        candidates: 1,
+      }).ok).slice(0, 2).map(item => item.id.slice('type-system:'.length));
       expect(editorialSystems).toHaveLength(2);
       await page.goto(`/materials/typography?with=${editorialSystems.join(',')}&scenario=editorial&width=390`);
       const typeCards = page.getByTestId('type-grid').locator('li[data-system]');
