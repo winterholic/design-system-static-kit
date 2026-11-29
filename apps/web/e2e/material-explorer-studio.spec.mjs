@@ -534,17 +534,23 @@ test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에
   await expect(page.getByTestId('swap-error')).toHaveCount(0);
 });
 
-test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
-  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
-  await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
-  const repair = page.getByTestId('swap-repair');
-  await expect(repair).toHaveAttribute('href', /purpose=work-dashboard/);
-  await expect(repair).not.toHaveAttribute('href', /set=accent-dominant/);
-  await repair.click();
-  await expect(page).not.toHaveURL(/set=accent-dominant/);
-  await expect(page.getByTestId('swap-error')).toHaveCount(0);
-  await expect(page.getByTestId('swap-preview')).toBeVisible();
-});
+for (const viewport of VIEWPORTS) {
+  test.describe(`${viewport.name} repair`, () => {
+    test.use({viewport: {width: viewport.width, height: viewport.height}});
+
+    test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
+      await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
+      await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
+      const repair = page.getByTestId('swap-repair');
+      await expect(repair).toHaveAttribute('href', /purpose=work-dashboard/);
+      await expect(repair).not.toHaveAttribute('href', /set=accent-dominant/);
+      await repair.click();
+      await expect(page).not.toHaveURL(/set=accent-dominant/);
+      await expect(page.getByTestId('swap-error')).toHaveCount(0);
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+    });
+  });
+}
 
 test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 허용하고 거부 조합은 막는다', async ({page, request}, testInfo) => {
   const url = '/studio/assemble?purpose=editorial-docs&layout=editorial-layout&step=swap';

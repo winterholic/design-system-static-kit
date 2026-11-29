@@ -19,7 +19,7 @@ export function StartScreen({assembleEnabled = false}: {assembleEnabled?: boolea
       {assembleEnabled ? <>
       <p className={styles.startLead}>만들 페이지 유형을 고르면 디자인 방향과 후보를 비교하며 조립합니다. 이미 가진 문서가 있으면 아래에서 템플릿이나 JSON으로 이어서 편집합니다.</p>
       <ul className={styles.startPurposes} aria-label="페이지 유형으로 조립 시작" data-testid="start-purposes">
-        {PURPOSES.map(p => <li key={p.id}><Link href={`/studio/assemble?purpose=${p.id}&step=direction`} className={styles.startPurpose}><strong>{p.label}</strong><span>{p.blurb}</span></Link></li>)}
+        {PURPOSES.map(p => <li key={p.id}><Link href={`/studio/assemble?purpose=${p.id}&step=direction`} prefetch={false} className={styles.startPurpose}><strong>{p.label}</strong><span>{p.blurb}</span></Link></li>)}
       </ul>
       <h3 className={styles.startSub}>기존 문서 편집</h3>
       </> : null}

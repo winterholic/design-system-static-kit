@@ -24,7 +24,7 @@ function StepBar({state}: {state: AssembleState}) {
         const reachable = state.purpose || s === 'purpose';
         return (
           <li key={s} aria-current={s === state.step ? 'step' : undefined} data-done={i < at ? 'true' : undefined}>
-            {reachable ? <Link href={writeState({...state, step: s, pending: null})}>{i + 1}. {STEP_LABEL[s]}</Link> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
+            {reachable ? <Link href={writeState({...state, step: s, pending: null})} prefetch={false}>{i + 1}. {STEP_LABEL[s]}</Link> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
           </li>
         );
       })}
@@ -97,8 +97,8 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
         </dl>
         {!out.ok ? <p role="alert" className="note">이 조합으로는 조립되지 않습니다: {out.errors.map(e => e.message).join(' ')}</p> : null}
         <p className="btn-row">
-          <Link href={writeState({...next, step: 'direction', pending: null})} className={styles.chipLink} data-testid="impact-apply">바꾸기</Link>
-          <Link href={here({purpose: state.purpose, step: 'purpose'})} className={styles.chipLink}>취소</Link>
+          <Link href={writeState({...next, step: 'direction', pending: null})} prefetch={false} className={styles.chipLink} data-testid="impact-apply">바꾸기</Link>
+          <Link href={here({purpose: state.purpose, step: 'purpose'})} prefetch={false} className={styles.chipLink}>취소</Link>
         </p>
       </section>
     );
@@ -115,7 +115,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
               <Thumb src={renderSrc(request)} title={`${p.label} 예시`} />
               <h3>{p.label}</h3>
               <p className={styles.meta}>{p.blurb}</p>
-              <Link href={go} className={styles.chipLink} aria-current={state.purpose === p.id ? 'true' : undefined}>{p.label} 선택</Link>
+              <Link href={go} prefetch={false} className={styles.chipLink} aria-current={state.purpose === p.id ? 'true' : undefined}>{p.label} 선택</Link>
             </li>
           );
         })}
@@ -142,12 +142,12 @@ function DirectionStep({state, here}: StepProps) {
               <h3>{label(r.id)}</h3>
               <p className={styles.meta}>{((material(r.id)?.mood as string[] | undefined) ?? []).join(' · ')}</p>
               <ul className={styles.reasons}>{(text(r.reasons).length ? text(r.reasons).slice(0, 2) : [`${purpose.label}의 맥락(${purpose.context})에 맞는 스타일입니다.`]).map(t => <li key={t}>{t}</li>)}</ul>
-              {probe.ok ? <Link className={styles.chipLink} href={here({style: shortId(r.id), step: 'compare'})}>이 방향으로 계속</Link> : null}
+              {probe.ok ? <Link className={styles.chipLink} href={here({style: shortId(r.id), step: 'compare'})} prefetch={false}>이 방향으로 계속</Link> : null}
             </li>
           );
         })}
       </ul>
-      <p><Link href={here({style: null, step: 'compare'})} className={styles.chipLink}>방향 없이 후보 보기</Link></p>
+      <p><Link href={here({style: null, step: 'compare'})} prefetch={false} className={styles.chipLink}>방향 없이 후보 보기</Link></p>
     </section>
   );
 }
@@ -172,7 +172,7 @@ function CompareStep({state, here}: StepProps) {
             <h3>후보 {c.rank} <span className={styles.tag} data-tone={c.quality.ok ? 'good' : 'bad'}>{c.quality.ok ? '품질 검사 통과' : '검사 실패'}</span></h3>
             <p className={styles.meta}>{c.decisions.filter(d => d.slot !== 'layout.pattern').map(d => `${shortId(d.id)}(${d.source === 'intent' ? '고름' : '추천'})`).join(' · ')}</p>
             <ul className={styles.reasons}>{c.reasons.slice(0, 3).map(t => <li key={t}>{t}</li>)}</ul>
-            <Link href={pick(c)} className={styles.chipLink}>이 후보로 계속</Link>
+            <Link href={pick(c)} prefetch={false} className={styles.chipLink}>이 후보로 계속</Link>
           </li>
         ))}
       </ul>
@@ -270,15 +270,15 @@ function SwapStep({state, here}: StepProps) {
           <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} />
           <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} />
           <SwapSelect id="s-icon-area" label="아이콘 영역" param="icon" value="" placeholder="Core 연결 대기" options={iconOptions} />
-          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
+          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} prefetch={false} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
         </div>
         <div className={styles.stage}>
-          <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => <li key={d}><Link href={here({device: d})} replace scroll={false} aria-current={state.device === d ? 'true' : undefined}>{d === 1280 ? '데스크톱 1280' : '모바일 390'}</Link></li>)}</ul>
+          <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => <li key={d}><Link href={here({device: d})} prefetch={false} replace scroll={false} aria-current={state.device === d ? 'true' : undefined}>{d === 1280 ? '데스크톱 1280' : '모바일 390'}</Link></li>)}</ul>
           {out.ok
             ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} loading="eager" /></div>
             : <div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><a href={writeState({...repaired.state, step: 'swap', pending: null})} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</a></p> : null}</div>}
           {out.ok ? <ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul> : null}
-          <p><Link href={here({step: 'content'})} className={styles.chipLink}>콘텐츠 수정으로</Link></p>
+          <p><Link href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</Link></p>
         </div>
       </div>
     </section>
@@ -296,7 +296,7 @@ function ContentStep({state}: {state: AssembleState}) {
         <div className={styles.controls}><AssembleContentForm values={state.content} /></div>
         <div className={styles.stage}>
           {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
-          <p><Link href={writeState({...state, step: 'export'})} className={styles.chipLink}>내보내기로</Link></p>
+          <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>
         </div>
       </div>
     </section>
@@ -319,7 +319,7 @@ function ExportStep({state}: {state: AssembleState}) {
       <details className={styles.code}><summary>HTML 본문 보기 ({top.value.html.length.toLocaleString()}자)</summary><pre tabIndex={0}><code data-testid="export-html">{top.value.html.slice(0, 20000)}</code></pre></details>
       <h2 className="section-title">왜 이렇게 됐나</h2>
       <ul className={styles.recoList} data-testid="why">{out.value.decisions.map(d => <li key={d.slot}><strong>{d.slot}: {label(String(d.id))}</strong><span>{d.source === 'intent' ? '내가 고른 값' : '추천'}{text(d.reasons as {reason?: string}[]).length ? ` · ${text(d.reasons as {reason?: string}[]).join(' · ')}` : ''}</span></li>)}</ul>
-      <p><Link href={writeState({...state, step: 'swap'})} className={styles.chipLink}>재료 다시 바꾸기</Link></p>
+      <p><Link href={writeState({...state, step: 'swap'})} prefetch={false} className={styles.chipLink}>재료 다시 바꾸기</Link></p>
     </section>
   );
 }
