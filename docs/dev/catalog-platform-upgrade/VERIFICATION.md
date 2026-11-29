@@ -2890,3 +2890,28 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - 수정 후보 run `46220035411`의 §12.5 검사는 승인 GitHub Chromium에서 통과했다(4 화면×6폭). 모든 색상 미리보기 제목과 Foundations 제목은 16px 이상이었고, 기본·Spacing·Motion의 표 항목 10개는 각 요청 폭에서 한 줄이었다.
 - 같은 run의 기존 전수 검사는 399경로×360·768·1280·1600px를 모두 측정해 `error=0`, `warn=6`, `exempt=825`를 기록했다. 기존 58 오류는 0이 됐지만 Studio 조립 선택값 2곳의 `TRUNCATED` 경고가 세 폭씩 남아 assertion은 실패했다. 이를 지우기 위한 면제·임계값 변경이나 Studio 흐름 수정은 하지 않았다. 일반 E2E 단계는 309 passed·18 failed, Web run 최종 상태는 `cancelled`였다.
 - 범위 누락: 지정 대표 4 화면은 여섯 요청 폭 전부 확인했다. 399경로 전체는 기존 네 폭으로 실행했으며 399×여섯 요청 폭 조합은 실행하지 않았다. `git diff --exit-code c4e07be5d..HEAD -- site/v1 site/examples ':(glob)**/*legacy*hash*'`는 차이 없이 끝났다.
+
+## 49. Web 전수 경로 8폭 검증 및 CI 실행 경계 격리 (2026-11-29)
+
+- 요청 §12.5의 6개 뷰포트(320·390·768·1024·1280·1440px)와 기존 검사 2개 폭(360·1600px)의 고유 합집합인 8개 폭(320·360·390·768·1024·1280·1440·1600px)을 구성했다. 공통 폭 768·1280px는 중복 없이 한 번만 측정하도록 `scripts/layout-quality/run.mjs`의 `DEFAULT_WIDTHS`에 반영했다.
+- 단위 테스트 `tests/layout-quality.test.mjs`에 폭 사양 단언(합집합 8개 폭, 공통 폭 중복 배제, 상수 정합성)을 추가해 구현 전 RED(SyntaxError/상수 누락), 구현 후 GREEN(28 tests pass)을 검증했다. `npm --workspace apps/web run test:boundary` 9개 검사도 통과했다.
+- `.github/workflows/web.yml`에서 동일 45분 한도를 순차 소모하던 단일 `web` job을 `web-general`(일반 E2E)과 `web-layout`(레이아웃 E2E)의 두 독립 job으로 분리했다. 각 job에 45분 timeout을 부여하고 아티팩트를 `web-general-evidence`와 `web-layout-evidence`로 각각 보존하도록 개편했다. `workflow_dispatch`에 `job: all | layout | general` 입력을 두어 표준 push/PR 경로를 보존하면서도 오래된 기준의 일반 E2E(309/18)를 중복 실행하지 않고 레이아웃만 격리 실행할 수 있도록 실행 경계를 설정했다.
+- 제품 후보 SHA `78df16d5d0dd53589eeade1f816206ce1c113dba`를 `fix/web-materials-layout`에 푸시하고, 실행용 검증 분기 `verify/web-materials-layout-78df16d5d`를 분기·푸시했다.
+- 승인 Linux GitHub Actions Chromium에서 레이아웃 격리 실행(run `46224549241`, job `141226543257`, 아티팩트 `15295692250`, 218MB)을 17분 20초 만에 수행했다.
+  - 전수 경로 탐색 결과 399개 공개 경로가 확인되었으며, 8개 폭 전체(320·360·390·768·1024·1280·1440·1600px)에 대해 전수 스캔을 수행했다.
+  - 전체 스캔 수: text 1,110,956, wrap 261,753, clip 15,880, svg 1,016, overflow 3,193, smallText 1,112,908, svgText 1,952, bar 3,152.
+  - 발견 요약: `error=259`, `warn=75`, `info=210`, `exempt=1862`.
+  - 대표 4×6 검사: `요청 §12.5 대표 색상·Foundations의 제목과 짧은 표 항목이 6개 요청 폭에서 줄바꿈되지 않는다`는 정상 통과했다(4.47s).
+- Studio 선택값 및 신규 폭 발견 상세:
+  - 기존 Studio 조립 두 경로의 선택값 잘림은 8폭 검증에서도 유지되었으며, 320·1024·1440px에서도 동일하게 잘렸다:
+    1) `/studio/assemble?purpose=commerce&palette=magenta-vivid&set=commerce-vivid&type=shop-catalog&family=bold&step=swap`: `#s-set > span.vgWScG_value:nth-of-type(1) “강조색이 선명한 커머스(Commerce Vivid)”` @320/360/1024/1280/1440/1600px (320px 기준 scrollWidth=314, clientWidth=246).
+    2) `/studio/assemble?purpose=saas-landing&palette=dusk-violet&set=premium-dark&type=mkt-brand&step=swap`: `#s-set > span.vgWScG_value:nth-of-type(1) “어두운 배경의 프리미엄(Premium Dark)”` @320/360/1024/1280/1440/1600px (320px 기준 scrollWidth=297, clientWidth=246).
+    3) 신규 발견(320px): `/studio/assemble?purpose=editorial-docs&palette=clay-earth&set=editorial-warm&type=doc-essay&step=swap`: `#s-set > span.vgWScG_value:nth-of-type(1) “따뜻한 에디토리얼(Editorial Paper)”` @320px (scrollWidth=262, clientWidth=246).
+  - 320px 전수 경로에서 신규 발견된 항목:
+    - `BODY_NARROW_COLUMN` (242건): 320px 뷰포트에서 패딩 제외 가용 폭이 248~256px(24.4~25.1ch)로 28ch 미만 본문 3줄 이상 누적(문서 `docs/core/*`, `docs/guide/*`, Studio, 홈 `/` 등).
+    - `BODY_ORPHAN` (56건): 320px 본문 단락 끝줄 1단어 남김.
+    - 기타 `SMALL_TEXT` (11건), `CONTROL_WRAP` (2건), `LABEL_WRAP` (2건), `CLIP_TEXT` (1건), `OVERFLOW_X` (1건).
+  - 홈 영역 검사: 320px에서 Studio 안내 문단(`div.FysNKW_studio > div > p`, 25.1ch)과 카드 라벨(`LABEL_WRAP`)이 잡혀 실패했다.
+- 판정 및 인계: 선택 컨트롤 UI 및 320px 레이아웃 미세 조정은 Explore·Studio 및 UI 작업자 소유다. 본 작업에서는 임계값 완화나 임의 면제를 적용하지 않고 정직하게 계측 결과를 기록했다. 현재 후보 자체에서 미해결된 UI 요소는 부분으로 기록하고 통합 후 전체 재검증에 넘긴다.
+- 고정 경로 보호 검증: `git diff --exit-code c4e07be5d..HEAD -- site/v1 site/examples ':(glob)**/*legacy*hash*'`는 차이 0건으로 끝났다.
+- 아티팩트 및 JSON 실물: run 46224549241의 아티팩트 `web-layout-evidence`(ID `15295692250`)에서 `layout-results.json`(666,438 bytes)을 확보하여 outbox에 보존했다.
