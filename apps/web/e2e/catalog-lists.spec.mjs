@@ -14,15 +14,22 @@ const counters = async request => (await (await request.get('/api/dev/perf-count
 async function fetchPagedItems(request, initialPath) {
   const items = [];
   let path = initialPath;
-  while (path) {
+  const seenCursors = new Set();
+  for (let pageNumber = 0; path; pageNumber++) {
+    expect(pageNumber, `${initialPath}: 페이지네이션이 종료되지 않음`).toBeLessThan(10_000);
     const res = await request.get(path);
     expect(res.ok()).toBe(true);
     const body = await res.json();
     expect(body.ok).toBe(true);
-    items.push(...(body.value?.items ?? []));
-    if (body.value?.nextCursor) {
+    expect(Array.isArray(body.value?.items), `${path}: items 배열`).toBe(true);
+    items.push(...body.value.items);
+    const nextCursor = body.value.nextCursor;
+    expect(nextCursor === null || (typeof nextCursor === 'string' && nextCursor.length > 0), `${path}: nextCursor 형식`).toBe(true);
+    if (nextCursor !== null) {
+      expect(seenCursors.has(nextCursor), `${path}: 반복 cursor ${nextCursor}`).toBe(false);
+      seenCursors.add(nextCursor);
       const url = new URL(path, 'http://localhost');
-      url.searchParams.set('cursor', body.value.nextCursor);
+      url.searchParams.set('cursor', nextCursor);
       path = url.pathname + url.search;
     } else {
       path = null;
@@ -31,15 +38,40 @@ async function fetchPagedItems(request, initialPath) {
   return items;
 }
 
+function paletteFixtureRequest(rows) {
+  return {
+    async get(path) {
+      const url = new URL(path, 'http://localhost');
+      const limit = Number(url.searchParams.get('limit'));
+      const cursor = url.searchParams.get('cursor');
+      const offset = cursor === null ? 0 : Number(/^o\d+$/.test(cursor) ? cursor.slice(1) : NaN);
+      const items = rows.slice(offset, offset + limit);
+      const nextCursor = offset + limit < rows.length ? `o${offset + limit}` : null;
+      const payload = Number.isInteger(limit) && limit > 0 && Number.isInteger(offset) && offset >= 0
+        ? {ok: true, value: {items, nextCursor}}
+        : {ok: false, value: {items: [], nextCursor: null}};
+      return {ok: () => payload.ok, json: async () => payload};
+    },
+  };
+}
+
 // 같은 배포의 공개 서비스 API에서 목록 전체의 기대 ID 집합을 만든다. 화면의 data-total 값만 믿으면
 // 페이지와 총수가 함께 누락된 회귀를 통과시킬 수 있다.
-async function publicComponentHrefs(request) {
-  // 200행으로 정확히 끝나는 응답(nextCursor=null)과 201행(200행 + 1행) 입력 확인
-  const exactly200 = await fetchPagedItems(request, '/api/v1/platform/materials?kind=palette&limit=200&cursor=o10');
-  expect(exactly200.length, '200행으로 정확히 끝나는 응답').toBe(200);
-
-  const exactly201 = await fetchPagedItems(request, '/api/v1/platform/materials?kind=palette&limit=200&cursor=o9');
-  expect(exactly201.length, '201행 입력(200행 + 1행 nextCursor 처리)').toBe(201);
+async function publicComponentHrefs(request, paletteRows = Array.from({length: 211}, (_, i) => ({id: `palette:fixture-${i + 1}`}))) {
+  // 실제 수집기와 공개 응답 모양에 고정 경계 입력을 넣는다. cursor는 응답에서만 받아 이어간다.
+  for (const count of [199, 200, 201]) {
+    const rows = paletteRows.slice(0, count);
+    const collected = await fetchPagedItems(paletteFixtureRequest(rows), '/api/v1/platform/materials?kind=palette&limit=200');
+    expect(collected, `팔레트 fixture ${count}행 cursor 전수 소비`).toEqual(rows);
+  }
+  const allPaletteRows = await fetchPagedItems(paletteFixtureRequest(paletteRows), '/api/v1/platform/materials?kind=palette&limit=200');
+  expect(allPaletteRows, '211행 팔레트 입력 cursor 전수 소비').toEqual(paletteRows);
+  const repeatedCursor = {get: async () => ({ok: () => true, json: async () => ({ok: true, value: {items: [], nextCursor: 'o200'}})})};
+  await expect(fetchPagedItems(repeatedCursor, '/api/v1/platform/materials?kind=palette&limit=200'))
+    .rejects.toThrow(/반복 cursor/);
+  const malformedReply = {get: async () => ({ok: () => true, json: async () => ({ok: true, value: {items: null, nextCursor: null}})})};
+  await expect(fetchPagedItems(malformedReply, '/api/v1/platform/materials?kind=palette&limit=200'))
+    .rejects.toThrow(/items 배열/);
 
   const [partsItems, purposesItems, layoutsItems] = await Promise.all([
     fetchPagedItems(request, '/api/v1/catalog?kind=components&catalogVersion=2.6.0&limit=200&fields=type,label,group'),
@@ -47,7 +79,7 @@ async function publicComponentHrefs(request) {
     fetchPagedItems(request, '/api/v1/platform/materials?kind=layout&limit=200&fields=id'),
   ]);
 
-  return [
+  const hrefs = [
     ...partsItems.filter(item => item.type !== 'page').map(item => `/components/${item.type}`),
     ...purposesItems.map(item => {
       const [group, name] = item.id.slice('purpose:'.length).split('.');
@@ -55,6 +87,9 @@ async function publicComponentHrefs(request) {
     }),
     ...layoutsItems.map(item => `/components/${item.id}`),
   ];
+  expect(hrefs.length, '공개 API 인벤토리가 비어 있지 않음').toBeGreaterThan(0);
+  expect(new Set(hrefs).size, '공개 API 인벤토리에 중복 카드 링크가 없음').toBe(hrefs.length);
+  return hrefs;
 }
 
 async function sweep(page) {
@@ -245,6 +280,12 @@ test('Components 17개 탭이 모두 비어 있지 않고 탭 숫자·카드·�
 test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·레이아웃을 모두 담고 쪽마다 24개 이하이며 중복이 없다', async ({page, request}) => {
   test.setTimeout(120_000);
   const expected = await publicComponentHrefs(request);
+  const searchIndexResponse = await request.get('/search-index.json');
+  expect(searchIndexResponse.ok(), '공개 검색 색인 응답').toBe(true);
+  const searchIndex = await searchIndexResponse.json();
+  const searchHrefs = searchIndex.filter(item => item.url?.startsWith('/components')).map(item => item.url);
+  expect(new Set(searchHrefs).size, '검색 색인의 컴포넌트 링크 중복 없음').toBe(searchHrefs.length);
+  expect([...searchHrefs].sort(), '공개 검색 색인과 공개 API 인벤토리 링크 일치').toEqual([...expected].sort());
   await page.goto('/components');
   await idle(page);
   const total = Number(await page.getByTestId('components-count').getAttribute('data-total'));
@@ -254,26 +295,19 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
     expect(chunk.materials.length, `all-${n}`).toBeLessThanOrEqual(24);
     seen.push(...chunk.materials.map(m => ({id: m.id, url: m.url})));
   }
+  expect(total, '실제 목록 총수가 양수').toBeGreaterThan(0);
   expect(seen).toHaveLength(total);
   expect(new Set(seen.map(m => m.id)).size, '전체 목록의 재료 id 중복').toBe(total);
   const urls = new Set(seen.map(m => m.url));
-  expect(expected.filter(href => !urls.has(href)), '공개 서비스에 있지만 전체 목록에 없는 부품·목적 패밀리·레이아웃').toEqual([]);
+  expect(urls.size, '전체 목록의 카드 목적지 중복').toBe(seen.length);
+  expect([...urls].sort(), '전체 카드 링크와 공개 API의 부품·목적 패밀리·레이아웃이 동일').toEqual([...expected].sort());
   // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
-  expect(urlList.length, '고유 URL 목적지 수는 최소 523개 이상이어야 한다').toBeGreaterThanOrEqual(523);
+  expect(urlList.length, '전수 HTTP 확인 대상 523개 이상').toBeGreaterThanOrEqual(523);
   const BATCH_SIZE = 25;
   for (let i = 0; i < urlList.length; i += BATCH_SIZE) {
     const batch = urlList.slice(i, i + BATCH_SIZE);
-    const responses = await Promise.all(batch.map(async url => {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          return await request.get(url, {maxRedirects: 0});
-        } catch (err) {
-          if (attempt === 2) throw err;
-          await new Promise(r => setTimeout(r, 100));
-        }
-      }
-    }));
+    const responses = await Promise.all(batch.map(url => request.get(url, {maxRedirects: 0, maxRetries: 2})));
     for (let j = 0; j < batch.length; j++) {
       const res = responses[j];
       const target = batch[j];

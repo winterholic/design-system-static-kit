@@ -1,0 +1,31 @@
+name: Verify catalog lists
+
+on:
+  push:
+    branches: ['verify/material-components-catalog-lists-*']
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-lists:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/catalog-lists.spec.mjs --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: apps/web/test-results/catalog-lists-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-lists-results
+          path: apps/web/test-results/catalog-lists-results.json
+          retention-days: 14
