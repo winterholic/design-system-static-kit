@@ -341,18 +341,35 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByTestId('swap-error')).toHaveCount(0);
       await page.keyboard.press('Escape');
 
-      // SaaS 랜딩에서 브루탈 방향의 헤어라인 패널은 비활성이고, 같은 목적에서 방향 미선택 시 Core가 허용함을 회귀에 포함한다
-      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist');
+      // URL 패치와 실제 preview 요청이 같고, 다른 선택값을 보존한 전체 Core 판정을 확인한다.
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist&palette=ocean-cool&set=analytics');
+      const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+      const base = await requestNow();
       await page.locator('#s-surface').click();
       const hairlineBrutalist = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
       await expect(hairlineBrutalist).toHaveAttribute('aria-disabled', 'true');
       await expect(hairlineBrutalist).toHaveAttribute('title', /브루탈.*elevation=soft|헤어라인 패널/);
       await page.keyboard.press('Escape');
+      expect(base.styleContext).toBe('style-context:brutalist');
 
-      await page.goto('/studio/assemble?purpose=saas-landing&step=swap');
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&palette=ocean-cool&set=analytics');
       await page.locator('#s-surface').click();
       const hairlinePlain = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
       await expect(hairlinePlain).not.toHaveAttribute('aria-disabled', 'true');
+      await hairlinePlain.click();
+      await expect(page).toHaveURL(/surface=hairline-panel/);
+      await expect(page).toHaveURL(/palette=ocean-cool/);
+      await expect(page).toHaveURL(/set=analytics/);
+      const patched = await requestNow();
+      expect(patched.surface).toBe('surface:hairline-panel');
+      expect(patched.styleContext).toBeUndefined();
+      expect(patched.palette).toBe('palette:ocean-cool');
+      expect(patched.subtokenSet).toBe('subtoken-set:analytics');
+      await expect(page.getByTestId('swap-error')).toHaveCount(0);
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&surface=hairline-panel');
+      await page.locator('#s-style-context').click();
+      const brutalHairline = page.locator('[data-select-popup=s-style-context] [data-value="brutalist"]');
+      await expect(brutalHairline).toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Escape');
     });
 
@@ -429,12 +446,17 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('Studio 에서 Core 가 받는다고 표시한 선택은 모두 실제로 조립된다 (세트·패밀리·표면 전수)', async ({page, request}) => {
+test('Studio 에서 Core 가 받는다고 표시한 모든 축 선택은 전체 URL 요청으로 실제 조립된다', async ({page, request}) => {
   test.setTimeout(240_000);
   for (const purpose of ['work-dashboard', 'saas-landing']) {
     const url = `/studio/assemble?purpose=${purpose}&step=swap`;
     await page.goto(url);
-    for (const [id, param] of [['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout']]) {
+    for (const [id, param] of [
+      ['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout'],
+      ['s-type', 'type'], ['s-style-context', 'style'], ['s-component', 'component'], ['s-motion', 'motion'],
+      ['s-background', 'background'], ['s-media', 'media'], ['s-state-pattern', 'state'], ['s-shell', 'shell'],
+      ['s-width', 'width'], ['s-density', 'density'],
+    ]) {
       await page.locator(`#${id}`).click();
       const enabled = await page.locator(`[data-select-popup=${id}] [role=option]:not([aria-disabled=true])`).evaluateAll(nodes => nodes.map(n => n.dataset.value).filter(Boolean));
       await page.keyboard.press('Escape');

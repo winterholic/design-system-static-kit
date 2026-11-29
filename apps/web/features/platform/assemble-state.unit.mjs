@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readState, requestOf, withQueryChoice, writeState} from './assemble-state.ts';
+import {assembleDesign} from '@winterholic/design-system-static-kit/service';
+
+const stateFrom = search => readState(new URLSearchParams(search));
+
+test('Studio option probes apply the same URL field patch and preserve every other selection in the Core request', () => {
+  const initial = stateFrom('purpose=saas-landing&style=brutalist&palette=ocean-cool&set=analytics&type=work-console&family=quiet&mode=dark&component=card-surface&cvisual=bold&ctitle=Metric&shell=sidebar&width=wide&density=compact&layout=dashboard-grid&state=error-alert&surface=hairline-panel&motion=still&background=solid&media=product-shot&c_title=Ops');
+  const current = requestOf(initial);
+  assert.deepEqual(withQueryChoice(initial, 'surface', 'soft-layered'), {...initial, surface: 'soft-layered'});
+  const replacement = requestOf(withQueryChoice(initial, 'surface', 'soft-layered'));
+  assert.equal(replacement.surface, 'surface:soft-layered');
+  assert.equal(replacement.styleContext, current.styleContext);
+  assert.equal(replacement.palette, current.palette);
+  assert.equal(replacement.subtokenSet, current.subtokenSet);
+  assert.equal(replacement.typeSystem, current.typeSystem);
+  assert.deepEqual(replacement.families, current.families);
+  assert.deepEqual(replacement.components, current.components);
+  assert.equal(replacement.pattern, current.pattern);
+  assert.deepEqual(replacement.states, current.states);
+  assert.equal(replacement.mode, current.mode);
+  assert.equal(replacement.density, current.density);
+  assert.deepEqual(replacement.content, current.content);
+
+  const removed = requestOf(withQueryChoice(initial, 'surface', null));
+  assert.equal(Object.hasOwn(removed, 'surface'), false);
+  for (const key of Object.keys(current)) if (key !== 'surface') assert.deepEqual(removed[key], current[key], `${key} survives removing surface`);
+});
+
+test('Studio option patches cover separate state axes without collapsing their sibling request data', () => {
+  const initial = stateFrom('purpose=work-dashboard&palette=ocean-cool&set=analytics&family=glass&component=card-surface&layout=dashboard-grid&density=spacious&state=error-alert&style=console');
+  const changed = requestOf(withQueryChoice(initial, 'component', 'metric-card'));
+  assert.equal(changed.components[0].base, 'base-component:metric-card');
+  assert.equal(changed.pattern, 'dashboard-grid');
+  assert.equal(changed.density, 'spacious');
+  assert.equal(changed.palette, 'palette:ocean-cool');
+  assert.equal(changed.subtokenSet, 'subtoken-set:analytics');
+  assert.deepEqual(changed.families, ['family:glass']);
+  assert.deepEqual(changed.states, {error: 'state-pattern:error-alert'});
+
+  const replacedLayout = requestOf(withQueryChoice(initial, 'layout', 'dashboard-list'));
+  assert.equal(replacedLayout.pattern, 'dashboard-list');
+  assert.equal(replacedLayout.components[0].base, 'base-component:card-surface');
+  assert.equal(replacedLayout.density, 'spacious');
+});
+
+test('hairline and brutalist replacement probes match public Core results in both directions', () => {
+  const accepted = state => assembleDesign(requestOf(state)).ok;
+  const bare = stateFrom('purpose=saas-landing');
+  const withHairline = withQueryChoice(bare, 'surface', 'hairline-panel');
+  assert.equal(accepted(withHairline), true, '방향 선택 전 헤어라인 패널은 활성');
+
+  const brutal = withQueryChoice(bare, 'style', 'brutalist');
+  assert.equal(accepted(brutal), true, '브루탈 방향 자체는 허용');
+  const brutalHairline = withQueryChoice(brutal, 'surface', 'hairline-panel');
+  assert.equal(accepted(brutalHairline), false, '브루탈 방향과 헤어라인 패널은 함께 거부');
+
+  const hairlineFirst = stateFrom('purpose=saas-landing&surface=hairline-panel');
+  const brutalAfterHairline = withQueryChoice(hairlineFirst, 'style', 'brutalist');
+  assert.equal(accepted(brutalAfterHairline), false, '헤어라인 패널 유지 상태에서 브루탈 방향은 거부');
+
+  for (const [state, key, value] of [[bare, 'surface', 'hairline-panel'], [brutal, 'surface', 'hairline-panel'], [hairlineFirst, 'style', 'brutalist']]) {
+    const patched = new URL(writeState(withQueryChoice(state, key, value)), 'http://localhost');
+    assert.deepEqual(requestOf(readState(patched.searchParams)), requestOf(withQueryChoice(state, key, value)), `${key} URL patch request matches the probe request`);
+  }
+});
