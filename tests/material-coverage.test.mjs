@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync, existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {catalogRegistry, CATEGORIES} from '../src/materials/index.mjs';
 import {listPlatformMaterials, listCatalog} from '../src/service/index.mjs';
 import {listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
@@ -111,8 +112,14 @@ test('Components catalog chunks and search index expose all public components, p
   assert.deepEqual([...searchUrls].sort(), [...chunkUrls].sort(), 'search index and chunk destinations must form identical URL sets');
   assert.ok(searchUrls.size >= 523, 'catalog destinations contain at least 523 unique URLs');
 
-  const parts = listCatalog({kind: 'components', filter: {catalogVersion: '2.6.0'}, limit: 200}).value.items
-    .filter(item => item.type !== 'page').map(item => `component:${item.type}`);
+  const parts = [];
+  let partCursor;
+  do {
+    const pageRes = listCatalog({kind: 'components', filter: {catalogVersion: '2.6.0'}, limit: 200, ...(partCursor ? {cursor: partCursor} : {})});
+    if (!pageRes?.ok || !Array.isArray(pageRes.value?.items)) break;
+    parts.push(...pageRes.value.items.filter(item => item.type !== 'page').map(item => `component:${item.type}`));
+    partCursor = pageRes.value.nextCursor;
+  } while (partCursor);
   const purposes = listAllMaterials(listPlatformMaterials, 'purpose-family').map(p => p.id);
   const layouts = listAllMaterials(listPlatformMaterials, 'layout').map(l => l.id);
 
@@ -125,7 +132,10 @@ test('Components catalog chunks and search index expose all public components, p
   assert.deepEqual(auditResult.errors, []);
   assert.equal(auditResult.ok, true);
 
-  const manifest = JSON.parse(readFileSync('docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json', 'utf8'));
+  const manifestPath = existsSync('docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json')
+    ? 'docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json'
+    : fileURLToPath(new URL('../docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json', import.meta.url));
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const records = new Map(manifest.materials.map(record => [record.id, record]));
   const compProof = manifest.provenance.webSurfaces['web:/components'];
   assert.equal(compProof.proven, true);
@@ -161,9 +171,12 @@ test('Components chunk and search-index audit catches omissions and duplicates i
     'component:button-control',
   ];
 
-  // 1. Negative test: omission in chunks
+  // 1. Negative test: omission in chunks (dynamically find chunk containing target item, no hardcoded file index)
+  const targetId = 'purpose:button.close';
+  const chunkKeyForTarget = Object.keys(chunks).find(k => (chunks[k].materials ?? []).some(m => m.id === targetId));
+  assert.ok(chunkKeyForTarget, `Found chunk containing ${targetId}`);
   const chunksWithOmission = JSON.parse(JSON.stringify(chunks));
-  chunksWithOmission['all-18.json'].materials = chunksWithOmission['all-18.json'].materials.filter(m => m.id !== 'purpose:button.close');
+  chunksWithOmission[chunkKeyForTarget].materials = chunksWithOmission[chunkKeyForTarget].materials.filter(m => m.id !== targetId);
   const resOmissionChunks = auditComponentCatalog({searchIndex, chunks: chunksWithOmission, expectedInventory});
   assert.equal(resOmissionChunks.ok, false);
   assert.ok(resOmissionChunks.errors.some(e => e.includes('missing in chunks') || e.includes('Public inventory missing')));
@@ -175,8 +188,9 @@ test('Components chunk and search-index audit catches omissions and duplicates i
   assert.ok(resOmissionSearch.errors.some(e => e.includes('missing in search index') || e.includes('Public inventory missing')));
 
   // 3. Negative test: duplicate in chunks
+  const firstChunkKey = Object.keys(chunks)[0];
   const chunksWithDuplicate = JSON.parse(JSON.stringify(chunks));
-  chunksWithDuplicate['all-1.json'].materials.push(chunksWithDuplicate['all-1.json'].materials[0]);
+  chunksWithDuplicate[firstChunkKey].materials.push(chunksWithDuplicate[firstChunkKey].materials[0]);
   const resDupChunks = auditComponentCatalog({searchIndex, chunks: chunksWithDuplicate, expectedInventory});
   assert.equal(resDupChunks.ok, false);
   assert.ok(resDupChunks.errors.some(e => e.includes('Duplicate ID in chunks')));
@@ -213,30 +227,48 @@ test('Components chunk and search-index audit catches omissions and duplicates i
     'Generator resolution must reject layout:bento with diagnostic containing ID and both URLs'
   );
 
-  // 7. Positive test: Legitimate additions across chunk boundaries (756 -> 769 IDs, 32 -> 33 chunks, 523 -> 536 unique destinations)
-  const addedCount = 13;
+  // 7. Positive test: Legitimate additions across chunk boundaries computed dynamically
+  const initialChunkCount = Object.keys(chunks).length;
+  const lastChunkKey = `all-${initialChunkCount}.json`;
+  const expandedChunks = JSON.parse(JSON.stringify(chunks));
+  const lastChunk = expandedChunks[lastChunkKey];
+  const currentLastItems = lastChunk.materials ?? [];
+  const roomInLastChunk = 24 - currentLastItems.length;
+  const neededToFill = roomInLastChunk > 0 ? roomInLastChunk : 0;
+  const spillCount = 1;
+  const addedCount = neededToFill + spillCount;
+
   const syntheticItems = Array.from({length: addedCount}, (_, i) => ({
     id: `component:synthetic-control-${i + 1}`,
     url: `/components/synthetic-control-${i + 1}`,
   }));
-  const expandedSearch = [...searchIndex, ...syntheticItems];
-  const expandedChunks = JSON.parse(JSON.stringify(chunks));
-  const chunk32 = expandedChunks['all-32.json'];
-  assert.equal((chunk32.materials ?? []).length, 12, 'chunk 32 starts with 12 items');
-  chunk32.materials.push(...syntheticItems.slice(0, 12));
-  assert.equal(chunk32.materials.length, 24, 'chunk 32 filled to 24-item limit');
-  expandedChunks['all-33.json'] = {
-    page: 33,
-    materials: [syntheticItems[12]],
+
+  if (neededToFill > 0) {
+    lastChunk.materials.push(...syntheticItems.slice(0, neededToFill));
+  }
+  assert.equal(lastChunk.materials.length, 24, `${lastChunkKey} filled to 24-item limit`);
+
+  const newChunkIndex = initialChunkCount + 1;
+  const newChunkKey = `all-${newChunkIndex}.json`;
+  const spillItems = syntheticItems.slice(neededToFill);
+  expandedChunks[newChunkKey] = {
+    page: newChunkIndex,
+    materials: spillItems,
   };
 
-  assert.equal(expandedSearch.length, 769, 'search index expanded to 769 IDs');
-  assert.equal(Object.keys(expandedChunks).length, 33, 'chunks expanded to 33 chunks');
+  const expandedSearch = [...searchIndex, ...syntheticItems];
+  assert.equal(expandedSearch.length, searchIndex.length + addedCount, 'search index expanded dynamically');
+  assert.equal(Object.keys(expandedChunks).length, initialChunkCount + 1, 'chunks expanded to new chunk');
+
+  const initialDestinations = new Set([
+    ...searchIndex.map(m => m.url),
+    ...Object.values(chunks).flatMap(c => c.materials ?? []).map(m => m.url),
+  ].filter(Boolean));
   const expandedDestinations = new Set([
     ...expandedSearch.map(m => m.url),
     ...Object.values(expandedChunks).flatMap(c => c.materials ?? []).map(m => m.url),
   ].filter(Boolean));
-  assert.equal(expandedDestinations.size, 523 + addedCount, 'new unique destinations permitted');
+  assert.equal(expandedDestinations.size, initialDestinations.size + addedCount, 'new unique destinations permitted');
 
   const resLegit = auditComponentCatalog({
     searchIndex: expandedSearch,
@@ -246,59 +278,59 @@ test('Components chunk and search-index audit catches omissions and duplicates i
   assert.equal(resLegit.ok, true, 'Legitimate additions across chunk boundaries pass audit');
   assert.deepEqual(resLegit.errors, []);
   const resolvedLegitIds = resolveComponentCatalogIds(expandedSearch, expandedChunks);
-  assert.ok(syntheticItems.every(item => resolvedLegitIds.includes(item.id)), 'Generator resolves all 13 newly added component IDs across chunk boundary');
+  assert.ok(syntheticItems.every(item => resolvedLegitIds.includes(item.id)), 'Generator resolves all newly added component IDs across chunk boundary');
 
-  // 8. Negative test: omission in the new 33rd chunk detected
-  const chunksWith33Omission = JSON.parse(JSON.stringify(expandedChunks));
-  chunksWith33Omission['all-33.json'].materials = [];
-  const resOmit33 = auditComponentCatalog({
+  // 8. Negative test: omission in the new chunk detected
+  const chunksWithNewOmission = JSON.parse(JSON.stringify(expandedChunks));
+  chunksWithNewOmission[newChunkKey].materials = [];
+  const resOmitNew = auditComponentCatalog({
     searchIndex: expandedSearch,
-    chunks: chunksWith33Omission,
-    expectedInventory: [...expectedInventory, syntheticItems[12].id],
+    chunks: chunksWithNewOmission,
+    expectedInventory: [...expectedInventory, spillItems[0].id],
   });
-  assert.equal(resOmit33.ok, false);
-  assert.ok(resOmit33.errors.some(e => e.includes(syntheticItems[12].id) && (e.includes('missing in chunks') || e.includes('Public inventory missing'))));
+  assert.equal(resOmitNew.ok, false);
+  assert.ok(resOmitNew.errors.some(e => e.includes(spillItems[0].id) && (e.includes('missing in chunks') || e.includes('Public inventory missing'))));
 
-  // 9. Negative test: duplicate in 33rd chunk and search index detected
-  const chunksWith33Dupe = JSON.parse(JSON.stringify(expandedChunks));
-  chunksWith33Dupe['all-33.json'].materials.push(syntheticItems[12]);
-  const resDupe33 = auditComponentCatalog({searchIndex: expandedSearch, chunks: chunksWith33Dupe, expectedInventory});
-  assert.equal(resDupe33.ok, false);
-  assert.ok(resDupe33.errors.some(e => e.includes('Duplicate ID in chunks')));
+  // 9. Negative test: duplicate in new chunk and search index detected
+  const chunksWithNewDupe = JSON.parse(JSON.stringify(expandedChunks));
+  chunksWithNewDupe[newChunkKey].materials.push(spillItems[0]);
+  const resDupeNew = auditComponentCatalog({searchIndex: expandedSearch, chunks: chunksWithNewDupe, expectedInventory});
+  assert.equal(resDupeNew.ok, false);
+  assert.ok(resDupeNew.errors.some(e => e.includes('Duplicate ID in chunks')));
 
-  const searchWithDupe769 = [...expandedSearch, syntheticItems[12]];
-  const resDupeSearch769 = auditComponentCatalog({searchIndex: searchWithDupe769, chunks: expandedChunks, expectedInventory});
-  assert.equal(resDupeSearch769.ok, false);
-  assert.ok(resDupeSearch769.errors.some(e => e.includes('Duplicate ID in search index')));
+  const searchWithDupeNew = [...expandedSearch, spillItems[0]];
+  const resDupeSearchNew = auditComponentCatalog({searchIndex: searchWithDupeNew, chunks: expandedChunks, expectedInventory});
+  assert.equal(resDupeSearchNew.ok, false);
+  assert.ok(resDupeSearchNew.errors.some(e => e.includes('Duplicate ID in search index')));
 
-  // 10. Negative test: URL mismatch on 33rd chunk item detected by audit and generator rejection
-  const searchWith33Mismatch = expandedSearch.map(m =>
-    m.id === syntheticItems[12].id ? {...m, url: '/components/synthetic-mismatch-url'} : m
+  // 10. Negative test: URL mismatch on new chunk item detected by audit and generator rejection
+  const searchWithNewMismatch = expandedSearch.map(m =>
+    m.id === spillItems[0].id ? {...m, url: '/components/synthetic-mismatch-url'} : m
   );
-  const resMismatch33 = auditComponentCatalog({searchIndex: searchWith33Mismatch, chunks: expandedChunks, expectedInventory});
-  assert.equal(resMismatch33.ok, false);
+  const resMismatchNew = auditComponentCatalog({searchIndex: searchWithNewMismatch, chunks: expandedChunks, expectedInventory});
+  assert.equal(resMismatchNew.ok, false);
   assert.ok(
-    resMismatch33.errors.some(
-      e => e.includes(syntheticItems[12].id) && e.includes('/components/synthetic-mismatch-url') && e.includes(syntheticItems[12].url)
+    resMismatchNew.errors.some(
+      e => e.includes(spillItems[0].id) && e.includes('/components/synthetic-mismatch-url') && e.includes(spillItems[0].url)
     ),
-    'Error message must contain 33rd chunk item ID and both URLs'
+    'Error message must contain new chunk item ID and both URLs'
   );
   assert.throws(
-    () => resolveComponentCatalogIds(searchWith33Mismatch, expandedChunks),
+    () => resolveComponentCatalogIds(searchWithNewMismatch, expandedChunks),
     (err) => {
       assert.ok(err instanceof Error);
-      assert.ok(err.message.includes(syntheticItems[12].id));
+      assert.ok(err.message.includes(spillItems[0].id));
       assert.ok(err.message.includes('/components/synthetic-mismatch-url'));
       return true;
     },
-    'Generator resolution must reject 33rd chunk URL mismatch'
+    'Generator resolution must reject new chunk URL mismatch'
   );
 
   // 11. Negative test: 24 item upper bound violation in chunk detected
   const chunksExceedingCap = JSON.parse(JSON.stringify(expandedChunks));
-  chunksExceedingCap['all-32.json'].materials.push({id: 'component:cap-exceeder', url: '/components/cap-exceeder'});
+  chunksExceedingCap[lastChunkKey].materials.push({id: 'component:cap-exceeder', url: '/components/cap-exceeder'});
   const searchExceedingCap = [...expandedSearch, {id: 'component:cap-exceeder', url: '/components/cap-exceeder'}];
   const resCap = auditComponentCatalog({searchIndex: searchExceedingCap, chunks: chunksExceedingCap, expectedInventory});
   assert.equal(resCap.ok, false);
-  assert.ok(resCap.errors.some(e => e.includes('Chunk all-32.json exceeds 24 items (25)')));
+  assert.ok(resCap.errors.some(e => e.includes(`Chunk ${lastChunkKey} exceeds 24 items (25)`)));
 });

@@ -11,31 +11,49 @@ const LISTS = [
 
 const counters = async request => (await (await request.get('/api/dev/perf-counters')).json());
 
+async function fetchPagedItems(request, initialPath) {
+  const items = [];
+  let path = initialPath;
+  while (path) {
+    const res = await request.get(path);
+    expect(res.ok()).toBe(true);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    items.push(...(body.value?.items ?? []));
+    if (body.value?.nextCursor) {
+      const url = new URL(path, 'http://localhost');
+      url.searchParams.set('cursor', body.value.nextCursor);
+      path = url.pathname + url.search;
+    } else {
+      path = null;
+    }
+  }
+  return items;
+}
+
 // 같은 배포의 공개 서비스 API에서 목록 전체의 기대 ID 집합을 만든다. 화면의 data-total 값만 믿으면
 // 페이지와 총수가 함께 누락된 회귀를 통과시킬 수 있다.
 async function publicComponentHrefs(request) {
-  const [partsResponse, purposesResponse, layoutsResponse] = await Promise.all([
-    request.get('/api/v1/catalog?kind=components&catalogVersion=2.6.0&limit=200&fields=type,label,group'),
-    request.get('/api/v1/platform/materials?kind=purpose-family&limit=200&fields=id,group'),
-    request.get('/api/v1/platform/materials?kind=layout&limit=200&fields=id'),
+  // 200행으로 정확히 끝나는 응답(nextCursor=null)과 201행(200행 + 1행) 입력 확인
+  const exactly200 = await fetchPagedItems(request, '/api/v1/platform/materials?kind=palette&limit=200&cursor=o10');
+  expect(exactly200.length, '200행으로 정확히 끝나는 응답').toBe(200);
+
+  const exactly201 = await fetchPagedItems(request, '/api/v1/platform/materials?kind=palette&limit=200&cursor=o9');
+  expect(exactly201.length, '201행 입력(200행 + 1행 nextCursor 처리)').toBe(201);
+
+  const [partsItems, purposesItems, layoutsItems] = await Promise.all([
+    fetchPagedItems(request, '/api/v1/catalog?kind=components&catalogVersion=2.6.0&limit=200&fields=type,label,group'),
+    fetchPagedItems(request, '/api/v1/platform/materials?kind=purpose-family&limit=200&fields=id,group'),
+    fetchPagedItems(request, '/api/v1/platform/materials?kind=layout&limit=200&fields=id'),
   ]);
-  expect(partsResponse.ok()).toBe(true);
-  expect(purposesResponse.ok()).toBe(true);
-  expect(layoutsResponse.ok()).toBe(true);
-  const [parts, purposes, layouts] = await Promise.all([partsResponse.json(), purposesResponse.json(), layoutsResponse.json()]);
-  expect(parts.ok).toBe(true);
-  expect(purposes.ok).toBe(true);
-  expect(layouts.ok).toBe(true);
-  expect(parts.value.items.length, 'parts API response within limit=200').toBeLessThan(200);
-  expect(purposes.value.items.length, 'purposes API response within limit=200').toBeLessThan(200);
-  expect(layouts.value.items.length, 'layouts API response within limit=200').toBeLessThan(200);
+
   return [
-    ...parts.value.items.filter(item => item.type !== 'page').map(item => `/components/${item.type}`),
-    ...purposes.value.items.map(item => {
+    ...partsItems.filter(item => item.type !== 'page').map(item => `/components/${item.type}`),
+    ...purposesItems.map(item => {
       const [group, name] = item.id.slice('purpose:'.length).split('.');
       return `/components/purpose/${group}/${name}`;
     }),
-    ...layouts.value.items.map(item => `/components/${item.id}`),
+    ...layoutsItems.map(item => `/components/${item.id}`),
   ];
 }
 
@@ -243,7 +261,6 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
   expect(urlList.length, '고유 URL 목적지 수는 최소 523개 이상이어야 한다').toBeGreaterThanOrEqual(523);
-  expect(urlList.length, 'URL 목록 길이는 청크에서 수집된 고유 URL 수와 일치해야 한다').toBe(urls.size);
   const BATCH_SIZE = 50;
   for (let i = 0; i < urlList.length; i += BATCH_SIZE) {
     const batch = urlList.slice(i, i + BATCH_SIZE);
