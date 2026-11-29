@@ -74,7 +74,7 @@ const STYLE_KINDS = [['surface', 'surface'], ['motion', 'motion'], ['background'
 export function selectStyleMaterials(plan, intent, env) {
   const diagnostics = [], decisions = [], blocked = [];
   const selection = {surface: null, motion: null, background: null, media: null, spacing: null, states: []};
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const anchors = [...(intent.styleContext ? [intent.styleContext] : []), ...pageAxisIds(plan)];
   const target = {...themes[plan.theme].defaults, ...plan.axes};
   const match = m => Object.entries(m.axes).filter(([a, v]) => target[a] === v).map(([a, v]) => ({from: plan.theme, to: m.id, type: 'page-axis', priority: AXIS_PREFERENCE_WEIGHT * (a === 'backdrop' ? 2 : 1), reason: `페이지의 ${a}=${v}와 같은 값을 구현한다`}));
@@ -113,7 +113,7 @@ export function selectStyleMaterials(plan, intent, env) {
 
 /** 요구한 재료는 검사해 그대로 쓰고(다른 값으로 바꾸지 않는다), 없으면 추천 순위의 앞쪽을 쓴다. */
 function listKind(env, intent, plan, {slot, kind, requested, selected, limit, blocked, diagnostics, viable = null, attrErrors = []}) {
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
   if (requested) {
     const d = attr(env, requested, kind, `$.${slot}`, plan.context);
     if (d) { diagnostics.push(d); attrErrors.push(d); return []; }
@@ -170,7 +170,7 @@ export function exploreCandidates(plan, intent, env) {
           const options = given
             ? listKind(env, intent, plan, {slot: `family(${slot.key})`, kind: 'family', requested: given, selected: anchors, limit: 1, blocked, diagnostics: [], attrErrors})
             : (() => {
-              const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
+              const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
               const rec = recommend(env.registry, env.graph, {kind: 'family', ...ctx, selected: anchors});
               for (const b of rec.blocked) if (slot.bases.every(x => env.registry.get(b.id).members[x])) blocked.push({kind: 'family', id: b.id, blocked: b.blocked, base: slot.key, source: 'recommend'});
               for (const r of rec.ranked) { const fam = env.registry.get(r.id); if (slot.bases.every(x => fam.members[x]) && !fits(fam)) blocked.push({kind: 'family', id: r.id, blocked: why(fam).map(e => ({code: e.code, with: slot.key, reason: e.message})), base: slot.key, source: 'recommend'}); }
@@ -226,7 +226,7 @@ const selectionOf = (combo, intent) => ({styleContext: intent.styleContext, pale
 /** 조합 전체의 관계 평가. 축 값(페이지 축·패밀리 모양·서체 짝)도 같이 평가되어 X01 등이 forbids로 걸린다. */
 export function evaluateCombo(plan, intent, env, combo) {
   const sel = selectionOf(combo, intent), reg = env.registry;
-  const ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const relations = evaluateMaterials(env, {context: plan.context, axes: plan.axes, selection: sel, styleIds: styleMaterialIds(plan.style)});
   const sc = sel.styleContext ? reg.get(sel.styleContext) : null;
   let score = 0;
@@ -459,7 +459,7 @@ export function assemblePage(request, env) {
 
 /** 계획의 직렬화 가능한 요약(노드 트리는 싣지 않는다). */
 export function summarizePlan(plan) {
-  return {purpose: plan.purpose, pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
+  return {purpose: plan.purpose, domainContext: plan.domainContext ?? null, pattern: plan.pattern, template: plan.template, pageType: plan.pageType, context: plan.context, theme: plan.theme, axes: plan.axes, axisSources: plan.axisSources,
     slots: plan.slots.map(s => ({id: s.id, source: s.source, nodes: s.nodes.map(n => n.type ?? 'component'), reasons: s.reasons})), layout: plan.layout, style: plan.style ?? null, states: plan.states.map(({index, kind, usage, path}) => ({index, kind, usage, path})),
     components: plan.components.map(c => ({base: c.base, auto: c.auto, ...(c.purpose ? {purpose: c.purpose} : {}), ...(c.requestIndex !== undefined ? {requestIndex: c.requestIndex} : {})}))};
 }

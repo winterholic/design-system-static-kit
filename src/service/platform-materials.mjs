@@ -114,7 +114,7 @@ export function getTypographySpecimen(q) {
 
 const ctxOf = (q, path) => {
   for (const [k, allowed] of [['mode', MODES], ['density', DENSITIES]]) if (q[k] !== undefined && !allowed.includes(q[k])) return badRequest(`${path}.${k}`, `${k}는 ${list(allowed)} 중 하나입니다.`);
-  if (q.context !== undefined && (typeof q.context !== 'string' || !q.context)) return badRequest(`${path}.context`, 'context는 페이지 유형 문자열입니다.', 'listCatalog({kind:"pageTypes"})의 id입니다.');
+  if (q.context !== undefined && (typeof q.context !== 'string' || !q.context)) return badRequest(`${path}.context`, 'context는 페이지 유형 또는 도메인 맥락 문자열입니다.', 'listCatalog({kind:"pageTypes"}) 또는 도메인 맥락 id입니다.');
   return null;
 };
 const idList = (value, path, registry) => {

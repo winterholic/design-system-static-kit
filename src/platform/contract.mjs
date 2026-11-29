@@ -12,6 +12,18 @@
 
 export const PLATFORM_CONTRACT_VERSION = '0.9.0';
 
+export {
+  DOMAIN_CONTEXTS,
+  DOMAIN_CONTEXT_IDS,
+  DOMAIN_ALIASES,
+  normalizeDomainContext,
+  isValidDomainContext,
+  getDomainContext,
+  purposeForDomainContext,
+  domainContextsForPurpose,
+  resolveContextFilter,
+} from './domain-context.mjs';
+
 /** 플랫폼 재료 종류. 순서는 조립 파이프라인이 고르는 순서다. */
 export const PLATFORM_KINDS = Object.freeze(['style-context', 'palette', 'subtoken-set', 'type-system', 'base-component', 'family', 'purpose-family', 'axis-value', 'surface', 'motion', 'background', 'media', 'state-pattern', 'spacing', 'icon', 'layout']);
 

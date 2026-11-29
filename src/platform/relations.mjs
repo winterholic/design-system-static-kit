@@ -9,6 +9,7 @@
  * 조합 유효성(함께 쓸 수 있는가)은 이 파일의 evaluate가 본다. 두 결과는 진단 코드 접두로 구분한다(P_ATTR_* / P_REL_*·P_CHECK_*).
  */
 import {CLOSED_PAIRS} from './contract.mjs';
+import {resolveContextFilter} from './domain-context.mjs';
 
 /** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다. */
 export function defineCheck({id, kinds, reason, run}) {
@@ -17,7 +18,14 @@ export function defineCheck({id, kinds, reason, run}) {
 }
 
 /** 조건은 모두 AND, 값 목록은 OR. 맥락에 그 키가 없으면 조건부 관계는 적용하지 않는다. */
-export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).every(([k, values]) => ctx[k] !== undefined && values.includes(ctx[k]));
+export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).every(([k, values]) => {
+  if (ctx[k] === undefined) return false;
+  if (k === 'context') {
+    const expanded = resolveContextFilter(ctx[k]);
+    return values.includes(ctx[k]) || values.some(v => expanded.includes(v));
+  }
+  return values.includes(ctx[k]);
+});
 
 const MAX_CACHED_CHECKS = 65536;
 

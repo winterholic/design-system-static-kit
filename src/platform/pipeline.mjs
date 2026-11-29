@@ -21,6 +21,7 @@ import {bindType, typeRoleCSS} from './type.mjs';
 import {familyShapeVars, renderMember, contrastPairs, requiredVars} from './family.mjs';
 import {escapeHTML} from '../escape-html.mjs';
 import {axisIds, materialAxisIds} from './axes.mjs';
+import {resolveContextFilter} from './domain-context.mjs';
 
 export const REQUEST_KEYS = Object.freeze(['context', 'mode', 'density', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components']);
 export const COMPONENT_KEYS = Object.freeze(['base', 'family', 'props', 'content']);
@@ -60,7 +61,12 @@ export function attr(env, id, kind, path, context) {
   const m = env.registry.get(id);
   if (!m) return diag('P_ATTR_UNKNOWN', path, `등록되지 않은 재료: ${id}`, {alternatives: env.registry.kind(kind).list().map(x => x.id)});
   if (m.kind !== kind) return diag('P_ATTR_KIND', path, `${id}는 ${kind}가 아니라 ${m.kind}입니다`);
-  if (context != null && !m.contexts.includes('any') && !m.contexts.includes(context)) return diag('P_ATTR_CONTEXT', path, `${id}는 ${context} 맥락용이 아닙니다(${m.contexts.join(', ')})`);
+  if (context != null) {
+    const allowed = resolveContextFilter(context);
+    if (!m.contexts.includes('any') && !m.contexts.includes(context) && !allowed.some(c => m.contexts.includes(c))) {
+      return diag('P_ATTR_CONTEXT', path, `${id}는 ${context} 맥락용이 아닙니다(${m.contexts.join(', ')})`);
+    }
+  }
   return null;
 }
 
