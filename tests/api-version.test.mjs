@@ -79,3 +79,65 @@ test('지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를
     assert.equal(res.headers.get('allow'), 'GET, HEAD');
   }
 });
+
+test('컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 실제 Build ID와 Git SHA가 유지된다', async () => {
+  const compiledRoutePath = resolve(webRoot, '.next/server/app/api/version/route.js');
+  if (!existsSync(compiledRoutePath)) {
+    return;
+  }
+  const {createRequire} = await import('node:module');
+  const {mkdtempSync, rmSync} = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const req = createRequire(import.meta.url);
+
+  const origCwd = process.cwd();
+  const emptyDir = mkdtempSync(resolve(tmpdir(), 'empty-cwd-'));
+  try {
+    process.chdir(emptyDir);
+    const mod = req(compiledRoutePath);
+    const res = await mod.routeModule.userland.GET();
+    assert.equal(res.status, 200);
+    const data = await res.json();
+
+    if (existsSync(buildIdPath)) {
+      const expectedBuildId = readFileSync(buildIdPath, 'utf8').trim();
+      assert.ok(data.buildId, '빈 cwd에서도 buildId가 null이 아니어야 한다');
+      assert.equal(data.buildId, expectedBuildId, '빈 cwd에서도 buildId는 실제 .next/BUILD_ID와 일치해야 한다');
+    }
+
+    if (data.commitSha !== null) {
+      assert.match(data.commitSha, /^[0-9a-f]{40}$/i);
+    }
+  } finally {
+    process.chdir(origCwd);
+    try {
+      rmSync(emptyDir, {recursive: true, force: true});
+    } catch {}
+  }
+});
+
+test('컴파일된 route module은 런타임 환경 변수 조작에 대해 SHA가 불변이다', async () => {
+  const compiledRoutePath = resolve(webRoot, '.next/server/app/api/version/route.js');
+  if (!existsSync(compiledRoutePath)) {
+    return;
+  }
+  const {createRequire} = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const mod = req(compiledRoutePath);
+
+  const prevEnv = process.env.GIT_COMMIT_SHA;
+  try {
+    process.env.GIT_COMMIT_SHA = '9999999999999999999999999999999999999999';
+    const res = await mod.routeModule.userland.GET();
+    const data = await res.json();
+    if (data.commitSha !== null) {
+      assert.notEqual(data.commitSha, '9999999999999999999999999999999999999999', '런타임 환경 변수로 SHA가 오염되지 않아야 한다');
+    }
+  } finally {
+    if (prevEnv === undefined) {
+      delete process.env.GIT_COMMIT_SHA;
+    } else {
+      process.env.GIT_COMMIT_SHA = prevEnv;
+    }
+  }
+});

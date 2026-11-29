@@ -1,5 +1,5 @@
 import {execSync} from 'node:child_process';
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
 import {resolve} from 'node:path';
 import {DOCS_REDIRECTS} from './lib/docs.mjs';
 
@@ -29,13 +29,18 @@ function resolveBuildGitSha() {
   return '';
 }
 
-function getLockedBuildGitSha() {
-  try {
-    const saved = readFileSync(resolve(import.meta.dirname, '.next/build-git-sha.txt'), 'utf8').trim();
-    if (/^[0-9a-f]{40}$/i.test(saved) || saved === '') return saved;
-  } catch {}
-  return resolveBuildGitSha();
+function resolveBuildId() {
+  const envId = process.env.BUILD_ID || process.env.NEXT_BUILD_ID || process.env.__STATIC_KIT_INTERNAL_BUILD_ID;
+  if (envId && envId.trim()) {
+    return envId.trim();
+  }
+  const generated = randomBytes(16).toString('hex');
+  process.env.__STATIC_KIT_INTERNAL_BUILD_ID = generated;
+  return generated;
 }
+
+const buildGitSha = resolveBuildGitSha();
+const buildId = resolveBuildId();
 
 // /combos/의 쿼리를 보존해 내부 QA 경로로 한 번만 이동한다.
 const legacyCombos = ['/combos', '/combos/', '/combos/index.html'].map(source => ({source, destination: '/dev/qa/combos', permanent: false}));
@@ -51,19 +56,14 @@ export default {
   experimental: {caseSensitiveRoutes: true},
   // Studio 측정 훅 스위치(features/studio/probe.ts). 항상 '0' 또는 '1' 로 박아 넣어서 운영 빌드의 번들에서 훅 코드가 접혀 사라지게 한다.
   // 측정 빌드만 DSK_STUDIO_PROBE=1 로 만든다.
-  // Next build 시점에 결정된 Git SHA를 번들에 고정해 런타임 환경 변수 변경으로 바뀌지 않게 한다.
+  // Next build 시점에 결정된 Git SHA와 Build ID를 번들에 고정해 런타임 환경 변수 변경이나 cwd 파일 배치에 영향받지 않게 한다.
   env: {
     DSK_STUDIO_PROBE: process.env.DSK_STUDIO_PROBE === '1' ? '1' : '0',
-    STATIC_KIT_BUILD_GIT_SHA: getLockedBuildGitSha(),
+    STATIC_KIT_BUILD_GIT_SHA: buildGitSha,
+    STATIC_KIT_BUILD_ID: buildId,
   },
   async generateBuildId() {
-    const sha = resolveBuildGitSha();
-    try {
-      const nextDir = resolve(import.meta.dirname, '.next');
-      mkdirSync(nextDir, {recursive: true});
-      writeFileSync(resolve(nextDir, 'build-git-sha.txt'), sha, 'utf8');
-    } catch {}
-    return null;
+    return buildId;
   },
   // 옛 정적 호스트와 같게 `/examples/x/`(끝 슬래시)를 리다이렉트 없이 200으로 낸다.
   skipTrailingSlashRedirect: true,

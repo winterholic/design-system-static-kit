@@ -20,6 +20,10 @@ function findFile(relPath: string): string | null {
 }
 
 function getBuildId(): string | null {
+  const envId = process.env.STATIC_KIT_BUILD_ID;
+  if (envId && envId.trim()) {
+    return envId.trim();
+  }
   const filePath = findFile('.next/BUILD_ID');
   if (filePath) {
     try {
@@ -31,6 +35,13 @@ function getBuildId(): string | null {
 }
 
 function getBuildGitSha(): string | null {
+  const envSha = process.env.STATIC_KIT_BUILD_GIT_SHA;
+  if (envSha && /^[0-9a-f]{40}$/i.test(envSha.trim())) {
+    return envSha.trim().toLowerCase();
+  }
+  if (envSha === '') {
+    return null;
+  }
   const filePath = findFile('.next/build-git-sha.txt');
   if (filePath) {
     try {
@@ -38,10 +49,6 @@ function getBuildGitSha(): string | null {
       if (/^[0-9a-f]{40}$/i.test(raw)) return raw.toLowerCase();
       if (raw === '') return null;
     } catch {}
-  }
-  const envSha = process.env.STATIC_KIT_BUILD_GIT_SHA;
-  if (envSha && /^[0-9a-f]{40}$/i.test(envSha.trim())) {
-    return envSha.trim().toLowerCase();
   }
   return null;
 }
