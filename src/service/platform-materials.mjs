@@ -122,11 +122,18 @@ const ctxOf = (q, path) => {
   if (q.context !== undefined && q.domainContext !== undefined && typeof q.context === 'string' && typeof q.domainContext === 'string' && isValidDomainContext(q.domainContext)) {
     const domain = getDomainContext(q.domainContext);
     if (domain) {
-      if (isValidDomainContext(q.context)) {
-        const norm = normalizeDomainContext(q.context);
-        if (norm && norm !== domain.id) return badRequest(`${path}.context`, `context '${q.context}'와 domainContext '${q.domainContext}'가 서로 다른 도메인 맥락입니다.`);
+      if (q.context.startsWith('domain:')) {
+        if (isValidDomainContext(q.context)) {
+          const norm = normalizeDomainContext(q.context);
+          if (norm && norm !== domain.id) return badRequest(`${path}.context`, `context '${q.context}'와 domainContext '${q.domainContext}'가 서로 다른 도메인 맥락입니다.`);
+        }
       } else if (pageTypeIds.includes(q.context)) {
         if (!domain.pageTypes.includes(q.context)) return badRequest(`${path}.context`, `'${q.context}' 페이지 유형은 '${domain.label}'(${domain.id}) 도메인 맥락에 속하지 않습니다.`, `허용 페이지 유형: ${list(domain.pageTypes)}`);
+      } else if (isValidDomainContext(q.context)) {
+        const norm = normalizeDomainContext(q.context);
+        if (norm && norm !== domain.id) return badRequest(`${path}.context`, `context '${q.context}'와 domainContext '${q.domainContext}'가 서로 다른 도메인 맥락입니다.`);
+      } else {
+        return badRequest(`${path}.context`, `알 수 없는 도메인 맥락 또는 페이지 유형: ${q.context}`, `허용값: ${list(DOMAIN_CONTEXT_IDS)}`);
       }
     }
   }

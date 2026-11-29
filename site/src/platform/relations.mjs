@@ -9,7 +9,7 @@
  * 조합 유효성(함께 쓸 수 있는가)은 이 파일의 evaluate가 본다. 두 결과는 진단 코드 접두로 구분한다(P_ATTR_* / P_REL_*·P_CHECK_*).
  */
 import {CLOSED_PAIRS} from './contract.mjs';
-import {resolveContextFilter} from './domain-context.mjs';
+import {resolveContextFilter, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
 /** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다. */
@@ -25,6 +25,8 @@ export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).e
     if (ctx.context !== undefined && ctx.domainContext !== undefined) {
       if (values.includes(ctx.context)) return true;
       if (values.includes(ctx.domainContext)) return true;
+      const normDomain = normalizeDomainContext(ctx.domainContext);
+      if (normDomain && values.includes(normDomain)) return true;
       const isDomain = ctx.context.startsWith('domain:') || !pageTypeIds.includes(ctx.context);
       if (isDomain) {
         const expanded = resolveContextFilter(ctx.context, {isDomain: true});

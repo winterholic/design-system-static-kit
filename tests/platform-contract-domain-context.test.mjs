@@ -492,6 +492,142 @@ test('Criterion 7: Consistency check when both existing pageType and domain are 
   assert.equal(mismatchCompRest.text, json(mismatchComp));
 });
 
+test('Criterion 8: Disambiguate overlapping pageType and domainContext names ({context: "docs", domainContext: "devtool"} vs {context: "domain:docs", domainContext: "devtool"}) across Core, REST, and MCP SDK', async () => {
+  const client = await mcpConnect('modern');
+  const json = x => JSON.stringify(x);
+
+  // 1. Positive case: {context: 'docs', domainContext: 'devtool'} is accepted as registered pageType in devtool domain
+  const validAssembleReq = {
+    purpose: 'work-dashboard',
+    domainContext: 'devtool',
+    context: 'docs',
+    content: {title: '개발자 도구 문서'},
+  };
+  const validAssembleOpts = {include: ['html', 'css', 'manifest']};
+  const validCoreAssemble = assembleDesign(validAssembleReq, validAssembleOpts);
+  assert.equal(validCoreAssemble.ok, true, `Core assembleDesign with {context:'docs', domainContext:'devtool'} must succeed: ${JSON.stringify(validCoreAssemble.errors)}`);
+
+  const validRestAssemble = await rest('POST', '/api/v1/assemble', {body: {...validAssembleReq, ...validAssembleOpts}});
+  assert.equal(validRestAssemble.status, 200);
+  assert.equal(validRestAssemble.text, json(validCoreAssemble), 'REST assemble must match Core byte for byte');
+
+  const validMcpAssemble = await client.callTool({name: 'assemble_design', arguments: {...validAssembleReq, ...validAssembleOpts}});
+  assert.equal(validMcpAssemble.isError, false);
+  assert.equal(json(validMcpAssemble.structuredContent), json(validCoreAssemble), 'MCP assemble must match Core byte for byte');
+
+  // recommendMaterials with {context: 'docs', domainContext: 'devtool'}
+  const validRecReq = {kind: 'type-system', domainContext: 'devtool', context: 'docs'};
+  const validCoreRec = recommendMaterials(validRecReq);
+  assert.equal(validCoreRec.ok, true, `Core recommendMaterials must succeed: ${JSON.stringify(validCoreRec.errors)}`);
+  const devConsoleTs = validCoreRec.value.ranked.find(r => r.id === 'type-system:work-dev-console');
+  assert.ok(devConsoleTs, 'type-system:work-dev-console must be ranked for devtool domain');
+  assert.equal(devConsoleTs.score, 35);
+  assert.ok(devConsoleTs.reasons.some(r => r.from === 'devtool' && r.type === 'prefers' && r.priority === 35));
+
+  const validRestRec = await rest('POST', '/api/v1/recommend', {body: validRecReq});
+  assert.equal(validRestRec.status, 200);
+  assert.equal(validRestRec.text, json(validCoreRec), 'REST recommend must match Core byte for byte');
+
+  const validMcpRec = await client.callTool({name: 'recommend_materials', arguments: validRecReq});
+  assert.equal(validMcpRec.isError, false);
+  assert.equal(json(validMcpRec.structuredContent), json(validCoreRec), 'MCP recommend must match Core byte for byte');
+
+  // checkCompatibility with {context: 'docs', domainContext: 'devtool'}
+  const validCompReq = {ids: ['type-system:work-dev-console', 'subtoken-set:data-dense'], domainContext: 'devtool', context: 'docs'};
+  const validCoreComp = checkCompatibility(validCompReq);
+  assert.equal(validCoreComp.ok, true, `Core checkCompatibility must succeed: ${JSON.stringify(validCoreComp.errors)}`);
+
+  const validRestComp = await rest('POST', '/api/v1/compatibility', {body: validCompReq});
+  assert.equal(validRestComp.status, 200);
+  assert.equal(validRestComp.text, json(validCoreComp), 'REST compatibility must match Core byte for byte');
+
+  const validMcpComp = await client.callTool({name: 'check_compatibility', arguments: validCompReq});
+  assert.equal(validMcpComp.isError, false);
+  assert.equal(json(validMcpComp.structuredContent), json(validCoreComp), 'MCP compatibility must match Core byte for byte');
+
+  // 2. Negative case: {context: 'domain:docs', domainContext: 'devtool'} is rejected with conflicting domain diagnostic
+  const conflictAssembleReq = {
+    purpose: 'work-dashboard',
+    domainContext: 'devtool',
+    context: 'domain:docs',
+    content: {title: '상충 테스트'},
+  };
+  const conflictCoreAssemble = assembleDesign(conflictAssembleReq);
+  assert.equal(conflictCoreAssemble.ok, false);
+  assert.ok(conflictCoreAssemble.errors.some(e => e.code === 'P_REQUEST_CONTEXT' && e.path === '$.context' && e.message.includes("context 'domain:docs'와 domainContext 'devtool'가 서로 다른 도메인 맥락입니다")));
+
+  const conflictRestAssemble = await rest('POST', '/api/v1/assemble', {body: conflictAssembleReq});
+  assert.ok([400, 422].includes(conflictRestAssemble.status));
+  assert.equal(conflictRestAssemble.text, json(conflictCoreAssemble));
+
+  const conflictMcpAssemble = await client.callTool({name: 'assemble_design', arguments: conflictAssembleReq});
+  assert.equal(conflictMcpAssemble.isError, true);
+  assert.equal(json(conflictMcpAssemble.structuredContent), json(conflictCoreAssemble));
+
+  // recommendMaterials with {context: 'domain:docs', domainContext: 'devtool'}
+  const conflictRecReq = {kind: 'type-system', domainContext: 'devtool', context: 'domain:docs'};
+  const conflictCoreRec = recommendMaterials(conflictRecReq);
+  assert.equal(conflictCoreRec.ok, false);
+  assert.equal(conflictCoreRec.errors[0].code, 'BAD_REQUEST');
+  assert.equal(conflictCoreRec.errors[0].path, '$args.context');
+  assert.equal(conflictCoreRec.errors[0].message, "context 'domain:docs'와 domainContext 'devtool'가 서로 다른 도메인 맥락입니다.");
+
+  const conflictRestRec = await rest('POST', '/api/v1/recommend', {body: conflictRecReq});
+  assert.equal(conflictRestRec.status, 400);
+  assert.equal(conflictRestRec.text, json(conflictCoreRec));
+
+  const conflictMcpRec = await client.callTool({name: 'recommend_materials', arguments: conflictRecReq});
+  assert.equal(conflictMcpRec.isError, true);
+  assert.equal(json(conflictMcpRec.structuredContent), json(conflictCoreRec));
+
+  // checkCompatibility with {context: 'domain:docs', domainContext: 'devtool'}
+  const conflictCompReq = {ids: ['type-system:work-dev-console', 'subtoken-set:data-dense'], domainContext: 'devtool', context: 'domain:docs'};
+  const conflictCoreComp = checkCompatibility(conflictCompReq);
+  assert.equal(conflictCoreComp.ok, false);
+  assert.equal(conflictCoreComp.errors[0].code, 'BAD_REQUEST');
+  assert.equal(conflictCoreComp.errors[0].path, '$args.context');
+  assert.equal(conflictCoreComp.errors[0].message, "context 'domain:docs'와 domainContext 'devtool'가 서로 다른 도메인 맥락입니다.");
+
+  const conflictRestComp = await rest('POST', '/api/v1/compatibility', {body: conflictCompReq});
+  assert.equal(conflictRestComp.status, 400);
+  assert.equal(conflictRestComp.text, json(conflictCoreComp));
+
+  const conflictMcpComp = await client.callTool({name: 'check_compatibility', arguments: conflictCompReq});
+  assert.equal(conflictMcpComp.isError, true);
+  assert.equal(json(conflictMcpComp.structuredContent), json(conflictCoreComp));
+
+  // 3. Negative case: bare conflicting domain name without domain: prefix {context: 'erp', domainContext: 'devtool'}
+  const bareConflictRec = recommendMaterials({kind: 'type-system', domainContext: 'devtool', context: 'erp'});
+  assert.equal(bareConflictRec.ok, false);
+  assert.equal(bareConflictRec.errors[0].message, "context 'erp'와 domainContext 'devtool'가 서로 다른 도메인 맥락입니다.");
+
+  const bareConflictAssemble = assembleDesign({purpose: 'work-dashboard', domainContext: 'devtool', context: 'erp', content: {title: 't'}});
+  assert.equal(bareConflictAssemble.ok, false);
+  assert.ok(bareConflictAssemble.errors.some(e => e.message.includes("context 'erp'와 domainContext 'devtool'가 서로 다른 도메인 맥락입니다")));
+
+  // 4. Negative case: pageType landing not belonging to devtool
+  const mismatchDevtoolRec = recommendMaterials({kind: 'type-system', domainContext: 'devtool', context: 'landing'});
+  assert.equal(mismatchDevtoolRec.ok, false);
+  assert.ok(mismatchDevtoolRec.errors[0].message.includes("'landing' 페이지 유형은 '개발자 도구'(devtool) 도메인 맥락에 속하지 않습니다"));
+
+  // 5. Existing standalone calls and ERP dual notation remain preserved
+  const standalonePageTypeDocs = recommendMaterials({kind: 'type-system', context: 'docs'});
+  assert.equal(standalonePageTypeDocs.ok, true);
+  assert.ok(!standalonePageTypeDocs.value.ranked[0]?.reasons?.some(r => r.from === 'docs'));
+
+  const standaloneDomainDocs = recommendMaterials({kind: 'type-system', context: 'domain:docs'});
+  assert.equal(standaloneDomainDocs.ok, true);
+  assert.ok(standaloneDomainDocs.value.ranked.some(r => r.reasons?.some(e => e.from === 'docs' && e.type === 'prefers')));
+
+  const standaloneCommerce = recommendMaterials({kind: 'type-system', context: 'commerce'});
+  assert.equal(standaloneCommerce.ok, true);
+  assert.ok(!standaloneCommerce.value.ranked[0]?.reasons?.some(r => r.from === 'commerce'));
+
+  const standaloneDomainCommerce = recommendMaterials({kind: 'type-system', context: 'domain:commerce'});
+  assert.equal(standaloneDomainCommerce.ok, true);
+  assert.ok(standaloneDomainCommerce.value.ranked.some(r => r.reasons?.some(e => e.from === 'commerce' && e.type === 'prefers')));
+});
+
 test('Criterion 2: CRM, Admin, Analytics, Social preferred type systems scoring, candidate selection, explanation, and soft recommendation comparison', () => {
   const kpis = [
     {label: '전환율', value: '4.8%'},

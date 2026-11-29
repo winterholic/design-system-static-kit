@@ -82,14 +82,23 @@ export function normalizePageRequest(request) {
     if (typeof request.context !== 'string') {
       diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', 'context는 문자열이어야 합니다'));
     } else if (domainCtx) {
-      if (isValidDomainContext(request.context)) {
-        const norm = normalizeDomainContext(request.context);
-        if (norm && norm !== domainCtx.id) {
-          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+      if (request.context.startsWith('domain:')) {
+        if (isValidDomainContext(request.context)) {
+          const norm = normalizeDomainContext(request.context);
+          if (norm && norm !== domainCtx.id) {
+            diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
+          }
+        } else {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
         }
       } else if (pageTypeIds.includes(request.context)) {
         if (!domainCtx.pageTypes.includes(request.context)) {
           diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `'${request.context}' 페이지 유형은 '${domainCtx.label}'(${domainCtx.id}) 도메인 맥락에 속하지 않습니다`, {alternatives: domainCtx.pageTypes}));
+        }
+      } else if (isValidDomainContext(request.context)) {
+        const norm = normalizeDomainContext(request.context);
+        if (norm && norm !== domainCtx.id) {
+          diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `context '${request.context}'와 domainContext '${request.domainContext}'가 서로 다른 도메인 맥락입니다`, {alternatives: [domainCtx.id]}));
         }
       } else {
         diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
