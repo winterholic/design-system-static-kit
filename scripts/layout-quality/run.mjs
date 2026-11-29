@@ -6,12 +6,14 @@
  *    checkUrls(browser, urls, opts)                         여러 URL을 새 페이지로 잰다.
  *    summarize(results), formatReport(results)              통과 판정과 사람이 읽는 표.
  *  CLI
- *    node scripts/layout-quality/run.mjs --base http://127.0.0.1:4310 --paths /,/docs --widths 360,768,1280,1600 [--crawl] [--exemptions file.mjs] [--json out.json] [--fail-on error|warn]
+ *    node scripts/layout-quality/run.mjs --base http://127.0.0.1:4310 --paths /,/docs --widths 320,360,390,768,1024,1280,1440,1600 [--crawl] [--exemptions file.mjs] [--json out.json] [--fail-on error|warn]
  *    node scripts/layout-quality/run.mjs --file out/my-page/index.html
  */
 import {layoutProbe, LAYOUT_OPTIONS} from './probe.mjs';
 
-export const DEFAULT_WIDTHS = [360, 768, 1280, 1600];
+export const REQUEST_WIDTHS = [320, 390, 768, 1024, 1280, 1440];
+export const LEGACY_WIDTHS = [360, 768, 1280, 1600];
+export const DEFAULT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1600];
 const SEVERITY_ORDER = {error: 3, warn: 2, info: 1};
 
 export function mergeOptions(overrides = {}) {

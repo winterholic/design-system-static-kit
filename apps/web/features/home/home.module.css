@@ -39,6 +39,7 @@
 .swatches i { display: block; width: 18px; height: 18px; border-radius: 3px; border: 1px solid rgb(0 0 0 / 0.12); }
 
 .studio { display: grid; grid-template-columns: 1fr; gap: var(--space-5); padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius); }
+@media (max-width: 480px) { .studio { padding: var(--space-4) var(--space-2); } }
 @media (min-width: 720px) { .studio { padding: var(--space-5); } }
 @media (min-width: 900px) { .studio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-6); } }
 .studio h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }

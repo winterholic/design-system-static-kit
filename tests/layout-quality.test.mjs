@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths} from '../scripts/layout-quality/run.mjs';
+import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
 
 // 브라우저 없이 확인하는 검사기 배선: 면제 규칙, 옵션 병합, 요약·보고 형식.
@@ -19,6 +19,15 @@ test('페이지 탐색은 다운로드 링크를 열지 않고 내부 페이지 
   const paths = await discoverPaths(page, 'http://localhost', ['/']);
   assert.deepEqual(paths, ['/', '/materials', '/platform/render?part=html']);
   assert.deepEqual(selectors, ['a[href^="/"]:not([download])']);
+});
+
+test('레이아웃 검사 폭은 §12.5의 6폭과 기존 2폭의 합집합 8개 폭이고 768·1280px는 중복되지 않는다', () => {
+  assert.deepEqual(REQUEST_WIDTHS, [320, 390, 768, 1024, 1280, 1440]);
+  assert.deepEqual(LEGACY_WIDTHS, [360, 768, 1280, 1600]);
+  assert.deepEqual(DEFAULT_WIDTHS, [320, 360, 390, 768, 1024, 1280, 1440, 1600]);
+  const union = [...new Set([...REQUEST_WIDTHS, ...LEGACY_WIDTHS])].sort((a, b) => a - b);
+  assert.deepEqual(DEFAULT_WIDTHS, union);
+  assert.equal(DEFAULT_WIDTHS.length, 8);
 });
 
 test('면제는 사유가 없으면 거부한다', () => {
