@@ -340,6 +340,20 @@ for (const viewport of VIEWPORTS) {
       expect(page.url()).toBe(urlBefore);
       await expect(page.getByTestId('swap-error')).toHaveCount(0);
       await page.keyboard.press('Escape');
+
+      // SaaS 랜딩에서 브루탈 방향의 헤어라인 패널은 비활성이고, 같은 목적에서 방향 미선택 시 Core가 허용함을 회귀에 포함한다
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist');
+      await page.locator('#s-surface').click();
+      const hairlineBrutalist = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
+      await expect(hairlineBrutalist).toHaveAttribute('aria-disabled', 'true');
+      await expect(hairlineBrutalist).toHaveAttribute('title', /브루탈.*elevation=soft|헤어라인 패널/);
+      await page.keyboard.press('Escape');
+
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap');
+      await page.locator('#s-surface').click();
+      const hairlinePlain = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
+      await expect(hairlinePlain).not.toHaveAttribute('aria-disabled', 'true');
+      await page.keyboard.press('Escape');
     });
 
     test('Studio 아이콘 영역은 Core 요청에 필드가 없어 모두 비활성이고 이유를 보여 준다', async ({page}) => {
