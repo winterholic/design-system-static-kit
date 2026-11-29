@@ -55,7 +55,7 @@ function ConfirmDialog({action}: {action: PendingAction}) {
   const copy = confirmCopy(action, label, resetTarget);
   return (
     <Modal title={copy.title} onClose={api.closeDialog}>
-      <p>{copy.body}</p>
+      <p className={styles.confirmBody}>{copy.body}</p>
       <div className="btn-row">
         <Button size="sm" autoFocus onClick={api.closeDialog}>{copy.cancel}</Button>
         <Button size="sm" variant="primary" onClick={() => api.confirmAction(action)}>{copy.ok}</Button>
