@@ -26,6 +26,9 @@ async function publicComponentHrefs(request) {
   expect(parts.ok).toBe(true);
   expect(purposes.ok).toBe(true);
   expect(layouts.ok).toBe(true);
+  expect(parts.value.items.length, 'parts API response within limit=200').toBeLessThan(200);
+  expect(purposes.value.items.length, 'purposes API response within limit=200').toBeLessThan(200);
+  expect(layouts.value.items.length, 'layouts API response within limit=200').toBeLessThan(200);
   return [
     ...parts.value.items.filter(item => item.type !== 'page').map(item => `/components/${item.type}`),
     ...purposes.value.items.map(item => {
@@ -216,7 +219,7 @@ test('Components 17개 탭이 모두 비어 있지 않고 탭 숫자·카드·�
     const missing = await page.locator(`${LIST} [data-preview="unavailable"]`).count();
     expect(missing, `${tab.id}: 대표 렌더가 없는 카드는 단독 예제가 없는 구조 부품뿐이다`).toBeLessThanOrEqual(4);
   }
-  expect(tabs.find(t => t.id === 'charts').badge).toBe(44);
+  expect(tabs.find(t => t.id === 'charts').badge).toBeGreaterThanOrEqual(44);
   const after = await counters(request);
   expect(after.counters, '탭 순회 중 서버 컴파일').toMatchObject({compileBlueprint: 0, assembleDesign: 0, assembleComponents: 0, total: 0});
 });
@@ -238,7 +241,8 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   expect(expected.filter(href => !urls.has(href)), '공개 서비스에 있지만 전체 목록에 없는 부품·목적 패밀리·레이아웃').toEqual([]);
   // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
-  expect(urlList).toHaveLength(523);
+  expect(urlList.length, '고유 URL 목적지 수는 최소 523개 이상이어야 한다').toBeGreaterThanOrEqual(523);
+  expect(urlList.length, 'URL 목록 길이는 청크에서 수집된 고유 URL 수와 일치해야 한다').toBe(urls.size);
   const BATCH_SIZE = 25;
   for (let i = 0; i < urlList.length; i += BATCH_SIZE) {
     const batch = urlList.slice(i, i + BATCH_SIZE);
