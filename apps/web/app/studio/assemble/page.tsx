@@ -227,7 +227,7 @@ function SwapStep({state, here}: StepProps) {
     return {value: shortId(m.id), label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const componentOptions = materials('base-component').map(m => {
-    const p = probeDesign({purpose: request.purpose, ...(request.families ? {families: request.families} : {}), components: [1, 2, 3].map(n => ({base: m.id, content: {id: `c${n}`, title: `${m.label} ${n}`, body: `${m.label} 예시 ${n}`}}))});
+    const p = probeDesign({purpose: request.purpose, ...(request.families ? {families: request.families} : {}), components: [1, 2].map(n => ({base: m.id, content: {id: `c${n}`, title: `${m.label} ${n}`, body: `${m.label} 예시 ${n}`}}))});
     return {value: shortId(m.id), label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const stateOptions = materials('state-pattern').map(m => {
