@@ -1,4 +1,4 @@
-name: W5 Explore layout regression
+name: W5 Explore preview timing
 on:
   workflow_dispatch:
 permissions:
@@ -7,6 +7,10 @@ jobs:
   explore:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1280, 390]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,14 +19,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm --workspace apps/web run build
-      - run: npx playwright install --with-deps chromium
-      - name: Verify dashboard and Admin layout output at both widths
-        run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep 'Explore 비교 목록은' --reporter=list,json
+      - id: setup-browser
+        run: npx playwright install --with-deps chromium
+      - name: Measure first request and warm previews
+        run: npm --workspace apps/web run test:e2e -- e2e/w5-explore-timing.spec.mjs --trace on --output test-results/w5-timing --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/w5-explore-results.json
+          W5_VIEWPORT_WIDTH: ${{ matrix.width }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/w5-timing.json
+      - name: Run original 5 second assertion from a fresh server
+        if: ${{ !cancelled() && (steps.setup-browser.outcome == 'success') }}
+        run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep "${W5_VIEWPORT_WIDTH}px.*Explore 비교 목록은" --trace on --output test-results/w5-original --reporter=list,json
+        env:
+          W5_VIEWPORT_WIDTH: ${{ matrix.width }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/w5-original.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w5-explore-evidence
+          name: w5-explore-preview-${{ matrix.width }}
           path: apps/web/test-results/
           if-no-files-found: error
