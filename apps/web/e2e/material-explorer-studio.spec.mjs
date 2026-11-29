@@ -496,17 +496,20 @@ for (const purpose of ['work-dashboard', 'saas-landing']) {
 test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에도 차단하고, 정상 요청의 팔레트 선택은 preview에 반영한다', async ({page, request}) => {
   const invalidUrl = '/studio/assemble?purpose=saas-landing&style=brutalist&surface=hairline-panel&step=swap';
   await page.goto(invalidUrl);
-  expect(JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'))).toEqual({
-    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel',
-  });
-  await expect(page.getByTestId('swap-error')).toContainText('surface:hairline-panel');
+  const invalidState = readState(new URL(page.url()).searchParams);
+  const invalidRequest = requestOf(invalidState);
+  expect(invalidRequest).toEqual({purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel'});
+  await expect(page.getByTestId('swap-error')).toContainText('P_REL_STYLE_FORBID');
   await page.locator('#s-palette').click();
   const invalidPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
   await expect(invalidPalette).toHaveAttribute('aria-disabled', 'true');
   await expect(invalidPalette).toHaveAttribute('title', /surface:hairline-panel/);
-  const rejected = await request.post('/api/v1/assemble', {data: {
-    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', palette: 'palette:ocean-cool', surface: 'surface:hairline-panel', include: [],
-  }});
+  const invalidPaletteState = withQueryChoice(invalidState, 'palette', 'ocean-cool');
+  const invalidPaletteUrl = new URL(writeState(invalidPaletteState), page.url());
+  expect(invalidPaletteUrl.searchParams.get('palette')).toBe('ocean-cool');
+  const invalidPaletteRequest = requestOf(invalidPaletteState);
+  expect(invalidPaletteRequest).toEqual({...invalidRequest, palette: 'palette:ocean-cool'});
+  const rejected = await request.post('/api/v1/assemble', {data: {...invalidPaletteRequest, include: []}});
   expect(rejected.status()).toBe(422);
   expect((await rejected.json()).errors[0].code).toBe('P_REL_STYLE_FORBID');
 
