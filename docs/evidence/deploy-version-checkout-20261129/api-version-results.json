@@ -1,0 +1,300 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/design-system-static-kit/design-system-static-kit/node_modules/.bin/playwright",
+      "test",
+      "e2e/compat.spec.mjs",
+      "-g",
+      "/api/version",
+      "--output=test-results/api-version",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/playwright.config.mjs",
+    "rootDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/winterholic/design-system-static-kit/commit/200164cb941febb6dc6545ace0909a1ab26d9482",
+        "commitHash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+        "buildHref": "https://github.com/winterholic/design-system-static-kit/actions/runs/46225842624"
+      },
+      "gitCommit": {
+        "shortHash": "200164c",
+        "hash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+        "subject": "ci(web): record deploy version HTTP evidence",
+        "body": "ci(web): record deploy version HTTP evidence\n",
+        "author": {
+          "name": "winterholic",
+          "email": "winterholic@winterholicui-MacStudio.local",
+          "time": 1795927152000
+        },
+        "committer": {
+          "name": "winterholic",
+          "email": "winterholic@winterholicui-MacStudio.local",
+          "time": 1795927152000
+        },
+        "branch": "codex/deploy-version-checkout-20261129"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/test-results/api-version",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/winterholic/design-system-static-kit/commit/200164cb941febb6dc6545ace0909a1ab26d9482",
+            "commitHash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+            "buildHref": "https://github.com/winterholic/design-system-static-kit/actions/runs/46225842624"
+          },
+          "gitCommit": {
+            "shortHash": "200164c",
+            "hash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+            "subject": "ci(web): record deploy version HTTP evidence",
+            "body": "ci(web): record deploy version HTTP evidence\n",
+            "author": {
+              "name": "winterholic",
+              "email": "winterholic@winterholicui-MacStudio.local",
+              "time": 1795927152000
+            },
+            "committer": {
+              "name": "winterholic",
+              "email": "winterholic@winterholicui-MacStudio.local",
+              "time": 1795927152000
+            },
+            "branch": "codex/deploy-version-checkout-20261129"
+          },
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/test-results/api-version",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/winterholic/design-system-static-kit/commit/200164cb941febb6dc6545ace0909a1ab26d9482",
+            "commitHash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+            "buildHref": "https://github.com/winterholic/design-system-static-kit/actions/runs/46225842624"
+          },
+          "gitCommit": {
+            "shortHash": "200164c",
+            "hash": "200164cb941febb6dc6545ace0909a1ab26d9482",
+            "subject": "ci(web): record deploy version HTTP evidence",
+            "body": "ci(web): record deploy version HTTP evidence\n",
+            "author": {
+              "name": "winterholic",
+              "email": "winterholic@winterholicui-MacStudio.local",
+              "time": 1795927152000
+            },
+            "committer": {
+              "name": "winterholic",
+              "email": "winterholic@winterholicui-MacStudio.local",
+              "time": 1795927152000
+            },
+            "branch": "codex/deploy-version-checkout-20261129"
+          },
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/e2e",
+        "snapshotDir": "/home/runner/work/design-system-static-kit/design-system-static-kit/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4310",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "trace": "retain-on-failure",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run start -- -p 4310",
+      "env": {
+        "DSK_PERF_METRICS": "1"
+      },
+      "url": "http://127.0.0.1:4310",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "compat.spec.mjs",
+      "file": "compat.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "/api/version 배포 식별 및 계약 E2E 검증",
+          "file": "compat.spec.mjs",
+          "line": 248,
+          "column": 6,
+          "specs": [
+            {
+              "title": "GET /api/version 응답 규격, 계약 버전, 실제 BUILD_ID 일치",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 272,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T04:43:10.508Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "fc184502da32a4ac3f40-29d2afb653581a6d3760",
+              "file": "compat.spec.mjs",
+              "line": 249,
+              "column": 3
+            },
+            {
+              "title": "HEAD /api/version 헤더 검증",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T04:43:10.827Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "fc184502da32a4ac3f40-990bd489b9364f2e7425",
+              "file": "compat.spec.mjs",
+              "line": 262,
+              "column": 3
+            },
+            {
+              "title": "지원하지 않는 메서드는 405 Method Not Allowed",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T04:43:10.859Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "fc184502da32a4ac3f40-67043d274454451a1977",
+              "file": "compat.spec.mjs",
+              "line": 269,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-29T04:43:09.057Z",
+    "duration": 1877.4030000000002,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
