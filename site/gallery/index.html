@@ -18202,8 +18202,8 @@ const DOMAIN_CONTEXTS = deepFreeze({
     preferredTypeSystems: ['type-system:work-dev-console', 'type-system:work-console'],
     preferredSubtokenSets: ['subtoken-set:standard', 'subtoken-set:data-dense'],
     preferredFamilies: ['family:bold', 'family:editorial'],
-    status: 'partial',
-    deficiencies: '2.7.0 assemblePage 슬롯에 admin-settings 템플릿 직결 미지원(dashboard-grid/erp-workspace로 우회)',
+    status: 'implemented',
+    deficiencies: null,
   },
   finance: {
     id: 'finance',
@@ -24393,7 +24393,7 @@ const GRID_MAX = 12, PRODUCTS_PER_PAGE = 12;
 /** 페이지 목적. patterns는 선호 순서가 아니라 후보 목록이다(데이터 양과 요청이 순서를 정한다). */
 const PURPOSES = Object.freeze({
   'saas-landing': {label: 'SaaS 랜딩', patterns: ['marketing-landing'], density: 'comfortable'},
-  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace'], density: 'comfortable'},
+  'work-dashboard': {label: '업무 대시보드', patterns: ['dashboard-grid', 'erp-workspace', 'admin-settings'], density: 'comfortable'},
   'editorial-docs': {label: '에디토리얼·문서', patterns: ['editorial-article', 'docs-reference'], density: 'comfortable'},
   commerce: {label: '커머스', patterns: ['commerce-listing', 'commerce-detail', 'commerce-checkout'], density: 'comfortable'},
 });
@@ -24601,9 +24601,75 @@ function chartNode(ctx, spec, i) {
   return node;
 }
 
+// ---- 관리 화면(설정) ------------------------------------------------------------------------------------------------
+function fillAdminSettings(ctx) {
+  const c = ctx.content;
+  ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
+
+  if (c.kpis !== undefined) {
+    ctx.unplaced.push({what: '$.content.kpis', reason: 'admin-settings 패턴은 KPI 격자 칸이 없습니다. 지표 표시가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.charts !== undefined && !Array.isArray(c.charts)) {
+    ctx.fail('P_PAGE_CHART', '$.content.charts', 'charts는 차트 객체 배열입니다');
+  } else if (c.charts?.length > 0) {
+    ctx.unplaced.push({what: '$.content.charts', reason: 'admin-settings 패턴은 차트 칸이 없습니다. 차트가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
+  }
+  if (c.table !== undefined) {
+    ctx.unplaced.push({what: '$.content.table', reason: 'admin-settings 패턴은 데이터 표 칸이 없습니다. 표 작업이 필요하면 erp-workspace 또는 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: erp-workspace', 'pattern: dashboard-grid']});
+  }
+
+  const panels = [];
+  if (c.list !== undefined) {
+    if (!plain(c.list)) {
+      ctx.fail('P_PAGE_CONTENT', '$.content.list', 'list는 {title?, items?, variant?, state?, stateText?} 객체입니다');
+    } else {
+      const listState = regionState(ctx, c.list, '$.content.list', !(c.list.items?.length));
+      if (listState) panels.push(ctx.stateNode(listState, 'region', stateText(ctx, c.list, '$.content.list'), '$.content.list'));
+      else if (!Array.isArray(c.list.items)) ctx.fail('P_PAGE_CONTENT', '$.content.list.items', 'ready 목록의 items는 배열입니다');
+      else panels.push({type: 'list', title: c.list.title ?? '목록', items: c.list.items, variant: c.list.variant ?? 'card'});
+    }
+  }
+  if (c.sections !== undefined) {
+    if (!Array.isArray(c.sections) || !c.sections.length || c.sections.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string')) {
+      ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다');
+    } else {
+      for (const s of c.sections) {
+        panels.push({type: 'section', title: s.title, children: [{type: 'prose', title: s.title, body: s.body}]});
+      }
+    }
+  }
+
+  if (panels.length) {
+    const slotMax = ctx.slot('panels').max;
+    if (panels.length > slotMax) {
+      ctx.fail('P_PAGE_OVERFLOW', '$.content.sections', `설정 패널 수(${panels.length}개)가 패널 칸 상한(${slotMax}개)을 넘습니다`);
+    } else {
+      ctx.put('panels', panels, 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['panels']);
+  }
+
+  if (c.notice !== undefined) {
+    if (!plain(c.notice) || typeof c.notice.title !== 'string') {
+      ctx.fail('P_PAGE_CONTENT', '$.content.notice', 'notice는 {title, body?, tone?} 입니다');
+    } else {
+      ctx.put('status', [{type: 'notice', tone: c.notice.tone ?? 'info', variant: 'inline', ...pick(c.notice, ['title', 'body', 'tone'])}], 'content');
+    }
+  } else {
+    fillSkeletonFor(ctx, ['status']);
+  }
+
+  fillSkeletonFor(ctx, ['header']);
+}
+
 // ---- 업무 대시보드 --------------------------------------------------------------------------------------------------
 function fillDashboard(ctx) {
+  if (ctx.patternId === 'admin-settings') return fillAdminSettings(ctx);
   const c = ctx.content, hasWork = ctx.patternId === 'erp-workspace';
+  if (c.sections !== undefined) {
+    ctx.unplaced.push({what: '$.content.sections', reason: `${ctx.patternId} 패턴은 설정 본문 섹션을 받지 않습니다. 설정 패턴(admin-settings)만 sections를 배치합니다`, alternatives: ['pattern: admin-settings']});
+  }
   ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined || c.actions !== undefined ? 'content' : 'skeleton');
   let kpis = null;
   if (c.kpis !== undefined) {
@@ -24903,6 +24969,13 @@ function planPage(intent, env) {
   const purpose = PURPOSES[intent.purpose], diagnostics = [], decisions = [];
   const attempts = [];
   const orderedPatterns = patternOrder(intent);
+  if (intent.pattern) {
+    const requestedPattern = strip('pattern:', intent.pattern);
+    if (!PATTERNS[requestedPattern] || !purpose.patterns.includes(requestedPattern)) {
+      diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${requestedPattern}을 쓰지 않습니다`, {alternatives: purpose.patterns}));
+      return {plan: null, diagnostics, decisions};
+    }
+  }
   const matchingPatterns = intent.pageType
     ? orderedPatterns.filter(id => templates[PATTERNS[id]?.template]?.pageType === intent.pageType)
     : orderedPatterns;
@@ -25536,7 +25609,15 @@ function assemblePage(request, env) {
   const comparison = compareCandidates(candidates);
   const selected = candidates[0];
   const decisions = [...planned.decisions, ...selected.decisions];
-  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: selected.warnings, decisions};
+  // A domain-scoped family choice is only actionable when this page places a compatible component.
+  // Keep legacy context-free pinned responses byte-identical while explaining a domain request that
+  // otherwise appears to accept a family and silently ignores it.
+  const unusedFamilyWarnings = intent.context ? intent.families.flatMap((family, i) => Object.values(selected.selection.families).includes(family) ? [] : [{
+    code: 'P_FAMILY_UNUSED', path: `$.families[${i}]`, severity: 'info',
+    message: `${family}는 이 페이지에 배치된 컴포넌트에 적용되지 않았습니다. 패밀리가 지원되는 components 항목을 요청하세요.`,
+  }]) : [];
+  const resultCandidates = candidates.map(c => c.id === selected.id && unusedFamilyWarnings.length ? {...c, warnings: [...c.warnings, ...unusedFamilyWarnings]} : c);
+  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates: resultCandidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: [...selected.warnings, ...unusedFamilyWarnings], decisions};
 }
 
 /** 계획의 직렬화 가능한 요약(노드 트리는 싣지 않는다). */

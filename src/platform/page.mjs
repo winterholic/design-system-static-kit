@@ -486,7 +486,15 @@ export function assemblePage(request, env) {
   const comparison = compareCandidates(candidates);
   const selected = candidates[0];
   const decisions = [...planned.decisions, ...selected.decisions];
-  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: selected.warnings, decisions};
+  // A domain-scoped family choice is only actionable when this page places a compatible component.
+  // Keep legacy context-free pinned responses byte-identical while explaining a domain request that
+  // otherwise appears to accept a family and silently ignores it.
+  const unusedFamilyWarnings = intent.context ? intent.families.flatMap((family, i) => Object.values(selected.selection.families).includes(family) ? [] : [{
+    code: 'P_FAMILY_UNUSED', path: `$.families[${i}]`, severity: 'info',
+    message: `${family}는 이 페이지에 배치된 컴포넌트에 적용되지 않았습니다. 패밀리가 지원되는 components 항목을 요청하세요.`,
+  }]) : [];
+  const resultCandidates = candidates.map(c => c.id === selected.id && unusedFamilyWarnings.length ? {...c, warnings: [...c.warnings, ...unusedFamilyWarnings]} : c);
+  return {ok: true, stage: PAGE_STAGES.at(-1), value: selected.value, selected: selected.id, candidates: resultCandidates, blocked: uniq(blocked), comparison, plan: summarizePlan(plan), diagnostics: [...selected.warnings, ...unusedFamilyWarnings], decisions};
 }
 
 /** 계획의 직렬화 가능한 요약(노드 트리는 싣지 않는다). */
