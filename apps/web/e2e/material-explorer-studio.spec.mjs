@@ -198,15 +198,21 @@ for (const viewport of VIEWPORTS) {
     });
 
     test('Explore 비교 목록은 Core 가 받지 않는 재료를 비활성과 이유로 막고 기본 쌍은 받는 재료로 고른다', async ({page}) => {
-      // 업무 대시보드의 레이아웃: 페이지 패턴이 있는 dashboard-grid 만 고를 수 있다.
+      // 업무 대시보드는 개요와 관리자 설정을 같은 목적에서 비교할 수 있다.
       await page.goto('/explore/materials?purpose=work-dashboard&compare=layout');
       const options = page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option');
       expect(await options.count()).toBe(24);
       const states = await options.evaluateAll(nodes => nodes.map(n => ({value: n.value, disabled: n.disabled, title: n.title})));
-      expect(states.filter(s => !s.disabled).map(s => s.value)).toEqual(['dashboard-grid']);
+      expect(states.filter(s => !s.disabled).map(s => s.value)).toEqual(['dashboard-grid', 'settings-layout']);
       expect(states.filter(s => s.disabled).every(s => s.title.length > 5), '비활성에는 모두 이유가 붙는다').toBe(true);
       await expect(page.getByRole('combobox', {name: '왼쪽 재료'})).toHaveValue('dashboard-grid');
-      await expect(page.getByTestId('compare-unavailable')).toHaveCount(1);
+      await expect(page.getByRole('combobox', {name: '오른쪽 재료'})).toHaveValue('settings-layout');
+      const [overview, settings] = await resultRequests(page);
+      expect(overview.pattern).toBe('dashboard-grid');
+      expect(settings.pattern).toBe('admin-settings');
+      expect(keysDiffering(overview, settings)).toEqual(['pattern']);
+      await expect(page.getByTestId('compare-unavailable')).toHaveCount(0);
+      await expectImagesPainted(page);
       // SaaS 랜딩은 받는 레이아웃이 없다: 두 결과 모두 이유가 보인다.
       await page.goto('/explore/materials?purpose=saas-landing&compare=layout');
       await expect(page.getByTestId('compare-unavailable')).toHaveCount(2);
