@@ -120,7 +120,7 @@ export function filterPublicRoutes(routes, {exclude = DEFAULT_EXCLUDE_ROUTE} = {
 }
 
 /** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다.
- *  manifest 가 주어졌는데 파일 누락·잘못된 JSON·잘못된 routes 구조·빈 공개 정적 경로이면 원인과 대상을 명시한 오류를 던진다. */
+ *  manifest 가 주어졌는데 파일 누락·잘못된 JSON·routes 누락/구조 오류·상대 경로/비정상 키·빈 공개 정적 경로이면 원인과 대상을 명시한 오류를 던진다. */
 export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
   if (manifest === undefined || manifest === null) return [];
   const label = typeof manifest === 'string'
@@ -152,14 +152,20 @@ export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} 
     throw new Error(`prerender manifest 구조가 유효한 객체가 아닙니다: ${label}`);
   }
 
-  const routesObj = ('routes' in raw) ? raw.routes : raw;
-  if (typeof routesObj !== 'object' || routesObj === null || Array.isArray(routesObj)) {
+  if (!('routes' in raw) || typeof raw.routes !== 'object' || raw.routes === null || Array.isArray(raw.routes)) {
     throw new Error(`prerender manifest에 유효한 routes 객체가 없습니다: ${label}`);
   }
 
+  const routesObj = raw.routes;
   const keys = Object.keys(routesObj);
   if (keys.length === 0) {
     throw new Error(`prerender manifest의 routes가 비어 있습니다: ${label}`);
+  }
+
+  for (const key of keys) {
+    if (typeof key !== 'string' || !key.startsWith('/') || key.startsWith('//') || /\s/.test(key)) {
+      throw new Error(`prerender manifest에 상대 경로 또는 비정상 경로 키가 포함되어 있습니다 (${key}): ${label}`);
+    }
   }
 
   const publicRoutes = filterPublicRoutes(keys, {exclude});

@@ -78,7 +78,11 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
   const dir = mkdtempSync(join(tmpdir(), 'manifest-test-'));
   const missingPath = join(dir, 'missing-prerender-manifest.json');
   const badJsonPath = join(dir, 'bad-json.json');
+  const noRoutesPath = join(dir, 'no-routes.json');
+  const invalidKeysPath = join(dir, 'invalid-keys.json');
   writeFileSync(badJsonPath, '{"routes": invalid-json');
+  writeFileSync(noRoutesPath, JSON.stringify({version: 4, preview: {}}));
+  writeFileSync(invalidKeysPath, JSON.stringify({routes: {'relative/path': {}, '/valid': {}}}));
 
   try {
     // 1. 파일 누락: 파일이 존재하지 않으면 경로와 원인을 명시하여 거부한다
@@ -93,24 +97,44 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
       err => err instanceof Error && err.message.includes(badJsonPath) && err.message.includes('JSON 파싱 실패')
     );
 
-    // 3. 잘못된 routes 구조: routes 필드가 없거나 객체가 아니면 거부한다
+    // 3. 잘못된 routes 구조: routes 필드가 없거나 객체가 아니면 거부한다 (파일·객체 모두)
+    assert.throws(
+      () => loadPrerenderRoutes(noRoutesPath),
+      err => err instanceof Error && err.message.includes(noRoutesPath) && err.message.includes('routes 객체')
+    );
+    assert.throws(() => loadPrerenderRoutes({version: 4, preview: {}}), /routes 객체/);
+    assert.throws(() => loadPrerenderRoutes({}), /routes 객체/);
     assert.throws(() => loadPrerenderRoutes({routes: 'not-an-object'}), /routes 객체/);
     assert.throws(() => loadPrerenderRoutes({routes: null}), /routes 객체/);
     assert.throws(() => loadPrerenderRoutes({routes: [1, 2, 3]}), /routes 객체/);
     assert.throws(() => loadPrerenderRoutes('not-an-object-and-not-file'), /존재하지 않습니다/);
 
-    // 4. 빈 공개 정적 경로: routes가 비어 있거나 내부 경로만 있어 필터 후 0개면 거부한다
+    // 4. 상대 경로 또는 비정상 키: 경로가 '/'로 시작하지 않거나 비정상이면 거부한다 (파일·객체 모두)
+    assert.throws(
+      () => loadPrerenderRoutes(invalidKeysPath),
+      err => err instanceof Error && err.message.includes(invalidKeysPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('relative/path')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'relative/path': {}, '/valid': {}}}),
+      err => err instanceof Error && /상대 경로|비정상/.test(err.message) && err.message.includes('relative/path')
+    );
+    assert.throws(() => loadPrerenderRoutes({routes: {'': {}}}), /상대 경로|비정상/);
+    assert.throws(() => loadPrerenderRoutes({routes: {'//invalid': {}}}), /상대 경로|비정상/);
+
+    // 5. 빈 공개 정적 경로: routes가 비어 있거나 내부 경로만 있어 필터 후 0개면 거부한다
     assert.throws(() => loadPrerenderRoutes({routes: {}}), /비어 있습니다/);
     assert.throws(
       () => loadPrerenderRoutes({routes: {'/_not-found': {}, '/_global-error': {}, '/dev/qa': {}, '/robots.txt': {}}}),
       /공개 정적 경로를 찾을 수 없습니다/
     );
 
-    // 5. manifest 옵션 미지정(undefined/null) 시 기존 탐색기 호환을 위해 에러 없이 빈 배열 반환
+    // 6. manifest 옵션 미지정(undefined/null) 시 기존 탐색기 호환을 위해 에러 없이 빈 배열 반환
     assert.deepEqual(loadPrerenderRoutes(undefined), []);
     assert.deepEqual(loadPrerenderRoutes(null), []);
   } finally {
     try { unlinkSync(badJsonPath); } catch {}
+    try { unlinkSync(noRoutesPath); } catch {}
+    try { unlinkSync(invalidKeysPath); } catch {}
   }
 });
 
@@ -163,6 +187,14 @@ test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤�
   await assert.rejects(
     async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {}}}),
     /비어 있습니다/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {version: 4}}),
+    /routes 객체/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'relative/path': {}}}}),
+    /상대 경로|비정상/
   );
 });
 
