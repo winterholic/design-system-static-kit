@@ -1,0 +1,78 @@
+name: Temporary Studio subtoken RED-GREEN verification
+on:
+  push:
+    branches: ['verify/studio-subtoken-20261129']
+permissions:
+  contents: read
+jobs:
+  baseline-red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Restore pre-fix source while keeping the new assertions
+        run: |
+          BASE_SHA="$(git rev-parse HEAD^^)"
+          git checkout "$BASE_SHA" -- apps/web/app/components/purpose/'[group]'/'[name]'/page.tsx apps/web/app/studio/assemble/page.tsx apps/web/features/platform/AssembleControls.tsx apps/web/features/platform/platform.module.css
+          mkdir -p apps/web/test-results
+          echo "$BASE_SHA" > apps/web/test-results/studio-red-base-sha.txt
+        shell: bash
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - name: Record baseline Build ID
+        run: cat apps/web/.next/BUILD_ID | tee apps/web/test-results/studio-red-build-id.txt
+      - run: npx playwright install --with-deps chromium
+      - name: Run the new assertions against the unscoped baseline (expected RED)
+        id: red
+        continue-on-error: true
+        run: npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-red --reporter=list,json 2>&1 | tee apps/web/test-results/studio-red-playwright.log
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-red-results.json
+      - name: Require a baseline failure
+        if: always()
+        run: test '${{ steps.red.outcome }}' = failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-subtoken-red
+          path: apps/web/test-results/
+          retention-days: 14
+
+  final-green:
+    needs: baseline-red
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Boundary tests
+        run: npm --workspace apps/web run test:boundary
+      - name: Related web unit tests
+        run: npm --workspace apps/web run test:unit
+      - name: Production build and TypeScript check
+        run: npm --workspace apps/web run build
+      - run: npm --workspace apps/web run typecheck
+      - name: Record final Build ID and correction SHA
+        run: |
+          mkdir -p apps/web/test-results
+          cat apps/web/.next/BUILD_ID | tee apps/web/test-results/studio-green-build-id.txt
+          git rev-parse HEAD | tee apps/web/test-results/studio-green-sha.txt
+      - run: npx playwright install --with-deps chromium
+      - name: Run corrected Studio Chromium reproduction
+        run: npm --workspace apps/web run test:e2e -- e2e/studio-set-truncate.spec.mjs --output=test-results/studio-green --reporter=list,json 2>&1 | tee apps/web/test-results/studio-green-playwright.log
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-green-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-subtoken-green
+          path: apps/web/test-results/
+          retention-days: 14
