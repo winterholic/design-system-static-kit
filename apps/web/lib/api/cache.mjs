@@ -82,6 +82,14 @@ export class LruCache {
     return this.map.size;
   }
 
+  get maxEntries() {
+    return this.maxSize;
+  }
+
+  get hasByteLimit() {
+    return this.maxBytes !== Infinity;
+  }
+
   has(key) {
     return this.map.has(key);
   }

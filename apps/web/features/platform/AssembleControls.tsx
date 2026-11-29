@@ -10,7 +10,8 @@ function useNav() {
   const router = useRouter(), pathname = usePathname(), params = useSearchParams();
   return {
     set(patch: Record<string, string | null>, mode: 'push' | 'replace' = 'push') {
-      const q = new URLSearchParams(params.toString());
+      const current = typeof window !== 'undefined' ? window.location.search : params.toString();
+      const q = new URLSearchParams(current);
       for (const [k, v] of Object.entries(patch)) { if (v === null || v === '') q.delete(k); else q.set(k, v); }
       const s = q.toString();
       router[mode](s ? `${pathname}?${s}` : pathname, {scroll: false});
@@ -19,9 +20,9 @@ function useNav() {
   };
 }
 
-export function SwapSelect({id, label, param, value, options, placeholder, hint}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string}) {
+export function SwapSelect({id, label, param, value, options, placeholder, hint, className}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string}) {
   const nav = useNav();
-  return <Select id={id} label={label} hint={hint} value={value} options={options} placeholder={placeholder} onChange={v => nav.set({[param]: v || null})} />;
+  return <Select id={id} label={label} hint={hint} value={value} options={options} placeholder={placeholder} onChange={v => nav.set({[param]: v || null})} className={className} />;
 }
 
 export function BackButton() {

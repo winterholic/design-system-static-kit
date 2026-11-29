@@ -1,8 +1,26 @@
 import {expect, test} from '@playwright/test';
+import {readState, requestOf, withQueryChoice, writeState} from '../features/platform/assemble-state.ts';
 
 // §11 Explore·Studio 재료 선택. 모든 시험은 운영 빌드(next start)의 Chromium 에서 화면을 직접 조작한다.
 // 주소가 바뀐 것만으로는 증거로 쓰지 않는다: 결과의 조립 요청(data-request), 실제로 컴파일된 문서의 계산 스타일·DOM 을 함께 본다.
 const VIEWPORTS = [{name: '1280px', width: 1280, height: 900}, {name: '390px', width: 390, height: 844}];
+const EXPLORE_FILTERS = [
+  ['페이지 목적', 'purpose', 'commerce', 'purpose', 'commerce', 'palette'],
+  ['디자인 맥락', 'style', 'console', 'styleContext', 'style-context:console', 'palette'],
+  ['팔레트 계열', 'palette', 'ocean-cool', 'palette', 'palette:ocean-cool', 'set'],
+  ['서브토큰 세트', 'set', 'analytics', 'subtokenSet', 'subtoken-set:analytics', 'palette'],
+  ['타이포 시스템', 'type', 'work-console', 'typeSystem', 'type-system:work-console', 'palette'],
+  ['시각 패밀리', 'family', 'bold', 'families', ['family:bold'], 'palette'],
+  ['밀도·간격 토큰', 'density', 'compact', 'density', 'compact', 'palette'],
+  ['레이아웃', 'layout', 'dashboard-grid', 'pattern', 'dashboard-grid', 'palette'],
+  ['라이트·다크', 'mode', 'dark', 'mode', 'dark', 'palette'],
+];
+const STUDIO_AXES = [
+  ['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout'],
+  ['s-type', 'type'], ['s-style-context', 'style'], ['s-component', 'component'], ['s-motion', 'motion'],
+  ['s-background', 'background'], ['s-media', 'media'], ['s-state-pattern', 'state'], ['s-shell', 'shell'],
+  ['s-width', 'width'], ['s-density', 'density'],
+];
 const enc = request => Buffer.from(JSON.stringify(request)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const renderUrl = (request, part = 'standalone') => `/platform/render?r=${enc(request)}&part=${part}`;
 const keysDiffering = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(key => JSON.stringify(a[key]) !== JSON.stringify(b[key]));
@@ -60,25 +78,12 @@ for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.name}`, () => {
     test.use({viewport: {width: viewport.width, height: viewport.height}});
 
-    test('Explore 필터 9종은 선택한 값이 주소·select·두 결과의 조립 요청에 모두 남고 결과는 팔레트 한 축만 다르다', async ({page}) => {
-      // [필터 이름, 폼 필드 이름, 고르는 값, 요청에서 확인할 키, 기대값, 비교 축]
-      const filters = [
-        ['페이지 목적', 'purpose', 'commerce', 'purpose', 'commerce', 'palette'],
-        ['디자인 맥락', 'style', 'console', 'styleContext', 'style-context:console', 'palette'],
-        ['팔레트 계열', 'palette', 'ocean-cool', 'palette', 'palette:ocean-cool', 'set'],
-        ['서브토큰 세트', 'set', 'analytics', 'subtokenSet', 'subtoken-set:analytics', 'palette'],
-        ['타이포 시스템', 'type', 'work-console', 'typeSystem', 'type-system:work-console', 'palette'],
-        ['시각 패밀리', 'family', 'bold', 'families', ['family:bold'], 'palette'],
-        ['밀도·간격 토큰', 'density', 'compact', 'density', 'compact', 'palette'],
-        ['레이아웃', 'layout', 'dashboard-grid', 'pattern', 'dashboard-grid', 'palette'],
-        ['라이트·다크', 'mode', 'dark', 'mode', 'dark', 'palette'],
-      ];
-      for (const [label, field, value, requestKey, expected, axis] of filters) {
+    for (const [label, field, value, requestKey, expected, axis] of EXPLORE_FILTERS) {
+      test(`Explore 필터 ${label}: URL 복원·양쪽 Core 요청·렌더가 유지된다`, async ({page}) => {
         await page.goto(`/explore/materials?purpose=${['layout', 'style', 'type', 'set', 'family', 'density'].includes(field) ? 'work-dashboard' : 'saas-landing'}&compare=${axis}`);
         await page.getByRole('combobox', {name: label, exact: true}).selectOption(value);
         await page.getByRole('button', {name: '조건 적용하고 비교'}).click();
         await expect(page).toHaveURL(new RegExp(`[?&]${field}=${value}(&|$)`));
-        // 해시·주소만이 아니라 폼 값 복원, 두 결과의 조립 요청, 그려진 이미지를 본다.
         await expect(page.getByRole('combobox', {name: label, exact: true}), `${label} 값이 새 화면에서 유지된다`).toHaveValue(value);
         const [left, right] = await resultRequests(page);
         expect(left[requestKey], `${label}가 왼쪽 요청에 실린다`).toEqual(expected);
@@ -87,9 +92,9 @@ for (const viewport of VIEWPORTS) {
         await expectImagesPainted(page);
         await page.reload();
         await expect(page.getByRole('combobox', {name: label, exact: true})).toHaveValue(value);
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '가로 넘침 없음').toBe(true);
-    });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '가로 넘침 없음').toBe(true);
+      });
+    }
 
     test('Explore 필터가 컴파일 결과를 실제로 바꾼다: 라이트·다크는 테마와 배경색, 밀도는 간격 토큰', async ({page}) => {
       await page.goto('/explore/materials?purpose=work-dashboard&compare=palette');
@@ -240,11 +245,15 @@ for (const viewport of VIEWPORTS) {
     test('Studio 선택 10종이 실제 미리보기 출력에 반영된다', async ({page}) => {
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
-      const choose = async (id, value) => {
+      const choose = async (id, preferred, excluded = []) => {
         await page.locator(`#${id}`).click();
+        const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
+        const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
+        expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
         await page.locator(`[data-select-popup=${id}] [data-value="${value}"]`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('data-value', value);
         await expect(page.getByTestId('swap-preview')).toBeVisible();
+        return value;
       };
       const painted = async () => expect.poll(() => page.locator('[data-testid=swap-preview] img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
       let previous = await fingerprint(page, await requestNow());
@@ -258,9 +267,9 @@ for (const viewport of VIEWPORTS) {
       previous = current;
       await painted();
       // 2 Subtoken Set
-      await choose('s-set', 'corporate');
+      const selectedSet = await choose('s-set', 'corporate');
       request = await requestNow();
-      expect(request.subtokenSet).toBe('subtoken-set:corporate');
+      expect(request.subtokenSet).toBe(`subtoken-set:${selectedSet}`);
       current = await fingerprint(page, request);
       expect(varsDiffering(previous, current).length).toBeGreaterThan(0);
       previous = current;
@@ -279,41 +288,42 @@ for (const viewport of VIEWPORTS) {
       expect(changedFont, '타이포 선택이 제목 서체에 반영된다').toBe(true);
       previous = current;
       // 5 Layout (페이지 패턴이 있는 재료)
-      await choose('s-layout', 'dashboard-grid');
+      const selectedLayout = await choose('s-layout', 'dashboard-grid');
       request = await requestNow();
-      expect(request.pattern).toBe('dashboard-grid');
-      await expect(page.getByTestId('decisions')).toContainText('layout.pattern: dashboard-grid (내가 고름)');
+      expect(request.pattern).toBe(selectedLayout);
+      await expect(page.getByTestId('decisions')).toContainText(`layout.pattern: ${selectedLayout} (내가 고름)`);
       // 6 Components + 4 Visual Family (컴포넌트에 입혀진다)
-      await choose('s-component', 'card-surface');
+      const selectedComponent = await choose('s-component', 'card-surface');
       request = await requestNow();
       expect(request.components).toHaveLength(3);
+      expect(request.components[0].base).toBe(`base-component:${selectedComponent}`);
       previous = await fingerprint(page, request);
-      await choose('s-family', 'bold');
+      const boldFamily = await choose('s-family', 'bold');
       const bold = await fingerprint(page, await requestNow());
-      await choose('s-family', 'glass');
+      const glassFamily = await choose('s-family', 'glass', [boldFamily]);
       request = await requestNow();
-      expect(request.families).toEqual(['family:glass']);
+      expect(request.families).toEqual([`family:${glassFamily}`]);
       const glass = await fingerprint(page, request);
       expect(bold.card).not.toBe(glass.card);
       expect(bold.structure).toBe(glass.structure);
       previous = glass;
       // 7 Surface, 8 Motion
-      await choose('s-surface', 'soft-layered');
+      const selectedSurface = await choose('s-surface', 'soft-layered');
       request = await requestNow();
-      expect(request.surface).toBe('surface:soft-layered');
+      expect(request.surface).toBe(`surface:${selectedSurface}`);
       current = await fingerprint(page, request);
       expect(current.markup, '표면 선택이 컴파일된 문서(스타일 포함)를 바꾼다').not.toBe(previous.markup);
       previous = current;
-      await choose('s-motion', 'still');
+      const selectedMotion = await choose('s-motion', 'still');
       request = await requestNow();
-      expect(request.motion).toBe('motion:still');
+      expect(request.motion).toBe(`motion:${selectedMotion}`);
       current = await fingerprint(page, request);
       expect(current.markup, '모션 선택이 컴파일된 문서를 바꾼다').not.toBe(previous.markup);
       previous = current;
       // 9 Density
-      await choose('s-density', 'compact');
+      const selectedDensity = await choose('s-density', 'compact');
       request = await requestNow();
-      expect(request.density).toBe('compact');
+      expect(request.density).toBe(selectedDensity);
       current = await fingerprint(page, request);
       expect(varsDiffering(previous, current).length).toBeGreaterThan(0);
       previous = current;
@@ -351,6 +361,37 @@ for (const viewport of VIEWPORTS) {
       expect(page.url()).toBe(urlBefore);
       await expect(page.getByTestId('swap-error')).toHaveCount(0);
       await page.keyboard.press('Escape');
+
+      // URL 패치와 실제 preview 요청이 같고, 다른 선택값을 보존한 전체 Core 판정을 확인한다.
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist&palette=ocean-cool&set=standard');
+      const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+      const base = await requestNow();
+      await page.locator('#s-surface').click();
+      const hairlineBrutalist = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
+      await expect(hairlineBrutalist).toHaveAttribute('aria-disabled', 'true');
+      await expect(hairlineBrutalist).toHaveAttribute('title', /브루탈.*elevation=soft|헤어라인 패널/);
+      await page.keyboard.press('Escape');
+      expect(base.styleContext).toBe('style-context:brutalist');
+
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&palette=ocean-cool&set=standard');
+      await page.locator('#s-surface').click();
+      const hairlinePlain = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
+      await expect(hairlinePlain).not.toHaveAttribute('aria-disabled', 'true');
+      await hairlinePlain.click();
+      await expect(page).toHaveURL(/surface=hairline-panel/);
+      await expect(page).toHaveURL(/palette=ocean-cool/);
+      await expect(page).toHaveURL(/set=standard/);
+      const patched = await requestNow();
+      expect(patched.surface).toBe('surface:hairline-panel');
+      expect(patched.styleContext).toBeUndefined();
+      expect(patched.palette).toBe('palette:ocean-cool');
+      expect(patched.subtokenSet).toBe('subtoken-set:standard');
+      await expect(page.getByTestId('swap-error')).toHaveCount(0);
+      await page.goto('/studio/assemble?purpose=saas-landing&step=swap&surface=hairline-panel');
+      await page.locator('#s-style-context').click();
+      const brutalHairline = page.locator('[data-select-popup=s-style-context] [data-value="brutalist"]');
+      await expect(brutalHairline).toHaveAttribute('aria-disabled', 'true');
+      await page.keyboard.press('Escape');
     });
 
     test('Studio 아이콘 영역은 Core 요청에 필드가 없어 모두 비활성이고 이유를 보여 준다', async ({page}) => {
@@ -365,17 +406,22 @@ for (const viewport of VIEWPORTS) {
     });
 
     test('Studio 단계 이동·새로고침·뒤로 가기 뒤에도 선택이 복원된다', async ({page}) => {
-      const values = {palette: 'ocean-cool', layout: 'dashboard-grid', component: 'card-surface', density: 'compact', family: 'bold'};
+      const values = {};
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
-      const choose = async (id, value) => {
+      const choose = async (id, preferred, excluded = []) => {
         await page.locator(`#${id}`).click();
+        const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
+        const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
+        expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
         await page.locator(`[data-select-popup=${id}] [data-value="${value}"]`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('data-value', value);
+        await expect(page).toHaveURL(new RegExp(value));
+        return value;
       };
-      await choose('s-palette', values.palette);
-      await choose('s-layout', values.layout);
-      await choose('s-component', values.component);
-      await choose('s-density', values.density);
+      values.palette = await choose('s-palette', 'ocean-cool');
+      values.layout = await choose('s-layout', 'dashboard-grid');
+      values.component = await choose('s-component', 'card-surface');
+      values.density = await choose('s-density', 'compact');
       const expectRestored = async (expected) => {
         for (const [key, id] of [['palette', 's-palette'], ['layout', 's-layout'], ['component', 's-component'], ['density', 's-density'], ['family', 's-family']]) {
           await expect(page.locator(`#${id}`), `${key}`).toHaveAttribute('data-value', expected[key] ?? '');
@@ -395,7 +441,7 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole('link', {name: '재료 다시 바꾸기'}).click();
       await expectRestored({...values, family: undefined});
       // 뒤로 가기: 마지막 선택(family)을 하고 뒤로 가면 직전 선택으로 돌아가고 앞으로 가면 다시 적용된다.
-      await choose('s-family', values.family);
+      values.family = await choose('s-family', 'bold');
       await expectRestored(values);
       await page.goBack();
       await expectRestored({...values, family: undefined});
@@ -425,31 +471,136 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('Studio 에서 Core 가 받는다고 표시한 선택은 모두 실제로 조립된다 (세트·패밀리·표면 전수)', async ({page, request}) => {
-  test.setTimeout(240_000);
-  for (const purpose of ['work-dashboard', 'saas-landing']) {
-    const url = `/studio/assemble?purpose=${purpose}&step=swap`;
-    await page.goto(url);
-    for (const [id, param] of [['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout']]) {
+for (const purpose of ['work-dashboard', 'saas-landing']) {
+  for (const [id, param] of STUDIO_AXES) {
+    test(`Studio ${purpose} ${param}: 실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다`, async ({page, request}, testInfo) => {
+      test.setTimeout(240_000);
+      const url = `/studio/assemble?purpose=${purpose}&step=swap`;
+      await page.goto(url);
+      const baseState = readState(new URL(page.url()).searchParams);
       await page.locator(`#${id}`).click();
-      const enabled = await page.locator(`[data-select-popup=${id}] [role=option]:not([aria-disabled=true])`).evaluateAll(nodes => nodes.map(n => n.dataset.value).filter(Boolean));
+      const entries = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({
+        value: node.dataset.value,
+        disabled: node.getAttribute('aria-disabled') === 'true',
+        reason: node.getAttribute('title') ?? '',
+      })));
       await page.keyboard.press('Escape');
-      if (param !== 'layout') expect(enabled.length, `${purpose} ${param}: 고를 수 있는 값이 있다`).toBeGreaterThan(0);
-      for (const value of enabled) {
-        const html = await (await request.get(`${url}&${param}=${value}`)).text();
-        expect(html.includes('data-testid="swap-error"'), `${purpose} ${param}=${value} 는 활성인데 조립이 거부된다`).toBe(false);
+      expect(new Set(entries.map(item => item.value)).size, `${purpose} ${param}: 중복 옵션 없음`).toBe(entries.length);
+      if (param !== 'layout') expect(entries.some(item => !item.disabled), `${purpose} ${param}: 활성 옵션 있음`).toBe(true);
+
+      const checks = [];
+      for (const entry of entries) {
+        const patchedState = withQueryChoice(baseState, param, entry.value);
+        const patchedRequest = requestOf(patchedState);
+        expect(patchedRequest, `${purpose} ${param}=${entry.value}: 실제 요청 존재`).toBeTruthy();
+        const patchedUrl = new URL(writeState(patchedState), page.url());
+        expect(patchedUrl.searchParams.get(param), `${purpose} ${param}=${entry.value}: 실제 URL 필드`).toBe(entry.value);
+        const response = await request.post('/api/v1/assemble', {data: {...patchedRequest, include: []}});
+        const envelope = await response.json();
+        expect(response.status(), `${purpose} ${param}=${entry.value}: Core HTTP status`).toBe(envelope.ok ? 200 : 422);
+        expect(typeof envelope.ok, `${purpose} ${param}=${entry.value}: structured Core envelope`).toBe('boolean');
+        expect(entry.disabled, `${purpose} ${param}=${entry.value}: UI disabled 상태가 Core와 일치한다`).toBe(!envelope.ok);
+        checks.push({value: entry.value, disabled: entry.disabled, reason: entry.reason, url: `${patchedUrl.pathname}${patchedUrl.search}`, request: patchedRequest, status: response.status(), coreOk: envelope.ok, errors: envelope.errors?.map(error => ({code: error.code, path: error.path})) ?? []});
       }
-    }
+      const accepted = checks.filter(item => item.coreOk).map(item => item.value).sort();
+      const enabled = entries.filter(item => !item.disabled).map(item => item.value).sort();
+      expect(enabled, `${purpose} ${param}: Core가 받는 선택을 전부 노출`).toEqual(accepted);
+      await testInfo.attach(`${purpose}-${param}-option-core-matrix.json`, {
+        body: JSON.stringify({purpose, axis: param, baseUrl: url, count: checks.length, enabled: enabled.length, checks}),
+        contentType: 'application/json',
+      });
+    });
   }
+}
+
+test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에도 차단하고, 정상 요청의 팔레트 선택은 preview에 반영한다', async ({page, request}) => {
+  const invalidUrl = '/studio/assemble?purpose=saas-landing&style=brutalist&surface=hairline-panel&step=swap';
+  await page.goto(invalidUrl);
+  const invalidState = readState(new URL(page.url()).searchParams);
+  const invalidRequest = requestOf(invalidState);
+  expect(invalidRequest).toEqual({purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel'});
+  await expect(page.getByTestId('swap-error')).toContainText('P_REL_STYLE_FORBID');
+  await page.locator('#s-palette').click();
+  const invalidPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
+  await expect(invalidPalette).toHaveAttribute('aria-disabled', 'true');
+  await expect(invalidPalette).toHaveAttribute('title', /surface:hairline-panel/);
+  const invalidPaletteState = withQueryChoice(invalidState, 'palette', 'ocean-cool');
+  const invalidPaletteUrl = new URL(writeState(invalidPaletteState), page.url());
+  expect(invalidPaletteUrl.searchParams.get('palette')).toBe('ocean-cool');
+  const invalidPaletteRequest = requestOf(invalidPaletteState);
+  expect(invalidPaletteRequest).toEqual({...invalidRequest, palette: 'palette:ocean-cool'});
+  const rejected = await request.post('/api/v1/assemble', {data: {...invalidPaletteRequest, include: []}});
+  expect(rejected.status()).toBe(422);
+  expect((await rejected.json()).errors[0].code).toBe('P_REL_STYLE_FORBID');
+
+  await page.goto('/studio/assemble?purpose=saas-landing&style=brutalist&step=swap');
+  await page.locator('#s-palette').click();
+  const validPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
+  await expect(validPalette).not.toHaveAttribute('aria-disabled', 'true');
+  await validPalette.click();
+  await expect(page).toHaveURL(/palette=ocean-cool/);
+  await expect(page.getByTestId('swap-preview')).toHaveAttribute('data-request', JSON.stringify({
+    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', palette: 'palette:ocean-cool',
+  }));
+  await expect(page.getByTestId('swap-error')).toHaveCount(0);
 });
 
-test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
-  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
-  await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
-  await page.getByTestId('swap-repair').click();
-  await expect(page).not.toHaveURL(/set=accent-dominant/);
+for (const viewport of VIEWPORTS) {
+  test.describe(`${viewport.name} repair`, () => {
+    test.use({viewport: {width: viewport.width, height: viewport.height}});
+
+    test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
+      await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&set=accent-dominant');
+      await expect(page.getByTestId('swap-error')).toContainText('accent-dominant');
+      const repair = page.getByTestId('swap-repair');
+      await expect(repair).toHaveAttribute('href', /purpose=work-dashboard/);
+      await expect(repair).not.toHaveAttribute('href', /set=accent-dominant/);
+      await repair.click();
+      await expect(page).not.toHaveURL(/set=accent-dominant/);
+      await expect(page.getByTestId('swap-error')).toHaveCount(0);
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+    });
+  });
+}
+
+test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 허용하고 거부 조합은 막는다', async ({page, request}, testInfo) => {
+  const url = '/studio/assemble?purpose=editorial-docs&layout=editorial-layout&step=swap';
+  await page.goto(url);
+  const initial = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+  expect(initial).toEqual({purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article'});
+
+  await page.locator('#s-type').click();
+  const mixedSerif = page.locator('[data-select-popup=s-type] [data-value="doc-exp-mixed-serif"]');
+  await expect(mixedSerif).not.toHaveAttribute('aria-disabled', 'true');
+  await mixedSerif.click();
+  await expect(page).toHaveURL(/type=doc-exp-mixed-serif/);
+  await expect.poll(async () => {
+    const attr = await page.getByTestId('swap-preview').getAttribute('data-request');
+    return attr ? JSON.parse(attr) : null;
+  }).toEqual({
+    purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article', typeSystem: 'type-system:doc-exp-mixed-serif',
+  });
   await expect(page.getByTestId('swap-error')).toHaveCount(0);
-  await expect(page.getByTestId('swap-preview')).toBeVisible();
+
+  await page.goto(`${url}&type=tech-erp`);
+  await expect(page.getByTestId('swap-error')).toContainText('article');
+  await page.locator('#s-type').click();
+  const erp = page.locator('[data-select-popup=s-type] [data-value="tech-erp"]');
+  await expect(erp).toHaveAttribute('aria-disabled', 'true');
+  await expect(erp).toHaveAttribute('title', /맥락용|article/);
+
+  const coldUrl = `${url}&type=doc-exp-mixed-serif&c_title=Studio%20option%20cold%20warm%20probe`;
+  await request.post('/api/dev/perf-counters');
+  await page.goto(coldUrl);
+  const cold = await (await request.get('/api/dev/perf-counters')).json();
+  expect(cold.enabled).toBe(true);
+  expect(cold.counters.assembleDesign).toBeGreaterThan(0);
+  await page.reload();
+  const warm = await (await request.get('/api/dev/perf-counters')).json();
+  expect(warm.counters.assembleDesign).toBe(cold.counters.assembleDesign);
+  await testInfo.attach('studio-option-cold-warm-counters.json', {
+    body: JSON.stringify({cold: cold.counters, warm: warm.counters}), contentType: 'application/json',
+  });
 });
 
 test('Explore 재료 비교는 예전 공유 링크(left=palette:… 같은 전체 id)와 비교 축 별칭을 그대로 받는다', async ({page}) => {

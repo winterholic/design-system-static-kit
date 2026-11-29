@@ -161,7 +161,7 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
           : '이 시스템은 웹폰트 없이 시스템 서체만 씁니다.'}
       </p>
       {detail
-        ? <p><Link className={styles.chipLink} href={studioForTypeSystem(selectedId, detail.scenario.purpose)} prefetch={false}>이 시스템으로 Studio 열기</Link></p>
+        ? <p><a className={styles.chipLink} href={studioForTypeSystem(selectedId, detail.scenario.purpose)}>이 시스템으로 Studio 열기</a></p>
         : <p role="status" className="note" data-testid="type-studio-unavailable">Studio로 열 수 없습니다. Core 이유: {detailReason || 'Core 결과 없음'}</p>}
 
       <h3 className={styles.typeSectionTitle}>27개 역할</h3>

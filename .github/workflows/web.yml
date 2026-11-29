@@ -26,9 +26,16 @@ jobs:
       - run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
+      # 일반 Web E2E는 제품 기본 호출 예산(120)으로 실행한다. 옵션 전수 행렬은
+      # 한 프로세스가 120회보다 많은 REST 요청을 보내므로 아래 별도 격리 서버에서만 분리한다.
+      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
+      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
+        if: always()
+        env:
+          API_RATE_BUDGET: '10000'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
       - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         if: always()
         env:

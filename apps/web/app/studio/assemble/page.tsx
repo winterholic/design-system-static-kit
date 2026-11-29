@@ -3,10 +3,10 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
-import {STEPS, STEP_LABEL, readState, requestOf, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
+import {STEPS, STEP_LABEL, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
 import {assembleDesign, material, materials, platformReady, probeDesign, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
-import {LAYOUT_PAGE_PATTERN, patternOfLayout} from '@/features/platform/material-library.mjs';
+import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
 import type {AssembleRequest, Candidate, Material} from '@/features/platform/types';
 import styles from '@/features/platform/platform.module.css';
@@ -24,7 +24,7 @@ function StepBar({state}: {state: AssembleState}) {
         const reachable = state.purpose || s === 'purpose';
         return (
           <li key={s} aria-current={s === state.step ? 'step' : undefined} data-done={i < at ? 'true' : undefined}>
-            {reachable ? <Link href={writeState({...state, step: s, pending: null})}>{i + 1}. {STEP_LABEL[s]}</Link> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
+            {reachable ? <Link href={writeState({...state, step: s, pending: null})} prefetch={false}>{i + 1}. {STEP_LABEL[s]}</Link> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
           </li>
         );
       })}
@@ -97,8 +97,8 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
         </dl>
         {!out.ok ? <p role="alert" className="note">이 조합으로는 조립되지 않습니다: {out.errors.map(e => e.message).join(' ')}</p> : null}
         <p className="btn-row">
-          <Link href={writeState({...next, step: 'direction', pending: null})} className={styles.chipLink} data-testid="impact-apply">바꾸기</Link>
-          <Link href={here({purpose: state.purpose, step: 'purpose'})} className={styles.chipLink}>취소</Link>
+          <Link href={writeState({...next, step: 'direction', pending: null})} prefetch={false} className={styles.chipLink} data-testid="impact-apply">바꾸기</Link>
+          <Link href={here({purpose: state.purpose, step: 'purpose'})} prefetch={false} className={styles.chipLink}>취소</Link>
         </p>
       </section>
     );
@@ -115,7 +115,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
               <Thumb src={renderSrc(request)} title={`${p.label} 예시`} />
               <h3>{p.label}</h3>
               <p className={styles.meta}>{p.blurb}</p>
-              <Link href={go} className={styles.chipLink} aria-current={state.purpose === p.id ? 'true' : undefined}>{p.label} 선택</Link>
+              <Link href={go} prefetch={false} className={styles.chipLink} aria-current={state.purpose === p.id ? 'true' : undefined}>{p.label} 선택</Link>
             </li>
           );
         })}
@@ -142,12 +142,12 @@ function DirectionStep({state, here}: StepProps) {
               <h3>{label(r.id)}</h3>
               <p className={styles.meta}>{((material(r.id)?.mood as string[] | undefined) ?? []).join(' · ')}</p>
               <ul className={styles.reasons}>{(text(r.reasons).length ? text(r.reasons).slice(0, 2) : [`${purpose.label}의 맥락(${purpose.context})에 맞는 스타일입니다.`]).map(t => <li key={t}>{t}</li>)}</ul>
-              {probe.ok ? <Link className={styles.chipLink} href={here({style: shortId(r.id), step: 'compare'})}>이 방향으로 계속</Link> : null}
+              {probe.ok ? <Link className={styles.chipLink} href={here({style: shortId(r.id), step: 'compare'})} prefetch={false}>이 방향으로 계속</Link> : null}
             </li>
           );
         })}
       </ul>
-      <p><Link href={here({style: null, step: 'compare'})} className={styles.chipLink}>방향 없이 후보 보기</Link></p>
+      <p><Link href={here({style: null, step: 'compare'})} prefetch={false} className={styles.chipLink}>방향 없이 후보 보기</Link></p>
     </section>
   );
 }
@@ -172,7 +172,7 @@ function CompareStep({state, here}: StepProps) {
             <h3>후보 {c.rank} <span className={styles.tag} data-tone={c.quality.ok ? 'good' : 'bad'}>{c.quality.ok ? '품질 검사 통과' : '검사 실패'}</span></h3>
             <p className={styles.meta}>{c.decisions.filter(d => d.slot !== 'layout.pattern').map(d => `${shortId(d.id)}(${d.source === 'intent' ? '고름' : '추천'})`).join(' · ')}</p>
             <ul className={styles.reasons}>{c.reasons.slice(0, 3).map(t => <li key={t}>{t}</li>)}</ul>
-            <Link href={pick(c)} className={styles.chipLink}>이 후보로 계속</Link>
+            <Link href={pick(c)} prefetch={false} className={styles.chipLink}>이 후보로 계속</Link>
           </li>
         ))}
       </ul>
@@ -183,11 +183,12 @@ function CompareStep({state, here}: StepProps) {
   );
 }
 
-/** 고를 수 없는 이유: 추천이 막은 것 → 맥락 밖 → Core 조립이 이 요청에서 거부한 것 순서로 붙인다. 이유가 없으면 고를 수 있다. */
-function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe: (m: Material) => AssembleRequest, tail?: (m: Material) => string | null) {
+/** 추천은 후보 안내에만 쓰고, 선택 가능 여부는 현재 URL 전체를 반영한 Core probe로 결정한다. */
+function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest | null) | null, tail?: (m: Material) => string | null) {
   return mats.map(m => {
     let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    if (!reason) { const p = probeDesign(probe(m)); if (!p.ok) reason = p.reason; }
+    const request = probe?.(m);
+    if (request) { const p = probeDesign(request); reason = p.ok ? null : p.reason; }
     return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
   });
 }
@@ -197,44 +198,52 @@ function SwapStep({state, here}: StepProps) {
   const request = requestOf(state)!;
   const out = assembleDesign(request);
   const repaired = out.ok ? {state, dropped: []} : repair(state);
+  const context = out.ok ? out.value.plan.context : purpose.context;
   const anchors = [state.palette ? `palette:${state.palette}` : null, state.set ? `subtoken-set:${state.set}` : null].filter(Boolean) as string[];
   const blockedOf = (kind: string, selected: string[], extra: Record<string, unknown> = {}) => {
     const r = recommend({kind, selected, ...extra});
     return {ranked: r.ok ? new Set(r.value.ranked.map(x => x.id)) : null, blocked: new Map((r.ok ? r.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]))};
   };
   const sets = blockedOf('subtoken-set', state.palette ? [`palette:${state.palette}`] : []);
-  const types = blockedOf('type-system', anchors, {context: purpose.context, fit: true});
+  const types = blockedOf('type-system', anchors, {context, fit: true});
   const fams = blockedOf('family', anchors);
-  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context: purpose.context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
+  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
   const pals = blockedOf('palette', state.set ? [`subtoken-set:${state.set}`] : []);
+  const paletteErrorCanChange = !out.ok && out.errors.some(error => error.path === '$.palette' || error.path === '$.subtokenSet' || error.code.includes('PALETTE'));
+  const paletteBlocked = !out.ok && !paletteErrorCanChange
+    ? new Map(materials('palette').map(m => [m.id, out.errors.map(error => error.message).join(' ')]))
+    : pals.blocked;
+  // 옵션이 실제 URL에 적용하는 단일 필드 패치를 그대로 조립 요청에 적용해 Core 에 묻는다.
+  const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value))!;
+  const probeChoice = (key: string, value: string | null) => probeDesign(choiceRequest(key, value));
   const axisOptions = (axis: 'shell' | 'width' | 'density') => materials('axis-value').filter(m => m.id.startsWith(`axis-value:${axis}.`)).map(m => {
     const value = m.id.slice(`axis-value:${axis}.`.length);
-    const p = probeDesign({...request, [axis]: value});
+    const p = probeChoice(axis, value);
     return {value, label: m.label ?? value, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const layoutOptions = materials('layout').map(m => {
     const id = shortId(m.id);
     // pattern 으로 조립되는 layout 은 페이지 패턴 재료(`reuses: pattern:*`)뿐이다. 나머지는 컴포넌트·프리미티브 단위라 요청 필드가 없다.
     if (!(id in LAYOUT_PAGE_PATTERN)) return {value: id, label: m.label, disabled: true, reason: `${m.label}는 페이지 전체 패턴이 아니라 ${(((material(m.id)?.reuses as string[] | undefined) ?? []).join(', ')) || '부분 구성'} 단위라서 조립 요청의 레이아웃(pattern)으로 고를 수 없습니다.`};
-    const p = probeDesign({...request, pattern: patternOfLayout(id)});
+    const p = probeChoice('layout', id);
     return {value: id, label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const contextOptions = materials('style-context').map(m => {
-    const p = probeDesign({...request, styleContext: m.id});
+    const p = probeChoice('style', shortId(m.id));
     return {value: shortId(m.id), label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const componentOptions = materials('base-component').map(m => {
-    const p = probeDesign({...request, components: [1, 2, 3].map(n => ({base: m.id, content: {id: `c${n}`, title: `${m.label} ${n}`, body: `${m.label} 예시 ${n}`}}))});
+    const p = probeChoice('component', shortId(m.id));
     return {value: shortId(m.id), label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const stateOptions = materials('state-pattern').map(m => {
     const pattern = shortId(m.id);
-    const p = probeDesign({...request, states: {[pattern.split('-')[0]]: m.id}});
+    const p = probeChoice('state', pattern);
     return {value: pattern, label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const spacingOptions = materials('spacing').map(m => {
     const density = typeof m.density === 'string' ? m.density : shortId(m.id);
-    const p = probeDesign({...request, density});
+    const p = probeChoice('density', density);
     return {value: density, label: m.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})};
   });
   const iconOptions = materials('icon').map(m => ({value: shortId(m.id), label: m.label, disabled: true, reason: 'Core assembleDesign 요청에는 아이콘 영역 선택 필드가 없어 결과에 반영할 수 없습니다.'}));
@@ -242,32 +251,34 @@ function SwapStep({state, here}: StepProps) {
     <section aria-labelledby="swap-title">
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
-        <div className={styles.controls} data-testid="swap-controls">
-          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, pals.blocked, m => ({...request, palette: m.id}))} />
-          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => ({...request, subtokenSet: m.id}))} />
-          <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => ({...request, typeSystem: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
-          <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={options(materials('family'), null, fams.blocked, m => ({...request, families: [m.id]}))} />
+        <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
+          {/* The tested fast path applies only to valid requests without a subtoken set; recheck exact requests when a set or an existing Core error can affect acceptance. */}
+          {/* Existing errors outside palette/set cannot be repaired by adding a palette. For valid requests, exact probes correct recommendation false positives against a selected set. */}
+          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? (m => choiceRequest('palette', shortId(m.id))) : state.set ? (m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null) : null)} />
+          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)))} className={styles.studioSetControl} />
+          <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
+          <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={options(materials('family'), null, fams.blocked, m => choiceRequest('family', shortId(m.id)))} />
           <SwapSelect id="s-style-context" label="디자인 맥락" param="style" value={state.style ?? ''} placeholder="Core 추천" options={contextOptions} />
           <SwapSelect id="s-layout" label="레이아웃" param="layout" value={state.layout ?? ''} placeholder="Core 추천" options={layoutOptions} />
           <SwapSelect id="s-component" label="컴포넌트" param="component" value={state.component ?? ''} placeholder="Core 추천" options={componentOptions} />
-          <SwapSelect id="s-surface" label="표면" param="surface" value={state.surface ?? ''} placeholder="방향에 맡김" options={options(materials('surface'), others.surface.ranked, others.surface.blocked, m => ({...request, surface: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
-          <SwapSelect id="s-motion" label="모션" param="motion" value={state.motion ?? ''} placeholder="방향에 맡김" options={options(materials('motion'), others.motion.ranked, others.motion.blocked, m => ({...request, motion: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
-          <SwapSelect id="s-background" label="배경" param="background" value={state.background ?? ''} placeholder="방향에 맡김" options={options(materials('background'), others.background.ranked, others.background.blocked, m => ({...request, background: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
-          <SwapSelect id="s-media" label="미디어" param="media" value={state.media ?? ''} placeholder="방향에 맡김" options={options(materials('media'), others.media.ranked, others.media.blocked, m => ({...request, media: m.id}), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
+          <SwapSelect id="s-surface" label="표면" param="surface" value={state.surface ?? ''} placeholder="방향에 맡김" options={options(materials('surface'), others.surface.ranked, others.surface.blocked, m => choiceRequest('surface', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
+          <SwapSelect id="s-motion" label="모션" param="motion" value={state.motion ?? ''} placeholder="방향에 맡김" options={options(materials('motion'), others.motion.ranked, others.motion.blocked, m => choiceRequest('motion', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
+          <SwapSelect id="s-background" label="배경" param="background" value={state.background ?? ''} placeholder="방향에 맡김" options={options(materials('background'), others.background.ranked, others.background.blocked, m => choiceRequest('background', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
+          <SwapSelect id="s-media" label="미디어" param="media" value={state.media ?? ''} placeholder="방향에 맡김" options={options(materials('media'), others.media.ranked, others.media.blocked, m => choiceRequest('media', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
           <SwapSelect id="s-state-pattern" label="상태 패턴" param="state" value={state.state ?? ''} placeholder="Core 추천" options={stateOptions} />
           <SwapSelect id="s-shell" label="셸" param="shell" value={state.shell ?? ''} placeholder="방향에 맡김" options={axisOptions('shell')} />
           <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} />
           <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} />
           <SwapSelect id="s-icon-area" label="아이콘 영역" param="icon" value="" placeholder="Core 연결 대기" options={iconOptions} />
-          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
+          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} prefetch={false} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
         </div>
         <div className={styles.stage}>
-          <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => <li key={d}><Link href={here({device: d})} replace scroll={false} aria-current={state.device === d ? 'true' : undefined}>{d === 1280 ? '데스크톱 1280' : '모바일 390'}</Link></li>)}</ul>
+          <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => <li key={d}><Link href={here({device: d})} prefetch={false} replace scroll={false} aria-current={state.device === d ? 'true' : undefined}>{d === 1280 ? '데스크톱 1280' : '모바일 390'}</Link></li>)}</ul>
           {out.ok
-            ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} /></div>
-            : <div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><Link href={here(repaired.state)} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</Link></p> : null}</div>}
+            ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} loading="eager" /></div>
+            : <div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><a href={writeState({...repaired.state, step: 'swap', pending: null})} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</a></p> : null}</div>}
           {out.ok ? <ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul> : null}
-          <p><Link href={here({step: 'content'})} className={styles.chipLink}>콘텐츠 수정으로</Link></p>
+          <p><Link href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</Link></p>
         </div>
       </div>
     </section>
@@ -285,7 +296,7 @@ function ContentStep({state}: {state: AssembleState}) {
         <div className={styles.controls}><AssembleContentForm values={state.content} /></div>
         <div className={styles.stage}>
           {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
-          <p><Link href={writeState({...state, step: 'export'})} className={styles.chipLink}>내보내기로</Link></p>
+          <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>
         </div>
       </div>
     </section>
@@ -308,7 +319,7 @@ function ExportStep({state}: {state: AssembleState}) {
       <details className={styles.code}><summary>HTML 본문 보기 ({top.value.html.length.toLocaleString()}자)</summary><pre tabIndex={0}><code data-testid="export-html">{top.value.html.slice(0, 20000)}</code></pre></details>
       <h2 className="section-title">왜 이렇게 됐나</h2>
       <ul className={styles.recoList} data-testid="why">{out.value.decisions.map(d => <li key={d.slot}><strong>{d.slot}: {label(String(d.id))}</strong><span>{d.source === 'intent' ? '내가 고른 값' : '추천'}{text(d.reasons as {reason?: string}[]).length ? ` · ${text(d.reasons as {reason?: string}[]).join(' · ')}` : ''}</span></li>)}</ul>
-      <p><Link href={writeState({...state, step: 'swap'})} className={styles.chipLink}>재료 다시 바꾸기</Link></p>
+      <p><Link href={writeState({...state, step: 'swap'})} prefetch={false} className={styles.chipLink}>재료 다시 바꾸기</Link></p>
     </section>
   );
 }

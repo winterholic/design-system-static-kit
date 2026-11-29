@@ -260,3 +260,12 @@ test('listCatalog and getSchema accept 2.7.0 as a version without changing the d
   assert.deepEqual(comps.value.items, at26.value.items);
   assert.equal(listCatalog({kind: 'components', filter: {catalogVersion: '2.8.0'}}).ok, false);
 });
+
+test('SaaS 랜딩에서 브루탈 방향의 헤어라인 패널은 비활성(P_REL_STYLE_FORBID)이고, 방향 미선택 시 Core가 허용한다', () => {
+  const withStyle = assembleDesign({purpose: 'saas-landing', styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel', candidates: 1});
+  assert.equal(withStyle.ok, false);
+  assert.equal(withStyle.errors[0].code, 'P_REL_STYLE_FORBID');
+
+  const withoutStyle = assembleDesign({purpose: 'saas-landing', surface: 'surface:hairline-panel', candidates: 1});
+  assert.equal(withoutStyle.ok, true);
+});

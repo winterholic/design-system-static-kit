@@ -79,6 +79,13 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
   };
 }
 
+/** Apply the same single query-field update as SwapSelect's URL navigation before building a probe request. */
+export function withQueryChoice(state: AssembleState, key: string, value: string | null | undefined): AssembleState {
+  const queryFields = ['style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'surface', 'motion', 'background', 'media', 'spat'] as const;
+  if (!(queryFields as readonly string[]).includes(key)) return state;
+  return {...state, [key]: value || null};
+}
+
 /** Explore 비교에서 레지스트리 id 하나만 바꾼 새 조립 상태를 만든다. 나머지 필터 축은 보존한다. */
 export function withMaterialChoice(state: AssembleState, axis: string, id: string): AssembleState {
   const prefixes: Record<string, string> = {

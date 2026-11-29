@@ -123,7 +123,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
         {sides.map((side, index) => side ? <article className={styles.materialResult} key={`${index}-${side.option.value}`} data-testid="compare-result" data-side={index === 0 ? 'left' : 'right'} data-value={side.option.value} data-request={side.request ? JSON.stringify(side.request) : undefined}>
           <h3>{index === 0 ? '기준' : '비교'} · {side.option.label}</h3>
           {side.request && side.probe?.ok
-            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} {...EXPLORE_COMPARE_PREVIEW_SIZE} preview={{kind: 'assemble', request: side.request}} />
+            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} {...EXPLORE_COMPARE_PREVIEW_SIZE} preview={{kind: 'assemble', request: side.request}} loading="eager" />
             : <p role="status" className="note" data-testid="compare-unavailable">이 조합은 선택할 수 없습니다. 이유: {side.option.reason ?? (side.probe && !side.probe.ok ? side.probe.reason : 'Core 검증 결과가 없습니다.')}</p>}
           {side.studio ? <Link className={styles.chipLink} href={side.studio}>이 조합을 Studio에서 편집</Link> : null}
         </article> : <p key={index} className={styles.meta}>이 축에 비교할 재료가 부족합니다.</p>)}

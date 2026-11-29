@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative, resolve} from 'node:path';
 import {CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION} from '../src/service/index.mjs';
-import {computePreviewCacheKey, canonicalize, LruCache} from '../apps/web/lib/api/cache.mjs';
+import {computePreviewCacheKey, canonicalize, LruCache, probeCache, previewCache} from '../apps/web/lib/api/cache.mjs';
 import {CATALOG_VERSION, ENGINE_VERSION, previewKeyOf, platformMaterialIds} from '../apps/web/lib/api/preview-keys.mjs';
 
 const base = {engineVersion: '0.7.0/1.3.0', catalogVersion: '2.4.0', materialIds: ['palette:b@1', 'palette:a@2'], request: {z: 1, a: {y: 'x', b: [3, 1]}}, mode: 'light', viewportWidth: 1280};
@@ -92,4 +92,9 @@ test('apps/web 서버 코드에 모듈 수준의 무제한 Map 이 없다', () =
 test('예외로 둔 ratelimit 은 실제로 상한을 두고 있다', () => {
   const src = readFileSync(join(web, 'lib/api/ratelimit.mjs'), 'utf8');
   assert.match(src, /while \(clients\.size > RATE_MAX_CLIENTS\)/);
+});
+
+test('동적 요청 LRU 캐시는 계약의 최대 1,000 엔트리 상한을 지킨다 (CONTRACTS §5.3)', () => {
+  assert.equal(probeCache.maxEntries, 1000);
+  assert.equal(previewCache.maxEntries, 1000);
 });
