@@ -43,6 +43,7 @@ import {platformSectionParallel} from './platform/platform-baseline.mjs';
 import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs';
+import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = 'docs/dev/catalog-platform-upgrade';
@@ -694,16 +695,13 @@ function buildSurfaces() {
     const searchIndexFile = 'site/search-index.json';
     if (!exists(searchIndexFile)) return [];
     const searchIndex = JSON.parse(read(searchIndexFile));
-    const chunkIds = new Set();
+    const chunks = {};
     let page = 1;
     while (exists(`site/catalog-chunks/all-${page}.json`)) {
-      const chunk = JSON.parse(read(`site/catalog-chunks/all-${page}.json`));
-      for (const m of chunk.materials ?? []) chunkIds.add(m.id);
+      chunks[`all-${page}.json`] = JSON.parse(read(`site/catalog-chunks/all-${page}.json`));
       page++;
     }
-    return searchIndex
-      .filter(m => m.url && m.url.startsWith('/components') && chunkIds.has(m.id))
-      .map(m => m.id);
+    return resolveComponentCatalogIds(searchIndex, chunks);
   };
   const defs = [
     {id: 'web:/components', role: 'catalog', files: ['apps/web/app/components/page.tsx', componentCatalogPage], needs: ['CatalogList', '/catalog-chunks/', '/search-index.json'], ids: componentCatalogIds},

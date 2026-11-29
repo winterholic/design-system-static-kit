@@ -2893,3 +2893,21 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - `auditComponentCatalog` 검사기에 동일 ID에 대한 검색 색인과 청크 간 URL 일치 검사를 추가하여 불일치 발생 시 ID와 양쪽 주소를 보고하도록 교정했다. 정상 32청크와 756 ID 전수 일치를 검증하고, `layout:bento`의 검색 URL을 임의로 변경한 합성 반례 음성 시험(`tests/material-coverage.test.mjs`) 및 기존 누락·중복 음성 시험(총 5종)으로 RED/GREEN 검증을 완료했다.
 - `apps/web/e2e/catalog-lists.spec.mjs:220`의 523개 고유 목적지 HTTP 검사에서 `{maxRedirects: 0}`을 적용하여 3xx 리디렉션을 즉시 차단하고, 최초 응답 200 및 요청 URL 경로 일치를 검증했다. 동시성 배치(25개)로 13개 E2E 시험이 결정론적으로 통과함을 확인했다.
 - 매니페스트 재생성 결과 1,741개 재료와 406개 요구 항목을 유지하며 `coverage:materials:check`에서 zero drift (`MANIFEST MATCH`)를 확인했다. 보호 경로 `site/v1`, `site/`, `src/`, `apps/web/features/{explore,studio}` diff 0을 검증했다.
+
+## 49. 검색·청크 URL 불일치 생성 경로 거절 및 공유 검사 일원화 검증 (2026-11-29)
+
+- 기존 `5d17c63e552a348b58a8e6bb265060b1d1b04b16` 후보에서 생성기(`scripts/generate-material-coverage.mjs`)가 청크의 `chunkIds` 존재 여부만 확인하고 URL 일치 여부를 검증하지 않던 결함을 발견했다. 이에 따라 검색과 청크의 URL이 서로 다른 `/components` 주소를 가질 때 생성 경로가 이를 통과시키는 취약점을 재현했다.
+- `scripts/materials/components-audit.mjs`에 공유 검사(`auditComponentCatalog`, `resolveComponentCatalogIds`)를 구축하여 단위 시험(`tests/material-coverage.test.mjs`)과 매니페스트 생성기가 동일한 주소 판정 로직을 공유하도록 일원화했다.
+- `layout:bento`의 검색 URL(`/components/layout:bento-mismatched`)과 청크 URL(`/components/layout:bento`)이 어긋난 합성 반례에 대해, 생성 경로(`resolveComponentCatalogIds`)가 `URL mismatch for layout:bento: search=/components/layout:bento-mismatched, chunks=/components/layout:bento` 진단 에러를 던져 거절함을 검증했다.
+- 인벤토리 정상 증가 대응: 기존 시험의 고정 개수 단언(`assert.equal(searchIndex.length, 756)`, `parts.length === 64` 등)을 최소 기준선(`>=`) 및 검색-청크 간 정합성 일치 검사로 전환하여, 합법적인 추가 입력 시 시험이 불필요하게 실패하지 않도록 보장하면서도 공개 재료 누락 및 청크 상한(24개) 초과는 엄격히 검출하도록 보강했다.
+- 현재 스냅샷 집계:
+  - 32개 청크, 756개 고유 ID, 523개 고유 목적지 전수 일치 검증.
+  - 노출 지표 분리 보존: 검색 `/components` 링크 270개 (부품 64, 목적 패밀리 125, 레이아웃 24, 차트 44, 레이아웃 컴포넌트 7, 레이아웃 원시 6), 직접 상세 근거 65개, `catalogVia` 기반 별칭 10개, 총 `/components` 노출 레코드 280개.
+- 운영 E2E 및 308 반례:
+  - 독립 검증 포트 격리: 기존 세션과 충돌 없는 전용 포트 4325를 지정하여 빌드(`npm --workspace apps/web run build`) 후 `apps/web/e2e/catalog-lists.spec.mjs` 13개 E2E 시험을 실행하여 전건 통과(`13 passed (39.2s)`) 및 서버 정상 종료(`port 4325 is closed`)를 확인했다.
+  - 523개 목적지는 3xx 리디렉션 없이 최초 응답 HTTP 200을 반환함을 확인했다.
+  - 리디렉션 차단 반례: `/docs/getting-started/` 요청 시 Next.js에서 308 Permanent Redirect (`location: /docs/guide/getting-started`)를 반환함을 재현하여 `{maxRedirects: 0}` 검증의 유효성을 입증했다.
+- 정적 검증 및 재현성:
+  - `git diff --check`: 공백 오류 0.
+  - 보호 경로 diff 0: `c4e07be5d` 기준 `src/`, `site/`, `docs/evidence/context/legacy-hashes.json` 차이 0건.
+  - `npm run coverage:materials:check`: 1,741개 재료, 406개 요구 항목 완벽 일치 (`MANIFEST MATCH`).

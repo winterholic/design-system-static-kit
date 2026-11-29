@@ -5,6 +5,9 @@ import {readFileSync, existsSync} from 'node:fs';
 import {catalogRegistry, CATEGORIES} from '../src/materials/index.mjs';
 import {listPlatformMaterials, listCatalog} from '../src/service/index.mjs';
 import {listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
+import {auditComponentCatalog, resolveComponentCatalogIds} from '../scripts/materials/components-audit.mjs';
+
+export {auditComponentCatalog, resolveComponentCatalogIds};
 
 const run = () => execFileSync(process.execPath, ['scripts/materials/coverage.mjs'], {encoding: 'utf8'});
 
@@ -80,74 +83,6 @@ test('coverage follows every registered palette and subtoken set through the uni
   }
 });
 
-/**
- * Component catalog chunks and search index audit validator.
- * Detects missing inventory items, parity mismatches, chunk bounds, and duplicates.
- */
-export function auditComponentCatalog({searchIndex, chunks, expectedInventory = []}) {
-  const errors = [];
-
-  const searchIds = searchIndex.map(m => m.id);
-  const searchIdSet = new Set(searchIds);
-  if (searchIdSet.size !== searchIds.length) {
-    const dupes = searchIds.filter((id, i) => searchIds.indexOf(id) !== i);
-    errors.push(`Duplicate ID in search index: ${[...new Set(dupes)].join(', ')}`);
-  }
-
-  const chunkIds = [];
-  for (const [pageName, chunk] of Object.entries(chunks)) {
-    if ((chunk.materials ?? []).length > 24) {
-      errors.push(`Chunk ${pageName} exceeds 24 items (${chunk.materials.length})`);
-    }
-    for (const m of chunk.materials ?? []) {
-      chunkIds.push(m.id);
-    }
-  }
-  const chunkIdSet = new Set(chunkIds);
-  if (chunkIdSet.size !== chunkIds.length) {
-    const dupes = chunkIds.filter((id, i) => chunkIds.indexOf(id) !== i);
-    errors.push(`Duplicate ID in chunks: ${[...new Set(dupes)].join(', ')}`);
-  }
-
-  if (searchIdSet.size !== chunkIdSet.size || ![...searchIdSet].every(id => chunkIdSet.has(id))) {
-    const inSearchNotChunks = [...searchIdSet].filter(id => !chunkIdSet.has(id));
-    const inChunksNotSearch = [...chunkIdSet].filter(id => !searchIdSet.has(id));
-    if (inSearchNotChunks.length) errors.push(`In search index but missing in chunks: ${inSearchNotChunks.join(', ')}`);
-    if (inChunksNotSearch.length) errors.push(`In chunks but missing in search index: ${inChunksNotSearch.join(', ')}`);
-  }
-
-  if (expectedInventory.length) {
-    const missing = expectedInventory.filter(id => !searchIdSet.has(id) || !chunkIdSet.has(id));
-    if (missing.length) {
-      errors.push(`Public inventory missing from catalog: ${missing.join(', ')}`);
-    }
-  }
-
-  // URL parity: any item present in both search index and chunks must have identical URLs
-  const searchUrlMap = new Map();
-  for (const item of searchIndex) {
-    if (item && item.id) searchUrlMap.set(item.id, item.url);
-  }
-  const chunkUrlMap = new Map();
-  for (const chunk of Object.values(chunks)) {
-    for (const m of chunk.materials ?? []) {
-      if (m && m.id && !chunkUrlMap.has(m.id)) {
-        chunkUrlMap.set(m.id, m.url);
-      }
-    }
-  }
-  for (const [id, sUrl] of searchUrlMap.entries()) {
-    if (chunkUrlMap.has(id)) {
-      const cUrl = chunkUrlMap.get(id);
-      if (sUrl !== cUrl) {
-        errors.push(`URL mismatch for ${id}: search=${sUrl}, chunks=${cUrl}`);
-      }
-    }
-  }
-
-  return {ok: errors.length === 0, errors};
-}
-
 test('Components catalog chunks and search index expose all public components, purpose families, and layouts without duplicates or omissions, matching manifest evidence', () => {
   const searchIndex = JSON.parse(readFileSync('site/search-index.json', 'utf8'));
   const chunks = {};
@@ -156,21 +91,28 @@ test('Components catalog chunks and search index expose all public components, p
     chunks[`all-${page}.json`] = JSON.parse(readFileSync(`site/catalog-chunks/all-${page}.json`, 'utf8'));
     page++;
   }
-  assert.equal(page - 1, 32);
   const totalChunkMaterials = Object.values(chunks).flatMap(c => c.materials ?? []);
-  assert.equal(searchIndex.length, 756);
-  assert.equal(totalChunkMaterials.length, 756);
-  assert.equal(new Set(searchIndex.map(m => m.id)).size, 756);
-  assert.equal(new Set(totalChunkMaterials.map(m => m.id)).size, 756);
+  assert.equal(page - 1, 32, 'must have exactly 32 chunks in current snapshot');
+  assert.equal(page - 1, Math.ceil(totalChunkMaterials.length / 24), 'chunk count matches material count divided by 24');
+
+  // Parity between search index and chunk materials
+  assert.equal(searchIndex.length, totalChunkMaterials.length, 'search index and chunk items count parity');
+  assert.equal(new Set(searchIndex.map(m => m.id)).size, searchIndex.length, 'no duplicate IDs in search index');
+  assert.equal(new Set(totalChunkMaterials.map(m => m.id)).size, totalChunkMaterials.length, 'no duplicate IDs in chunks');
+  assert.ok(searchIndex.length >= 756, 'search index contains at least 756 inventory items');
+
+  // All 523 unique destinations inspected
+  const uniqueDestinations = new Set([...searchIndex.map(m => m.url), ...totalChunkMaterials.map(m => m.url)].filter(Boolean));
+  assert.ok(uniqueDestinations.size >= 523, 'catalog destinations contain at least 523 unique URLs');
 
   const parts = listCatalog({kind: 'components', filter: {catalogVersion: '2.6.0'}, limit: 200}).value.items
     .filter(item => item.type !== 'page').map(item => `component:${item.type}`);
   const purposes = listAllMaterials(listPlatformMaterials, 'purpose-family').map(p => p.id);
   const layouts = listAllMaterials(listPlatformMaterials, 'layout').map(l => l.id);
 
-  assert.equal(parts.length, 64);
-  assert.equal(purposes.length, 125);
-  assert.equal(layouts.length, 24);
+  assert.ok(parts.length >= 64, 'parts inventory contains at least 64 items');
+  assert.ok(purposes.length >= 125, 'purposes inventory contains at least 125 items');
+  assert.ok(layouts.length >= 24, 'layouts inventory contains at least 24 items');
 
   const expectedInventory = [...parts, ...purposes, ...layouts];
   const auditResult = auditComponentCatalog({searchIndex, chunks, expectedInventory});
@@ -181,7 +123,10 @@ test('Components catalog chunks and search index expose all public components, p
   const records = new Map(manifest.materials.map(record => [record.id, record]));
   const compProof = manifest.provenance.webSurfaces['web:/components'];
   assert.equal(compProof.proven, true);
-  assert.equal(compProof.materials, 270);
+
+  const compIdsInSearch = searchIndex.filter(m => m.url && m.url.startsWith('/components')).map(m => m.id);
+  assert.equal(compProof.materials, compIdsInSearch.length, 'manifest web:/components count must match search index /components items');
+  assert.ok(compProof.materials >= 270, 'manifest web:/components count contains at least 270 items');
 
   for (const id of expectedInventory) {
     const rec = records.get(id);
@@ -205,14 +150,14 @@ test('Components chunk and search-index audit catches omissions and duplicates i
     page++;
   }
   const expectedInventory = [
-    'purpose:saas-landing.hero',
+    'purpose:button.close',
     'layout:bento',
     'component:button-control',
   ];
 
   // 1. Negative test: omission in chunks
   const chunksWithOmission = JSON.parse(JSON.stringify(chunks));
-  chunksWithOmission['all-1.json'].materials = chunksWithOmission['all-1.json'].materials.filter(m => m.id !== 'purpose:saas-landing.hero');
+  chunksWithOmission['all-18.json'].materials = chunksWithOmission['all-18.json'].materials.filter(m => m.id !== 'purpose:button.close');
   const resOmissionChunks = auditComponentCatalog({searchIndex, chunks: chunksWithOmission, expectedInventory});
   assert.equal(resOmissionChunks.ok, false);
   assert.ok(resOmissionChunks.errors.some(e => e.includes('missing in chunks') || e.includes('Public inventory missing')));
@@ -236,16 +181,47 @@ test('Components chunk and search-index audit catches omissions and duplicates i
   assert.equal(resDupSearch.ok, false);
   assert.ok(resDupSearch.errors.some(e => e.includes('Duplicate ID in search index')));
 
-  // 5. Negative test: URL mismatch between search index and chunks (synthetic layout:bento counterexample)
+  // 5. Negative test: URL mismatch between search index and chunks with different /components URLs (synthetic layout:bento counterexample)
   const searchWithMismatchedUrl = searchIndex.map(m =>
-    m.id === 'layout:bento' ? {...m, url: '/materials/layouts/does-not-exist'} : m
+    m.id === 'layout:bento' ? {...m, url: '/components/layout:bento-mismatched'} : m
   );
   const resMismatch = auditComponentCatalog({searchIndex: searchWithMismatchedUrl, chunks, expectedInventory});
   assert.equal(resMismatch.ok, false, 'Expected audit to fail when layout:bento search URL mismatches chunk URL');
   assert.ok(
     resMismatch.errors.some(
-      e => e.includes('layout:bento') && e.includes('/materials/layouts/does-not-exist') && e.includes('/components/layout:bento')
+      e => e.includes('layout:bento') && e.includes('/components/layout:bento-mismatched') && e.includes('/components/layout:bento')
     ),
     'Error message must contain ID and both URLs'
   );
+
+  // 6. Negative test: Generator path rejection on layout:bento counterexample with ID and both URLs revealed
+  assert.throws(
+    () => resolveComponentCatalogIds(searchWithMismatchedUrl, chunks),
+    (err) => {
+      assert.ok(err instanceof Error);
+      assert.ok(err.message.includes('layout:bento'));
+      assert.ok(err.message.includes('/components/layout:bento-mismatched'));
+      assert.ok(err.message.includes('/components/layout:bento'));
+      return true;
+    },
+    'Generator resolution must reject layout:bento with diagnostic containing ID and both URLs'
+  );
+
+  // 7. Positive test: Legitimate inventory additions pass audit without failing on rigid counts
+  const legitId = 'component:new-custom-button';
+  const legitUrl = '/components/new-custom-button';
+  const expandedSearch = [...searchIndex, {id: legitId, url: legitUrl}];
+  const expandedChunks = JSON.parse(JSON.stringify(chunks));
+  const chunkWithRoom = Object.values(expandedChunks).find(c => (c.materials ?? []).length < 24);
+  assert.ok(chunkWithRoom, 'Found chunk with capacity for legitimate addition');
+  chunkWithRoom.materials.push({id: legitId, url: legitUrl});
+  const resLegit = auditComponentCatalog({
+    searchIndex: expandedSearch,
+    chunks: expandedChunks,
+    expectedInventory: [...expectedInventory, legitId],
+  });
+  assert.equal(resLegit.ok, true, 'Legitimate addition should pass audit');
+  assert.deepEqual(resLegit.errors, []);
+  const resolvedLegitIds = resolveComponentCatalogIds(expandedSearch, expandedChunks);
+  assert.ok(resolvedLegitIds.includes(legitId), 'Generator resolves legitimately added component');
 });
