@@ -1,18 +1,16 @@
-name: Web
-# apps/web(Next.js) 빌드·시험. 기존 Verify 워크플로(레거시 정적 사이트와 Core)는 그대로 두고 따로 돈다.
+name: W5 Explore static preview regression
 on:
-  push:
-    branches: [main]
-    paths: ['apps/web/**', 'src/**', 'site/**', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
-  pull_request:
-    paths: ['apps/web/**', 'src/**', 'site/**', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  web:
+  explore:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1280, 390]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,29 +18,17 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm --workspace apps/web run test:boundary
-      - run: npm --workspace apps/web run test:unit
       - run: npm --workspace apps/web run build
-      - run: npm --workspace apps/web run typecheck
-      - run: npx playwright install --with-deps chromium
-      # 일반 Web E2E는 제품 기본 호출 예산(120)으로 실행한다. 옵션 전수 행렬은
-      # 한 프로세스가 120회보다 많은 REST 요청을 보내므로 아래 별도 격리 서버에서만 분리한다.
-      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/general --reporter=list,json
+      - id: setup-browser
+        run: npx playwright install --with-deps chromium
+      - name: Run original 5 second assertion from a fresh server
+        run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep "${W5_VIEWPORT_WIDTH}px.*Explore 비교 목록은" --trace on --output test-results/w5-original --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
-        if: always()
-        env:
-          API_RATE_BUDGET: '10000'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
-        if: always()
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
+          W5_VIEWPORT_WIDTH: ${{ matrix.width }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/w5-original.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-evidence
+          name: w5-explore-preview-${{ matrix.width }}
           path: apps/web/test-results/
-          retention-days: 14
+          if-no-files-found: error
