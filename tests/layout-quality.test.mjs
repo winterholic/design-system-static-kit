@@ -80,9 +80,17 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
   const badJsonPath = join(dir, 'bad-json.json');
   const noRoutesPath = join(dir, 'no-routes.json');
   const invalidKeysPath = join(dir, 'invalid-keys.json');
+  const queryPath = join(dir, 'query-key.json');
+  const fragmentPath = join(dir, 'fragment-key.json');
+  const dotPath = join(dir, 'dot-segment-key.json');
+  const backslashPath = join(dir, 'backslash-key.json');
   writeFileSync(badJsonPath, '{"routes": invalid-json');
   writeFileSync(noRoutesPath, JSON.stringify({version: 4, preview: {}}));
   writeFileSync(invalidKeysPath, JSON.stringify({routes: {'relative/path': {}, '/valid': {}}}));
+  writeFileSync(queryPath, JSON.stringify({routes: {'/route?tab=1': {}, '/valid': {}}}));
+  writeFileSync(fragmentPath, JSON.stringify({routes: {'/route#section': {}, '/valid': {}}}));
+  writeFileSync(dotPath, JSON.stringify({routes: {'/../route': {}, '/valid': {}}}));
+  writeFileSync(backslashPath, JSON.stringify({routes: {'/route\\sub': {}, '/valid': {}}}));
 
   try {
     // 1. 파일 누락: 파일이 존재하지 않으면 경로와 원인을 명시하여 거부한다
@@ -110,6 +118,7 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
     assert.throws(() => loadPrerenderRoutes('not-an-object-and-not-file'), /존재하지 않습니다/);
 
     // 4. 상대 경로 또는 비정상 키: 경로가 '/'로 시작하지 않거나 비정상이면 거부한다 (파일·객체 모두)
+    // 4-1. 상대 경로 / 빈 문자열 / 프로토콜 상대 경로(//)
     assert.throws(
       () => loadPrerenderRoutes(invalidKeysPath),
       err => err instanceof Error && err.message.includes(invalidKeysPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('relative/path')
@@ -120,6 +129,46 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
     );
     assert.throws(() => loadPrerenderRoutes({routes: {'': {}}}), /상대 경로|비정상/);
     assert.throws(() => loadPrerenderRoutes({routes: {'//invalid': {}}}), /상대 경로|비정상/);
+
+    // 4-2. 쿼리·fragment·점 경로·역슬래시 반례 (파일 입력)
+    assert.throws(
+      () => loadPrerenderRoutes(queryPath),
+      err => err instanceof Error && err.message.includes(queryPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('/route?tab=1')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes(fragmentPath),
+      err => err instanceof Error && err.message.includes(fragmentPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('/route#section')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes(dotPath),
+      err => err instanceof Error && err.message.includes(dotPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('/../route')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes(backslashPath),
+      err => err instanceof Error && err.message.includes(backslashPath) && /상대 경로|비정상/.test(err.message) && err.message.includes('/route\\sub')
+    );
+
+    // 4-3. 쿼리·fragment·점 경로·역슬래시 반례 (객체 입력)
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'/route?tab=1': {}}}),
+      err => err instanceof Error && err.message.includes('manifest object') && /상대 경로|비정상/.test(err.message) && err.message.includes('/route?tab=1')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'/route#section': {}}}),
+      err => err instanceof Error && err.message.includes('manifest object') && /상대 경로|비정상/.test(err.message) && err.message.includes('/route#section')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'/../route': {}}}),
+      err => err instanceof Error && err.message.includes('manifest object') && /상대 경로|비정상/.test(err.message) && err.message.includes('/../route')
+    );
+    assert.throws(
+      () => loadPrerenderRoutes({routes: {'/route\\sub': {}}}),
+      err => err instanceof Error && err.message.includes('manifest object') && /상대 경로|비정상/.test(err.message) && err.message.includes('/route\\sub')
+    );
+
+    // 4-4. 정상 절대 pathname 및 percent-encoded pathname 보존 확인
+    const encodedRoutes = loadPrerenderRoutes({routes: {'/valid': {}, '/materials/%ED%85%8C%EC%8A%A4%ED%8A%B8': {}}});
+    assert.deepEqual(encodedRoutes, ['/valid', '/materials/%ED%85%8C%EC%8A%A4%ED%8A%B8']);
 
     // 5. 빈 공개 정적 경로: routes가 비어 있거나 내부 경로만 있어 필터 후 0개면 거부한다
     assert.throws(() => loadPrerenderRoutes({routes: {}}), /비어 있습니다/);
@@ -135,6 +184,10 @@ test('loadPrerenderRoutes는 manifest 누락·잘못된 JSON·잘못된 routes �
     try { unlinkSync(badJsonPath); } catch {}
     try { unlinkSync(noRoutesPath); } catch {}
     try { unlinkSync(invalidKeysPath); } catch {}
+    try { unlinkSync(queryPath); } catch {}
+    try { unlinkSync(fragmentPath); } catch {}
+    try { unlinkSync(dotPath); } catch {}
+    try { unlinkSync(backslashPath); } catch {}
   }
 });
 
@@ -196,6 +249,38 @@ test('discoverPaths는 manifest가 주어지면 정적 빌드 경로를 크롤�
     async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'relative/path': {}}}}),
     /상대 경로|비정상/
   );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'/route?tab=1': {}}}}),
+    /상대 경로|비정상/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'/route#section': {}}}}),
+    /상대 경로|비정상/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'/../route': {}}}}),
+    /상대 경로|비정상/
+  );
+  await assert.rejects(
+    async () => discoverPaths(page, 'http://localhost', ['/'], {manifest: {routes: {'/route\\sub': {}}}}),
+    /상대 경로|비정상/
+  );
+});
+
+test('실제 운영 prerender manifest 286개와 기존 routes 399개가 605개로 합쳐지고 8폭 4840개를 산출한다', () => {
+  const manifestPath = '/private/tmp/dsk-layout-8width.Kd6728/apps/web/.next/prerender-manifest.json';
+  const routesPath = '/private/tmp/dsk-layout-followup.EjTJb8/routes.json';
+  if (!existsSync(manifestPath) || !existsSync(routesPath)) return;
+  const crawled = JSON.parse(readFileSync(routesPath, 'utf8'));
+  assert.equal(crawled.length, 399);
+  const staticRoutes = loadPrerenderRoutes(manifestPath);
+  assert.equal(staticRoutes.length, 286);
+  const merged = mergeDiscoveredPaths(crawled, staticRoutes);
+  assert.equal(merged.length, 605);
+  // 기존 399개 배열 순서와 값 일치
+  assert.deepEqual(merged.slice(0, 399), crawled);
+  // 8폭 기대 4840
+  assert.equal(merged.length * DEFAULT_WIDTHS.length, 4840);
 });
 
 test('CI JSON 증거 구조는 공개 경로 집합, URL×폭 식별자, 판정 요약을 담는다', () => {

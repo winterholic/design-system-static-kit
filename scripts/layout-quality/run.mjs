@@ -119,6 +119,22 @@ export function filterPublicRoutes(routes, {exclude = DEFAULT_EXCLUDE_ROUTE} = {
   return routes.filter(r => Boolean(r) && !exclude.test(r));
 }
 
+export const MANIFEST_BASE_URL = 'http://localhost';
+
+/** prerender manifest 라우트 키가 고정 로컬 기준 URL에 대해 origin과 pathname을 유지하고 query/hash가 없는 유효한 절대 pathname인지 검사한다 */
+export function isValidPrerenderRouteKey(key, baseUrl = MANIFEST_BASE_URL) {
+  if (typeof key !== 'string' || !key.startsWith('/') || key.startsWith('//') || /\s/.test(key)) {
+    return false;
+  }
+  try {
+    const url = new URL(key, baseUrl);
+    const baseOrigin = new URL(baseUrl).origin;
+    return url.origin === baseOrigin && url.pathname === key && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
 /** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다.
  *  manifest 가 주어졌는데 파일 누락·잘못된 JSON·routes 누락/구조 오류·상대 경로/비정상 키·빈 공개 정적 경로이면 원인과 대상을 명시한 오류를 던진다. */
 export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
@@ -163,7 +179,7 @@ export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} 
   }
 
   for (const key of keys) {
-    if (typeof key !== 'string' || !key.startsWith('/') || key.startsWith('//') || /\s/.test(key)) {
+    if (!isValidPrerenderRouteKey(key)) {
       throw new Error(`prerender manifest에 상대 경로 또는 비정상 경로 키가 포함되어 있습니다 (${key}): ${label}`);
     }
   }
