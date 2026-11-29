@@ -422,6 +422,11 @@ test('Criterion 6: Parity between domainContext:erp and context:domain:erp in re
   assert.equal(restCompDomain.text, json(compDomain));
   const mcpCompDomain = await client.callTool({name: 'check_compatibility', arguments: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp'}});
   assert.equal(json(mcpCompDomain.structuredContent), json(compDomain));
+  const compContextReq = {ids: ['type-system:work-console', 'style-context:workspace'], context: 'domain:erp'};
+  const restCompContext = await rest('POST', '/api/v1/compatibility', {body: compContextReq});
+  assert.equal(restCompContext.text, json(compContext));
+  const mcpCompContext = await client.callTool({name: 'check_compatibility', arguments: compContextReq});
+  assert.equal(json(mcpCompContext.structuredContent), json(compContext));
 
   // 2. Core recommendation parity
   const recDomain = recommendMaterials({kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'erp'});
@@ -441,6 +446,11 @@ test('Criterion 6: Parity between domainContext:erp and context:domain:erp in re
   assert.equal(restRecDomain.text, json(recDomain));
   const mcpRecDomain = await client.callTool({name: 'recommend_materials', arguments: {kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'erp'}});
   assert.equal(json(mcpRecDomain.structuredContent), json(recDomain));
+  const recContextReq = {kind: 'type-system', styleContext: 'style-context:workspace', context: 'domain:erp'};
+  const restRecContext = await rest('POST', '/api/v1/recommend', {body: recContextReq});
+  assert.equal(restRecContext.text, json(recContext));
+  const mcpRecContext = await client.callTool({name: 'recommend_materials', arguments: recContextReq});
+  assert.equal(json(mcpRecContext.structuredContent), json(recContext));
 });
 
 test('Criterion 7: Consistency check when both existing pageType and domain are provided', async () => {
@@ -496,33 +506,56 @@ test('Criterion 8: Disambiguate overlapping pageType and domainContext names ({c
   const client = await mcpConnect('modern');
   const json = x => JSON.stringify(x);
 
-  // 1. Positive case: {context: 'docs', domainContext: 'devtool'} is accepted as registered pageType in devtool domain
-  const validAssembleReq = {
+  // 1. A registered pageType constrains materials and the selected assembly pattern.
+  const docsAssembleReq = {
     purpose: 'work-dashboard',
     domainContext: 'devtool',
     context: 'docs',
     content: {title: '개발자 도구 문서'},
   };
-  const validAssembleOpts = {include: ['html', 'css', 'manifest']};
-  const validCoreAssemble = assembleDesign(validAssembleReq, validAssembleOpts);
-  assert.equal(validCoreAssemble.ok, true, `Core assembleDesign with {context:'docs', domainContext:'devtool'} must succeed: ${JSON.stringify(validCoreAssemble.errors)}`);
+  const docsCoreAssemble = assembleDesign(docsAssembleReq, {include: ['html', 'css', 'manifest', 'blueprint']});
+  assert.equal(docsCoreAssemble.ok, false);
+  const unavailable = docsCoreAssemble.errors.find(e => e.code === 'P_PAGE_TYPE_UNAVAILABLE');
+  assert.ok(unavailable, `devtool/docs must report the missing registered assembly path: ${JSON.stringify(docsCoreAssemble.errors)}`);
+  assert.equal(unavailable.path, '$.context');
+  assert.deepEqual(unavailable.fix.alternatives, ['dashboard', 'listing']);
+  assert.match(unavailable.message, /가능한 페이지 유형: dashboard·listing/);
+  assert.match(unavailable.message, /docs-reference는 현재 editorial-docs 목적에 연결/);
 
-  const validRestAssemble = await rest('POST', '/api/v1/assemble', {body: {...validAssembleReq, ...validAssembleOpts}});
-  assert.equal(validRestAssemble.status, 200);
-  assert.equal(validRestAssemble.text, json(validCoreAssemble), 'REST assemble must match Core byte for byte');
+  const docsRestAssemble = await rest('POST', '/api/v1/assemble', {body: docsAssembleReq});
+  assert.equal(docsRestAssemble.status, 422);
+  assert.equal(docsRestAssemble.text, json(docsCoreAssemble), 'REST assemble must match Core byte for byte');
 
-  const validMcpAssemble = await client.callTool({name: 'assemble_design', arguments: {...validAssembleReq, ...validAssembleOpts}});
-  assert.equal(validMcpAssemble.isError, false);
-  assert.equal(json(validMcpAssemble.structuredContent), json(validCoreAssemble), 'MCP assemble must match Core byte for byte');
+  const docsMcpAssemble = await client.callTool({name: 'assemble_design', arguments: docsAssembleReq});
+  assert.equal(docsMcpAssemble.isError, true);
+  assert.equal(json(docsMcpAssemble.structuredContent), json(docsCoreAssemble), 'MCP assemble must match Core byte for byte');
+
+  const dashboardReq = {...docsAssembleReq, context: 'dashboard'};
+  const dashboardOpts = {include: ['html', 'css', 'manifest', 'blueprint']};
+  const dashboardCoreAssemble = assembleDesign(dashboardReq, dashboardOpts);
+  assert.equal(dashboardCoreAssemble.ok, true, JSON.stringify(dashboardCoreAssemble.errors));
+  assert.equal(dashboardCoreAssemble.value.plan.context, 'dashboard');
+  assert.equal(dashboardCoreAssemble.value.plan.domainContext, 'devtool');
+  assert.equal(dashboardCoreAssemble.value.plan.pageType, 'dashboard');
+  assert.equal(dashboardCoreAssemble.value.candidates[0].value.blueprint.pageType, 'dashboard');
+  assert.match(dashboardCoreAssemble.value.candidates[0].value.html, /data-page="dashboard"/);
+  assert.ok(dashboardCoreAssemble.value.candidates[0].value.css.length > 0);
+  const dashboardType = platformEnv().registry.get(dashboardCoreAssemble.value.candidates[0].selection.typeSystem);
+  assert.ok(dashboardType.contexts.includes('dashboard'), `${dashboardType.id} must be registered for the explicit page type`);
+  const dashboardRestAssemble = await rest('POST', '/api/v1/assemble', {body: {...dashboardReq, ...dashboardOpts}});
+  assert.equal(dashboardRestAssemble.status, 200);
+  assert.equal(dashboardRestAssemble.text, json(dashboardCoreAssemble));
+  const dashboardMcpAssemble = await client.callTool({name: 'assemble_design', arguments: {...dashboardReq, ...dashboardOpts}});
+  assert.equal(dashboardMcpAssemble.isError, false);
+  assert.equal(json(dashboardMcpAssemble.structuredContent), json(dashboardCoreAssemble));
 
   // recommendMaterials with {context: 'docs', domainContext: 'devtool'}
   const validRecReq = {kind: 'type-system', domainContext: 'devtool', context: 'docs'};
   const validCoreRec = recommendMaterials(validRecReq);
   assert.equal(validCoreRec.ok, true, `Core recommendMaterials must succeed: ${JSON.stringify(validCoreRec.errors)}`);
-  const devConsoleTs = validCoreRec.value.ranked.find(r => r.id === 'type-system:work-dev-console');
-  assert.ok(devConsoleTs, 'type-system:work-dev-console must be ranked for devtool domain');
-  assert.equal(devConsoleTs.score, 35);
-  assert.ok(devConsoleTs.reasons.some(r => r.from === 'devtool' && r.type === 'prefers' && r.priority === 35));
+  assert.ok(!validCoreRec.value.ranked.some(r => r.id === 'type-system:work-console'), 'work-console is not a docs page type');
+  assert.ok(!validCoreRec.value.ranked.some(r => r.id === 'type-system:work-dev-console'), 'work-dev-console is not a docs page type');
+  assert.ok(validCoreRec.value.ranked.every(r => platformEnv().registry.get(r.id).contexts.includes('docs')));
 
   const validRestRec = await rest('POST', '/api/v1/recommend', {body: validRecReq});
   assert.equal(validRestRec.status, 200);
@@ -531,6 +564,17 @@ test('Criterion 8: Disambiguate overlapping pageType and domainContext names ({c
   const validMcpRec = await client.callTool({name: 'recommend_materials', arguments: validRecReq});
   assert.equal(validMcpRec.isError, false);
   assert.equal(json(validMcpRec.structuredContent), json(validCoreRec), 'MCP recommend must match Core byte for byte');
+
+  const dashboardRecReq = {kind: 'type-system', styleContext: 'style-context:workspace', domainContext: 'devtool', context: 'dashboard'};
+  const dashboardCoreRec = recommendMaterials(dashboardRecReq);
+  const workConsole = dashboardCoreRec.value.ranked.find(r => r.id === 'type-system:work-console');
+  assert.equal(workConsole.score, 40);
+  assert.ok(workConsole.reasons.some(r => r.from === 'type-system:work-console' && r.priority === 30));
+  assert.ok(dashboardCoreRec.value.ranked.every(r => platformEnv().registry.get(r.id).contexts.includes('dashboard')));
+  const dashboardRestRec = await rest('POST', '/api/v1/recommend', {body: dashboardRecReq});
+  assert.equal(dashboardRestRec.text, json(dashboardCoreRec));
+  const dashboardMcpRec = await client.callTool({name: 'recommend_materials', arguments: dashboardRecReq});
+  assert.equal(json(dashboardMcpRec.structuredContent), json(dashboardCoreRec));
 
   // checkCompatibility with {context: 'docs', domainContext: 'devtool'}
   const validCompReq = {ids: ['type-system:work-dev-console', 'subtoken-set:data-dense'], domainContext: 'devtool', context: 'docs'};
@@ -609,6 +653,11 @@ test('Criterion 8: Disambiguate overlapping pageType and domainContext names ({c
   const mismatchDevtoolRec = recommendMaterials({kind: 'type-system', domainContext: 'devtool', context: 'landing'});
   assert.equal(mismatchDevtoolRec.ok, false);
   assert.ok(mismatchDevtoolRec.errors[0].message.includes("'landing' 페이지 유형은 '개발자 도구'(devtool) 도메인 맥락에 속하지 않습니다"));
+  const mismatchDevtoolRest = await rest('POST', '/api/v1/recommend', {body: {kind: 'type-system', domainContext: 'devtool', context: 'landing'}});
+  assert.equal(mismatchDevtoolRest.text, json(mismatchDevtoolRec));
+  const mismatchDevtoolMcp = await client.callTool({name: 'recommend_materials', arguments: {kind: 'type-system', domainContext: 'devtool', context: 'landing'}});
+  assert.equal(mismatchDevtoolMcp.isError, true);
+  assert.equal(json(mismatchDevtoolMcp.structuredContent), json(mismatchDevtoolRec));
 
   // 5. Existing standalone calls and ERP dual notation remain preserved
   const standalonePageTypeDocs = recommendMaterials({kind: 'type-system', context: 'docs'});
@@ -626,6 +675,28 @@ test('Criterion 8: Disambiguate overlapping pageType and domainContext names ({c
   const standaloneDomainCommerce = recommendMaterials({kind: 'type-system', context: 'domain:commerce'});
   assert.equal(standaloneDomainCommerce.ok, true);
   assert.ok(standaloneDomainCommerce.value.ranked.some(r => r.reasons?.some(e => e.from === 'commerce' && e.type === 'prefers')));
+
+  for (const [context, expected] of [
+    ['docs', standalonePageTypeDocs], ['domain:docs', standaloneDomainDocs],
+    ['commerce', standaloneCommerce], ['domain:commerce', standaloneDomainCommerce],
+  ]) {
+    const args = {kind: 'type-system', context};
+    const restResult = await rest('POST', '/api/v1/recommend', {body: args});
+    assert.equal(restResult.text, json(expected), `REST standalone ${context} must match Core`);
+    const mcpResult = await client.callTool({name: 'recommend_materials', arguments: args});
+    assert.equal(mcpResult.isError, false);
+    assert.equal(json(mcpResult.structuredContent), json(expected), `MCP standalone ${context} must match Core`);
+  }
+
+  const aliasReq = {kind: 'type-system', context: 'domain:developer-tool'};
+  const canonicalReq = {kind: 'type-system', domainContext: 'devtool'};
+  const aliasCore = recommendMaterials(aliasReq);
+  const canonicalCore = recommendMaterials(canonicalReq);
+  assert.equal(json(aliasCore), json(canonicalCore));
+  const aliasRest = await rest('POST', '/api/v1/recommend', {body: aliasReq});
+  assert.equal(aliasRest.text, json(aliasCore));
+  const aliasMcp = await client.callTool({name: 'recommend_materials', arguments: aliasReq});
+  assert.equal(json(aliasMcp.structuredContent), json(aliasCore));
 });
 
 test('Criterion 2: CRM, Admin, Analytics, Social preferred type systems scoring, candidate selection, explanation, and soft recommendation comparison', () => {

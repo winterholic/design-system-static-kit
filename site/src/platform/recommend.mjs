@@ -56,7 +56,12 @@ export function recommend(registry, graph, {kind, context, domainContext = null,
       ? normalizeDomainContext(context)
       : (context && !pageTypeIds.includes(context) ? normalizeDomainContext(context) : null));
   const domain = domainId ? getDomainContext(domainId) : null;
-  const filterContext = context && context.startsWith('domain:') ? context : (domain && (!context || pageTypeIds.includes(context) && domainContext) ? `domain:${domain.id}` : context);
+  // An explicit page type remains the hard candidate filter even when a domain is also present.
+  // The domain is still passed to relation scoring below, where its preferences can affect only
+  // candidates that survived this page-type filter.
+  const filterContext = context && context.startsWith('domain:')
+    ? context
+    : (pageTypeIds.includes(context) ? context : (domain ? `domain:${domain.id}` : context));
   const pool = registry.kind(kind).filter({context: filterContext});
   const scored = pool.map(m => {
     const s = graph.score(m.id, anchors, ctx);

@@ -66,6 +66,7 @@ export function normalizePageRequest(request) {
   for (const k of Object.keys(request)) if (!PAGE_REQUEST_KEYS.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.${k}`, `지원하지 않는 키: ${k}. 임의 CSS·HTML 경로는 없습니다`, {alternatives: PAGE_REQUEST_KEYS}));
   if (typeof request.purpose !== 'string' || !PURPOSE_IDS.includes(request.purpose)) diagnostics.push(diag('P_PAGE_PURPOSE', '$.purpose', `목적은 ${PURPOSE_IDS.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request.purpose) ?? 'undefined'})`, {alternatives: PURPOSE_IDS}));
   let domainCtx = null;
+  let explicitPageType = null;
   const rawContext = request.domainContext !== undefined ? request.domainContext : request.context;
   const contextKey = request.domainContext !== undefined ? '$.domainContext' : '$.context';
   if (rawContext !== undefined) {
@@ -92,6 +93,7 @@ export function normalizePageRequest(request) {
           diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `알 수 없는 도메인 맥락 또는 페이지 유형: ${JSON.stringify(request.context)}. 지원 맥락: ${DOMAIN_CONTEXT_IDS.join('·')}`, {alternatives: DOMAIN_CONTEXT_IDS}));
         }
       } else if (pageTypeIds.includes(request.context)) {
+        explicitPageType = request.context;
         if (!domainCtx.pageTypes.includes(request.context)) {
           diagnostics.push(diag('P_REQUEST_CONTEXT', '$.context', `'${request.context}' 페이지 유형은 '${domainCtx.label}'(${domainCtx.id}) 도메인 맥락에 속하지 않습니다`, {alternatives: domainCtx.pageTypes}));
         }
@@ -132,7 +134,7 @@ export function normalizePageRequest(request) {
   }
   for (const key of ['pattern', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'surface', 'motion', 'background', 'media']) if (request[key] !== undefined && typeof request[key] !== 'string') diagnostics.push(diag('P_REQUEST', `$.${key}`, `${key}는 문자열입니다`));
   const intent = {
-    purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
+    purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
     families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,
   };
@@ -541,7 +543,25 @@ const placeableBases = ctx => [...new Set(ctx.env.registry.kind('base-component'
 export function planPage(intent, env) {
   const purpose = PURPOSES[intent.purpose], diagnostics = [], decisions = [];
   const attempts = [];
-  for (const patternId of patternOrder(intent)) {
+  const orderedPatterns = patternOrder(intent);
+  const matchingPatterns = intent.pageType
+    ? orderedPatterns.filter(id => templates[PATTERNS[id]?.template]?.pageType === intent.pageType)
+    : orderedPatterns;
+  if (!matchingPatterns.length && intent.pageType) {
+    const alternatives = [...new Set(orderedPatterns.map(id => templates[PATTERNS[id]?.template]?.pageType).filter(Boolean))];
+    const domain = intent.context ? getDomainContext(intent.context) : null;
+    diagnostics.push(diag(
+      'P_PAGE_TYPE_UNAVAILABLE',
+      '$.context',
+      `${intent.purpose} 목적${domain ? `과 ${domain.id} 도메인` : ''}에 '${intent.pageType}' 페이지 유형을 만드는 등록 패턴이 없습니다. 가능한 페이지 유형: ${alternatives.join('·') || '없음'}. docs-reference는 현재 editorial-docs 목적에 연결되어 있습니다.`,
+      {
+        alternatives,
+        hint: `현재 가능한 유형을 고르거나, '${intent.pageType}' 조립을 위해 이 목적과 도메인에 맞는 패턴을 등록하세요.`,
+      },
+    ));
+    return {plan: null, diagnostics, decisions};
+  }
+  for (const patternId of matchingPatterns) {
     if (!purpose.patterns.includes(patternId)) { diagnostics.push(diag('P_PAGE_PATTERN', '$.pattern', `${intent.purpose} 목적은 패턴 ${patternId}을 쓰지 않습니다`, {alternatives: purpose.patterns})); return {plan: null, diagnostics, decisions}; }
     const pattern = PATTERNS[patternId], tpl = templates[pattern.template];
     const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
@@ -607,7 +627,7 @@ export function planPage(intent, env) {
   // 컴포넌트 목록: 요청 컴포넌트(번호 = 요청 순서)와 그 뒤의 자동 승격 후보
   const components = [...intent.components.map((c, i) => ({...c, auto: false, requestIndex: i})), ...ctx.auto.map(a => ({...a, auto: true}))];
   const slots = ctx.slots.map(s => ({id: s.id, source: s.source ?? 'empty', reasons: s.reasons, nodes: s.nodes}));
-  return {plan: {purpose: intent.purpose, ...(intent.context ? {domainContext: intent.context} : {}), pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: intent.context ?? tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
+  return {plan: {purpose: intent.purpose, ...(intent.context ? {domainContext: intent.context} : {}), pattern: patternId, template: pattern.template, pageType: tpl.pageType, context: intent.pageType ?? intent.context ?? tpl.pageType, theme: themeId, navLimit: Math.min(navLimits[axesOut.shell] ?? 6, sc?.layout?.navLimit ?? Infinity), blueprint: bp, states: ctx.states, axes: axesOut, axisSources: sources, slots, components, layout: ctx.layout, shells, widths}, diagnostics, decisions};
 }
 
 const ruleIdOf = reason => /^(X\d\d):/.exec(reason)?.[1] ?? null;
