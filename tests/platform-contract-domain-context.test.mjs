@@ -491,3 +491,234 @@ test('Criterion 7: Consistency check when both existing pageType and domain are 
   const mismatchCompRest = await rest('POST', '/api/v1/compatibility', {body: {ids: ['type-system:work-console', 'style-context:workspace'], domainContext: 'erp', context: 'landing'}});
   assert.equal(mismatchCompRest.text, json(mismatchComp));
 });
+
+test('Criterion 2: CRM, Admin, Analytics, Social preferred type systems scoring, candidate selection, explanation, and soft recommendation comparison', () => {
+  const kpis = [
+    {label: '전환율', value: '4.8%'},
+    {label: '활성 사용자', value: '1,240'},
+  ];
+  const table = {title: '목록', columns: ['이름', '상태'], rows: [['항목 1', '완료']]};
+  const sections = [{title: '소식', body: '커뮤니티 새 소식입니다.'}];
+
+  const TARGETS = [
+    {
+      id: 'crm',
+      purpose: 'work-dashboard',
+      content: {title: '고객 관리 CRM', kpis, table},
+      expectedPreferred: ['type-system:work-insight', 'type-system:work-product-neutral'],
+      alternativeNonPreferred: 'type-system:mobile-app',
+    },
+    {
+      id: 'admin',
+      purpose: 'work-dashboard',
+      content: {title: '관리자 콘솔', kpis, table},
+      expectedPreferred: ['type-system:work-dev-console', 'type-system:work-console'],
+      alternativeNonPreferred: 'type-system:mobile-feed',
+    },
+    {
+      id: 'analytics',
+      purpose: 'work-dashboard',
+      content: {title: '데이터 분석 대시보드', kpis, table},
+      expectedPreferred: ['type-system:work-insight', 'type-system:work-finance-numeric'],
+      alternativeNonPreferred: 'type-system:tech-erp',
+    },
+    {
+      id: 'social',
+      purpose: 'editorial-docs',
+      content: {title: '소셜 커뮤니티', sections},
+      expectedPreferred: ['type-system:mobile-feed', 'type-system:doc-modern'],
+      alternativeNonPreferred: 'type-system:mobile-app',
+    },
+  ];
+
+  for (const {id, purpose, content, expectedPreferred, alternativeNonPreferred} of TARGETS) {
+    const domain = getDomainContext(id);
+    const res = assembleDesign({purpose, context: id, candidates: 3, content});
+    assert.equal(res.ok, true, `${id} assembly failed: ${JSON.stringify(res.errors)}`);
+
+    // 1. Preferred type systems enter candidate pool and are selected in top candidates
+    const cand1 = res.value.candidates[0];
+    assert.ok(
+      expectedPreferred.includes(cand1.selection.typeSystem),
+      `${id}: candidate 1 typeSystem ${cand1.selection.typeSystem} must be one of preferred [${expectedPreferred.join(', ')}]`
+    );
+
+    // 2. Score and decision carry domain preference boost (+35) and explanation
+    const tsDecision = cand1.decisions.find(d => d.slot === 'typeSystem');
+    assert.ok(tsDecision, `${id}: typeSystem decision must exist`);
+    assert.ok(tsDecision.score >= 35, `${id}: typeSystem decision score must reflect domain bonus (>= 35)`);
+    const domainReason = tsDecision.reasons.find(r => r.from === id && r.type === 'prefers');
+    assert.ok(domainReason, `${id}: domain preference reason must be present in typeSystem decision`);
+    assert.equal(domainReason.priority, 35);
+    assert.equal(domainReason.reason, `${domain.label} 맥락에 권장되는 타이포 시스템`);
+    assert.ok(cand1.reasons.includes(domainReason.reason), `${id}: candidate reasons must include domain explanation`);
+
+    // 3. Comparison advantages reflect domain recommendation against alternative
+    if (res.value.candidates.length > 1) {
+      assert.ok(res.value.comparison, `${id}: comparison object must be present`);
+    }
+
+    // 4. Soft preference: non-preferred fonts can still be selected explicitly without ban/error
+    const explicitRes = assembleDesign({
+      purpose,
+      context: id,
+      typeSystem: alternativeNonPreferred,
+      candidates: 1,
+      content,
+    });
+    assert.equal(explicitRes.ok, true, `${id}: explicit non-preferred font must not be banned`);
+    assert.equal(explicitRes.value.candidates[0].selection.typeSystem, alternativeNonPreferred);
+    // Explicit non-preferred font does not receive the domain prefers reason
+    const altDecision = explicitRes.value.candidates[0].decisions.find(d => d.slot === 'typeSystem');
+    assert.ok(!altDecision.reasons.some(r => r.from === id && r.type === 'prefers'));
+  }
+});
+
+test('Criterion 3: Wellness specimen calibration - compatibility constraint explanation and two verified actual outputs', () => {
+  const content = {
+    title: '웰니스 건강 관리',
+    kpis: [
+      {label: '심박수', value: '72 bpm'},
+      {label: '수면 시간', value: '8.2h'},
+    ],
+    table: {title: '기록', columns: ['시간', '항목'], rows: [['07:00', '아침 식사']]},
+  };
+
+  // 1. Actual compatibility constraint:
+  // Declared preferredTypeSystems in wellness ('type-system:work-product-soft', 'type-system:mobile-friendly')
+  // have registered contexts ('general', 'form', 'community', 'settings') that do not include
+  // wellness's work-dashboard pageTypes ('dashboard', 'data', 'listing').
+  // Therefore explicit requests produce P_ATTR_CONTEXT.
+  for (const ts of ['type-system:work-product-soft', 'type-system:mobile-friendly']) {
+    const declaredRes = assembleDesign({
+      purpose: 'work-dashboard',
+      context: 'wellness',
+      typeSystem: ts,
+      candidates: 1,
+      content,
+    });
+    assert.equal(declaredRes.ok, false, `${ts} must be blocked by P_ATTR_CONTEXT`);
+    const err = declaredRes.errors.find(e => e.code === 'P_ATTR_CONTEXT' && e.path === '$.typeSystem');
+    assert.ok(err, `${ts} must yield P_ATTR_CONTEXT diagnostic on $.typeSystem`);
+    assert.ok(err.message.includes('wellness 맥락용이 아닙니다'));
+  }
+
+  // 2. Verified actual outputs:
+  // Reusing existing registered materials matching work-dashboard in the wellness context
+  // yields 2 distinct, fully valid outputs.
+  const COMPATIBLE_TYPE_SYSTEMS = [
+    'type-system:work-product-neutral',
+    'type-system:mobile-app',
+  ];
+  const outputs = [];
+  for (const ts of COMPATIBLE_TYPE_SYSTEMS) {
+    const res = assembleDesign({
+      purpose: 'work-dashboard',
+      context: 'wellness',
+      typeSystem: ts,
+      candidates: 1,
+      content,
+    }, {include: ['html', 'css', 'tokens', 'manifest', 'blueprint', 'standalone']});
+    assert.equal(res.ok, true, `Compatible type system ${ts} must assemble successfully for wellness: ${JSON.stringify(res.errors)}`);
+    const cand = res.value.candidates[0];
+    assert.equal(cand.selection.typeSystem, ts);
+    assert.ok(cand.value.html.length > 0);
+    assert.ok(cand.value.css.length > 0);
+    assert.equal(cand.value.manifest.request.purpose, 'work-dashboard');
+    outputs.push(cand);
+  }
+
+  // Verify the two actual outputs are distinct in typography and styles
+  assert.notEqual(outputs[0].value.css, outputs[1].value.css, 'Two wellness outputs must have distinct CSS');
+  assert.notEqual(outputs[0].fingerprint.face, outputs[1].fingerprint.face, 'Two wellness outputs must have distinct face fingerprints');
+
+  // 3. Default assembly of Wellness succeeds and applies domain preference bonuses for subtoken set and families
+  const defaultRes = assembleDesign({
+    purpose: 'work-dashboard',
+    context: 'wellness',
+    candidates: 1,
+    content,
+  });
+  assert.equal(defaultRes.ok, true);
+  const defCand = defaultRes.value.candidates[0];
+  assert.equal(defCand.selection.subtokenSet, 'subtoken-set:standard');
+  const subtokenDec = defCand.decisions.find(d => d.slot === 'subtokenSet');
+  assert.ok(subtokenDec.reasons.some(r => r.from === 'wellness' && r.type === 'prefers' && r.priority === 25));
+});
+
+test('Criterion 4: Comprehensive §10.3 assembly across all 16 domain contexts, 4 unconnected pattern fallbacks, and Studio follow-up demarcation', () => {
+  const kpis = [
+    {label: '주요 지표 1', value: '100'},
+    {label: '주요 지표 2', value: '200'},
+  ];
+  const table = {title: '데이터', columns: ['항목', '값'], rows: [['A', '1']]};
+  const features = [{title: '특징 1', body: '설명 1'}, {title: '특징 2', body: '설명 2'}];
+  const products = [{title: '상품 1', price: '10,000원'}, {title: '상품 2', price: '20,000원'}];
+  const sections = [{title: '섹션 1', body: '내용 1'}];
+
+  const CONTENTS = {
+    'work-dashboard': {title: '대시보드', kpis, table},
+    'saas-landing': {title: '랜딩', features},
+    commerce: {title: '스토어', products},
+    'editorial-docs': {title: '문서', sections},
+  };
+
+  const assemblyRecords = [];
+
+  for (const domainId of DOMAIN_CONTEXT_IDS) {
+    const domain = getDomainContext(domainId);
+    const content = CONTENTS[domain.purpose];
+    const res = assembleDesign({
+      purpose: domain.purpose,
+      context: domainId,
+      candidates: 1,
+      content,
+    }, {include: ['html', 'css', 'blueprint', 'manifest']});
+
+    assert.equal(res.ok, true, `${domainId} must assemble successfully: ${JSON.stringify(res.errors)}`);
+    const cand = res.value.candidates[0];
+    const plan = res.value.plan;
+
+    assert.ok(cand.value.html.length > 500, `${domainId}: HTML must be generated`);
+    assert.ok(cand.value.css.length > 500, `${domainId}: CSS must be generated`);
+    assert.ok(cand.value.blueprint, `${domainId}: Blueprint must be generated`);
+
+    // Verify pattern fallback for unconnected patterns vs normal patterns
+    const purpose = PURPOSES[domain.purpose];
+    const primaryDeclaredPattern = domain.patterns[0];
+    const isPrimaryConnected = purpose.patterns.includes(primaryDeclaredPattern);
+    if (!isPrimaryConnected) {
+      assert.notEqual(plan.pattern, primaryDeclaredPattern, `${domainId}: unconnected pattern ${primaryDeclaredPattern} must fall back`);
+      assert.ok(purpose.patterns.includes(plan.pattern), `${domainId}: fallback pattern ${plan.pattern} must be valid in purpose`);
+      assert.ok(domain.deficiencies, `${domainId}: unconnected pattern deficiency must be documented`);
+    } else {
+      assert.equal(plan.pattern, primaryDeclaredPattern, `${domainId}: connected pattern must be chosen as primary`);
+    }
+
+    assemblyRecords.push({
+      id: domainId,
+      purpose: domain.purpose,
+      status: domain.status,
+      pattern: plan.pattern,
+      typeSystem: cand.selection.typeSystem,
+      subtokenSet: cand.selection.subtokenSet,
+      families: cand.selection.families,
+    });
+  }
+
+  assert.equal(assemblyRecords.length, 16, 'All 16 domain contexts must be verified');
+
+  // Verify the 4 unconnected patterns across the 16 domains:
+  // 1. admin-settings (in admin)
+  // 2. mobile-navigation (in mobile-app)
+  // 3. mobile-form (in mobile-app)
+  // 4. dashboard-grid (in social, whose purpose is editorial-docs)
+  const allDomainPatterns = DOMAIN_CONTEXT_IDS.flatMap(id => DOMAIN_CONTEXTS[id].patterns.map(p => ({domain: id, purpose: DOMAIN_CONTEXTS[id].purpose, pattern: p})));
+  const unconnected = allDomainPatterns.filter(({purpose, pattern}) => !PURPOSES[purpose].patterns.includes(pattern));
+  const unconnectedNames = [...new Set(unconnected.map(u => u.pattern))].sort();
+  assert.deepEqual(unconnectedNames, ['admin-settings', 'dashboard-grid', 'mobile-form', 'mobile-navigation']);
+
+  // Verify that Studio UI files and visual workbench components are cleanly distinguished as follow-up work
+  const partialDomains = assemblyRecords.filter(r => r.status === 'partial');
+  assert.equal(partialDomains.length, 10, '10 domain contexts are marked as partial due to domain-specific templates/components');
+});

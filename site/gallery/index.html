@@ -25057,6 +25057,8 @@ const {renderPlatformBlueprint, platformManifest, evaluateMaterials, legacyToken
 const {PLATFORM_CATALOG_VERSION} = __m("catalog/expression.mjs");
 const {renderState} = __m("platform/data/states.mjs");
 const {themes} = __m("catalog/themes.mjs");
+const {pageTypeIds} = __m("catalog/pagetypes.mjs");
+const {getDomainContext, normalizeDomainContext} = __m("platform/domain-context.mjs");
 const {AXIS_PREFERENCE_WEIGHT} = __m("platform/recommend.mjs");
 
 const PAGE_STAGES = Object.freeze(['normalizePage', 'planPage', 'exploreCandidates', 'evaluateCandidates', 'assembleCandidates', 'verifyCandidates', 'compareCandidates']);
@@ -25244,6 +25246,16 @@ function diversify(passing) {
 
 const selectionOf = (combo, intent) => ({styleContext: intent.styleContext, palette: combo.palette.id, subtokenSet: combo.subtokenSet.id, typeSystem: combo.typeSystem.id, families: Object.fromEntries(Object.entries(combo.families).map(([b, f]) => [b, f.id]))});
 
+/** 계획의 도메인 맥락 정의를 가져온다. 무맥락 및 순수 pageType 호출에서는 null. */
+const domainOf = plan => {
+  const domainId = plan.domainContext
+    ? normalizeDomainContext(plan.domainContext)
+    : (plan.context && plan.context.startsWith('domain:')
+      ? normalizeDomainContext(plan.context)
+      : (plan.context && !pageTypeIds.includes(plan.context) ? normalizeDomainContext(plan.context) : null));
+  return domainId ? getDomainContext(domainId) : null;
+};
+
 /** 조합 전체의 관계 평가. 축 값(페이지 축·패밀리 모양·서체 짝)도 같이 평가되어 X01 등이 forbids로 걸린다. */
 function evaluateCombo(plan, intent, env, combo) {
   const sel = selectionOf(combo, intent), reg = env.registry;
@@ -25254,20 +25266,40 @@ function evaluateCombo(plan, intent, env, combo) {
   for (const e of relations.applied) score += e.type === 'prefers' ? e.priority : e.type === 'avoids' ? -e.priority : 0;
   for (const f of Object.values(sel.families)) for (const b of sc ? axisPreference(reg.get(f), sc) : []) score += b.priority;
   score += typeFit(sel.typeSystem, ctx).score;
+  const domain = domainOf(plan);
+  if (domain) {
+    if (domain.preferredTypeSystems?.includes(sel.typeSystem)) score += 35;
+    if (domain.preferredSubtokenSets?.includes(sel.subtokenSet)) score += 25;
+    for (const f of Object.values(sel.families)) {
+      if (domain.preferredFamilies?.includes(f)) score += 15;
+    }
+  }
   return {selection: sel, relations, score};
 }
 
 /** 후보별 추천 이유: 고른 재료마다 다른 재료·요구와의 관계. */
 function decisionsOf(plan, intent, env, combo, sel) {
-  const reg = env.registry, ctx = {context: plan.context, mode: plan.axes.mode, density: plan.axes.density};
+  const reg = env.registry, ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
   const anchors = [sel.styleContext, ...pageAxisIds(plan)].filter(Boolean);
   const picks = [['palette', combo.palette], ['subtokenSet', combo.subtokenSet], ['typeSystem', combo.typeSystem], ...Object.entries(combo.families).map(([b, f]) => [`family(${b})`, f])];
   const ids = picks.map(([, p]) => p.id);
+  const domain = domainOf(plan);
   return picks.map(([slot, p]) => {
     const others = [...ids.filter(x => x !== p.id), ...anchors];
     const s = env.graph.score(p.id, others, ctx);
     const reasons = [...s.reasons];
     if (reg.get(p.id).kind === 'type-system') reasons.push(...typeFit(p.id, ctx).reasons);
+    if (domain) {
+      if (reg.get(p.id).kind === 'type-system' && domain.preferredTypeSystems?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 35, reason: `${domain.label} 맥락에 권장되는 타이포 시스템`});
+      }
+      if (reg.get(p.id).kind === 'subtoken-set' && domain.preferredSubtokenSets?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 25, reason: `${domain.label} 맥락에 권장되는 서브토큰 세트`});
+      }
+      if (reg.get(p.id).kind === 'family' && domain.preferredFamilies?.includes(p.id)) {
+        reasons.push({from: domain.id, to: p.id, type: 'prefers', priority: 15, reason: `${domain.label} 맥락에 권장되는 시각 패밀리`});
+      }
+    }
     const sc = sel.styleContext ? reg.get(sel.styleContext) : null;
     if (sc && reg.get(p.id).kind === 'family') reasons.push(...axisPreference(reg.get(p.id), sc));
     return {slot, id: p.id, source: p.source, score: reasons.reduce((n, r) => n + r.priority, 0), reasons};
