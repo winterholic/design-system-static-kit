@@ -2946,3 +2946,39 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
   - 실제 결과: `catalog-lists.spec.mjs` 13개 E2E 시험 전건 통과 (`13 passed (1.8m)`).
   - 전수 523개 고유 목적지 최초 응답 HTTP 200 및 요청 URL 경로 일치 확인 (`{maxRedirects: 0}`으로 3xx 리디렉션 차단 유지).
   - 원시 결과 확보: `web-evidence` 아티팩트의 `catalog-lists-results.json` 및 GitHub Actions 실행 메타데이터 `gh-run-46224486628.json`을 확보하여 outbox에 저장 및 공유 완료.
+
+## 51. 컴포넌트 카탈로그 검사 인벤토리 증가 수용 및 결함 거절 교정 (2026-11-29)
+
+- **기준 SHA `a87bf49c673ec39ccfdcfec8a40bb2db41d0fffe` 반례 재현 및 교정 (RED/GREEN)**:
+  - 독립 반례 `/private/tmp/dsk-components-growth.PngoYw/site`에서 기존 시험의 `24 !== 12` 결함 재현: `all-32.json`이 24개 항목으로 꽉 차 있고 신규 `all-33.json`이 이미 존재하는 데이터 환경에서 `assert.equal(chunk32.materials.length, 12)` 하드코딩으로 인한 실패 (`AssertionError [ERR_ASSERTION]: chunk 32 starts with 12 items (24 !== 12)`).
+  - 교정 후 동일 위치에서 `node --test --test-name-pattern='Components chunk and search-index audit catches' tests/material-coverage.test.mjs` 실행 시 정상 통과 (`pass 1 / fail 0`).
+- **실데이터 정합 시험 및 합성 경계 시험 교정 (동적 계산 기준)**:
+  - `tests/material-coverage.test.mjs`:
+    - 실데이터 정합 시험: 재료 수, ID/URL, 청크 파일 수(`Math.ceil(totalChunkMaterials.length / 24)`) 간의 유기적 관계에서 정합성을 동적 계산. `listCatalog`의 `nextCursor` 페이지네이션 수용(`limit=200` 상한 초과 방지).
+    - 합성 경계 시험: `18/32/33번째 파일`, `12/756/769/523` 고정값을 완전히 제거. 마지막 청크의 잔여 용량(`roomInLastChunk = 24 - lastChunk.materials.length`)과 신규 청크 동적 인덱스(`initialChunkCount + 1`)를 기반으로 합성 항목 주입 및 검증.
+    - 4대 결함 검출 입증 (RED/GREEN 확인):
+      - 누락: 신규 청크 항목 누락 검출 (`ok: false`, 에러 메시지 확인)
+      - 중복: 신규 청크 및 검색 색인 중복 ID 검출 (`ok: false`, 에러 메시지 확인)
+      - URL 불일치: 신규 청크 항목 URL 불일치 및 generator 경로 거절 (`resolveComponentCatalogIds` throw 확인)
+      - 24개 상한 초과: 25개 배치 시 `Chunk exceeds 24 items (25)` 엄격 검출.
+    - 기존 정확 스냅샷 수(32청크, 756재료, 523목적지, 64부품, 125목적, 24레이아웃)는 장부(본 문서)에서 온전히 보존.
+- **브라우저 E2E 검사 교정 (nextCursor 및 URL 검증)**:
+  - `apps/web/e2e/catalog-lists.spec.mjs`:
+    - `publicComponentHrefs`에서 `nextCursor` 기반 비동기 페이지네이션 수집기 구현 (부품 64개, 목적 125개, 레이아웃 24개 공개 API 인벤토리 전수 수집).
+    - 200행 정확 종료 단일 페이지 응답(`limit=200&cursor=o10` -> 200 items, `nextCursor: null`) 및 201행 다중 페이지 입력(`limit=200&cursor=o9` -> 200 items + 1 item, `nextCursor: null`) 검증.
+    - 동일 Set의 자기 비교(`expect(urlList.length).toBe(urls.size)`) 제거.
+    - `BATCH_SIZE = 25` 및 소켓 리셋(`ECONNRESET`) 대응 3회 재시도(`safeGet`) 적용으로 523개 전수 대상의 리다이렉트 없는 최초 HTTP 200 및 URL 경로 일치 검증 안정화.
+- **보호 경로 및 정적 검증**:
+  - `node --test tests/material-coverage-manifest.test.mjs tests/material-coverage.test.mjs`: 24개 단위 시험 전건 통과.
+  - `npm run coverage:materials:check`: 1,741개 재료, 406개 요구 항목 완벽 일치 (`MANIFEST MATCH`).
+  - `git diff --check`: 공백 오류 0.
+  - 보호 경로 diff 0: `1b71b40c3` 대비 `src/`, `site/`, 고정 출력 및 원본 workflow 차이 0건.
+- **Linux Chromium 브라우저 검증 결과 (GitHub Actions)**:
+  - 후보 SHA: `fcf4811563c8bbe1e5eddce64e6329d00b14d171` (커밋 `fix(coverage): eliminate hardcoded chunk assumptions and assert nextCursor parity in catalog tests`).
+  - 검증 분기: `verify/material-components-catalog-lists-fcf481156` (HEAD 커밋 `c2e05e93703df178bfc8a7a51b6af685f139411a`).
+  - 제품·시험 diff 0: 후보 SHA와 검증 분기 간 제품(`src/`, `site/`, `apps/web/app/` 등) 및 시험(`tests/`, `apps/web/e2e/` 등) 코드 차이 0건 (차이는 `.github/workflows/web.yml`의 `workflow_dispatch` 대상 분기뿐).
+  - GitHub Actions Run ID: `46226896584` (Job ID: `141233877955`), 결과: `conclusion: success` (소요 시간 4분 35초).
+  - Artifact ID: `15296427390` (`web-evidence`).
+  - `catalog-lists.spec.mjs`: 13개 E2E 시험 전건 통과 (`13 passed`).
+  - 전수 523개 고유 목적지 최초 응답 HTTP 200 및 요청 URL 경로 일치 확인 (`{maxRedirects: 0}`).
+  - 산출물 공유: outbox에 `catalog-lists-results.json` 및 `gh-run-46226896584.json` 저장 및 `share_file` 완료.
