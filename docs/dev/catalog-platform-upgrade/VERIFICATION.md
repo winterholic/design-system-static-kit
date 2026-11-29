@@ -2885,5 +2885,5 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 - 원본 Web `46184664862`, job `141101763397`은 `4bd44ac40a73e1300bc00e667cabfddc68e12a03`에서 399개 경로를 360·768·1280·1600px로 검사했다. 당시 CSS 두 파일은 기준 `c4e07be5d`에서도 동일했다.
 - 원본 로그의 미면제 오류 58건은 색상 세트 제목 `SMALL_TEXT` 48건(14px, 기준 16px)과 Foundations 기본·Spacing·Motion의 짧은 표 항목 `CELL_TOKEN_BREAK` 10건이다. 추가 경고 6건과 면제 825건은 이 교정에서 바꾸지 않는다.
 - CSS 후보 `046a12717d4fdcc1f8de8cebdf50b33b341598c7`은 `materials.module.css`의 Foundations 전시 표 머리글·첫 열을 한 줄로 유지하고, `color-workbench.module.css`의 compact preview 제목을 `text-sm`에서 `text-md`로 올린다. 검사기·임계값·면제·기존 399경로 및 기존 네 폭은 그대로 둔다.
-- E2E 후보 `f0135f850a61d693f212bb8d08b28456f3a2fe5d`는 승인된 GitHub Web Chromium에서 §12.5의 320·390·768·1024·1280·1440px를 대표 색상 세트와 Foundations 기본·Spacing·Motion에 각각 적용해 제목 크기와 짧은 표 항목의 렌더 줄 수를 직접 확인한다. 기존 399경로 검사는 계속 360·768·1280·1600px로 실행한다.
-- GitHub Web run `46218296885`는 이 E2E 후보 SHA에서 시작했다. 결과 기록은 run 완료 뒤 추가한다.
+- E2E 후보 `9527b2a02ac3c3ba726e72da184ffecbed716652`는 승인된 GitHub Web Chromium에서 §12.5의 320·390·768·1024·1280·1440px를 대표 색상 세트와 Foundations 기본·Spacing·Motion에 각각 적용해 모든 미리보기 제목 크기와 짧은 표 항목의 렌더 줄 수를 직접 확인한다. 기존 399경로 검사는 계속 360·768·1280·1600px로 실행한다.
+- 첫 GitHub Web run `46218296885`는 이전 E2E 후보 `f0135f850a61d693f212bb8d08b28456f3a2fe5d`에 고정되어 있다. 색상 제목이 세트별로 반복 렌더되는 것을 코드에서 확인한 뒤 개수 고정을 제거하고 모든 제목을 재도록 고쳤다. 수정 후보 run `46220035411`은 SHA `9527b2a02`에서 시작했다. 두 run 결과는 완료 뒤 구분해 기록한다.
