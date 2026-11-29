@@ -129,14 +129,36 @@ function Motion({data}: {data: Exhibit}) {
 
 function Icon({data}: {data: Exhibit}) {
   const byId = new Map(data.icons.map((icon: AnyRecord) => [icon.id, icon]));
-  return <ul className={styles.exhibitGrid}>{data.rows.map((area: AnyRecord) => <li key={area.id} className={styles.exhibitCard}>
-    <h3>{area.area}</h3><p className={styles.cardMeta}>{area.family} · {area.viewBox} · stroke {area.strokeWidth}px · 정렬 {area.alignment} · 최소 {area.minSize}px</p>
-    <ul className={styles.iconGrid}>{area.symbols.map((name: string) => {
-      const icon = byId.get(name) as AnyRecord | undefined;
-      return <li key={name} className={styles.iconCell}>{icon && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon.paths.map((path: string, index: number) => <path key={index} d={path} fill="none" stroke="currentColor" strokeWidth={area.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}</svg>}<span>{name}</span></li>;
-    })}</ul>
-    <Facts title="권리·사용 조건"><span>{area.source.origin} · {area.source.license}</span><span>Core 내부 원본 아이콘. 의미 전달에는 접근 가능한 이름을 제공하고 장식용 SVG는 숨깁니다.</span></Facts>
-  </li>)}</ul>;
+  return <ul className={styles.exhibitGrid}>
+    <li key="all-icons" className={styles.exhibitCard}>
+      <h3>전체 아이콘 ({data.icons.length}개)</h3>
+      <p className={styles.cardMeta}>original-outline · 0 0 24 24 · stroke 2px · 정렬 optical-center · 최소 16px</p>
+      <ul className={styles.iconGrid}>
+        {data.icons.map((icon: AnyRecord) => (
+          <li key={icon.id} className={styles.iconCell}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {icon.paths.map((path: string, index: number) => (
+                <path key={index} d={path} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              ))}
+            </svg>
+            <span>{icon.id}</span>
+          </li>
+        ))}
+      </ul>
+      <Facts title="권리·사용 조건">
+        <span>in-repository-original · internal</span>
+        <span>Core 내부 원본 아이콘 87종 전체. 의미 전달에는 접근 가능한 이름을 제공하고 장식용 SVG는 숨깁니다.</span>
+      </Facts>
+    </li>
+    {data.rows.map((area: AnyRecord) => <li key={area.id} className={styles.exhibitCard}>
+      <h3>{area.area}</h3><p className={styles.cardMeta}>{area.family} · {area.viewBox} · stroke {area.strokeWidth}px · 정렬 {area.alignment} · 최소 {area.minSize}px</p>
+      <ul className={styles.iconGrid}>{area.symbols.map((name: string) => {
+        const icon = byId.get(name) as AnyRecord | undefined;
+        return <li key={name} className={styles.iconCell}>{icon && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon.paths.map((path: string, index: number) => <path key={index} d={path} fill="none" stroke="currentColor" strokeWidth={area.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}</svg>}<span>{name}</span></li>;
+      })}</ul>
+      <Facts title="권리·사용 조건"><span>{area.source.origin} · {area.source.license}</span><span>Core 내부 원본 아이콘. 의미 전달에는 접근 가능한 이름을 제공하고 장식용 SVG는 숨깁니다.</span></Facts>
+    </li>)}
+  </ul>;
 }
 
 function Layout({data}: {data: Exhibit}) {

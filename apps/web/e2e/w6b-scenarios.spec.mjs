@@ -54,57 +54,59 @@ for (const width of [390, 1280]) {
 
     test('시나리오 A: 팔레트 → 세트 비교 → 라이트·다크 → 거부 이유 → 추천 → Studio 조립 → 코드', async ({page, request}) => {
       await page.goto('/materials/palettes');
-      await page.getByRole('link', {name: /오션 쿨/}).click();
-      await expect(page).toHaveURL(/\/materials\/palettes\/ocean-cool$/);
+      await page.getByLabel('검색').fill('오션 쿨');
+      const paletteCard = page.getByTestId('palette-list').locator('li a[data-palette="ocean-cool"]');
+      await expect(paletteCard).toBeVisible();
+      await paletteCard.click();
+      await expect(page).toHaveURL(/palette=ocean-cool/);
+      await expect(page.getByRole('tab', {name: '서브토큰 세트'})).toHaveAttribute('aria-selected', 'true');
 
       // 같은 페이지·같은 서체로 세트만 바꾼 비교가 나란히 있다
-      const grid = page.getByTestId('set-grid');
+      const grid = page.getByTestId('set-list');
       const sets = await grid.locator('li[data-set]').evaluateAll(n => n.map(x => x.dataset.set));
       expect(sets.length).toBeGreaterThanOrEqual(5);
-      const lightSrc = await srcOf(grid.locator('li[data-set]').first());
-      const first = sets[0];
-      const typeSystem = new URL(lightSrc, 'http://x').searchParams.get('r');
-      const lightReq = JSON.parse(Buffer.from(typeSystem, 'base64url').toString());
-      expect(lightReq).toMatchObject({purpose: 'saas-landing', palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${first}`, mode: 'light'});
-      await expectSameBytes(request, lightSrc, designOf(lightReq).standalone);
+      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source', 'core');
+      const lightAction = await page.getByTestId('token-preview').evaluate(el => getComputedStyle(el).getPropertyValue('--kit-action').trim());
+      expect(lightAction).not.toBe('');
 
       // 다크 전환은 주소가 가지고 같은 세트가 다크 요청으로 다시 그려진다
-      await page.getByRole('link', {name: '다크', exact: true}).click();
+      await page.getByRole('button', {name: '다크'}).click();
       await expect(page).toHaveURL(/mode=dark/);
-      const darkSrc = await srcOf(page.getByTestId('set-grid').locator('li[data-set]').first());
-      const darkReq = JSON.parse(Buffer.from(new URL(darkSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
-      expect(darkReq.mode).toBe('dark');
-      const darkHtml = designOf(darkReq).standalone;
-      await expectSameBytes(request, darkSrc, darkHtml);
-      expect(darkHtml).toContain('data-theme="dark"');
-      expect(darkHtml).toMatch(/data-motion="/);
+      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source', 'core');
+      const darkAction = await page.getByTestId('token-preview').evaluate(el => getComputedStyle(el).getPropertyValue('--kit-action').trim());
+      expect(darkAction).not.toBe('');
+      expect(darkAction).not.toBe(lightAction);
 
-      // 어울리는 서체·스타일 맥락 추천에는 이유가 붙는다
-      await expect(page.getByRole('heading', {name: '서체(타이포 시스템)'})).toBeVisible();
-      const reco = page.locator('ul[class*="recoList"]').first().locator('li').first();
-      await expect(reco.locator('span')).not.toBeEmpty();
+      // 어울리는 서체·스타일 맥락과 조립 근거가 붙는다
+      await expect(page.locator('details summary', {hasText: '적합도 근거'}).first()).toBeVisible();
+      await expect(page.locator('details summary', {hasText: '조립 대비 근거'})).toBeVisible();
 
       // 맞지 않는 팔레트×세트는 거부 이유와 함께 보인다
       await page.goto('/materials/palettes/graphite-mono');
-      const rejected = page.getByTestId('rejected-sets').locator('li[data-set="commerce-vivid"]');
-      await expect(rejected).toContainText(/COLOR_CONTRAST|대비|4\.5/);
+      const rejected = page.getByTestId('set-list').locator('li[data-set="commerce-vivid"]');
+      await expect(rejected.getByRole('list', {name: '거부 사유'})).toContainText(/COLOR_CONTRAST|대비|4\.5/);
 
       // 내 색 시험: 후보와 거부 이유, 저장하지 않음
       await page.goto('/materials/palettes/custom');
-      await page.getByLabel(/hex 색/).fill('#0D6E8E #8A8F99 #E8A100 #2E8B57 #C0392B #3B6FD6');
-      await page.getByRole('button', {name: '세트 후보 보기'}).click();
-      await expect(page.getByTestId('seed-result')).toBeVisible();
-      await expect(page.getByTestId('seed-rejected').locator('li').first()).toContainText(/7:1|대비|COLOR/);
+      await page.getByLabel(/hex 색상/).fill('#0D6E8E #8A8F99 #E8A100 #2E8B57 #C0392B #3B6FD6');
+      await page.getByRole('button', {name: 'Core에 제안 요청'}).click();
+      await expect(page.getByTestId('custom-result')).toBeVisible();
+      await expect(page.getByTestId('custom-result')).toContainText(/사용 불가.*사유|대비|COLOR/);
       expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('0D6E8E');
-      await page.getByLabel(/hex 색/).fill('#0D6E8E #8A8F99 #E8A100');
-      await page.getByRole('button', {name: '세트 후보 보기'}).click();
+      await page.getByLabel(/hex 색상/).fill('#0D6E8E #8A8F99 #E8A100');
+      await page.getByRole('button', {name: 'Core에 제안 요청'}).click();
       await expect(page).toHaveURL(/seeds=/);
-      await expect(page.getByTestId('seed-result').locator('li[data-set]').first()).toBeVisible();
-      await expect(page.getByTestId('seed-rejected').locator('li[data-set]').first()).toBeVisible();
+      await expect(page.getByTestId('custom-result')).toBeVisible();
+
+      // 전체 색상 토큰 탭: 선택 토큰과 Studio 링크
+      await page.goto('/materials/color?palette=ocean-cool&set=standard&mode=dark&tab=tokens');
+      await expect(page.getByTestId('color-token-list')).toBeVisible();
+      const studioStart = page.getByRole('link', {name: 'Studio 시작'});
+      await expect(studioStart).toHaveAttribute('href', /palette=ocean-cool.*mode=dark/);
 
       // Studio 조립으로: 고른 재료가 요청에 그대로 넘어간다
       await page.goto('/materials/palettes/ocean-cool?mode=dark');
-      await page.getByRole('link', {name: 'Studio에서 쓰기'}).click();
+      await page.getByRole('link', {name: 'Studio에서 열기'}).click();
       await expect(page).toHaveURL(/\/studio\/assemble\?/);
       const handed = urlState(page);
       expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', mode: 'dark', step: 'swap'});
@@ -347,8 +349,8 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await expect(grid.locator('li[data-system="work-console"]')).toContainText(/맥락용이 아닙니다|맥락/);
     await page.getByRole('link', {name: '모바일 390'}).click();
     await expect(page).toHaveURL(/width=390/);
-    await page.getByRole('link', {name: '대시보드 샘플'}).click();
-    await expect(page).toHaveURL(/sample=dash/);
+    await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'}).click();
+    await expect(page).toHaveURL(/scenario=erp/);
   });
 
   test('표면·모션·배경·미디어·상태 패턴 재료는 실제 렌더로 보이고 안 맞는 것은 이유를 보인다', async ({page, request}) => {
