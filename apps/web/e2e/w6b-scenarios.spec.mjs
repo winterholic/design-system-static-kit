@@ -73,17 +73,19 @@ for (const width of [390, 1280]) {
       expect(colorProposal.ok).toBe(true);
       const compatibleSets = await grid.locator('li[data-compatible="true"]').evaluateAll(rows => rows.slice(0, 2).map(row => row.dataset.set));
       expect(compatibleSets).toHaveLength(2);
-      const compareSelectedSet = async set => {
+      const compareSelectedSet = async (set, mode = 'light') => {
         const card = grid.locator(`li[data-set="${set}"]`);
-        await card.getByRole('link', {name: '이 세트 미리보기'}).click();
+        if (await card.getByRole('link', {name: '이 세트 미리보기'}).count()) {
+          await card.getByRole('link', {name: '이 세트 미리보기'}).click();
+        }
         await expect(page).toHaveURL(new RegExp(`set=${set}(?:&|$)`));
         await expect(card).toHaveAttribute('data-selected', 'true');
         const actual = await card.getByTestId('set-color-sample').evaluate(el =>
           Object.fromEntries(Array.from(el.style).map(key => [key, el.style.getPropertyValue(key).trim()])),
         );
-        const core = colorProposal.value.candidates.find(candidate => candidate.set === `subtoken-set:${set}`)?.modes.light.vars;
+        const core = colorProposal.value.candidates.find(candidate => candidate.set === `subtoken-set:${set}`)?.modes[mode].vars;
         expect(core, `${set} Core 호환 결과`).toBeTruthy();
-        expect(actual, `${set} 화면의 실제 색상 토큰`).toEqual(core);
+        expect(actual, `${set} ${mode} 화면의 실제 전체 색상 토큰`).toEqual(core);
       };
       await compareSelectedSet(compatibleSets[1]);
       await compareSelectedSet(compatibleSets[0]);
@@ -94,6 +96,8 @@ for (const width of [390, 1280]) {
       await page.getByRole('button', {name: '다크'}).click();
       await expect(page).toHaveURL(/mode=dark/);
       await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source', 'core');
+      await compareSelectedSet(compatibleSets[0], 'dark');
+      await compareSelectedSet(compatibleSets[1], 'dark');
       const darkAction = await page.getByTestId('token-preview').evaluate(el => getComputedStyle(el).getPropertyValue('--kit-action').trim());
       expect(darkAction).not.toBe('');
       expect(darkAction).not.toBe(lightAction);
@@ -101,6 +105,36 @@ for (const width of [390, 1280]) {
       // 어울리는 서체·스타일 맥락과 조립 근거가 붙는다
       await expect(page.locator('details summary', {hasText: '적합도 근거'}).first()).toBeVisible();
       await expect(page.locator('details summary', {hasText: '조립 대비 근거'})).toBeVisible();
+
+      // Studio 전달까지 유지할 선택 세트를 기록한다.
+      const selectedSet = new URL(page.url()).searchParams.get('set');
+
+      // 현재 선택을 유지한 채 토큰 탭으로 이동한다. Studio 링크도 실제 클릭해 같은 상태가 넘어가는지 본다.
+      await page.getByRole('tab', {name: '전체 색상 토큰'}).click();
+      await expect(page.getByTestId('color-token-list')).toBeVisible();
+      const studioStart = page.getByRole('link', {name: 'Studio 시작'});
+      await expect(studioStart).toHaveAttribute('href', new RegExp(`palette=ocean-cool.*set=${selectedSet}.*mode=dark`));
+      await studioStart.click();
+      await expect(page).toHaveURL(/\/studio\/assemble\?/);
+      const handed = urlState(page);
+      expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', set: selectedSet, mode: 'dark', step: 'swap'});
+      const preview = page.getByTestId('swap-preview');
+      await expect(preview).toBeVisible();
+      const handedReq = {purpose: 'saas-landing', candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${handed.set}`, typeSystem: `type-system:${handed.type}`, mode: 'dark'};
+      await expectSameBytes(request, await srcOf(preview), designOf(handedReq).standalone);
+
+      // 내보내기: 내려받는 코드가 서비스 결과와 같다
+      await page.goto(`/studio/assemble?${new URLSearchParams({...handed, step: 'export'})}`);
+      const css = await page.getByTestId('downloads').locator('a[data-part="css"]').getAttribute('href');
+      const out = designOf(handedReq);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="html"]').getAttribute('href'), out.html);
+      await expectSameBytes(request, css, out.css);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), out.standalone);
+      const manifestUrl = await page.getByTestId('downloads').locator('a[data-part="manifest"]').getAttribute('href');
+      await expectSameBytes(request, manifestUrl, JSON.stringify(out.manifest, null, 2) + '\n');
+      const manifest = await request.get(manifestUrl);
+      expect(JSON.parse(await manifest.text()).platformContract).toBeTruthy();
+      await page.screenshot({path: `test-results/a-${width}.png`, fullPage: true});
 
       // 맞지 않는 팔레트×세트는 거부 이유와 함께 보인다
       await page.goto('/materials/palettes/graphite-mono');
@@ -126,39 +160,6 @@ for (const width of [390, 1280]) {
       await expect(page).toHaveURL(/seeds=/);
       await expect(page.getByTestId('custom-result')).toBeVisible();
       await expect(page.getByTestId('custom-result')).toContainText(`호환 ${acceptedCore.value.candidates.length}개 · 거부 ${acceptedCore.value.rejected.length}개`);
-
-      // 전체 색상 토큰 탭: 선택 토큰과 Studio 링크
-      await page.goto('/materials/color?palette=ocean-cool&set=standard&mode=dark&tab=tokens');
-      await expect(page.getByTestId('color-token-list')).toBeVisible();
-      const studioStart = page.getByRole('link', {name: 'Studio 시작'});
-      await expect(studioStart).toHaveAttribute('href', /palette=ocean-cool.*mode=dark/);
-
-      // Studio 조립으로: 고른 재료가 요청에 그대로 넘어간다
-      await page.goto('/materials/palettes/ocean-cool?mode=dark');
-      const openStudio = page.getByRole('link', {name: 'Studio에서 열기'});
-      const studioHref = await openStudio.getAttribute('href');
-      expect(studioHref).toMatch(/^\/studio\/assemble\?/);
-      await page.goto(studioHref);
-      await expect(page).toHaveURL(/\/studio\/assemble\?/);
-      const handed = urlState(page);
-      expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', mode: 'dark', step: 'swap'});
-      const preview = page.getByTestId('swap-preview');
-      await expect(preview).toBeVisible();
-      const handedReq = {purpose: 'saas-landing', candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${handed.set}`, typeSystem: `type-system:${handed.type}`, mode: 'dark'};
-      await expectSameBytes(request, await srcOf(preview), designOf(handedReq).standalone);
-
-      // 내보내기: 내려받는 코드가 서비스 결과와 같다
-      await page.goto(`/studio/assemble?${new URLSearchParams({...handed, step: 'export'})}`);
-      const css = await page.getByTestId('downloads').locator('a[data-part="css"]').getAttribute('href');
-      const out = designOf(handedReq);
-      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="html"]').getAttribute('href'), out.html);
-      await expectSameBytes(request, css, out.css);
-      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), out.standalone);
-      const manifestUrl = await page.getByTestId('downloads').locator('a[data-part="manifest"]').getAttribute('href');
-      await expectSameBytes(request, manifestUrl, JSON.stringify(out.manifest, null, 2) + '\n');
-      const manifest = await request.get(manifestUrl);
-      expect(JSON.parse(await manifest.text()).platformContract).toBeTruthy();
-      await page.screenshot({path: `test-results/a-${width}.png`, fullPage: true});
     });
 
     test('시나리오 B: 컴포넌트(가격 카드) → 시각 패밀리·상태·콘텐츠 → 금지 조합 → 코드 → 페이지 조립', async ({page, request}) => {
@@ -379,30 +380,38 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     expect(item.id).toBe('type-system:doc-essay');
     expect(await (await request.get(staticSrc)).text()).toBe(toPreviewSvg(designOf(req).standalone, {width: 1280, height: 800, title: item.title}));
     await expect(grid.locator('li[data-system="work-console"] [role="status"]')).toContainText('Core가 이 조합을 허용하지 않습니다.');
-    await page.getByRole('link', {name: '모바일 390'}).click();
-    await expect(page).toHaveURL(/width=390/);
+    // 카탈로그에서 두 시스템을 직접 선택하고 같은 에디토리얼 입력으로 Core 출력을 대조한다.
+    await page.goto('/materials/typography');
+    const choices = page.getByRole('list', {name: '타이포 시스템 선택'});
+    await choices.getByRole('link', {name: '+ 에세이'}).click();
+    await choices.getByRole('link', {name: '+ 매거진 에디토리얼'}).click();
+    await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: '에디토리얼'}).click();
+    await page.getByRole('group', {name: '비교 화면 폭'}).getByRole('link', {name: '모바일 390'}).click();
+    await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine.*scenario=editorial.*width=390/);
+    const typeCards = page.getByTestId('type-grid').locator('li[data-system]');
+    await expect(typeCards).toHaveCount(2);
+    for (const id of ['doc-essay', 'doc-magazine']) {
+      const selectedCard = page.getByTestId('type-grid').locator(`li[data-system="${id}"]`);
+      const req = JSON.parse(await selectedCard.getAttribute('data-request'));
+      expect(req).toMatchObject({purpose: SCENARIOS.editorial.purpose, content: SCENARIOS.editorial.content, typeSystem: `type-system:${id}`});
+      const src = await srcOf(selectedCard);
+      await expectSameBytes(request, src, designOf(req).standalone);
+    }
 
-      // 같은 에디토리얼 입력을 실제 선택된 두 시스템의 브라우저 미리보기와 Core 출력에 각각 대조한다.
-      const typeMaterials = service.listPlatformMaterials({kind: 'type-system', limit: 200});
-      expect(typeMaterials.ok).toBe(true);
-      const editorialSystems = typeMaterials.value.items.filter(item => service.assembleDesign({
-        purpose: SCENARIOS.editorial.purpose,
-        content: SCENARIOS.editorial.content,
-        typeSystem: item.id,
-        mode: 'light',
-        candidates: 1,
-      }).ok).slice(0, 2).map(item => item.id.slice('type-system:'.length));
-      expect(editorialSystems).toHaveLength(2);
-      await page.goto(`/materials/typography?with=${editorialSystems.join(',')}&scenario=editorial&width=390`);
-      const typeCards = page.getByTestId('type-grid').locator('li[data-system]');
-      await expect(typeCards).toHaveCount(2);
-      for (const id of editorialSystems) {
-        const selectedCard = page.getByTestId('type-grid').locator(`li[data-system="${id}"]`);
-        const req = JSON.parse(await selectedCard.getAttribute('data-request'));
-        expect(req).toMatchObject({purpose: SCENARIOS.editorial.purpose, content: SCENARIOS.editorial.content, typeSystem: `type-system:${id}`});
-        const src = await srcOf(selectedCard);
-        await expectSameBytes(request, src, designOf(req).standalone);
-      }
+    // 호환되지 않는 운영 콘솔도 실제로 선택해 Core의 불가 이유를 확인한다.
+    await choices.getByRole('link', {name: '+ 운영 콘솔'}).click();
+    const rejectedConsole = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
+    await expect(rejectedConsole.getByRole('status')).toContainText('Core가 이 조합을 허용하지 않습니다.');
+    await expect(rejectedConsole.getByRole('status')).toContainText(/dashboard 맥락용이 아닙니다/);
+
+    // 기존 대시보드 샘플의 현재 이름인 ERP 대시보드로 전환한다.
+    await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'}).click();
+    await expect(page).toHaveURL(/scenario=erp.*width=390/);
+    const erpCard = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
+    const erpReq = JSON.parse(await erpCard.getAttribute('data-request'));
+    expect(erpReq).toMatchObject({purpose: SCENARIOS.erp.purpose, content: SCENARIOS.erp.content, typeSystem: 'type-system:work-console'});
+    await expect(erpCard.locator('img')).toBeVisible();
+    await expectSameBytes(request, await srcOf(erpCard), designOf(erpReq).standalone);
   });
 
   test('표면·모션·배경·미디어·상태 패턴 재료는 실제 렌더로 보이고 안 맞는 것은 이유를 보인다', async ({page, request}) => {
