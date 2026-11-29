@@ -5,10 +5,23 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
+import {EXEMPTIONS} from '../apps/web/e2e/layout-quality.exemptions.mjs';
 
 // 브라우저 없이 확인하는 검사기 배선: 면제 규칙, 옵션 병합, 요약·보고 형식.
 // 브라우저 측정 자체(역할 판정·줄바꿈·잘림)는 e2e/layout-quality.spec.mjs의 픽스처가 증명한다.
 const f = (over = {}) => ({code: 'HEADING_EARLY_WRAP', severity: 'error', role: 'heading', page: 'http://x/', width: 1280, locator: '#main > h1', text: '제목', evidence: {lines: 2, linesIfUnconstrained: 1, containerWidth: 500, availableWidth: 1000, chWidth: 20, measureCh: 25}, suggestion: '폭 상한을 푼다', ...over});
+
+test('문서 끝줄 면제는 관측된 경로와 모바일 폭에만 적용한다', () => {
+  const orphan = (path, width) => {
+    const page = 'http://localhost' + path;
+    return Boolean(applyExemptions([f({code: 'BODY_ORPHAN', width, page})], EXEMPTIONS, page)[0].exempt);
+  };
+  for (const width of [320, 360, 390]) assert.equal(orphan('/docs/core/tokens-themes', width), true);
+  for (const width of [320, 360]) assert.equal(orphan('/docs/spacing.html', width), true);
+  for (const width of [390, 768, 1280]) assert.equal(orphan('/docs/spacing.html', width), false);
+  for (const width of [768, 1280]) assert.equal(orphan('/docs/core/tokens-themes', width), false);
+  assert.equal(orphan('/docs/core/tokens-themes-extra', 320), false);
+});
 
 test('페이지 탐색은 다운로드 링크를 열지 않고 내부 페이지 링크만 추가한다', async () => {
   const selectors = [];

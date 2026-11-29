@@ -3,14 +3,21 @@ name: Web
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'src/**', 'site/**', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'src/**', 'site/**', 'scripts/layout-quality/**', 'tests/layout-quality.test.mjs', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
   pull_request:
-    paths: ['apps/web/**', 'src/**', 'site/**', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'src/**', 'site/**', 'scripts/layout-quality/**', 'tests/layout-quality.test.mjs', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
   workflow_dispatch:
+    inputs:
+      job:
+        description: 'Web E2E 실행 범위'
+        type: choice
+        default: all
+        options: [all, layout, general]
 permissions:
   contents: read
 jobs:
   web:
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -36,13 +43,33 @@ jobs:
         env:
           API_RATE_BUDGET: '10000'
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: web-evidence
+          path: apps/web/test-results/
+          retention-days: 14
+  web-layout:
+    name: Layout Quality
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/layout-quality.test.mjs
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-evidence
+          name: web-layout-evidence
           path: apps/web/test-results/
           retention-days: 14

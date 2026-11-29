@@ -13,6 +13,22 @@ const REQUEST_VIEW = [
 // 공개 목록 페이지에서 한 단계 아래 링크를 따라가 페이지 집합을 만든다(문서·컴포넌트·Explore 상세 포함). 내부 QA(/dev)·API·정적 산출물 경로는 제외한다.
 const SEEDS = ['/', '/explore', '/explore?page=2', '/components', '/docs', '/docs/integrations', '/docs/guide/principles', '/studio', '/materials', '/materials/color', '/materials/typography', '/materials/typography?preset=erp', '/materials/typography?preset=document', '/materials/typography?preset=marketing', '/materials/foundations', '/materials/foundations/radius', '/materials/foundations/density', '/materials/foundations/elevation', '/materials/foundations/icon'];
 
+test('문서 목록에서 기존 레이아웃 문서를 열고 목차로 이동한다', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/docs');
+  await page.getByRole('link', {name: '레이아웃', exact: true}).click();
+  await expect(page).toHaveURL(/\/docs\/layout\.html$/);
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+
+  const tocLink = page.getByRole('navigation', {name: '목차'}).getByRole('link').first();
+  const fragment = await tocLink.getAttribute('href');
+  expect(fragment).toMatch(/^#.+/);
+  const target = page.locator('[id=' + JSON.stringify(decodeURIComponent(fragment.slice(1))) + ']');
+  await tocLink.click();
+  await expect.poll(() => decodeURIComponent(new URL(page.url()).hash)).toBe(decodeURIComponent(fragment));
+  await expect(target).toBeInViewport();
+});
+
 test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상단 바 정렬 검사를 통과한다(면제는 사유 있는 것만)', async ({page, baseURL, browser}, testInfo) => {
   test.setTimeout(1_800_000);
   const manifest = new URL('../.next/prerender-manifest.json', import.meta.url);
