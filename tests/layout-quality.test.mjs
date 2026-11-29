@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
+import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
 
 // 브라우저 없이 확인하는 검사기 배선: 면제 규칙, 옵션 병합, 요약·보고 형식.
@@ -9,16 +9,42 @@ const f = (over = {}) => ({code: 'HEADING_EARLY_WRAP', severity: 'error', role: 
 
 test('페이지 탐색은 다운로드 링크를 열지 않고 내부 페이지 링크만 추가한다', async () => {
   const selectors = [];
+  let current = '';
   const page = {
-    goto: async () => {},
+    goto: async url => { current = new URL(url).pathname; },
     $$eval: async selector => {
       selectors.push(selector);
-      return selector.includes(':not([download])') ? ['/materials', '/platform/render?part=html'] : ['/materials', '/platform/render?part=html', '/platform/render?download=1'];
+      if (!selector.includes(':not([download])')) return ['/materials', '/platform/render?part=html', '/platform/render?download=1'];
+      return current === '/' ? ['/materials', '/platform/render?part=html'] : ['/docs/guide', '/materials'];
     },
   };
-  const paths = await discoverPaths(page, 'http://localhost', ['/']);
-  assert.deepEqual(paths, ['/', '/materials', '/platform/render?part=html']);
-  assert.deepEqual(selectors, ['a[href^="/"]:not([download])']);
+  const paths = await discoverPaths(page, 'http://localhost', ['/', '/docs']);
+  assert.deepEqual(paths, ['/', '/docs', '/materials', '/platform/render?part=html', '/docs/guide']);
+  assert.deepEqual(selectors, ['a[href^="/"]:not([download])', 'a[href^="/"]:not([download])']);
+});
+
+test('공개 경로·폭 조합은 각각 한 번 계측되고 총계 하한은 누락·중복을 대신하지 못한다', async () => {
+  assert.equal(typeof assertScanCoverage, 'function', 'coverage contract checker is exported');
+  const urls = ['http://localhost/a', 'http://localhost/b'];
+  const widths = [320, 360];
+  const scanned = {text: 11_000, wrap: 1_100, bar: 110};
+  const complete = urls.flatMap(page => widths.map(width => ({page, width, scanned})));
+  assert.doesNotThrow(() => assertScanCoverage(urls, complete, widths));
+
+  // 한 (URL, 폭)은 빠지고 다른 조합이 중복되어도 기존 합계 하한 세 개는 그대로 통과한다.
+  const incomplete = complete.filter(result => !(result.page.endsWith('/b') && result.width === 360));
+  incomplete.push({...complete[0]});
+  const totals = incomplete.reduce((sum, result) => {
+    for (const [key, value] of Object.entries(result.scanned)) sum[key] = (sum[key] ?? 0) + value;
+    return sum;
+  }, {});
+  assert.ok(totals.text > 10_000 && totals.wrap > 1_000 && totals.bar > 100);
+  assert.throws(() => assertScanCoverage(urls, incomplete, widths), /정확히 한 번/);
+  assert.throws(() => assertScanCoverage(urls, [...complete, {...complete[0]}], widths), /중복/);
+  assert.throws(() => assertScanCoverage(urls, complete.filter(result => result.page !== urls[1]), widths), /누락/);
+  assert.throws(() => assertScanCoverage([...urls, urls[0]], complete, widths), /검사 URL 중복/);
+  assert.throws(() => assertScanCoverage(urls, complete, [...widths, widths[0]]), /검사 폭 중복/);
+  assert.throws(() => assertScanCoverage(urls, complete.map(r => r.page.endsWith('/b') && r.width === 360 ? {...r, scanned: {}} : r), widths), /계측/);
 });
 
 test('레이아웃 검사 폭은 §12.5의 6폭과 기존 2폭의 합집합 8개 폭이고 768·1280px는 중복되지 않는다', () => {

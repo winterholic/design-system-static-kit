@@ -74,6 +74,41 @@ export async function checkUrls(browser, urls, {context, ...opts} = {}) {
   return out;
 }
 
+/** 검사 대상 URL마다 요청한 각 폭의 결과가 정확히 하나 있고, 그 측정이 비어 있지 않은지 확인한다. */
+export function assertScanCoverage(urls, results, widths = DEFAULT_WIDTHS) {
+  const duplicates = values => values.filter((value, index) => values.indexOf(value) !== index);
+  const duplicateUrls = duplicates(urls);
+  if (duplicateUrls.length) throw new Error(`검사 URL 중복: ${[...new Set(duplicateUrls)].join(', ')}`);
+  const duplicateWidths = duplicates(widths);
+  if (duplicateWidths.length) throw new Error(`검사 폭 중복: ${[...new Set(duplicateWidths)].join(', ')}`);
+
+  const key = (page, width) => `${page}\u0000${width}`;
+  const expected = new Set(urls.flatMap(page => widths.map(width => key(page, width))));
+  const counts = new Map();
+  const unexpected = [];
+  for (const result of results) {
+    const pair = key(result.page, result.width);
+    if (!expected.has(pair)) unexpected.push(`${result.page} @${result.width}px`);
+    counts.set(pair, (counts.get(pair) ?? 0) + 1);
+  }
+
+  const missing = [...expected].filter(pair => !counts.has(pair)).map(pair => {
+    const [page, width] = pair.split('\u0000');
+    return `${page} @${width}px`;
+  });
+  const repeated = [...counts].filter(([, count]) => count > 1).map(([pair, count]) => {
+    const [page, width] = pair.split('\u0000');
+    return `${page} @${width}px (${count}회)`;
+  });
+  if (missing.length || repeated.length || unexpected.length) {
+    throw new Error(`URL·폭 조합은 정확히 한 번 검사해야 합니다. 누락: ${missing.join(', ') || '없음'}; 중복: ${repeated.join(', ') || '없음'}; 대상 밖: ${unexpected.join(', ') || '없음'}`);
+  }
+
+  const empty = results.filter(({scanned}) => !scanned || !(scanned.text > 0) || !Object.values(scanned).some(value => Number.isFinite(value) && value > 0));
+  if (empty.length) throw new Error(`비어 있는 계측: ${empty.map(({page, width}) => `${page} @${width}px`).join(', ')}`);
+  return results.length;
+}
+
 /** 시작 경로들의 같은 출처 내부 링크를 따라 공개 페이지 목록을 만든다(깊이 1). 파일·API·내부 도구 경로는 뺀다. */
 export async function discoverPaths(page, base, seeds = ['/'], {exclude = /^\/(api|dev|_next|examples|gallery|v1|test-lab|src)(\/|$)|\.(json|png|svg|css|js|txt|xml|ico)$|\/render$/, extra = []} = {}) {
   const found = new Set(seeds);
