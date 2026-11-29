@@ -1,35 +1,11 @@
 import {CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, validateBlueprint} from '@winterholic/design-system-static-kit/service';
-import fs from 'node:fs';
-import path from 'node:path';
 
 export const dynamic = 'force-dynamic';
-
-function findFile(relPath: string): string | null {
-  const candidates = [
-    path.join(/*turbopackIgnore: true*/ process.cwd(), relPath),
-    path.join(/*turbopackIgnore: true*/ process.cwd(), 'apps', 'web', relPath),
-  ];
-  for (const candidate of candidates) {
-    try {
-      if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) {
-        return candidate;
-      }
-    } catch {}
-  }
-  return null;
-}
 
 function getBuildId(): string | null {
   const envId = process.env.STATIC_KIT_BUILD_ID;
   if (envId && envId.trim()) {
     return envId.trim();
-  }
-  const filePath = findFile('.next/BUILD_ID');
-  if (filePath) {
-    try {
-      const id = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf8').trim();
-      if (id) return id;
-    } catch {}
   }
   return null;
 }
@@ -38,17 +14,6 @@ function getBuildGitSha(): string | null {
   const envSha = process.env.STATIC_KIT_BUILD_GIT_SHA;
   if (envSha && /^[0-9a-f]{40}$/i.test(envSha.trim())) {
     return envSha.trim().toLowerCase();
-  }
-  if (envSha === '') {
-    return null;
-  }
-  const filePath = findFile('.next/build-git-sha.txt');
-  if (filePath) {
-    try {
-      const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf8').trim();
-      if (/^[0-9a-f]{40}$/i.test(raw)) return raw.toLowerCase();
-      if (raw === '') return null;
-    } catch {}
   }
   return null;
 }

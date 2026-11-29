@@ -9,6 +9,11 @@ const webRoot = resolve(import.meta.dirname, '../apps/web');
 const routePath = resolve(webRoot, 'app/api/version/route.ts');
 const buildIdPath = resolve(webRoot, '.next/BUILD_ID');
 
+// Next.js 런타임 호출 환경 재현 (빌드 시점에 번들에 인라인되는 환경 변수 상수를 테스트 환경에 주입)
+if (!process.env.STATIC_KIT_BUILD_ID && existsSync(buildIdPath)) {
+  process.env.STATIC_KIT_BUILD_ID = readFileSync(buildIdPath, 'utf8').trim();
+}
+
 test('/api/version 핸들러 모듈이 존재하고 필요한 메서드를 export 한다', async () => {
   assert.ok(existsSync(routePath), 'apps/web/app/api/version/route.ts 파일이 존재해야 한다');
   const mod = await import(routePath);
@@ -80,9 +85,48 @@ test('지원하지 않는 메서드는 405 Method Not Allowed와 Allow 헤더를
   }
 });
 
-test('컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 실제 Build ID와 Git SHA가 유지된다', async () => {
+test('resolveBuildGitSha: 상위 후보가 잘못되었거나 빈 문자열일 때 건너뛰고 유효한 하위 후보 또는 git HEAD를 사용한다', async () => {
+  const nextConfigMod = await import('../apps/web/next.config.mjs');
+  assert.equal(typeof nextConfigMod.resolveBuildGitSha, 'function', 'resolveBuildGitSha 함수가 export 되어야 한다');
+
+  const validSha1 = '1111111111111111111111111111111111111111';
+  const validSha2 = '2222222222222222222222222222222222222222';
+
+  // 1. 상위(VERCEL)가 빈 문자열이고 하위(GIT_COMMIT_SHA)가 유효할 때
+  const res1 = nextConfigMod.resolveBuildGitSha({
+    VERCEL_GIT_COMMIT_SHA: '',
+    GIT_COMMIT_SHA: validSha1,
+  });
+  assert.equal(res1, validSha1, '상위가 빈 문자열일 때 건너뛰고 유효한 하위 후보를 채택해야 한다');
+
+  // 2. 상위가 잘못된 문자열(길이 불일치, 비-hex)이고 하위가 유효할 때
+  const res2 = nextConfigMod.resolveBuildGitSha({
+    VERCEL_GIT_COMMIT_SHA: 'invalid_sha_not_40_hex',
+    NEXT_PUBLIC_GIT_SHA: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz',
+    GITHUB_SHA: validSha2,
+  });
+  assert.equal(res2, validSha2, '상위가 잘못된 형식일 때 건너뛰고 유효한 하위 후보를 채택해야 한다');
+
+  // 3. 의도적 Git 차단(DSK_NO_GIT=1)일 때는 유효한 후보가 있어도 빈 문자열을 반환한다
+  const res3 = nextConfigMod.resolveBuildGitSha({
+    DSK_NO_GIT: '1',
+    GIT_COMMIT_SHA: validSha1,
+  });
+  assert.equal(res3, '', 'DSK_NO_GIT=1일 때는 빈 문자열이어야 한다');
+
+  // 4. 모든 소스가 잘못되었거나 없을 때 git HEAD도 차단된 경우 빈 문자열을 반환한다
+  const res4 = nextConfigMod.resolveBuildGitSha({
+    VERCEL_GIT_COMMIT_SHA: 'bad',
+    GIT_COMMIT_SHA: '',
+    DSK_NO_GIT: '1',
+  });
+  assert.equal(res4, '', '확인 불가능한 경우 빈 문자열이어야 한다');
+});
+
+test('컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 실제 Build ID와 Git SHA가 유지된다', async (t) => {
   const compiledRoutePath = resolve(webRoot, '.next/server/app/api/version/route.js');
   if (!existsSync(compiledRoutePath)) {
+    t.skip('.next 프로덕션 빌드 산출물이 존재하지 않음');
     return;
   }
   const {createRequire} = await import('node:module');
@@ -116,9 +160,10 @@ test('컴파일된 route module이 존재하는 경우, 빈 cwd 환경에서도 
   }
 });
 
-test('컴파일된 route module은 런타임 환경 변수 조작에 대해 SHA가 불변이다', async () => {
+test('컴파일된 route module은 런타임 환경 변수 조작에 대해 SHA가 불변이다', async (t) => {
   const compiledRoutePath = resolve(webRoot, '.next/server/app/api/version/route.js');
   if (!existsSync(compiledRoutePath)) {
+    t.skip('.next 프로덕션 빌드 산출물이 존재하지 않음');
     return;
   }
   const {createRequire} = await import('node:module');

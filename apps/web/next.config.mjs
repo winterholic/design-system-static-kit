@@ -6,18 +6,20 @@ import {DOCS_REDIRECTS} from './lib/docs.mjs';
 // Core(src/)는 apps/web 밖에 있으므로 추적·번들 루트를 저장소 루트로 둔다.
 const repoRoot = resolve(import.meta.dirname, '../..');
 
-function resolveBuildGitSha() {
-  if (process.env.DSK_NO_GIT === '1') return '';
+export function resolveBuildGitSha(env = process.env) {
+  if (env.DSK_NO_GIT === '1') return '';
   const candidates = [
-    process.env.VERCEL_GIT_COMMIT_SHA,
-    process.env.NEXT_PUBLIC_GIT_SHA,
-    process.env.GIT_COMMIT_SHA,
-    process.env.GITHUB_SHA,
+    env.VERCEL_GIT_COMMIT_SHA,
+    env.NEXT_PUBLIC_GIT_SHA,
+    env.GIT_COMMIT_SHA,
+    env.GITHUB_SHA,
   ];
   for (const candidate of candidates) {
     if (candidate !== undefined) {
       const trimmed = candidate.trim();
-      return /^[0-9a-f]{40}$/i.test(trimmed) ? trimmed.toLowerCase() : '';
+      if (/^[0-9a-f]{40}$/i.test(trimmed)) {
+        return trimmed.toLowerCase();
+      }
     }
   }
   try {
