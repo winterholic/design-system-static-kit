@@ -1,0 +1,1064 @@
+{
+  "timestamp": "2026-11-29T05:08:39.006Z",
+  "commit": "verify-web-materials-layout",
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "pathsCount": 10,
+  "results": {
+    "/": {
+      "320": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "390": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "768": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/docs/core/composition": {
+      "320": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "390": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "768": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/docs/core/blueprint": {
+      "320": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#main > div.page > div.prose > pre",
+            "text": "{ \"catalogVersion\": \"2.4.0\", \"templa…",
+            "evidence": {
+              "scrollWidth": 359,
+              "clientWidth": 304,
+              "hiddenPx": 55
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "768": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/docs/design.html": {
+      "320": {
+        "findingsCount": 10,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\32 -파이프라인과-강제-경계 > pre",
+            "text": "Blueprint(JSON) → 검증기(스키마·간선·조합·페이지 …",
+            "evidence": {
+              "scrollWidth": 487,
+              "clientWidth": 298,
+              "hiddenPx": 189
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\33 -스타일-축-15개 > div.table-scroll",
+            "text": "축이름값mode모드light dark autoshell셸(내비 구…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\34 -테마-54종 > div.table-scroll",
+            "text": "분류테마업무·제품워크스페이스(workspace), 레저(ledge…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\35 -토큰과-대비 > div.table-scroll",
+            "text": "검사기준범위본문 글자7:15개 배경보조·링크·상태·보조색 글자4.…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\36 -부품-55종 > div.table-scroll",
+            "text": "그룹수부품구조3페이지(page), 페이지 제목(page-heade…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\37 -페이지-유형-16종 > div.table-scroll",
+            "text": "유형필수금지·허용셸·폭 제한일반(general)——모든 셸랜딩(l…",
+            "evidence": {
+              "scrollWidth": 850,
+              "clientWidth": 296,
+              "hiddenPx": 554
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\38 -규칙-20개와-금지-조합-11개 > div.table-scroll:nth-of-type(1)",
+            "text": "규칙내용오류 코드R01허용된 속성·값(variant 포함)만. 알…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\38 -규칙-20개와-금지-조합-11개 > div.table-scroll:nth-of-type(2)",
+            "text": "번호조합이유대안X01density × shell하단 탭바는 44p…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\39 -템플릿-85종 > div.table-scroll",
+            "text": "페이지 유형템플릿일반팀 소개(about-team), 음악 플레이어…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\31 0-검사-체계 > div.table-scroll",
+            "text": "층명령확인하는 것최근 수치계약·CLInode --test스키마, …",
+            "evidence": {
+              "scrollWidth": 732,
+              "clientWidth": 296,
+              "hiddenPx": 436
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 10,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\32 -파이프라인과-강제-경계 > pre",
+            "text": "Blueprint(JSON) → 검증기(스키마·간선·조합·페이지 …",
+            "evidence": {
+              "scrollWidth": 487,
+              "clientWidth": 340,
+              "hiddenPx": 147
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\33 -스타일-축-15개 > div.table-scroll",
+            "text": "축이름값mode모드light dark autoshell셸(내비 구…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\34 -테마-54종 > div.table-scroll",
+            "text": "분류테마업무·제품워크스페이스(workspace), 레저(ledge…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\35 -토큰과-대비 > div.table-scroll",
+            "text": "검사기준범위본문 글자7:15개 배경보조·링크·상태·보조색 글자4.…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\36 -부품-55종 > div.table-scroll",
+            "text": "그룹수부품구조3페이지(page), 페이지 제목(page-heade…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\37 -페이지-유형-16종 > div.table-scroll",
+            "text": "유형필수금지·허용셸·폭 제한일반(general)——모든 셸랜딩(l…",
+            "evidence": {
+              "scrollWidth": 850,
+              "clientWidth": 338,
+              "hiddenPx": 512
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\38 -규칙-20개와-금지-조합-11개 > div.table-scroll:nth-of-type(1)",
+            "text": "규칙내용오류 코드R01허용된 속성·값(variant 포함)만. 알…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\38 -규칙-20개와-금지-조합-11개 > div.table-scroll:nth-of-type(2)",
+            "text": "번호조합이유대안X01density × shell하단 탭바는 44p…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\39 -템플릿-85종 > div.table-scroll",
+            "text": "페이지 유형템플릿일반팀 소개(about-team), 음악 플레이어…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\31 0-검사-체계 > div.table-scroll",
+            "text": "층명령확인하는 것최근 수치계약·CLInode --test스키마, …",
+            "evidence": {
+              "scrollWidth": 732,
+              "clientWidth": 338,
+              "hiddenPx": 394
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "768": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\37 -페이지-유형-16종 > div.table-scroll",
+            "text": "유형필수금지·허용셸·폭 제한일반(general)——모든 셸랜딩(l…",
+            "evidence": {
+              "scrollWidth": 850,
+              "clientWidth": 688,
+              "hiddenPx": 162
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#\\31 0-검사-체계 > div.table-scroll",
+            "text": "층명령확인하는 것최근 수치계약·CLInode --test스키마, …",
+            "evidence": {
+              "scrollWidth": 732,
+              "clientWidth": 688,
+              "hiddenPx": 44
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/docs/typography.html": {
+      "320": {
+        "findingsCount": 6,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#프리셋-18종 > div.table-scroll",
+            "text": "id이름컨셉제목/본문 서체본문 px비율굵기 이동큰 제목 자간(em…",
+            "evidence": {
+              "scrollWidth": 1264,
+              "clientWidth": 296,
+              "hiddenPx": 968
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#리비전과-호환 > div.table-scroll",
+            "text": "카탈로그타이포그래피 리비전설명2.1.0 · 2.2.01이전 표 그…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#크기-역할-kit-t > div.table-scroll",
+            "text": "역할쓰임허용된 자리--kit-t-micro차트 눈금·아바타 이니셜…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#서체-스택-시스템-서체 > div.table-scroll",
+            "text": "스택앞의 서체systemsystem-ui, -apple-syste…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#서체-조달-왜-웹폰트를-싣지-않았나 > div.table-scroll",
+            "text": "서체용도라이선스비고Pretendard한글+라틴 산세리프SIL OF…",
+            "evidence": {
+              "scrollWidth": 677,
+              "clientWidth": 296,
+              "hiddenPx": 381
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#강제-지점 > div.table-scroll",
+            "text": "지점무엇을 막나파일프리셋 표서체 스택이 한글 대체 서체 없이 끝나…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 296,
+              "hiddenPx": 264
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 6,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#프리셋-18종 > div.table-scroll",
+            "text": "id이름컨셉제목/본문 서체본문 px비율굵기 이동큰 제목 자간(em…",
+            "evidence": {
+              "scrollWidth": 1264,
+              "clientWidth": 338,
+              "hiddenPx": 926
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#리비전과-호환 > div.table-scroll",
+            "text": "카탈로그타이포그래피 리비전설명2.1.0 · 2.2.01이전 표 그…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#크기-역할-kit-t > div.table-scroll",
+            "text": "역할쓰임허용된 자리--kit-t-micro차트 눈금·아바타 이니셜…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#서체-스택-시스템-서체 > div.table-scroll",
+            "text": "스택앞의 서체systemsystem-ui, -apple-syste…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#서체-조달-왜-웹폰트를-싣지-않았나 > div.table-scroll",
+            "text": "서체용도라이선스비고Pretendard한글+라틴 산세리프SIL OF…",
+            "evidence": {
+              "scrollWidth": 677,
+              "clientWidth": 338,
+              "hiddenPx": 339
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          },
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#강제-지점 > div.table-scroll",
+            "text": "지점무엇을 막나파일프리셋 표서체 스택이 한글 대체 서체 없이 끝나…",
+            "evidence": {
+              "scrollWidth": 560,
+              "clientWidth": 338,
+              "hiddenPx": 222
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "768": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#프리셋-18종 > div.table-scroll",
+            "text": "id이름컨셉제목/본문 서체본문 px비율굵기 이동큰 제목 자간(em…",
+            "evidence": {
+              "scrollWidth": 1264,
+              "clientWidth": 688,
+              "hiddenPx": 576
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      },
+      "1280": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "SCROLL_REGION",
+            "severity": "info",
+            "role": "scroll",
+            "locator": "#프리셋-18종 > div.table-scroll",
+            "text": "id이름컨셉제목/본문 서체본문 px비율굵기 이동큰 제목 자간(em…",
+            "evidence": {
+              "scrollWidth": 1264,
+              "clientWidth": 960,
+              "hiddenPx": 304
+            },
+            "suggestion": "가로로 스크롤되는 영역이다. 의도(코드·표)인지 확인하고, 아니라면 칸 폭을 넓힌다."
+          }
+        ]
+      }
+    },
+    "/materials/typography?preset=document": {
+      "320": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "768": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11.4,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11.4,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/materials/typography?system=doc-essay&with=mobile-app": {
+      "320": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "768": {
+        "findingsCount": 2,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 2,
+        "findings": [
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(15) > p",
+            "text": "필수 Required",
+            "evidence": {
+              "fontSize": 11.4,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          },
+          {
+            "code": "SMALL_TEXT",
+            "severity": "error",
+            "role": "short",
+            "locator": "div.page > section.ygmgBq_typeSpecimen:nth-of-type(2) > ul.ygmgBq_typeRoleList:nth-of-type(1) > li:nth-of-type(27) > p",
+            "text": "NEW 신규 · BETA",
+            "evidence": {
+              "fontSize": 11.4,
+              "minFontSize": 12
+            },
+            "suggestion": "글자 크기를 역할별 하한 이상으로 키운다(차트 라벨은 viewBox를 줄이거나 svg를 키운다)."
+          }
+        ]
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/materials/styles": {
+      "320": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "390": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "768": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    },
+    "/studio?axes=density%3Acomfortable&catalogVersion=2.6.0": {
+      "320": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "BAR_MISALIGNED_X",
+            "severity": "error",
+            "role": "bar",
+            "locator": "body > header.TrhP_a_header",
+            "text": "Static Kit메뉴 열기ExploreMaterialsCompo…",
+            "evidence": {
+              "barContentLeft": 8,
+              "pageContentLeft": 0,
+              "barContentRight": 312,
+              "pageContentRight": 320,
+              "leftDeltaPx": 8,
+              "rightDeltaPx": -8,
+              "tolerancePx": 1.5
+            },
+            "suggestion": "상단 바의 좌우 가장자리를 본문 컨테이너와 같은 max-width·padding으로 맞춘다."
+          }
+        ]
+      },
+      "390": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "BAR_MISALIGNED_X",
+            "severity": "error",
+            "role": "bar",
+            "locator": "body > header.TrhP_a_header",
+            "text": "Static Kit메뉴 열기ExploreMaterialsCompo…",
+            "evidence": {
+              "barContentLeft": 16,
+              "pageContentLeft": 0,
+              "barContentRight": 374,
+              "pageContentRight": 390,
+              "leftDeltaPx": 16,
+              "rightDeltaPx": -16,
+              "tolerancePx": 1.5
+            },
+            "suggestion": "상단 바의 좌우 가장자리를 본문 컨테이너와 같은 max-width·padding으로 맞춘다."
+          }
+        ]
+      },
+      "768": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "BAR_MISALIGNED_X",
+            "severity": "error",
+            "role": "bar",
+            "locator": "body > header.TrhP_a_header",
+            "text": "Static Kit메뉴 열기ExploreMaterialsCompo…",
+            "evidence": {
+              "barContentLeft": 30.7,
+              "pageContentLeft": 0,
+              "barContentRight": 737.3,
+              "pageContentRight": 768,
+              "leftDeltaPx": 30.7,
+              "rightDeltaPx": -30.7,
+              "tolerancePx": 1.5
+            },
+            "suggestion": "상단 바의 좌우 가장자리를 본문 컨테이너와 같은 max-width·padding으로 맞춘다."
+          }
+        ]
+      },
+      "1280": {
+        "findingsCount": 1,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": [
+          {
+            "code": "BAR_MISALIGNED_X",
+            "severity": "error",
+            "role": "bar",
+            "locator": "body > header.TrhP_a_header",
+            "text": "Static Kit메뉴 열기ExploreMaterialsCompo…",
+            "evidence": {
+              "barContentLeft": 112,
+              "pageContentLeft": 0,
+              "barContentRight": 1168,
+              "pageContentRight": 1280,
+              "leftDeltaPx": 112,
+              "rightDeltaPx": -112,
+              "tolerancePx": 1.5
+            },
+            "suggestion": "상단 바의 좌우 가장자리를 본문 컨테이너와 같은 max-width·padding으로 맞춘다."
+          }
+        ]
+      }
+    },
+    "/studio/assemble?purpose=saas-landing&step=direction": {
+      "320": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "390": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "768": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      },
+      "1280": {
+        "findingsCount": 0,
+        "narrowCount": 0,
+        "orphanCount": 0,
+        "overflowCount": 0,
+        "smallTextCount": 0,
+        "findings": []
+      }
+    }
+  }
+}

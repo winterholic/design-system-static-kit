@@ -6,13 +6,20 @@
  *    checkUrls(browser, urls, opts)                         여러 URL을 새 페이지로 잰다.
  *    summarize(results), formatReport(results)              통과 판정과 사람이 읽는 표.
  *  CLI
- *    node scripts/layout-quality/run.mjs --base http://127.0.0.1:4310 --paths /,/docs --widths 360,768,1280,1600 [--crawl] [--exemptions file.mjs] [--json out.json] [--fail-on error|warn]
+ *    node scripts/layout-quality/run.mjs --base http://127.0.0.1:4310 --paths /,/docs --widths 320,360,390,768,1024,1280,1440,1600 [--crawl] [--exemptions file.mjs] [--json out.json] [--fail-on error|warn]
  *    node scripts/layout-quality/run.mjs --file out/my-page/index.html
  */
+import {readFileSync, existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {layoutProbe, LAYOUT_OPTIONS} from './probe.mjs';
 
-export const DEFAULT_WIDTHS = [360, 768, 1280, 1600];
+export const REQUEST_WIDTHS = [320, 390, 768, 1024, 1280, 1440];
+export const LEGACY_WIDTHS = [360, 768, 1280, 1600];
+export const DEFAULT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1600];
 const SEVERITY_ORDER = {error: 3, warn: 2, info: 1};
+
+/** Next 내부 경로·내부 QA·/render 및 비문서 정적 파일을 배제하는 명시적 필터 */
+export const DEFAULT_EXCLUDE_ROUTE = /^\/(api|dev|_next|_global-error|_not-found|examples|gallery|v1|test-lab|src)(\/|$)|\.(json|png|svg|css|js|txt|xml|ico)$|\/render(\/|$)|^\/_/;
 
 export function mergeOptions(overrides = {}) {
   const o = LAYOUT_OPTIONS, t = o.thresholds, x = overrides.thresholds ?? {};
@@ -72,8 +79,145 @@ export async function checkUrls(browser, urls, {context, ...opts} = {}) {
   return out;
 }
 
-/** 시작 경로들의 같은 출처 내부 링크를 따라 공개 페이지 목록을 만든다(깊이 1). 파일·API·내부 도구 경로는 뺀다. */
-export async function discoverPaths(page, base, seeds = ['/'], {exclude = /^\/(api|dev|_next|examples|gallery|v1|test-lab|src)(\/|$)|\.(json|png|svg|css|js|txt|xml|ico)$|\/render$/, extra = []} = {}) {
+/** 검사 대상 URL마다 요청한 각 폭의 결과가 정확히 하나 있고, 그 측정이 비어 있지 않은지 확인한다. */
+export function assertScanCoverage(urls, results, widths = DEFAULT_WIDTHS) {
+  const duplicates = values => values.filter((value, index) => values.indexOf(value) !== index);
+  const duplicateUrls = duplicates(urls);
+  if (duplicateUrls.length) throw new Error(`검사 URL 중복: ${[...new Set(duplicateUrls)].join(', ')}`);
+  const duplicateWidths = duplicates(widths);
+  if (duplicateWidths.length) throw new Error(`검사 폭 중복: ${[...new Set(duplicateWidths)].join(', ')}`);
+
+  const key = (page, width) => `${page}\u0000${width}`;
+  const expected = new Set(urls.flatMap(page => widths.map(width => key(page, width))));
+  const counts = new Map();
+  const unexpected = [];
+  for (const result of results) {
+    const pair = key(result.page, result.width);
+    if (!expected.has(pair)) unexpected.push(`${result.page} @${result.width}px`);
+    counts.set(pair, (counts.get(pair) ?? 0) + 1);
+  }
+
+  const missing = [...expected].filter(pair => !counts.has(pair)).map(pair => {
+    const [page, width] = pair.split('\u0000');
+    return `${page} @${width}px`;
+  });
+  const repeated = [...counts].filter(([, count]) => count > 1).map(([pair, count]) => {
+    const [page, width] = pair.split('\u0000');
+    return `${page} @${width}px (${count}회)`;
+  });
+  if (missing.length || repeated.length || unexpected.length) {
+    throw new Error(`URL·폭 조합은 정확히 한 번 검사해야 합니다. 누락: ${missing.join(', ') || '없음'}; 중복: ${repeated.join(', ') || '없음'}; 대상 밖: ${unexpected.join(', ') || '없음'}`);
+  }
+
+  const empty = results.filter(({scanned}) => !scanned || !(scanned.text > 0) || !Object.values(scanned).some(value => Number.isFinite(value) && value > 0));
+  if (empty.length) throw new Error(`비어 있는 계측: ${empty.map(({page, width}) => `${page} @${width}px`).join(', ')}`);
+  return results.length;
+}
+
+/** 경로 목록에서 공개 페이지만 남긴다 */
+export function filterPublicRoutes(routes, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
+  return routes.filter(r => Boolean(r) && !exclude.test(r));
+}
+
+export const MANIFEST_BASE_URL = 'http://localhost';
+
+/** prerender manifest 라우트 키가 고정 로컬 기준 URL에 대해 origin과 pathname을 유지하고 query/hash가 없는 유효한 절대 pathname인지 검사한다 */
+export function isValidPrerenderRouteKey(key, baseUrl = MANIFEST_BASE_URL) {
+  if (typeof key !== 'string' || !key.startsWith('/') || key.startsWith('//') || /\s/.test(key)) {
+    return false;
+  }
+  try {
+    const url = new URL(key, baseUrl);
+    const baseOrigin = new URL(baseUrl).origin;
+    return url.origin === baseOrigin && url.pathname === key && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
+/** Next prerender-manifest.json(파일 경로, URL, 파싱된 객체)에서 공개 빌드 정적 경로 목록을 읽는다.
+ *  manifest 가 주어졌는데 파일 누락·잘못된 JSON·routes 누락/구조 오류·상대 경로/비정상 키·빈 공개 정적 경로이면 원인과 대상을 명시한 오류를 던진다. */
+export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} = {}) {
+  if (manifest === undefined || manifest === null) return [];
+  const label = typeof manifest === 'string'
+    ? manifest
+    : manifest instanceof URL
+      ? fileURLToPath(manifest)
+      : 'manifest object';
+
+  let raw = manifest;
+  if (typeof manifest === 'string' || manifest instanceof URL) {
+    const filePath = manifest instanceof URL ? fileURLToPath(manifest) : manifest;
+    if (!existsSync(filePath)) {
+      throw new Error(`prerender manifest 파일이 존재하지 않습니다: ${filePath}`);
+    }
+    let content;
+    try {
+      content = readFileSync(filePath, 'utf8');
+    } catch (err) {
+      throw new Error(`prerender manifest 파일을 읽을 수 없습니다 (${filePath}): ${err.message}`);
+    }
+    try {
+      raw = JSON.parse(content);
+    } catch (err) {
+      throw new Error(`prerender manifest JSON 파싱 실패 (${filePath}): ${err.message}`);
+    }
+  }
+
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error(`prerender manifest 구조가 유효한 객체가 아닙니다: ${label}`);
+  }
+
+  if (!('routes' in raw) || typeof raw.routes !== 'object' || raw.routes === null || Array.isArray(raw.routes)) {
+    throw new Error(`prerender manifest에 유효한 routes 객체가 없습니다: ${label}`);
+  }
+
+  const routesObj = raw.routes;
+  const keys = Object.keys(routesObj);
+  if (keys.length === 0) {
+    throw new Error(`prerender manifest의 routes가 비어 있습니다: ${label}`);
+  }
+
+  for (const key of keys) {
+    if (!isValidPrerenderRouteKey(key)) {
+      throw new Error(`prerender manifest에 상대 경로 또는 비정상 경로 키가 포함되어 있습니다 (${key}): ${label}`);
+    }
+  }
+
+  const publicRoutes = filterPublicRoutes(keys, {exclude});
+  if (publicRoutes.length === 0) {
+    throw new Error(`prerender manifest에서 유효한 공개 정적 경로를 찾을 수 없습니다(모두 제외됨): ${label}`);
+  }
+
+  return publicRoutes;
+}
+
+/** 기존 크롤링된 경로(쿼리 상태 보존)와 정적 빌드 경로를 중복 없이 합친다. */
+export function mergeDiscoveredPaths(crawledPaths, staticPaths = []) {
+  const crawledPathnames = new Set(crawledPaths.map(p => p.split('?')[0]));
+  const missing = [];
+  const seenStatic = new Set();
+  for (const p of staticPaths) {
+    const pathname = p.split('?')[0];
+    if (!crawledPathnames.has(pathname) && !seenStatic.has(pathname)) {
+      seenStatic.add(pathname);
+      missing.push(p);
+    }
+  }
+  return [...crawledPaths, ...missing];
+}
+
+/** CI JSON 보고서 첨부용 원시 자료(공개 경로 집합, URL×폭 식별자, 판정 요약)를 구성한다 */
+export function buildScanEvidence({paths = [], results = [], summary = {}} = {}) {
+  return {
+    paths: [...paths],
+    pairs: results.map(r => `${r.page} @${r.width}px`),
+    summary,
+  };
+}
+
+/** 시작 경로들의 같은 출처 내부 링크를 따라 공개 페이지 목록을 만든다(깊이 1). manifest 가 주어지면 빠진 정적 빌드 경로도 합친다. */
+export async function discoverPaths(page, base, seeds = ['/'], {exclude = DEFAULT_EXCLUDE_ROUTE, extra = [], manifest} = {}) {
   const found = new Set(seeds);
   for (const seed of seeds) {
     await page.goto(new URL(seed, base).href, {waitUntil: 'load'});
@@ -82,7 +226,12 @@ export async function discoverPaths(page, base, seeds = ['/'], {exclude = /^\/(a
     for (const h of hrefs) if (h && !exclude.test(h)) found.add(h);
   }
   for (const e of extra) found.add(e);
-  return [...found];
+  const crawled = [...found];
+  if (manifest !== undefined && manifest !== null) {
+    const staticPaths = loadPrerenderRoutes(manifest, {exclude});
+    return mergeDiscoveredPaths(crawled, staticPaths);
+  }
+  return crawled;
 }
 
 export function summarize(results, {failOn = 'error'} = {}) {
@@ -149,9 +298,11 @@ async function main() {
     const sum = summarize(results, {failOn: get('--fail-on') ?? 'error'});
     console.log(formatReport(results));
     console.log(JSON.stringify(sum));
-    if (get('--json')) await writeFile(get('--json'), JSON.stringify({summary: sum, results}, null, 2));
+    if (get('--json')) {
+      const evidence = buildScanEvidence({paths: urls, results, summary: sum});
+      await writeFile(get('--json'), JSON.stringify({...evidence, results}, null, 2));
+    }
     process.exitCode = sum.pass ? 0 : 1;
   } finally { await browser.close(); }
 }
-import {fileURLToPath} from 'node:url';
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

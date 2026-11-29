@@ -127,7 +127,7 @@
 .compactPreview { padding:var(--space-2); }
 .compactPreview .previewCard { gap:var(--space-2); padding:var(--space-2); }
 .compactPreview .previewTop { flex-direction:column; gap:var(--space-2); }
-.compactPreview .previewTop h4 { font-size:var(--text-sm); }
+.compactPreview .previewTop h4 { font-size:var(--text-md); }
 .compactPreview .previewTop p { font-size:var(--text-xs); }
 .compactPreview .previewBottom { grid-template-columns:minmax(0,1fr); gap:var(--space-2); }
 .compactPreview input { min-height:2rem; }
