@@ -22,7 +22,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm --workspace apps/web run test:e2e -- e2e/catalog-lists.spec.mjs --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: apps/web/test-results/catalog-lists-results.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/catalog-lists-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

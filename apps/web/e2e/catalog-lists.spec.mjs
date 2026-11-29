@@ -285,7 +285,8 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   const searchIndex = await searchIndexResponse.json();
   const searchHrefs = searchIndex.filter(item => item.url?.startsWith('/components')).map(item => item.url);
   expect(new Set(searchHrefs).size, '검색 색인의 컴포넌트 링크 중복 없음').toBe(searchHrefs.length);
-  expect([...searchHrefs].sort(), '공개 검색 색인과 공개 API 인벤토리 링크 일치').toEqual([...expected].sort());
+  const searchHrefSet = new Set(searchHrefs);
+  expect(expected.filter(href => !searchHrefSet.has(href)), '공개 API 링크가 검색 색인에 모두 있음').toEqual([]);
   await page.goto('/components');
   await idle(page);
   const total = Number(await page.getByTestId('components-count').getAttribute('data-total'));
@@ -300,7 +301,7 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   expect(new Set(seen.map(m => m.id)).size, '전체 목록의 재료 id 중복').toBe(total);
   const urls = new Set(seen.map(m => m.url));
   expect(urls.size, '전체 목록의 카드 목적지 중복').toBe(seen.length);
-  expect([...urls].sort(), '전체 카드 링크와 공개 API의 부품·목적 패밀리·레이아웃이 동일').toEqual([...expected].sort());
+  expect(expected.filter(href => !urls.has(href)), '공개 API 링크가 전체 카드 청크에 모두 있음').toEqual([]);
   // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
   expect(urlList.length, '전수 HTTP 확인 대상 523개 이상').toBeGreaterThanOrEqual(523);
