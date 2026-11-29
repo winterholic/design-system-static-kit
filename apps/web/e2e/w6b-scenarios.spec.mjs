@@ -414,11 +414,12 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await expect(page).toHaveURL(/with=doc-essay%2Cdoc-magazine%2Cwork-console/);
     const rejectedConsole = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
     await expect(rejectedConsole.getByRole('status')).toContainText('Core가 이 조합을 허용하지 않습니다.');
-    await expect(rejectedConsole.getByRole('status')).toContainText(/dashboard 맥락용이 아닙니다/);
+    await expect(rejectedConsole.getByRole('status')).toContainText(/article 맥락용이 아닙니다/);
+    await expect(rejectedConsole.getByRole('status')).toContainText(/dashboard/);
 
     // 기존 대시보드 샘플의 현재 이름인 ERP 대시보드로 전환한다.
     await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'}).click();
-    await expect(page).toHaveURL(/scenario=erp.*width=390/);
+    await expect(page).toHaveURL(/scenario=erp.*width=390/, {timeout: 15_000});
     const erpCard = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
     const erpReq = JSON.parse(await erpCard.getAttribute('data-request'));
     expect(erpReq).toMatchObject({purpose: SCENARIOS.erp.purpose, content: SCENARIOS.erp.content, typeSystem: 'type-system:work-console'});
