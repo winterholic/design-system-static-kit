@@ -133,7 +133,7 @@ export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; 
   const key = previewKeyOf({kind: 'assemble', request: {...request, candidates: 1} as Record<string, any>, width: null});
   const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;
   if (hit) return hit;
-  const r = assembleDesign({...request, candidates: 1});
+  const r = call<AssembleValue>('assembleDesign', {...request, candidates: 1}, {include: []});
   const out = r.ok ? {ok: true as const} : {ok: false as const, reason: r.errors.map(e => e.message).join(' ')};
   probeCache.set(key, out);
   return out;

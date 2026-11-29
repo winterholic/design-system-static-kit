@@ -13,7 +13,7 @@ test('홈과 Explore 필터는 URL에 남고 뒤로 가기·새로고침에서 �
   await pick(page, type, first.value);
   await expect(page).toHaveURL(/type=/);
   const selected = await valueOf(type);
-  const design = page.locator('a[href^="/explore/"]:not([href="/explore/combos"])').first();
+  const design = page.locator('a[href^="/explore/"]:not([href="/explore/combos"]):not([href="/explore/materials"])').first();
   if (await design.count()) {
     // 클라이언트 이동이 끝나기 전에 뒤로 가면 history 의 앞 항목(홈)으로 가 버린다. 상세에 닿은 뒤에 돌아온다.
     await design.click();
