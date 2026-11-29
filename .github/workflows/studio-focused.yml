@@ -1,6 +1,8 @@
 name: Studio focused evidence
 
 on:
+  push:
+    branches: [codex/studio-combined-ci-20261129]
   workflow_dispatch:
 
 permissions:
