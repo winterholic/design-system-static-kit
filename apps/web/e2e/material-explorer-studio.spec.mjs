@@ -430,7 +430,7 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole('link', {name: '재료 다시 바꾸기'}).click();
       await expectRestored({...values, family: undefined});
       // 뒤로 가기: 마지막 선택(family)을 하고 뒤로 가면 직전 선택으로 돌아가고 앞으로 가면 다시 적용된다.
-      await choose('s-family', values.family);
+      values.family = await choose('s-family', 'bold');
       await expectRestored(values);
       await page.goBack();
       await expectRestored({...values, family: undefined});

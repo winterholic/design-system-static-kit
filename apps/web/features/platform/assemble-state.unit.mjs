@@ -139,3 +139,31 @@ test('palette fast-path scope: every registered palette assembles for both defau
     }
   }
 });
+
+test('palette recommendations never miss a Core-rejected palette for any Core-accepted subtoken set', () => {
+  const list = kind => {
+    const items = [];
+    let cursor;
+    do {
+      const page = service.listPlatformMaterials({kind, limit: 200, ...(cursor ? {cursor} : {})});
+      items.push(...page.value.items);
+      cursor = page.value.nextCursor;
+    } while (cursor);
+    return items;
+  };
+  const palettes = list('palette');
+  const sets = list('subtoken-set');
+  for (const purpose of ['work-dashboard', 'saas-landing']) {
+    for (const set of sets) {
+      const base = {purpose, candidates: 1, subtokenSet: set.id};
+      if (!assembleDesign(base).ok) continue;
+      const recommendation = service.recommendMaterials({kind: 'palette', selected: [set.id]});
+      assert.equal(recommendation.ok, true, `Core recommendations for ${purpose}/${set.id}`);
+      const blocked = new Set(recommendation.value.blocked.map(item => item.id));
+      for (const palette of palettes) {
+        const full = assembleDesign({...base, palette: palette.id});
+        if (!full.ok) assert.ok(blocked.has(palette.id), `${purpose}/${set.id}/${palette.id}: a fast-path miss cannot hide Core rejection`);
+      }
+    }
+  }
+});

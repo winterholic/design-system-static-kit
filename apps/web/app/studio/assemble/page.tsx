@@ -184,10 +184,11 @@ function CompareStep({state, here}: StepProps) {
 }
 
 /** 추천은 후보 안내에만 쓰고, 선택 가능 여부는 현재 URL 전체를 반영한 Core probe로 결정한다. */
-function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest) | null, tail?: (m: Material) => string | null) {
+function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest | null) | null, tail?: (m: Material) => string | null) {
   return mats.map(m => {
     let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    if (probe) { const p = probeDesign(probe(m)); reason = p.ok ? null : p.reason; }
+    const request = probe?.(m);
+    if (request) { const p = probeDesign(request); reason = p.ok ? null : p.reason; }
     return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
   });
 }
@@ -208,6 +209,10 @@ function SwapStep({state, here}: StepProps) {
   const fams = blockedOf('family', anchors);
   const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
   const pals = blockedOf('palette', state.set ? [`subtoken-set:${state.set}`] : []);
+  const paletteErrorCanChange = !out.ok && out.errors.some(error => error.path === '$.palette' || error.path === '$.subtokenSet' || error.code.includes('PALETTE'));
+  const paletteBlocked = !out.ok && !paletteErrorCanChange
+    ? new Map(materials('palette').map(m => [m.id, out.errors.map(error => error.message).join(' ')]))
+    : pals.blocked;
   // 옵션이 실제 URL에 적용하는 단일 필드 패치를 그대로 조립 요청에 적용해 Core 에 묻는다.
   const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value))!;
   const probeChoice = (key: string, value: string | null) => probeDesign(choiceRequest(key, value));
@@ -248,7 +253,8 @@ function SwapStep({state, here}: StepProps) {
       <div className={styles.split}>
         <div className={styles.controls} data-testid="swap-controls">
           {/* The tested fast path applies only to valid requests without a subtoken set; recheck exact requests when a set or an existing Core error can affect acceptance. */}
-          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, pals.blocked, state.set || !out.ok ? (m => choiceRequest('palette', shortId(m.id))) : null)} />
+          {/* Existing errors outside palette/set cannot be repaired by adding a palette. For valid requests, exact probes correct recommendation false positives against a selected set. */}
+          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? (m => choiceRequest('palette', shortId(m.id))) : state.set ? (m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null) : null)} />
           <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)))} />
           <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
           <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={options(materials('family'), null, fams.blocked, m => choiceRequest('family', shortId(m.id)))} />
