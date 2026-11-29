@@ -253,6 +253,12 @@
 .chartSample :global(svg), .chartSample :global(figure) { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; }
 .chartSample :global(.kit-chart-data) { max-width: 100%; overflow-x: auto; }
 .chartSample :global(.kit-chart-data table) { width: 100%; font-size: var(--kit-t-micro, 13px); }
+@media (max-width: 359px) {
+  .chartSample :global(text) { font-size: 14px; }
+}
+.purposeSeg { display: flex; flex-wrap: wrap; max-width: 100%; }
+.purposeSegItem { flex: 1 1 auto; justify-content: center; box-shadow: -1px 0 0 var(--color-line), 0 -1px 0 var(--color-line); }
+.purposeSegItem + .purposeSegItem { border-left: 0; }
 @media (min-width: 720px) {
   .exhibitHeader { grid-template-columns: minmax(0, 1.3fr) minmax(14rem, .7fr); align-items: end; }
   .exhibitGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
