@@ -66,6 +66,26 @@ for (const width of [390, 1280]) {
       const sets = await grid.locator('li[data-set]').evaluateAll(n => n.map(x => x.dataset.set));
       expect(sets.length).toBeGreaterThanOrEqual(5);
       await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source', 'core');
+
+      // 같은 팔레트·타이포·모드 요청으로 호환 세트 두 개를 실제 선택하고 전체 화면 토큰을 Core와 대조한다.
+      const typeFit = service.recommendMaterials({kind: 'type-system', selected: ['palette:ocean-cool'], context: 'landing', fit: true});
+      expect(typeFit.ok).toBe(true);
+      const typeSystem = typeFit.value.ranked[0]?.id;
+      expect(typeSystem).toBeTruthy();
+      const compatibleSets = await grid.locator('li[data-compatible="true"]').evaluateAll(rows => rows.slice(0, 2).map(row => row.dataset.set));
+      expect(compatibleSets).toHaveLength(2);
+      const compareSelectedSet = async set => {
+        const card = grid.locator(`li[data-set="${set}"]`);
+        await card.getByRole('link', {name: '이 세트 미리보기'}).click();
+        await expect(page).toHaveURL(new RegExp(`set=${set}(?:&|$)`));
+        const actual = await page.getByTestId('token-preview').evaluate(el =>
+          Object.fromEntries(Array.from(el.style).map(key => [key, el.style.getPropertyValue(key).trim()])),
+        );
+        const core = designOf({purpose: 'saas-landing', candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${set}`, typeSystem, mode: 'light'}).tokens;
+        expect(actual, `${set} 화면의 전체 Core 색상 토큰`).toEqual(core);
+      };
+      await compareSelectedSet(compatibleSets[1]);
+      await compareSelectedSet(compatibleSets[0]);
       const lightAction = await page.getByTestId('token-preview').evaluate(el => getComputedStyle(el).getPropertyValue('--kit-action').trim());
       expect(lightAction).not.toBe('');
 

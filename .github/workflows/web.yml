@@ -26,6 +26,10 @@ jobs:
       - run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/w6b-scenarios.spec.mjs e2e/materials.spec.mjs -g '시나리오 A|축 목록에서 상세|Studio에서 사용하기|아이콘 격자는 Core' --output=test-results/targeted --reporter=list,json
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/targeted-results.json
       - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json

@@ -125,7 +125,10 @@ test.describe('기초 재료', () => {
       if (!listed.value.nextCursor) break;
       cursor = listed.value.nextCursor;
     }
-    expect(core.size).toBeGreaterThan(50);
+    expect(core.size).toBe(87);
+    await page.goto('/materials/foundations');
+    await expect(page.locator('[data-category-panel]')).toHaveAttribute('data-category-panel', 'spacing');
+    await expect(page.locator('[data-category-panel] svg')).toHaveCount(0);
     await page.goto('/materials/foundations?category=icon');
     const shown = await page.locator('[data-category-panel] [class*="iconCell"] span').allInnerTexts();
     expect(new Set(shown).size, '화면의 서로 다른 아이콘 수').toBe(core.size);
