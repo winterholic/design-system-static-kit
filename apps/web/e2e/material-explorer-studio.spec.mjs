@@ -478,7 +478,7 @@ test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택
   await expect(page.getByTestId('swap-preview')).toBeVisible();
 });
 
-test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 허용하고 거부 조합은 막는다', async ({page}) => {
+test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 허용하고 거부 조합은 막는다', async ({page, request}, testInfo) => {
   const url = '/studio/assemble?purpose=editorial-docs&layout=editorial-layout&step=swap';
   await page.goto(url);
   const initial = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
@@ -500,6 +500,19 @@ test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 �
   const erp = page.locator('[data-select-popup=s-type] [data-value="tech-erp"]');
   await expect(erp).toHaveAttribute('aria-disabled', 'true');
   await expect(erp).toHaveAttribute('title', /article/);
+
+  const coldUrl = `${url}&type=doc-exp-mixed-serif&c_title=Studio%20option%20cold%20warm%20probe`;
+  await request.post('/api/dev/perf-counters');
+  await page.goto(coldUrl);
+  const cold = await (await request.get('/api/dev/perf-counters')).json();
+  expect(cold.enabled).toBe(true);
+  expect(cold.counters.assembleDesign).toBeGreaterThan(0);
+  await page.reload();
+  const warm = await (await request.get('/api/dev/perf-counters')).json();
+  expect(warm.counters.assembleDesign).toBe(cold.counters.assembleDesign);
+  await testInfo.attach('studio-option-cold-warm-counters.json', {
+    body: JSON.stringify({cold: cold.counters, warm: warm.counters}), contentType: 'application/json',
+  });
 });
 
 test('Explore 재료 비교는 예전 공유 링크(left=palette:… 같은 전체 id)와 비교 축 별칭을 그대로 받는다', async ({page}) => {

@@ -183,12 +183,15 @@ function CompareStep({state, here}: StepProps) {
   );
 }
 
-/** 고를 수 없는 이유: 추천이 막은 것 → 맥락 밖 → Core 조립이 이 요청에서 거부한 것 순서로 붙인다. 이유가 없으면 고를 수 있다. */
+/** 추천은 안내로만 쓰고, 활성 여부는 현재 URL 전체를 반영한 Core probe로 결정한다. */
 function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest) | null, tail?: (m: Material) => string | null) {
   return mats.map(m => {
-    let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    if (!reason && probe) { const p = probeDesign(probe(m)); if (!p.ok) reason = p.reason; }
-    return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
+    const recommendation = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
+    if (!probe) return {value: shortId(m.id), label: m.label, ...(recommendation ? {disabled: true, reason: recommendation} : {})};
+    const result = probeDesign(probe(m));
+    if (!result.ok) return {value: shortId(m.id), label: m.label, disabled: true, reason: result.reason};
+    const hint = recommendation ? `Core는 이 선택을 받지만 추천 후보는 아닙니다. ${recommendation}` : null;
+    return {value: shortId(m.id), label: m.label, ...(hint ? {hint} : {})};
   });
 }
 
@@ -197,15 +200,16 @@ function SwapStep({state, here}: StepProps) {
   const request = requestOf(state)!;
   const out = assembleDesign(request);
   const repaired = out.ok ? {state, dropped: []} : repair(state);
+  const context = out.ok ? out.value.plan.context : purpose.context;
   const anchors = [state.palette ? `palette:${state.palette}` : null, state.set ? `subtoken-set:${state.set}` : null].filter(Boolean) as string[];
   const blockedOf = (kind: string, selected: string[], extra: Record<string, unknown> = {}) => {
     const r = recommend({kind, selected, ...extra});
     return {ranked: r.ok ? new Set(r.value.ranked.map(x => x.id)) : null, blocked: new Map((r.ok ? r.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]))};
   };
   const sets = blockedOf('subtoken-set', state.palette ? [`palette:${state.palette}`] : []);
-  const types = blockedOf('type-system', anchors, {context: purpose.context, fit: true});
+  const types = blockedOf('type-system', anchors, {context, fit: true});
   const fams = blockedOf('family', anchors);
-  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context: purpose.context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
+  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
   const pals = blockedOf('palette', state.set ? [`subtoken-set:${state.set}`] : []);
   // 옵션이 실제 URL에 적용하는 단일 필드 패치를 그대로 조립 요청에 적용해 Core 에 묻는다.
   const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value))!;

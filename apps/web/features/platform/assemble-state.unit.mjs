@@ -65,3 +65,32 @@ test('hairline and brutalist replacement probes match public Core results in bot
     assert.deepEqual(requestOf(readState(patched.searchParams)), requestOf(withQueryChoice(state, key, value)), `${key} URL patch request matches the probe request`);
   }
 });
+
+test('layout change preserves Core material compatibility and matches probe request in both directions', () => {
+  const editorial = stateFrom('purpose=editorial-docs&layout=editorial-layout&step=swap');
+  const mixedSerifState = withQueryChoice(editorial, 'type', 'doc-exp-mixed-serif');
+  const mixedSerifReq = requestOf(mixedSerifState);
+  assert.equal(mixedSerifReq.pattern, 'editorial-article');
+  assert.equal(mixedSerifReq.typeSystem, 'type-system:doc-exp-mixed-serif');
+  const mixedSerifAssemble = assembleDesign(mixedSerifReq);
+  assert.equal(mixedSerifAssemble.ok, true, 'editorial-layout에서 doc-exp-mixed-serif는 Core 조립 성공');
+
+  const erpTypeState = withQueryChoice(editorial, 'type', 'tech-erp');
+  const erpTypeReq = requestOf(erpTypeState);
+  const erpTypeAssemble = assembleDesign(erpTypeReq);
+  assert.equal(erpTypeAssemble.ok, false, 'editorial-layout에서 tech-erp는 Core 조립 거절');
+
+  const erpLayout = stateFrom('purpose=work-dashboard&layout=erp-workspace&step=swap');
+  for (const [key, value, expectedSlot, expectedId] of [
+    ['type', 'doc-newsroom', 'typeSystem', 'type-system:doc-newsroom'],
+    ['background', 'brand-tint-dots', 'background', 'background:brand-tint-dots'],
+    ['media', 'bold-poster', 'media', 'media:bold-poster'],
+  ]) {
+    const patched = withQueryChoice(erpLayout, key, value);
+    const req = requestOf(patched);
+    assert.equal(req.pattern, 'erp-workspace');
+    assert.equal(req[expectedSlot], expectedId);
+    const res = assembleDesign(req);
+    assert.equal(res.ok, true, `layout=erp-workspace에서 ${key}=${value}는 Core 조립 성공`);
+  }
+});
