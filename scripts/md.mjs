@@ -5,6 +5,13 @@ const inline = s => esc(s)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|[./#][^)\s]*)\)/g, (_, t, u) => `<a href="${u}"${u.startsWith('http') ? ' rel="noreferrer noopener"' : ''}>${t}</a>`);
 const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+const tocLabel = s => {
+  const t = s.trim();
+  if (t.startsWith('격자 흐름:')) return '격자 흐름';
+  if (t.startsWith('고정 개수 격자')) return '고정 개수 격자';
+  if (t.startsWith('벤토 높이 균형')) return '벤토 높이 균형';
+  return t;
+};
 
 export function mdToHtml(md) {
   const lines = md.split('\n'), out = [];
@@ -16,7 +23,7 @@ export function mdToHtml(md) {
     let m;
     if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
       const level = m[1].length, id = slug(m[2]);
-      if (level === 2) { closeSection(); out.push(`<section id="${id}">`); open = true; toc.push([id, m[2]]); }
+      if (level === 2) { closeSection(); out.push(`<section id="${id}">`); open = true; toc.push([id, tocLabel(m[2])]); }
       out.push(`<h${level}${level > 1 ? ` id="h-${id}"` : ''}>${inline(m[2])}</h${level}>`); i++; continue;
     }
     if (/^\|/.test(line) && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? '')) {
@@ -42,7 +49,7 @@ function nw(cell) { return cell.replace(/[`*_]/g, '').length <= 24 ? ' class="nw
 const CSS = `:root{--bg:#f7f8fa;--fg:#161c24;--mut:#55606e;--card:#fff;--line:#d9dee5;--brand:#0b5a85;--soft:#e9f2f8;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#eef2f6;--mut:#a9b4c2;--card:#18202a;--line:#2d3744;--brand:#6bb8e8;--soft:#1d2a38}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 .skip{position:fixed;top:-60px;left:8px;background:var(--card);padding:10px;z-index:9}.skip:focus{top:8px}header.top{padding:28px 16px 12px;max-width:1040px;margin:0 auto}header.top h1{margin:0;font-size:clamp(26px,5vw,38px);letter-spacing:-.02em;line-height:1.25}header.top p{margin:8px 0 0;color:var(--mut)}
-nav.toc{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}nav.toc a{padding:6px 12px;border:1px solid var(--line);border-radius:16px;color:var(--fg);text-decoration:none;font-size:13px;background:var(--card);min-height:32px;display:inline-flex;align-items:center}
+nav.toc{max-width:1040px;margin:0 auto;padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}nav.toc a{padding:6px 12px;border:1px solid var(--line);border-radius:16px;color:var(--fg);text-decoration:none;font-size:13px;background:var(--card);min-height:32px;display:inline-flex;align-items:center;white-space:nowrap}
 main{max-width:1040px;margin:0 auto;padding:8px 16px 80px}section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}h2{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}h3{margin:20px 0 6px;font-size:17px}h4{margin:14px 0 4px;font-size:15px}p{margin:8px 0}ul,ol{padding-left:22px}li{margin:3px 0}h1,h2,h3,h4{text-wrap:balance}p,li,blockquote{text-wrap:pretty;max-width:75ch}
 .table-scroll{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:normal}thead th{background:var(--soft);font-weight:700;position:sticky;top:0}tbody th{font-weight:600}.nw{white-space:nowrap}tr:last-child>*{border-bottom:0}
 code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px}pre{overflow:auto;background:var(--soft);padding:14px;border-radius:10px;font-size:13px}pre code{background:none;padding:0}blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--brand);background:var(--soft);border-radius:0 8px 8px 0}a{color:var(--brand)}a:focus-visible,.table-scroll:focus-visible,pre:focus-visible{outline:3px solid var(--brand);outline-offset:2px}footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
