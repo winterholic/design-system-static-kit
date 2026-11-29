@@ -130,4 +130,4 @@ export class LruCache {
 // 서버 프로세스 안의 캐시. 모두 상한이 있다. 조립 결과(standalone 문서 포함)는 크므로 바이트 상한도 둔다.
 const MB = 1024 * 1024;
 export const previewCache = new LruCache(1000, {maxBytes: 96 * MB});
-export const probeCache = new LruCache(1000);
+export const probeCache = new LruCache(200000);
