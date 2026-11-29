@@ -221,6 +221,10 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/explore/materials?purpose=work-dashboard&compare=style');
       const style = await page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option').evaluateAll(nodes => nodes.filter(n => n.disabled).map(n => n.title));
       expect(style.length).toBeGreaterThan(20);
+      const [bank, cloud] = await resultRequests(page);
+      expect([bank.styleContext, cloud.styleContext]).toEqual(['style-context:bank', 'style-context:cloud']);
+      expect(keysDiffering(bank, cloud)).toEqual(['styleContext']);
+      await expect(page.locator('[data-testid=compare-result] [data-preview=static]')).toHaveCount(2);
       await expectImagesPainted(page);
     });
 

@@ -96,15 +96,21 @@ for (const k of PLATFORM_CASES) {
   await emit({target: {kind: 'assemble', request}, kind: 'platform', id: k.id, title: `${k.title} 미리보기`, html: r.value.candidates[0].value.standalone});
 }
 
-// Only the default work-dashboard pair is public and prebuilt. Other comparison requests use the live render route.
-for (const layout of ['dashboard-grid', 'settings-layout']) {
+// Explore 업무 대시보드의 기본 레이아웃·스타일 비교 표본. 다른 조합은 같은 요청으로 동적 렌더한다.
+const exploreComparisons = ['dashboard-grid', 'settings-layout'].map(layout => {
   const pattern = patternOfLayout(layout);
   if (!pattern) throw new Error(`Explore comparison layout has no page pattern: ${layout}`);
-  const request = {purpose: 'work-dashboard', candidates: 1, pattern};
+  return {kind: 'explore-layout', id: layout, materials: {pattern}};
+});
+for (const id of ['bank', 'cloud']) {
+  exploreComparisons.push({kind: 'explore-style', id, materials: {styleContext: `style-context:${id}`}});
+}
+for (const {kind, id, materials} of exploreComparisons) {
+  const request = {purpose: 'work-dashboard', candidates: 1, ...materials};
   const r = assembleDesign(request, {include: ['standalone']});
-  if (!r.ok || !r.value.candidates[0]) throw new Error(`Explore comparison ${layout}: ${errorText(r)}`);
+  if (!r.ok || !r.value.candidates[0]) throw new Error(`Explore comparison ${kind}/${id}: ${errorText(r)}`);
   await emit({
-    target: {kind: 'assemble', request}, kind: 'explore-layout', id: layout,
+    target: {kind: 'assemble', request}, kind, id,
     title: '미리보기', html: r.value.candidates[0].value.standalone, size: EXPLORE_COMPARE_PREVIEW_SIZE,
   });
 }
