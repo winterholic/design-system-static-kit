@@ -377,7 +377,10 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     await expect(grid.locator('li[data-system="work-console"] [role="status"]')).toContainText('Core가 이 조합을 허용하지 않습니다.');
     await page.getByRole('link', {name: '모바일 390'}).click();
     await expect(page).toHaveURL(/width=390/);
-    await page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'}).click();
+    const erpScenario = page.getByRole('group', {name: '비교할 콘텐츠'}).getByRole('link', {name: 'ERP 대시보드'});
+    await expect(erpScenario).toHaveAttribute('href', /scenario=erp/);
+    await erpScenario.click();
+    await expect(erpScenario).toHaveAttribute('aria-current', 'true');
     await expect(page).toHaveURL(/scenario=erp/);
 
       // 같은 에디토리얼 입력을 실제 선택된 두 시스템의 브라우저 미리보기와 Core 출력에 각각 대조한다.
