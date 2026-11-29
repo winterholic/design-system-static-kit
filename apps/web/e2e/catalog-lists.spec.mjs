@@ -236,14 +236,20 @@ test('Components 전체 청크는 공개 서비스의 부품·목적 패밀리·
   expect(new Set(seen.map(m => m.id)).size, '전체 목록의 재료 id 중복').toBe(total);
   const urls = new Set(seen.map(m => m.url));
   expect(expected.filter(href => !urls.has(href)), '공개 서비스에 있지만 전체 목록에 없는 부품·목적 패밀리·레이아웃').toEqual([]);
-  // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증)
+  // 모든 카드의 상세 이동이 실제 페이지로 간다 (동시성 배치 검증, 최초 응답 200 및 동일 목적지 검증, 3xx 차단)
   const urlList = [...urls];
+  expect(urlList).toHaveLength(523);
   const BATCH_SIZE = 25;
   for (let i = 0; i < urlList.length; i += BATCH_SIZE) {
     const batch = urlList.slice(i, i + BATCH_SIZE);
-    const responses = await Promise.all(batch.map(url => request.get(url)));
+    const responses = await Promise.all(batch.map(url => request.get(url, {maxRedirects: 0})));
     for (let j = 0; j < batch.length; j++) {
-      expect(responses[j].status(), `${batch[j]} 상세 이동`).toBe(200);
+      const res = responses[j];
+      const target = batch[j];
+      expect(res.status(), `${target} 최초 응답 (3xx 금지)`).toBe(200);
+      const resUrl = new URL(res.url());
+      const resPath = resUrl.pathname + resUrl.search;
+      expect(resPath, `${target} 목적지 일치`).toBe(target);
     }
   }
 });

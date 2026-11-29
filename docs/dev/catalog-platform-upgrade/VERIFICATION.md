@@ -2884,7 +2884,12 @@ TASK-TRF-03은 `origin/main` `e2003e58f87588120dcbfc9dc920fffe51146561` 기반 �
 
 - `c4e07be5d` 기준 `/components`의 `proveSurface`가 리팩터링된 `apps/web/app/components/page.tsx`에서 사라진 `componentRows`, `purposeFamilies`, `"type !== 'page'"` 문자열을 요구하여 `missingTokens`로 `web:/components` 노출 근거가 0개로 판정되던 결함을 재현했다.
 - `CatalogList.tsx` 클라이언트 컴포넌트와 `page.tsx`가 실제 읽는 청크(`site/catalog-chunks/*.json`) 및 검색 색인(`site/search-index.json`)을 증거 경로로 교정하고, 탐색 가능한 실제 컴포넌트 뷰(`url.startsWith('/components')`) ID 270개를 집계했다.
-- 이로써 목적·복합 125종(`purpose-family`)과 레이아웃 24종(`layout`), 컴포넌트 64종을 누락·중복 없이 수집하고, 팔레트나 서브토큰 세트 등 컴포넌트 뷰가 없는 재료는 `/components` 노출 증거에서 제외했다.
-- `tests/material-coverage.test.mjs`에 전체 청크 및 검색 색인의 누락·중복 검출 음성 시험(`auditComponentCatalog` 네거티브 4종)과 생성본 일치 시험을 추가하고 RED/GREEN 검증을 완료했다.
-- CI에서 60초 타임아웃을 유발하던 `apps/web/e2e/catalog-lists.spec.mjs:220`의 523개 URL 순차 HTTP 검사를 동시성 배치(25개)로 최적화하고 공개 서비스 인벤토리에 레이아웃 24종을 추가 대조하도록 교정하여, 테스트 13종이 35.8초 만에 결정론적으로 통과함을 확인했다.
+- 카탈로그 노출 지표 체계:
+  - **검색 `/components` 링크 270개**: `site/search-index.json` 및 청크에서 `/components` URL을 가진 고유 재료 ID 집합 (부품 64종, 목적 패밀리 125종, 레이아웃 24종, 차트 프리셋 44종, 레이아웃 컴포넌트 7종, 레이아웃 원시 6종).
+  - **직접 상세 근거 65개**: `apps/web/app/components/[componentId]/page.tsx`의 정적 경로 생성기(`generateStaticParams`)와 카탈로그 레지스트리 2.6.0 (`component2_6`)을 통해 독자적인 상세 페이지가 직접 입증된 65개 부품.
+  - **`catalogVia` 기반 별칭 10개**: 플랫폼 기반 컴포넌트(`base-component:*`) 10종이 대응하는 `component:*`의 카탈로그 표면(`web:/components`, `web:/components/[componentId]`)을 상속받아 등록된 별칭 레코드.
+  - **`/components` 노출 레코드 280개**: 매니페스트 `MATERIAL-COVERAGE.json`에서 `catalogSurfaces`에 `web:/components`를 가진 총 레코드 수 (검색/청크의 직접 노출 270개 + `catalogVia` 별칭 10개).
+  - **고유 목적지 523개**: 전체 32개 청크(756개 재료 항목) 및 검색 색인이 가리키는 고유 HTTP URL 목적지 총수 (`/components/*` 270개 + `/materials/*` 253개).
+- `auditComponentCatalog` 검사기에 동일 ID에 대한 검색 색인과 청크 간 URL 일치 검사를 추가하여 불일치 발생 시 ID와 양쪽 주소를 보고하도록 교정했다. 정상 32청크와 756 ID 전수 일치를 검증하고, `layout:bento`의 검색 URL을 임의로 변경한 합성 반례 음성 시험(`tests/material-coverage.test.mjs`) 및 기존 누락·중복 음성 시험(총 5종)으로 RED/GREEN 검증을 완료했다.
+- `apps/web/e2e/catalog-lists.spec.mjs:220`의 523개 고유 목적지 HTTP 검사에서 `{maxRedirects: 0}`을 적용하여 3xx 리디렉션을 즉시 차단하고, 최초 응답 200 및 요청 URL 경로 일치를 검증했다. 동시성 배치(25개)로 13개 E2E 시험이 결정론적으로 통과함을 확인했다.
 - 매니페스트 재생성 결과 1,741개 재료와 406개 요구 항목을 유지하며 `coverage:materials:check`에서 zero drift (`MANIFEST MATCH`)를 확인했다. 보호 경로 `site/v1`, `site/`, `src/`, `apps/web/features/{explore,studio}` diff 0을 검증했다.

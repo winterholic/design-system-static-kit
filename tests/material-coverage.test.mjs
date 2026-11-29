@@ -123,6 +123,28 @@ export function auditComponentCatalog({searchIndex, chunks, expectedInventory = 
     }
   }
 
+  // URL parity: any item present in both search index and chunks must have identical URLs
+  const searchUrlMap = new Map();
+  for (const item of searchIndex) {
+    if (item && item.id) searchUrlMap.set(item.id, item.url);
+  }
+  const chunkUrlMap = new Map();
+  for (const chunk of Object.values(chunks)) {
+    for (const m of chunk.materials ?? []) {
+      if (m && m.id && !chunkUrlMap.has(m.id)) {
+        chunkUrlMap.set(m.id, m.url);
+      }
+    }
+  }
+  for (const [id, sUrl] of searchUrlMap.entries()) {
+    if (chunkUrlMap.has(id)) {
+      const cUrl = chunkUrlMap.get(id);
+      if (sUrl !== cUrl) {
+        errors.push(`URL mismatch for ${id}: search=${sUrl}, chunks=${cUrl}`);
+      }
+    }
+  }
+
   return {ok: errors.length === 0, errors};
 }
 
@@ -135,6 +157,11 @@ test('Components catalog chunks and search index expose all public components, p
     page++;
   }
   assert.equal(page - 1, 32);
+  const totalChunkMaterials = Object.values(chunks).flatMap(c => c.materials ?? []);
+  assert.equal(searchIndex.length, 756);
+  assert.equal(totalChunkMaterials.length, 756);
+  assert.equal(new Set(searchIndex.map(m => m.id)).size, 756);
+  assert.equal(new Set(totalChunkMaterials.map(m => m.id)).size, 756);
 
   const parts = listCatalog({kind: 'components', filter: {catalogVersion: '2.6.0'}, limit: 200}).value.items
     .filter(item => item.type !== 'page').map(item => `component:${item.type}`);
@@ -208,4 +235,17 @@ test('Components chunk and search-index audit catches omissions and duplicates i
   const resDupSearch = auditComponentCatalog({searchIndex: searchWithDuplicate, chunks, expectedInventory});
   assert.equal(resDupSearch.ok, false);
   assert.ok(resDupSearch.errors.some(e => e.includes('Duplicate ID in search index')));
+
+  // 5. Negative test: URL mismatch between search index and chunks (synthetic layout:bento counterexample)
+  const searchWithMismatchedUrl = searchIndex.map(m =>
+    m.id === 'layout:bento' ? {...m, url: '/materials/layouts/does-not-exist'} : m
+  );
+  const resMismatch = auditComponentCatalog({searchIndex: searchWithMismatchedUrl, chunks, expectedInventory});
+  assert.equal(resMismatch.ok, false, 'Expected audit to fail when layout:bento search URL mismatches chunk URL');
+  assert.ok(
+    resMismatch.errors.some(
+      e => e.includes('layout:bento') && e.includes('/materials/layouts/does-not-exist') && e.includes('/components/layout:bento')
+    ),
+    'Error message must contain ID and both URLs'
+  );
 });

@@ -403,3 +403,13 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:o-09-sticky-bottom-action` | Sticky Bottom Action | 복합 패턴 | direct | catalog-visible | purpose:mobile.sticky-action |
 | `req:comp:o-10-safe-area-container` | Safe-area Container | 복합 패턴 | direct | catalog-visible | purpose:mobile.safe-area |
 <!-- inventory-table:end -->
+
+## 카탈로그 노출 및 목적지 지표 체계
+
+카탈로그와 매니페스트(`MATERIAL-COVERAGE.json`), 공개 청크 및 검색 색인 간의 노출 수치는 다음 계약에 따라 상호 연결된다.
+
+1. **검색 `/components` 링크 (270개)**: `site/search-index.json` 및 `site/catalog-chunks/*.json`에 수록된 756개 재료 항목 중 상세 URL 접두사가 `/components`인 고유 재료 ID 집합. 부품 64종(`component`), 목적 패밀리 125종(`purpose-family`), 레이아웃 24종(`layout`), 차트 프리셋 44종(`chart-preset`), 레이아웃 컴포넌트 7종(`layout-component`), 레이아웃 원시 6종(`layout-primitive`)으로 구성된다.
+2. **직접 상세 근거 (65개)**: `apps/web/app/components/[componentId]/page.tsx`의 정적 경로 생성기(`generateStaticParams`)와 카탈로그 레지스트리 2.6.0 (`catalogRows('components')`)을 통해 독자적인 상세 페이지가 직접 입증된 65개 컴포넌트(`component2_6`).
+3. **`catalogVia` 기반 별칭 (10개)**: 플랫폼 기반 컴포넌트(`base-component:*`) 10종(`button-control`, `card-surface`, `data-table`, `feedback-message`, `input-control`, `modal-dialog`, `navigation-menu`, `select-control`, `tabs-control`, `tooltip`)은 대응하는 `component:*`의 카탈로그 표면(`web:/components`, `web:/components/[componentId]`)을 상속하여 별칭으로 연결된다.
+4. **`/components` 노출 레코드 (280개)**: 매니페스트 `MATERIAL-COVERAGE.json`에서 `catalogSurfaces`에 `web:/components`를 포함하는 총 재료 레코드 수. 검색/청크의 직접 노출 270개에 `catalogVia` 기반 별칭 10개를 합산한 값이다.
+5. **고유 목적지 (523개)**: 32개 청크(총 756개 재료 항목) 및 검색 색인이 가리키는 고유 HTTP URL 목적지 총수 (`/components/*` 270개 + `/materials/*` 253개). 모든 목적지는 3xx 리디렉션 없이 최초 응답 200 및 요청 경로와 일치하는 목적지로 응답해야 한다.
