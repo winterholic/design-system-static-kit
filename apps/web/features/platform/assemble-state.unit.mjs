@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readState, requestOf, withQueryChoice, writeState} from './assemble-state.ts';
-import {assembleDesign} from '@winterholic/design-system-static-kit/service';
+import * as service from '@winterholic/design-system-static-kit/service';
+const {assembleDesign} = service;
 
 const stateFrom = search => readState(new URLSearchParams(search));
 
@@ -119,4 +120,22 @@ test('palette patch keeps the exact full request: existing style-surface conflic
   const patchedNormalRequest = requestOf(normalFromUrl);
   assert.deepEqual(patchedNormalRequest, requestOf(normalPalette), '정상 palette URL patch는 다른 축을 유지한다');
   assert.equal(assembleDesign(patchedNormalRequest).ok, true, 'palette만 선택한 정상 요청은 Core 조립 성공');
+});
+
+test('palette fast-path scope: every registered palette assembles for both default Studio purposes without a subtoken set', () => {
+  const palettes = [];
+  let cursor;
+  do {
+    const page = service.listPlatformMaterials({kind: 'palette', limit: 200, ...(cursor ? {cursor} : {})});
+    palettes.push(...page.value.items);
+    cursor = page.value.nextCursor;
+  } while (cursor);
+  assert.ok(palettes.length > 0, 'Core palette registry is non-empty');
+
+  for (const purpose of ['work-dashboard', 'saas-landing']) {
+    for (const palette of palettes) {
+      const result = assembleDesign({purpose, candidates: 1, palette: palette.id});
+      assert.equal(result.ok, true, `${purpose} + ${palette.id} without subtoken-set is Core-accepted`);
+    }
+  }
 });

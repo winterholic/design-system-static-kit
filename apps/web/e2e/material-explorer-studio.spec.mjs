@@ -234,11 +234,15 @@ for (const viewport of VIEWPORTS) {
     test('Studio 선택 10종이 실제 미리보기 출력에 반영된다', async ({page}) => {
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
-      const choose = async (id, value) => {
+      const choose = async (id, preferred, excluded = []) => {
         await page.locator(`#${id}`).click();
+        const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
+        const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
+        expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
         await page.locator(`[data-select-popup=${id}] [data-value="${value}"]`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('data-value', value);
         await expect(page.getByTestId('swap-preview')).toBeVisible();
+        return value;
       };
       const painted = async () => expect.poll(() => page.locator('[data-testid=swap-preview] img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
       let previous = await fingerprint(page, await requestNow());
@@ -252,9 +256,9 @@ for (const viewport of VIEWPORTS) {
       previous = current;
       await painted();
       // 2 Subtoken Set
-      await choose('s-set', 'corporate');
+      const selectedSet = await choose('s-set', 'corporate');
       request = await requestNow();
-      expect(request.subtokenSet).toBe('subtoken-set:corporate');
+      expect(request.subtokenSet).toBe(`subtoken-set:${selectedSet}`);
       current = await fingerprint(page, request);
       expect(varsDiffering(previous, current).length).toBeGreaterThan(0);
       previous = current;
@@ -273,41 +277,42 @@ for (const viewport of VIEWPORTS) {
       expect(changedFont, '타이포 선택이 제목 서체에 반영된다').toBe(true);
       previous = current;
       // 5 Layout (페이지 패턴이 있는 재료)
-      await choose('s-layout', 'dashboard-grid');
+      const selectedLayout = await choose('s-layout', 'dashboard-grid');
       request = await requestNow();
-      expect(request.pattern).toBe('dashboard-grid');
-      await expect(page.getByTestId('decisions')).toContainText('layout.pattern: dashboard-grid (내가 고름)');
+      expect(request.pattern).toBe(selectedLayout);
+      await expect(page.getByTestId('decisions')).toContainText(`layout.pattern: ${selectedLayout} (내가 고름)`);
       // 6 Components + 4 Visual Family (컴포넌트에 입혀진다)
-      await choose('s-component', 'card-surface');
+      const selectedComponent = await choose('s-component', 'card-surface');
       request = await requestNow();
       expect(request.components).toHaveLength(3);
+      expect(request.components[0].base).toBe(`base-component:${selectedComponent}`);
       previous = await fingerprint(page, request);
-      await choose('s-family', 'bold');
+      const boldFamily = await choose('s-family', 'bold');
       const bold = await fingerprint(page, await requestNow());
-      await choose('s-family', 'glass');
+      const glassFamily = await choose('s-family', 'glass', [boldFamily]);
       request = await requestNow();
-      expect(request.families).toEqual(['family:glass']);
+      expect(request.families).toEqual([`family:${glassFamily}`]);
       const glass = await fingerprint(page, request);
       expect(bold.card).not.toBe(glass.card);
       expect(bold.structure).toBe(glass.structure);
       previous = glass;
       // 7 Surface, 8 Motion
-      await choose('s-surface', 'soft-layered');
+      const selectedSurface = await choose('s-surface', 'soft-layered');
       request = await requestNow();
-      expect(request.surface).toBe('surface:soft-layered');
+      expect(request.surface).toBe(`surface:${selectedSurface}`);
       current = await fingerprint(page, request);
       expect(current.markup, '표면 선택이 컴파일된 문서(스타일 포함)를 바꾼다').not.toBe(previous.markup);
       previous = current;
-      await choose('s-motion', 'still');
+      const selectedMotion = await choose('s-motion', 'still');
       request = await requestNow();
-      expect(request.motion).toBe('motion:still');
+      expect(request.motion).toBe(`motion:${selectedMotion}`);
       current = await fingerprint(page, request);
       expect(current.markup, '모션 선택이 컴파일된 문서를 바꾼다').not.toBe(previous.markup);
       previous = current;
       // 9 Density
-      await choose('s-density', 'compact');
+      const selectedDensity = await choose('s-density', 'compact');
       request = await requestNow();
-      expect(request.density).toBe('compact');
+      expect(request.density).toBe(selectedDensity);
       current = await fingerprint(page, request);
       expect(varsDiffering(previous, current).length).toBeGreaterThan(0);
       previous = current;
@@ -390,18 +395,22 @@ for (const viewport of VIEWPORTS) {
     });
 
     test('Studio 단계 이동·새로고침·뒤로 가기 뒤에도 선택이 복원된다', async ({page}) => {
-      const values = {palette: 'ocean-cool', layout: 'dashboard-grid', component: 'card-surface', density: 'compact', family: 'bold'};
+      const values = {};
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
-      const choose = async (id, value) => {
+      const choose = async (id, preferred, excluded = []) => {
         await page.locator(`#${id}`).click();
+        const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
+        const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
+        expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
         await page.locator(`[data-select-popup=${id}] [data-value="${value}"]`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('data-value', value);
         await expect(page).toHaveURL(new RegExp(value));
+        return value;
       };
-      await choose('s-palette', values.palette);
-      await choose('s-layout', values.layout);
-      await choose('s-component', values.component);
-      await choose('s-density', values.density);
+      values.palette = await choose('s-palette', 'ocean-cool');
+      values.layout = await choose('s-layout', 'dashboard-grid');
+      values.component = await choose('s-component', 'card-surface');
+      values.density = await choose('s-density', 'compact');
       const expectRestored = async (expected) => {
         for (const [key, id] of [['palette', 's-palette'], ['layout', 's-layout'], ['component', 's-component'], ['density', 's-density'], ['family', 's-family']]) {
           await expect(page.locator(`#${id}`), `${key}`).toHaveAttribute('data-value', expected[key] ?? '');
