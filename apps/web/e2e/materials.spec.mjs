@@ -133,6 +133,8 @@ test.describe('기초 재료', () => {
     const shown = await page.locator('[data-category-panel] [class*="iconCell"] span').allInnerTexts();
     expect(new Set(shown).size, '화면의 서로 다른 아이콘 수').toBe(core.size);
     expect([...new Set(shown)].sort()).toEqual([...core].sort());
+    const categories = await page.locator('[data-category-panel] ul[class*="exhibitGrid"] > li > h3').allInnerTexts();
+    expect(categories.slice(1)).toEqual(['navigation', 'action', 'editing', 'status', 'communication', 'files', 'media', 'commerce', 'finance', 'analytics', 'developer', 'user', 'settings', 'calendar', 'security', 'accessibility']);
     await expect(page.locator('[data-category-panel] [class*="iconCell"] svg').first()).toBeVisible();
   });
 });
