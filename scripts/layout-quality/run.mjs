@@ -194,23 +194,14 @@ export function loadPrerenderRoutes(manifest, {exclude = DEFAULT_EXCLUDE_ROUTE} 
 
 /** 기존 크롤링된 경로(쿼리 상태 보존)와 정적 빌드 경로를 중복 없이 합친다. */
 export function mergeDiscoveredPaths(crawledPaths, staticPaths = []) {
-  const crawledPathnames = new Set(crawledPaths.map(p => p.split('?')[0]));
-  const missing = [];
-  const seenStatic = new Set();
-  for (const p of staticPaths) {
-    const pathname = p.split('?')[0];
-    if (!crawledPathnames.has(pathname) && !seenStatic.has(pathname)) {
-      seenStatic.add(pathname);
-      missing.push(p);
-    }
-  }
-  return [...crawledPaths, ...missing];
+  return [...new Set([...crawledPaths, ...staticPaths])];
 }
 
 /** CI JSON 보고서 첨부용 원시 자료(공개 경로 집합, URL×폭 식별자, 판정 요약)를 구성한다 */
-export function buildScanEvidence({paths = [], results = [], summary = {}} = {}) {
+export function buildScanEvidence({paths = [], manifestPaths = [], results = [], summary = {}} = {}) {
   return {
     paths: [...paths],
+    manifestPaths: [...manifestPaths],
     pairs: results.map(r => `${r.page} @${r.width}px`),
     summary,
   };

@@ -215,13 +215,14 @@ test('prerender manifest와 크롤링 경로를 합치면 기존 쿼리 상태�
       '/explore/a': {},
       '/explore/b': {},
       '/docs/core': {},
+      '/materials': {},
       '/robots.txt': {},
     },
   };
   const staticRoutes = loadPrerenderRoutes(manifest);
-  assert.deepEqual(staticRoutes, ['/', '/explore', '/explore/a', '/explore/b', '/docs/core']);
+  assert.deepEqual(staticRoutes, ['/', '/explore', '/explore/a', '/explore/b', '/docs/core', '/materials']);
   const merged = mergeDiscoveredPaths(crawled, staticRoutes);
-  assert.deepEqual(merged, ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors', '/explore/b', '/docs/core']);
+  assert.deepEqual(merged, ['/', '/explore', '/explore?page=2', '/explore/a', '/materials?tab=colors', '/explore/b', '/docs/core', '/materials']);
   assert.equal(new Set(merged).size, merged.length, '중복이 없어야 한다');
 });
 
@@ -289,8 +290,10 @@ test('CI JSON 증거 구조는 공개 경로 집합, URL×폭 식별자, 판정 
     {page: 'http://localhost/b', width: 360, scanned: {text: 100}},
   ];
   const summary = {pass: true, failing: 0, bySeverity: {}};
-  const evidence = buildScanEvidence({paths, results, summary});
+  const manifestPaths = ['/a'];
+  const evidence = buildScanEvidence({paths, manifestPaths, results, summary});
   assert.deepEqual(evidence.paths, paths);
+  assert.deepEqual(evidence.manifestPaths, manifestPaths);
   assert.deepEqual(evidence.pairs, [
     'http://localhost/a @320px',
     'http://localhost/a @360px',

@@ -132,6 +132,7 @@
 .typeCorpus li { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); min-width: 0; }
 .typeCorpus small { color: var(--color-muted); font-size: var(--text-xs); }
 .typeCorpus p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.typeCorpus li[data-sample="unspaced-hangul"] p { word-break: break-all; text-wrap: balance; }
 .typeCorpus li[data-policy="nowrap"] p { white-space: nowrap; overflow-x: auto; }
 .typeCorpus li[data-policy="scroll"] p { white-space: pre; overflow-x: auto; }
 .typeLangText { display: block; text-wrap: balance; }

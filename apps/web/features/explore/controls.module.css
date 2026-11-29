@@ -1,7 +1,7 @@
 .bar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: end; margin-bottom: var(--space-5); }
 .search { grid-column: 1 / -1; }
 .count { margin: 0; font-size: var(--text-sm); color: var(--color-muted); align-self: center; justify-self: end; }
-@media (min-width: 960px) {
-  .bar { grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr)) auto auto; }
+@media (min-width: 1024px) {
+  .bar { grid-template-columns: minmax(176px, 1.2fr) repeat(4, minmax(0, 1fr)) auto auto; }
   .search { grid-column: auto; }
 }
