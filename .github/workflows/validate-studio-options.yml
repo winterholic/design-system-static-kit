@@ -1,0 +1,48 @@
+name: Validate Studio option regression (temporary)
+on:
+  push:
+    branches: ['codex/studio-option-ci-*']
+permissions:
+  contents: read
+jobs:
+  studio-option:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/platform-cache.test.mjs tests/platform-service-assemble.test.mjs
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run build
+      - name: Record checked SHA and production build ID
+        run: |
+          mkdir -p apps/web/test-results
+          BUILD_ID="$(cat apps/web/.next/BUILD_ID)"
+          CHECKED_SHA="$(git rev-parse HEAD~1)"
+          printf '{"checked_sha":"%s","ci_sha":"%s","build_id":"%s","run_id":"%s"}\n' "$CHECKED_SHA" "$GITHUB_SHA" "$BUILD_ID" "$GITHUB_RUN_ID" > apps/web/test-results/validation.json
+          {
+            echo "### Studio option validation"
+            echo "- Checked SHA (product): $CHECKED_SHA"
+            echo "- CI SHA: $GITHUB_SHA"
+            echo "- Build ID: $BUILD_ID"
+            echo "- Run ID: $GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npx playwright install --with-deps chromium
+      - name: Existing Explore, Studio and typography Playwright regressions
+        working-directory: apps/web
+        run: npm run test:e2e -- e2e/explore-components-home.spec.mjs e2e/material-explorer-studio.spec.mjs e2e/typography-catalog.spec.mjs --output=test-results/original --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/original-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-option-validation-${{ github.run_id }}
+          path: apps/web/test-results/
+          retention-days: 14
