@@ -1,0 +1,77 @@
+name: Studio focused evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-focused-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  studio-general:
+    name: General Chromium checks (API budget 120)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run focused general checks
+        run: >-
+          npm --workspace apps/web run test:e2e --
+          e2e/materials.spec.mjs
+          e2e/typography-catalog.spec.mjs
+          e2e/w6b-scenarios.spec.mjs
+          e2e/security.spec.mjs
+          --grep '옛 프리셋 주소|비교 모드: Core 가 받지 않는 조합|Studio 연결: 선택한 시스템|시나리오 C:|REST: 호출 제한'
+          --output=test-results/studio-general
+          --reporter=list,json
+        env:
+          API_RATE_BUDGET: '120'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-general-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-general-original-${{ github.sha }}
+          path: apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  studio-option-matrix:
+    name: Studio option matrix (API budget 10000)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run Studio option matrix
+        run: >-
+          npm --workspace apps/web run test:e2e --
+          e2e/material-explorer-studio.spec.mjs
+          --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다'
+          --output=test-results/studio-matrix
+          --reporter=list,json
+        env:
+          API_RATE_BUDGET: '10000'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-matrix-original-${{ github.sha }}
+          path: apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 14
