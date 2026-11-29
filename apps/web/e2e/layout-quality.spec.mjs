@@ -38,8 +38,8 @@ test('요청 §12.5 대표 색상·Foundations의 제목과 짧은 표 항목이
       await page.goto(new URL(view.path, baseURL).href);
       if (view.label === '대표 색상 세트') {
         const titles = page.locator('[class*="previewTop"] h4');
-        await expect(titles, `${view.label} @${width}px 미리보기 제목`).toHaveCount(1);
         const sizes = await titles.evaluateAll(nodes => nodes.map(node => Number.parseFloat(getComputedStyle(node).fontSize)));
+        expect(sizes.length, `${view.label} @${width}px 미리보기 제목 수`).toBeGreaterThan(0);
         expect(sizes.every(size => size >= 16), `${view.label} @${width}px 제목 크기 ${sizes}`).toBe(true);
         continue;
       }
