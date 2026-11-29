@@ -1,8 +1,26 @@
 import {expect, test} from '@playwright/test';
+import {readState, requestOf, withQueryChoice, writeState} from '../features/platform/assemble-state.ts';
 
 // §11 Explore·Studio 재료 선택. 모든 시험은 운영 빌드(next start)의 Chromium 에서 화면을 직접 조작한다.
 // 주소가 바뀐 것만으로는 증거로 쓰지 않는다: 결과의 조립 요청(data-request), 실제로 컴파일된 문서의 계산 스타일·DOM 을 함께 본다.
 const VIEWPORTS = [{name: '1280px', width: 1280, height: 900}, {name: '390px', width: 390, height: 844}];
+const EXPLORE_FILTERS = [
+  ['페이지 목적', 'purpose', 'commerce', 'purpose', 'commerce', 'palette'],
+  ['디자인 맥락', 'style', 'console', 'styleContext', 'style-context:console', 'palette'],
+  ['팔레트 계열', 'palette', 'ocean-cool', 'palette', 'palette:ocean-cool', 'set'],
+  ['서브토큰 세트', 'set', 'analytics', 'subtokenSet', 'subtoken-set:analytics', 'palette'],
+  ['타이포 시스템', 'type', 'work-console', 'typeSystem', 'type-system:work-console', 'palette'],
+  ['시각 패밀리', 'family', 'bold', 'families', ['family:bold'], 'palette'],
+  ['밀도·간격 토큰', 'density', 'compact', 'density', 'compact', 'palette'],
+  ['레이아웃', 'layout', 'dashboard-grid', 'pattern', 'dashboard-grid', 'palette'],
+  ['라이트·다크', 'mode', 'dark', 'mode', 'dark', 'palette'],
+];
+const STUDIO_AXES = [
+  ['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout'],
+  ['s-type', 'type'], ['s-style-context', 'style'], ['s-component', 'component'], ['s-motion', 'motion'],
+  ['s-background', 'background'], ['s-media', 'media'], ['s-state-pattern', 'state'], ['s-shell', 'shell'],
+  ['s-width', 'width'], ['s-density', 'density'],
+];
 const enc = request => Buffer.from(JSON.stringify(request)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const renderUrl = (request, part = 'standalone') => `/platform/render?r=${enc(request)}&part=${part}`;
 const keysDiffering = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(key => JSON.stringify(a[key]) !== JSON.stringify(b[key]));
@@ -60,25 +78,12 @@ for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.name}`, () => {
     test.use({viewport: {width: viewport.width, height: viewport.height}});
 
-    test('Explore 필터 9종은 선택한 값이 주소·select·두 결과의 조립 요청에 모두 남고 결과는 팔레트 한 축만 다르다', async ({page}) => {
-      // [필터 이름, 폼 필드 이름, 고르는 값, 요청에서 확인할 키, 기대값, 비교 축]
-      const filters = [
-        ['페이지 목적', 'purpose', 'commerce', 'purpose', 'commerce', 'palette'],
-        ['디자인 맥락', 'style', 'console', 'styleContext', 'style-context:console', 'palette'],
-        ['팔레트 계열', 'palette', 'ocean-cool', 'palette', 'palette:ocean-cool', 'set'],
-        ['서브토큰 세트', 'set', 'analytics', 'subtokenSet', 'subtoken-set:analytics', 'palette'],
-        ['타이포 시스템', 'type', 'work-console', 'typeSystem', 'type-system:work-console', 'palette'],
-        ['시각 패밀리', 'family', 'bold', 'families', ['family:bold'], 'palette'],
-        ['밀도·간격 토큰', 'density', 'compact', 'density', 'compact', 'palette'],
-        ['레이아웃', 'layout', 'dashboard-grid', 'pattern', 'dashboard-grid', 'palette'],
-        ['라이트·다크', 'mode', 'dark', 'mode', 'dark', 'palette'],
-      ];
-      for (const [label, field, value, requestKey, expected, axis] of filters) {
+    for (const [label, field, value, requestKey, expected, axis] of EXPLORE_FILTERS) {
+      test(`Explore 필터 ${label}: URL 복원·양쪽 Core 요청·렌더가 유지된다`, async ({page}) => {
         await page.goto(`/explore/materials?purpose=${['layout', 'style', 'type', 'set', 'family', 'density'].includes(field) ? 'work-dashboard' : 'saas-landing'}&compare=${axis}`);
         await page.getByRole('combobox', {name: label, exact: true}).selectOption(value);
         await page.getByRole('button', {name: '조건 적용하고 비교'}).click();
         await expect(page).toHaveURL(new RegExp(`[?&]${field}=${value}(&|$)`));
-        // 해시·주소만이 아니라 폼 값 복원, 두 결과의 조립 요청, 그려진 이미지를 본다.
         await expect(page.getByRole('combobox', {name: label, exact: true}), `${label} 값이 새 화면에서 유지된다`).toHaveValue(value);
         const [left, right] = await resultRequests(page);
         expect(left[requestKey], `${label}가 왼쪽 요청에 실린다`).toEqual(expected);
@@ -87,9 +92,9 @@ for (const viewport of VIEWPORTS) {
         await expectImagesPainted(page);
         await page.reload();
         await expect(page.getByRole('combobox', {name: label, exact: true})).toHaveValue(value);
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '가로 넘침 없음').toBe(true);
-    });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '가로 넘침 없음').toBe(true);
+      });
+    }
 
     test('Explore 필터가 컴파일 결과를 실제로 바꾼다: 라이트·다크는 테마와 배경색, 밀도는 간격 토큰', async ({page}) => {
       await page.goto('/explore/materials?purpose=work-dashboard&compare=palette');
@@ -446,27 +451,75 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('Studio 에서 Core 가 받는다고 표시한 모든 축 선택은 전체 URL 요청으로 실제 조립된다', async ({page, request}) => {
-  test.setTimeout(240_000);
-  for (const purpose of ['work-dashboard', 'saas-landing']) {
-    const url = `/studio/assemble?purpose=${purpose}&step=swap`;
-    await page.goto(url);
-    for (const [id, param] of [
-      ['s-set', 'set'], ['s-family', 'family'], ['s-surface', 'surface'], ['s-palette', 'palette'], ['s-layout', 'layout'],
-      ['s-type', 'type'], ['s-style-context', 'style'], ['s-component', 'component'], ['s-motion', 'motion'],
-      ['s-background', 'background'], ['s-media', 'media'], ['s-state-pattern', 'state'], ['s-shell', 'shell'],
-      ['s-width', 'width'], ['s-density', 'density'],
-    ]) {
+for (const purpose of ['work-dashboard', 'saas-landing']) {
+  for (const [id, param] of STUDIO_AXES) {
+    test(`Studio ${purpose} ${param}: 실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다`, async ({page, request}, testInfo) => {
+      test.setTimeout(240_000);
+      const url = `/studio/assemble?purpose=${purpose}&step=swap`;
+      await page.goto(url);
+      const baseState = readState(new URL(page.url()).searchParams);
       await page.locator(`#${id}`).click();
-      const enabled = await page.locator(`[data-select-popup=${id}] [role=option]:not([aria-disabled=true])`).evaluateAll(nodes => nodes.map(n => n.dataset.value).filter(Boolean));
+      const entries = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({
+        value: node.dataset.value,
+        disabled: node.getAttribute('aria-disabled') === 'true',
+        reason: node.getAttribute('title') ?? '',
+      })));
       await page.keyboard.press('Escape');
-      if (param !== 'layout') expect(enabled.length, `${purpose} ${param}: 고를 수 있는 값이 있다`).toBeGreaterThan(0);
-      for (const value of enabled) {
-        const html = await (await request.get(`${url}&${param}=${value}`)).text();
-        expect(html.includes('data-testid="swap-error"'), `${purpose} ${param}=${value} 는 활성인데 조립이 거부된다`).toBe(false);
+      expect(new Set(entries.map(item => item.value)).size, `${purpose} ${param}: 중복 옵션 없음`).toBe(entries.length);
+      if (param !== 'layout') expect(entries.some(item => !item.disabled), `${purpose} ${param}: 활성 옵션 있음`).toBe(true);
+
+      const checks = [];
+      for (const entry of entries) {
+        const patchedState = withQueryChoice(baseState, param, entry.value);
+        const patchedRequest = requestOf(patchedState);
+        expect(patchedRequest, `${purpose} ${param}=${entry.value}: 실제 요청 존재`).toBeTruthy();
+        const patchedUrl = new URL(writeState(patchedState), page.url());
+        expect(patchedUrl.searchParams.get(param), `${purpose} ${param}=${entry.value}: 실제 URL 필드`).toBe(entry.value);
+        const response = await request.post('/api/v1/assemble', {data: {...patchedRequest, include: []}});
+        const envelope = await response.json();
+        expect(response.status(), `${purpose} ${param}=${entry.value}: Core HTTP status`).toBe(envelope.ok ? 200 : 422);
+        expect(typeof envelope.ok, `${purpose} ${param}=${entry.value}: structured Core envelope`).toBe('boolean');
+        expect(entry.disabled, `${purpose} ${param}=${entry.value}: UI disabled 상태가 Core와 일치한다`).toBe(!envelope.ok);
+        checks.push({value: entry.value, disabled: entry.disabled, reason: entry.reason, url: `${patchedUrl.pathname}${patchedUrl.search}`, request: patchedRequest, status: response.status(), coreOk: envelope.ok, errors: envelope.errors?.map(error => ({code: error.code, path: error.path})) ?? []});
       }
-    }
+      const accepted = checks.filter(item => item.coreOk).map(item => item.value).sort();
+      const enabled = entries.filter(item => !item.disabled).map(item => item.value).sort();
+      expect(enabled, `${purpose} ${param}: Core가 받는 선택을 전부 노출`).toEqual(accepted);
+      await testInfo.attach(`${purpose}-${param}-option-core-matrix.json`, {
+        body: JSON.stringify({purpose, axis: param, baseUrl: url, count: checks.length, enabled: enabled.length, checks}),
+        contentType: 'application/json',
+      });
+    });
   }
+}
+
+test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에도 차단하고, 정상 요청의 팔레트 선택은 preview에 반영한다', async ({page, request}) => {
+  const invalidUrl = '/studio/assemble?purpose=saas-landing&style=brutalist&surface=hairline-panel&step=swap';
+  await page.goto(invalidUrl);
+  expect(JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'))).toEqual({
+    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel',
+  });
+  await expect(page.getByTestId('swap-error')).toContainText('surface:hairline-panel');
+  await page.locator('#s-palette').click();
+  const invalidPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
+  await expect(invalidPalette).toHaveAttribute('aria-disabled', 'true');
+  await expect(invalidPalette).toHaveAttribute('title', /surface:hairline-panel/);
+  const rejected = await request.post('/api/v1/assemble', {data: {
+    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', palette: 'palette:ocean-cool', surface: 'surface:hairline-panel', include: [],
+  }});
+  expect(rejected.status()).toBe(422);
+  expect((await rejected.json()).errors[0].code).toBe('P_REL_STYLE_FORBID');
+
+  await page.goto('/studio/assemble?purpose=saas-landing&style=brutalist&step=swap');
+  await page.locator('#s-palette').click();
+  const validPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
+  await expect(validPalette).not.toHaveAttribute('aria-disabled', 'true');
+  await validPalette.click();
+  await expect(page).toHaveURL(/palette=ocean-cool/);
+  await expect(page.getByTestId('swap-preview')).toHaveAttribute('data-request', JSON.stringify({
+    purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', palette: 'palette:ocean-cool',
+  }));
+  await expect(page.getByTestId('swap-error')).toHaveCount(0);
 });
 
 test('Studio 에서 충돌하는 주소 상태는 오류와 함께 충돌 선택을 풀고 계속하는 길을 보여 준다', async ({page}) => {
