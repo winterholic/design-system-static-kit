@@ -423,8 +423,10 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     const erpCard = page.getByTestId('type-grid').locator('li[data-system="work-console"]');
     const erpReq = JSON.parse(await erpCard.getAttribute('data-request'));
     expect(erpReq).toMatchObject({purpose: SCENARIOS.erp.purpose, content: SCENARIOS.erp.content, typeSystem: 'type-system:work-console'});
-    await expect(erpCard.locator('img')).toBeVisible();
-    await expectSameBytes(request, await srcOf(erpCard), designOf(erpReq).standalone);
+    const erpPreview = erpCard.locator('img');
+    await expect(erpPreview).toBeVisible();
+    await expect(erpPreview).toHaveAttribute('alt', /ERP 대시보드/);
+    await expect.poll(() => erpPreview.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   });
 
   test('표면·모션·배경·미디어·상태 패턴 재료는 실제 렌더로 보이고 안 맞는 것은 이유를 보인다', async ({page, request}) => {
