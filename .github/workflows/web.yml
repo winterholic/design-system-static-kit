@@ -7,12 +7,24 @@ on:
   pull_request:
     paths: ['apps/web/**', 'src/**', 'site/**', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
   workflow_dispatch:
+    inputs:
+      job:
+        description: '실행 대상 (all: 전체 병렬, layout: 레이아웃 검사만, general: 일반 E2E만)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - layout
+          - general
 permissions:
   contents: read
 jobs:
-  web:
+  web-general:
+    name: General E2E
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'general'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,13 +41,37 @@ jobs:
       - run: npm --workspace apps/web run test:e2e -- -G layout-quality --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: web-general-evidence
+          path: apps/web/test-results/
+          retention-days: 14
+
+  web-layout:
+    name: Layout Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'layout'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run build
+      - run: npm --workspace apps/web run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-evidence
+          name: web-layout-evidence
           path: apps/web/test-results/
           retention-days: 14

@@ -1,10 +1,9 @@
-// 브라우저 레이아웃 검사(B단계): 공개 페이지 전체를 360·768·1280·1600px에서 역할 기반으로 잰다.
+// 브라우저 레이아웃 검사(B단계): 공개 페이지 전체를 320·360·390·768·1024·1280·1440·1600px 8개 폭에서 역할 기반으로 잰다.
 // 검사기 자체와 픽스처 증명은 루트 e2e/layout-quality.spec.mjs, 규칙 설명은 docs/layout-quality.md.
 import {expect, test} from '@playwright/test';
-import {checkPage, checkUrls, discoverPaths, formatReport, summarize, DEFAULT_WIDTHS} from '../../../scripts/layout-quality/run.mjs';
+import {checkPage, checkUrls, discoverPaths, formatReport, summarize, DEFAULT_WIDTHS, REQUEST_WIDTHS} from '../../../scripts/layout-quality/run.mjs';
 import {EXEMPTIONS} from './layout-quality.exemptions.mjs';
 
-const REQUEST_WIDTHS = [320, 390, 768, 1024, 1280, 1440];
 const REQUEST_VIEW = [
   {label: '대표 색상 세트', path: '/materials/color?palette=static-kit&set=wellness-calm&mode=light&tab=sets&page=1'},
   {label: 'Foundations 기본', path: '/materials/foundations'},
@@ -14,8 +13,8 @@ const REQUEST_VIEW = [
 // 공개 목록 페이지에서 한 단계 아래 링크를 따라가 페이지 집합을 만든다(문서·컴포넌트·Explore 상세 포함). 내부 QA(/dev)·API·정적 산출물 경로는 제외한다.
 const SEEDS = ['/', '/explore', '/explore?page=2', '/components', '/docs', '/docs/integrations', '/docs/guide/principles', '/studio', '/materials', '/materials/color', '/materials/typography', '/materials/typography?preset=erp', '/materials/typography?preset=document', '/materials/typography?preset=marketing', '/materials/foundations', '/materials/foundations/radius', '/materials/foundations/density', '/materials/foundations/elevation', '/materials/foundations/icon'];
 
-test('공개 페이지 전체가 4개 폭에서 줄바꿈·잘림·넘침·상단 바 정렬 검사를 통과한다(면제는 사유 있는 것만)', async ({page, baseURL, browser}) => {
-  test.setTimeout(900_000);
+test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상단 바 정렬 검사를 통과한다(면제는 사유 있는 것만)', async ({page, baseURL, browser}) => {
+  test.setTimeout(1_800_000);
   const paths = await discoverPaths(page, baseURL, SEEDS);
   expect(paths.length, '검사한 공개 페이지 수').toBeGreaterThan(100);
   const results = await checkUrls(browser, paths.map(p => new URL(p, baseURL).href), {widths: DEFAULT_WIDTHS, exemptions: EXEMPTIONS});
@@ -65,7 +64,7 @@ test('요청 §12.5 대표 색상·Foundations의 제목과 짧은 표 항목이
 });
 
 test.describe('홈 제목·리드·규약 영역', () => {
-  test('수정 전에 잡히던 폭 상한 문제가 4개 폭 모두에서 없다', async ({page}) => {
+  test('수정 전에 잡히던 폭 상한 문제가 8개 폭 모두에서 없다', async ({page}) => {
     await page.goto('/');
     const results = await checkPage(page, {widths: DEFAULT_WIDTHS, label: '/', exemptions: EXEMPTIONS});
     const bad = results.flatMap(r => r.findings).filter(f => !f.exempt && /^(HEADING|LEAD|DESC|SHORT_TEXT|BODY|LABEL|CONTROL|BAR|CLIP|OVERFLOW)/.test(f.code));
