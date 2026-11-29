@@ -1,0 +1,55 @@
+name: Validate Studio option regression (temporary)
+on:
+  push:
+    branches: ['codex/studio-option-ci-final-*']
+permissions:
+  contents: read
+jobs:
+  studio-option:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/platform-cache.test.mjs tests/platform-service-assemble.test.mjs
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run build
+      - name: Record product SHA and Build ID
+        run: |
+          mkdir -p apps/web/test-results
+          CHECKED_SHA="$(git rev-parse HEAD~1)"
+          BUILD_ID="$(cat apps/web/.next/BUILD_ID)"
+          printf '{"checked_sha":"%s","ci_sha":"%s","build_id":"%s","run_id":"%s"}\n' "$CHECKED_SHA" "$GITHUB_SHA" "$BUILD_ID" "$GITHUB_RUN_ID" > apps/web/test-results/validation.json
+          {
+            echo "### Studio option validation"
+            echo "- Product SHA: $CHECKED_SHA"
+            echo "- CI SHA: $GITHUB_SHA"
+            echo "- Build ID: $BUILD_ID"
+            echo "- Run ID: $GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npx playwright install --with-deps chromium
+      - name: Record original Playwright selection and counts
+        working-directory: apps/web
+        run: |
+          NODE_OPTIONS='--experimental-strip-types --experimental-loader=./features/studio/node-ts-loader.mjs' npx playwright test e2e/explore-components-home.spec.mjs e2e/material-explorer-studio.spec.mjs e2e/typography-catalog.spec.mjs --list | tee test-results/playwright-list.txt
+          grep -E 'Total: [0-9]+ tests' test-results/playwright-list.txt | tail -1
+      - name: Existing Explore, Studio and typography Playwright regressions
+        working-directory: apps/web
+        run: npm run test:e2e -- e2e/explore-components-home.spec.mjs e2e/material-explorer-studio.spec.mjs e2e/typography-catalog.spec.mjs --output=test-results/original --reporter=list,json
+        env:
+          API_RATE_BUDGET: '10000'
+          NODE_OPTIONS: '--experimental-strip-types --experimental-loader=./features/studio/node-ts-loader.mjs'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/original-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-option-validation-${{ github.run_id }}
+          path: apps/web/test-results/
+          retention-days: 14
