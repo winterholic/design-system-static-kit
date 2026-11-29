@@ -1,0 +1,52 @@
+name: Validate Studio palette regression (temporary RED)
+on:
+  push:
+    branches: ['codex/studio-option-ci-red-*']
+permissions:
+  contents: read
+jobs:
+  studio-palette-red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/platform-cache.test.mjs tests/platform-service-assemble.test.mjs
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run build
+      - name: Record product SHA and Build ID
+        run: |
+          mkdir -p apps/web/test-results
+          CHECKED_SHA="$(git rev-parse HEAD~1)"
+          BUILD_ID="$(cat apps/web/.next/BUILD_ID)"
+          printf '{"checked_sha":"%s","ci_sha":"%s","build_id":"%s","run_id":"%s"}\n' "$CHECKED_SHA" "$GITHUB_SHA" "$BUILD_ID" "$GITHUB_RUN_ID" > apps/web/test-results/validation.json
+          echo "- Checked product SHA: $CHECKED_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CI SHA: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Build ID: $BUILD_ID" >> "$GITHUB_STEP_SUMMARY"
+      - run: npx playwright install --with-deps chromium
+      - name: Expected RED on the uncorrected palette option
+        id: palette_red
+        continue-on-error: true
+        working-directory: apps/web
+        run: npm run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep 'Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에도 차단하고' --output=test-results/red --reporter=list,json
+        env:
+          API_RATE_BUDGET: '10000'
+          NODE_OPTIONS: '--experimental-strip-types --experimental-loader=./features/studio/node-ts-loader.mjs'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/red-results.json
+      - name: Assert the regression is RED against the old implementation
+        if: steps.palette_red.outcome == 'success'
+        run: exit 1
+      - name: Preserve baseline failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-palette-red-${{ github.run_id }}
+          path: apps/web/test-results/
+          retention-days: 14
