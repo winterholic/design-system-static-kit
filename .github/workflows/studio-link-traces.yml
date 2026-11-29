@@ -1,0 +1,66 @@
+name: Studio link traces
+
+on:
+  push:
+    branches: [codex/studio-links-investigation-20261129]
+    paths: [.github/workflows/studio-link-traces.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    if: github.ref == 'refs/heads/codex/studio-links-investigation-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run the four target clicks with successful traces
+        working-directory: apps/web
+        run: >-
+          npx playwright test
+          e2e/material-explorer-studio.spec.mjs e2e/w6b-scenarios.spec.mjs
+          --grep 'Studio 에서 충돌하는 주소 상태|시나리오 C: 대시보드 목적'
+          --trace on --output=test-results/studio-links
+          --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-link-results.json
+      - name: Verify exactly four successful target cases and traces
+        if: always()
+        working-directory: apps/web
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const result = JSON.parse(readFileSync('test-results/studio-link-results.json', 'utf8'));
+          const cases = [];
+          const walk = (suite, path = '') => {
+            const current = `${path}/${suite.title ?? ''}`;
+            for (const spec of suite.specs ?? []) for (const test of spec.tests ?? []) {
+              for (const attempt of test.results ?? []) cases.push({
+                title: `${current}/${spec.title}`,
+                status: attempt.status,
+                traces: (attempt.attachments ?? []).filter(a => a.name === 'trace').length,
+              });
+            }
+            for (const child of suite.suites ?? []) walk(child, current);
+          };
+          for (const suite of result.suites ?? []) walk(suite);
+          console.log(JSON.stringify({stats: result.stats, cases}, null, 2));
+          if (cases.length !== 4 || cases.some(c => c.status !== 'passed' || c.traces !== 1)) {
+            throw new Error(`Expected four passing cases with one trace each; got ${cases.length}`);
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-link-traces
+          path: apps/web/test-results/
+          retention-days: 14
