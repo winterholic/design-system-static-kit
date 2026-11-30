@@ -33,7 +33,7 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   if (hit) return hit;
   recordCompile('assembleDesign');
   const startedAt = process.hrtime.bigint();
-  const selection = {purpose: request.purpose, context: request.context, mode: request.mode, palette: request.palette, subtokenSet: request.subtokenSet, typeSystem: request.typeSystem, components: request.components?.map(c => ({purpose: c.purpose, family: c.family, variant: c.variant, props: c.props, content: c.content}))};
+  const selection = {purpose: request.purpose, styleContext: request.styleContext, mode: request.mode, palette: request.palette, subtokenSet: request.subtokenSet, typeSystem: request.typeSystem, components: request.components?.map(c => ({purpose: c.purpose, family: c.family, variant: c.variant, props: c.props, content: c.content}))};
   w6bCiEvent('core-assembleDesign-start', {selection});
   const result = call<AssembleValue>('assembleDesign', request, {include: WEB_INCLUDE});
   w6bCiEvent('core-assembleDesign-end', {durationMs: Math.round(Number(process.hrtime.bigint() - startedAt) / 1e4) / 100, ok: result.ok, selection});

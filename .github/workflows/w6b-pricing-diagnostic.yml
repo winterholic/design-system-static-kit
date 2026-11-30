@@ -39,7 +39,7 @@ jobs:
       - name: Install Node 22 dependencies
         run: npm ci
       - name: Build production app with Turbopack
-        run: npm --workspace apps/web run build 2>&1 | tee evidence/build.log
+        run: set -o pipefail; npm --workspace apps/web run build 2>&1 | tee evidence/build.log
         env:
           GIT_COMMIT_SHA: ${{ env.PRODUCT_SHA }}
           STATIC_KIT_BUILD_GIT_SHA: ${{ env.PRODUCT_SHA }}
@@ -49,7 +49,7 @@ jobs:
           test -s apps/web/.next/BUILD_ID
           printf 'build_id=%s\n' "$(cat apps/web/.next/BUILD_ID)" | tee -a evidence/identity.txt
           echo "STATIC_KIT_BUILD_ID=$(cat apps/web/.next/BUILD_ID)" >> "$GITHUB_ENV"
-          node -e "console.log('next=' + require('./apps/web/node_modules/next/package.json').version)" | tee evidence/build-versions.txt
+          node -e "console.log('next=' + require('next/package.json').version)" | tee evidence/build-versions.txt
           grep -E 'Turbopack|turbopack' evidence/build.log 2>/dev/null || true
       - name: Install Linux Chromium
         run: npx playwright install --with-deps chromium
