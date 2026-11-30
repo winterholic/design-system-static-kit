@@ -93,7 +93,7 @@ flowchart LR
 - 원칙(목표 상태):
   - 수작업 라우트 생성 없이 레지스트리 등록만으로 카탈로그 목록 및 검색 인덱스에 자동 노출되어야 한다.
   - 카테고리 탭 및 상세 페이지에서 변형·상태를 확인할 수 있어야 한다.
-- 현재 상태: 경량 인덱스와 검색은 아직 없다(TASK-TRA-03). `chart-preset`, `type-preset`, `page-type`, `pattern`, `profile`은 어느 웹 라우트도 렌더하지 않는다(Manifest `blockedBy: not-in-web-catalog`).
+- 현재 상태(2026-11-30): 경량 카탈로그 인덱스는 공개 플랫폼 레지스트리 13종을 기준으로 생성되며 검색 인덱스도 있다. `/components`의 `CatalogList`는 페이지·카테고리 요청에서 해당 청크만 선택 로드하고, 검색에서는 전체 `/search-index.json`을 받아 필터링한다. 실제 Chromium 전송·Core parity와 검증 범위는 `VERIFICATION.md` §53을 따른다. 인접 재료 종류(`chart-preset`, `type-preset`, `page-type`, `pattern`, `profile`)의 웹 라우트 노출은 별도 판정 범위로, 이번에는 재판정하지 않았다. 기존 Manifest의 `blockedBy: not-in-web-catalog` 기록을 여기서 갱신하지 않는다.
 - 판정 규칙(구속력 있음): 웹 노출은 `scripts/generate-material-coverage.mjs`의 `buildSurfaces()`에 등록된 라우트만 인정한다. 새 라우트나 화면을 만든 트랙은 같은 커밋에서 그 항목(라우트 파일, 파일 안에 있어야 할 증명 토큰, 재료 id를 계산하는 서비스 질의)을 추가해 달라고 Track G에 요청한다. 등록하지 않으면 Manifest는 그 재료를 `catalog-visible`로 올리지 않는다.
 
 ### 단계 4: 조립 파이프라인 연결 (Assembly)

@@ -298,7 +298,7 @@
       ],
       "commit": null,
       "status": "Implemented",
-      "unresolvedIssues": "최신 검증 HEAD e4c4baad(원격 main 382b667be 포함)에서 root 생성물 재현성은 단독으로 통과했고 `/components` 전체 ID 집합은 공개 API와 일치한다. TASK-TRA-03은 계속 Implemented: 생성된 catalog-chunks를 웹에서 실제로 선택 로드하는 소비자가 없고 초기 전송량 감소는 입증되지 않았다(과거 측정 source revision 미기록). Vercel 전송량 측정은 H 단계 소유.",
+      "unresolvedIssues": "2026-11-30 현행 근거(VERIFICATION.md §53, 원시 Chromium 비교 run 46347083779): `CatalogList`가 `/catalog-chunks/<category>-<page>.json`을 페이지·카테고리 선택 때 로드하며 검색은 `/search-index.json` 전체를 요청한다. 기준선 343c1a795와 현행 76132af39의 동일 Linux Chromium 조건에서 초기 카드 96→24, Core 초기 조립 390px 2→0 및 1280px 7→0, 전환·검색 응답은 HTTP 200; Core 미리보기 parity 11/11 및 공개 registry 13종 인덱스 생성 시험을 확인했다. 단 첫 방문 전체 전송 평균은 390px 205,108→239,338 B, 1280px 310,163→340,596 B로 증가했고 전체 LCP/INP/CLS 및 Vercel 전송량은 미측정이다(H 단계 소유). 따라서 TASK-TRA-03은 `Implemented` 유지, 성능 전후 자료와 운영 측정 잔여를 남긴다. 기존 Web run 46271476867의 catalog-lists 13/13 및 previews-parity 4/4 결과와 별도 320px 전체 실패는 VERIFICATION.md §53에 연결한다.",
       "createFiles": [
         "scripts/lib/preview-requests.mjs",
         "apps/web/lib/api/preview-recipes.mjs",

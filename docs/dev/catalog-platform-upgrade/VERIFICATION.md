@@ -690,7 +690,7 @@ Manifest 레이아웃 요구: `{"total":24,"missing":0,"direct":24}`. 24종 모�
 
 ### 11.1 판정 요약
 - iframe 제거, 컴파일 0회, 정적 미리보기, 캐시 헤더 분리는 **수정 후** 달성됐다. 원 커밋 그대로는 달성되지 않았다(11.2).
-- 미해결: Components 목록의 카드 수(92개), 초기 전송량·DOM 노드 수 증가, 청크 소비자 없음(11.5). 그래서 TASK-TRA-02 만 Verified, TRA-01·03 은 Implemented 로 둔다.
+- 2026-11-28 당시 미해결 판정: Components 목록 카드 수(92개), 초기 전송량·DOM 노드 수 증가, 카테고리 청크 소비자 없음(11.5). 그래서 당시 TASK-TRA-02만 Verified, TRA-01·03은 Implemented로 뒀다. TRA-03의 현행 소비자·전송량 판정은 2026-11-30 §53을 참조한다.
 
 ### 11.2 발견 결함과 조치
 1. **미리보기 SVG 가 `<img>` 로 열리지 않았다.** 생성기가 완성 HTML 문서를 SVG 에 그대로 넣어 XML 오류였다. `xmllint --noout site/previews/explore/about-team.svg` → `StartTag: invalid element name <!doctype html>`, 플랫폼 사례는 `Specification mandates value for attribute data-flow`. `90ac06060` 의 SVG 126개를 `xmllint` 로 검사하면 109개가 오류였다(Explore 85/85, 플랫폼 사례 5/6, 목적 패밀리 19/31, 타이포 0/4). Explore 목록 전체가 깨진 이미지였다. → Core 문서를 XHTML 로 직렬화하는 변환기(`apps/web/lib/api/preview-svg.mjs`)로 교체. 357개 모두 XML 검사 통과, Chromium 과 WebKit 에서 같은 문서의 직접 렌더와 `<img>` 렌더가 같은 화면이다(WebKit 은 바이트 동일).
@@ -734,7 +734,7 @@ Cache-Control: public, max-age=31536000, immutable ; cache-control: private, no-
 - 웹 e2e 전체(`WEB_REUSE=1 npx playwright test`): 238 통과, 4 실패. 4건은 모두 11.5 의 4번(패밀리 12종 이후 `VISUAL_LABEL` 4종): `a11y.spec` 목적 패밀리 상세 390·1280, `w6b-scenarios` 시나리오 B 390·1280. 이 브랜치의 변경과 무관하다. `catalog-lists.spec` 의 "알려진 미충족" 1건은 의도한 실패(`test.fail`)로 통과 처리된다.
 - 루트 `npm run test:browser`(`PW_PORT=4292`): 272 통과, 2 실패(`platform-families.spec.mjs:12` 600초 시간 초과, `platform-family-a11y.spec.mjs:140` topbar 토글 36px). 둘 다 이 브랜치 변경과 무관한 패밀리 쪽 실패다(11.5 의 4번).
 
-### 11.5 남은 문제
+### 11.5 남은 문제 (2026-11-28 당시; TRA-03 현행은 §53)
 1. **Components 목록 카드 92개**(REQUEST §3.4 의 24개 원칙 미충족). 기존 시험(w6b 시나리오 B 등)이 `/components` 한 화면에 목적 패밀리 32개 전부를 전제하고, Components 웹 카탈로그 개편은 Track F 의 일이다. `catalog-lists.spec.mjs` 에 "알려진 미충족"으로 남겨(`test.fail`) 고쳐지면 알려 준다. 브라우저의 지연 로딩 덕분에 초기에 불러오는 미리보기는 25개다.
 2. **초기 전송량·DOM 노드 증가**(PERF-BOTTLENECKS.md §5.2). 압축되는 서빙에서의 값은 측정하지 못했다(`확인 필요`).
 3. **카테고리 청크(`site/catalog-chunks/*.json`) 소비자가 웹에 없다.** 생성과 정합성은 시험하지만 "탭 전환 시 필요한 청크만 로딩"은 아직 아니다. 이 때문에 TRA-03 은 Implemented 다.
@@ -816,7 +816,7 @@ page=2 복원: 25–48번째 ID 동일; group=purpose:card → 공개 카드 8�
 상류 변경 `382b667bea37bd23901ecefb8a96f3484d2e0531`의 추가 `resizable panel: keyboard navigation and min/max constraints work in real Chromium browser` 하나가 Codex nested worker sandbox에서 Chromium launch 권한 오류로 실패했다. 관측 단계는 browser launch, 오류는 `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer: Permission denied (1100)` 다음 `SIGTRAP`이다. 같은 환경에서 `npm run verify` 종료 코드는 1 (940개 중 939 pass), 독립 audit/docs/build/generated 재현성은 종료 코드 0이다. Playwright 목록 시험도 같은 환경 제한으로 실행 불가라 재시도·우회하지 않았다.
 
 - `TASK-TRA-01`은 `Implemented` 유지: 현재 A3 Components 카드 상한·정합성은 통과했지만 A1의 Explore DOM 노드 증가(기준선 504→538)는 “DOM 요소 수 대폭 감소” 기준을 충족하지 못하며, 스크롤 왕복 브라우저 실측을 이번에 반복하지 못했다.
-- `TASK-TRA-03`은 `Implemented` 유지: 인덱스·목록은 재현되지만 `catalog-chunks`를 화면에서 필요한 청크만 읽는 소비자가 없고 초기 전송량 절감이 확인되지 않았다.
+- 2026-11-28 당시 `TASK-TRA-03`은 `Implemented` 유지: 인덱스·목록은 재현되지만 `catalog-chunks`를 화면에서 필요한 청크만 읽는 소비자가 없고 초기 전송량 절감이 확인되지 않았다고 판정했다. 이후 소비자와 Chromium 전송 근거는 §53에 기록한다.
 - `TASK-TRA-04`는 `Implemented` 유지: 캐시 버전 키와 운영 번들 격리는 검증됐으나 조립/Studio 결과 공유 제한은 남고, window hook 런타임 검사는 환경상 미실행이다.
 - 원 A3 구현의 문서 판정은 수정했다: 카드 수는 92가 아니라 101, 페이지는 4가 아니라 5다. 원 A3 LCP 전후 수치는 source SHA가 없어 재현·인과 귀속이 되지 않는다.
 
@@ -3166,3 +3166,46 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 
 - 제품 및 시험 검증 후보 `969a03c4a8f56d0e8d42d22a774ec3d9899020c4`. [Linux Actions 46237638048](https://github.com/winterholic/design-system-static-kit/actions/runs/46237638048)의 Chromium JSON은 13건 통과, 실패·건너뜀·불안정 0건이다. [원본 artifact 15300578703](https://github.com/winterholic/design-system-static-kit/actions/runs/46237638048/artifacts/15300578703)
 - `node --test tests/material-coverage-manifest.test.mjs tests/material-coverage.test.mjs` 24건 통과. 검증 브랜치 전용 workflow는 통합본에서 제외했다.
+
+## 53. TASK-TRA-03 선택 청크 로딩 및 전송량 비교 (2026-11-30)
+
+### 53.1 범위와 원본
+
+- 소스 revision은 baseline `343c1a795c120cc8ce21c460e8b61646e0815b0a`와 current `76132af3941046cb20eb7d7b791dfe26927aa8ba`다. 같은 GitHub Linux x64 환경에서 Node `v22.23.5`, Chromium `156.0.8078.4`, Next production server warm 상태로 각 revision·390×844 및 1280×900·첫 방문을 3회씩 측정했다. 매 회 새 BrowserContext를 쓰고 브라우저 캐시는 비활성화했다. LCP·INP·CLS는 이 비교 범위가 아니다.
+- [Linux 측정 run 46347083779](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779), [원시 ZIP artifact 15345515188](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779/artifacts/15345515188). 원시 ZIP SHA-256은 `e4b3673cbea6d4dda43c8dcadffbef96e0f2dead08d64a16d24355677f080b08`이며, 내부 4개 `sources/{baseline,current}-{390x844,1280x900}.json`의 `transferBytes`는 기존 기획 추출본 `/private/tmp/dsk-tra03-proof.WrCHUf/raw/sources/*.json`과 각 파일 SHA-256까지 일치했다.
+- run 메타데이터와 현재 checkout에서 run을 다시 실행하지 않았다. 현재 문서용으로 `node --test tests/platform-pregenerate.test.mjs tests/platform-preview-parity.test.mjs`를 별도 실행했고 11/11 통과했다. 이 로컬 명령 환경은 Node `v26.9.0`이라 Node 22 CI와 같지는 않다.
+
+### 53.2 현재 구현과 기능 증거
+
+- `apps/web/features/components/CatalogList.tsx`에서 검색어가 없으면 현재 `category`와 `page`로 `/catalog-chunks/${category}-${requestedPage}.json`만 요청한다. 페이지 크기는 24다. 검색어가 있으면 카테고리 청크 대신 `/search-index.json` 전체를 가져와 `filterCatalogMaterials()`로 필터링한다. 따라서 현재 상태는 페이지·카테고리 선택 청크 로딩과 전체 검색 색인의 조합이다.
+- 첫 방문 카드 수는 baseline 96개에서 current 24개로 바뀌었다. Core 계측은 390px 첫 방문 `assembleComponents` 2→0회, 1280px 7→0회였다. 현재 페이지 이동·카테고리 선택·검색 요청도 목록 응답과 청크/검색 파일이 HTTP 200이었다. 페이지 이동 과정에서 모바일 RSC 요청 1건은 후속 탐색으로 `net::ERR_ABORTED` 취소되었으며 HTTP 오류 응답으로 세지 않는다.
+- 현재 실측 파일 전송은 `/catalog-chunks/all-1.json` 2,251B, 페이지 이동의 `all-2.json` 2,420B, 버튼 카테고리의 `buttons-1.json` 6,446B, 검색 시 `/search-index.json` 76,918B다. 각 청크/색인 요청은 HTTP 200이었다. RSC 전송은 별도이며 위 파일 크기에 합산하지 않았다.
+- `node --test tests/platform-pregenerate.test.mjs tests/platform-preview-parity.test.mjs` 결과 11/11 통과: 생성 미리보기 바이트가 서비스/Core 출력과 같고, 13개 공개 플랫폼 registry 종류가 인덱스 생성 범위에 들어가며 권리 기록 없는 미등록 재료가 들어가지 않는 것을 시험한다. 이 판정은 인접 재료 종류가 웹 라우트에 노출되는지를 판정하지 않는다.
+- [기존 Web run 46271476867](https://github.com/winterholic/design-system-static-kit/actions/runs/46271476867)의 결과 기록은 `catalog-lists` 13/13, `previews-parity` 4/4다. Web 전체 run은 별도의 320px 시험 실패가 있어 전체 성공으로 표시하지 않는다. 이 run과 Linux 비교 run은 다시 발행하지 않았다.
+
+### 53.3 초기 전송량 (요청 `transferBytes`, 3회 평균)
+
+| 폭 | 구분 | baseline `343c1a795` | current `76132af39` | 변화 |
+|---:|---|---:|---:|---:|
+| 390px | 전체 | 205,108B | 239,338B | +34,230B |
+| 390px | 루트 HTML | 22,764B | 5,680B | −17,084B |
+| 390px | iframe 하위 문서 | 13,477B | 0B | −13,477B |
+| 390px | JavaScript | 148,714B | 156,285B | +7,571B |
+| 390px | CSS | 11,360B | 10,962B | −398B |
+| 390px | SVG 미리보기 | 0B | 54,694B | +54,694B |
+| 390px | fetch/RSC 등 | 8,793B | 11,717B | +2,924B |
+| 1280px | 전체 | 310,163B | 340,596B | +30,433B |
+| 1280px | 루트 HTML | 22,764B | 5,680B | −17,084B |
+| 1280px | iframe 하위 문서 | 45,880B | 0B | −45,880B |
+| 1280px | JavaScript | 185,328B | 182,143B | −3,185B |
+| 1280px | CSS | 11,360B | 18,154B | +6,794B |
+| 1280px | SVG 미리보기 | 0B | 109,658B | +109,658B |
+| 1280px | fetch/RSC 등 | 44,831B | 24,961B | −19,870B |
+
+전송 총량은 양 폭 모두 증가했다. 루트 HTML과 iframe 문서 감소분을 SVG 미리보기 전송 증가분이 넘는다. 이 결과는 동일 Linux 조건의 첫 방문 Components 비교이며 전체 사이트·스크롤·재방문 성능으로 일반화하지 않는다. 압축 CDN 또는 Vercel 값도 추정하지 않았다.
+
+### 53.4 상태와 미확인 범위
+
+- TASK-TRA-03은 `Implemented`를 유지한다. 페이지·카테고리 선택 청크 로딩, 24개 초기 카드, 목록 첫 방문 Core 조립 0회, Core 출력 parity 및 registry 13종 인덱스 범위는 확인했다. 초기 총 전송량 감소는 확인되지 않았고 현재 측정에서는 증가했다.
+- 전체 제품 성능(REQUEST §16.3의 전 항목), 모바일·데스크톱의 전체 탐색·반복 탐색 성능, Vercel 전송량 및 운영 응답은 이 근거로 확인되지 않았다. Vercel 측정은 H 단계 소유로 남긴다. 새 KB 목표나 PERFORMANCE-BASELINE 값은 만들지 않았다.
+- 이전 A1/A3 로컬 성능 기록은 당시 측정 정의와 수치 그대로 보존한다. 비교 범위가 다른 이 결과와 결합하거나 소급 귀속하지 않는다. 관련 기록 참조: `PERF-BOTTLENECKS.md` §5.2 및 §6.
