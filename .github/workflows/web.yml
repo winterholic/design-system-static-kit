@@ -116,8 +116,8 @@ jobs:
           mkdir -p perf-artifacts/red
           git worktree add --detach "$RUNNER_TEMP/components-cls-red" "$RED_SHA"
           (cd "$RUNNER_TEMP/components-cls-red" && npm ci)
-          (cd "$RUNNER_TEMP/components-cls-red" && BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run build)
-          (cd "$RUNNER_TEMP/components-cls-red" && BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4311 > "$GITHUB_WORKSPACE/perf-artifacts/red/server.log" 2>&1) &
+          (cd "$RUNNER_TEMP/components-cls-red" && GITHUB_SHA="$RED_SHA" BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run build)
+          (cd "$RUNNER_TEMP/components-cls-red" && GITHUB_SHA="$RED_SHA" BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4311 > "$GITHUB_WORKSPACE/perf-artifacts/red/server.log" 2>&1) &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
@@ -153,9 +153,9 @@ jobs:
           npm --workspace apps/web run typecheck
       - name: Build and identify exact candidate product
         run: |
-          BUILD_ID="components-layout-states-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$PRODUCT_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run build
+          GITHUB_SHA="$PRODUCT_SHA" BUILD_ID="components-layout-states-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$PRODUCT_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run build
           mkdir -p perf-artifacts/green
-          BUILD_ID="components-layout-states-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$PRODUCT_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4312 > perf-artifacts/green/server.log 2>&1 &
+          GITHUB_SHA="$PRODUCT_SHA" BUILD_ID="components-layout-states-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$PRODUCT_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4312 > perf-artifacts/green/server.log 2>&1 &
           echo $! > perf-artifacts/green/server.pid
           for attempt in $(seq 1 120); do
             if curl --silent --fail http://127.0.0.1:4312/api/version > perf-artifacts/green/api-version.json; then break; fi
