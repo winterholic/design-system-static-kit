@@ -52,13 +52,13 @@ jobs:
           Source commit: 76132af3941046cb20eb7d7b791dfe26927aa8ba
           Runner: GitHub-hosted ubuntu-latest standard runner
           Runtime: Node 22.23.5; Chromium installed by Playwright from package-lock version
-          Commands: npm ci; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" npx playwright install --with-deps chromium; DSK_PERF_METRICS=1 STATIC_KIT_BUILD_GIT_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba STATIC_KIT_BUILD_ID="$BUILD_ID" npm run web:build; start apps/web with next start at 127.0.0.1:4310 and same runtime env; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" node scripts/perf/measure.mjs --url http://127.0.0.1:4310 --env github-linux-production --out perf-artifacts/performance-linux.json --runs 3
+          Commands: npm ci; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" npx playwright install --with-deps chromium; GITHUB_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba DSK_PERF_METRICS=1 STATIC_KIT_BUILD_GIT_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba STATIC_KIT_BUILD_ID="$BUILD_ID" npm run web:build; start apps/web with next start at 127.0.0.1:4310 and same runtime env; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" node scripts/perf/measure.mjs --url http://127.0.0.1:4310 --env github-linux-production --out perf-artifacts/performance-linux.json --runs 3
           Vercel deployment was disabled only for ci/perf-76132-20261130; no Vercel URL was contacted.
           TEXT
           node --version > perf-artifacts/node-version.txt
           npm --version > perf-artifacts/npm-version.txt
 
-          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" npm run web:build 2>&1 | tee perf-artifacts/build.log
+          GITHUB_SHA="$SOURCE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" npm run web:build 2>&1 | tee perf-artifacts/build.log
           printf '%s\n' "$(cat apps/web/.next/BUILD_ID)" > perf-artifacts/next-build-id.txt
 
           DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > perf-artifacts/server.log 2>&1 &
