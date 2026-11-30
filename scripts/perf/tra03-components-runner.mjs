@@ -66,16 +66,29 @@ async function withServer(source, callback) {
     cwd: source.path,
     env: {...process.env, STATIC_KIT_BUILD_GIT_SHA: source.sha, STATIC_KIT_BUILD_ID: `${source.name}-${source.sha.slice(0, 12)}`, DSK_PERF_METRICS: '1'},
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
   });
+  let closed = false;
+  child.once('close', () => { closed = true; });
   child.stdout.on('data', chunk => chunks.push(chunk));
   child.stderr.on('data', chunk => chunks.push(chunk));
   try {
     await waitServer(child, logPath);
     return await callback();
   } finally {
-    if (child.exitCode === null) {
-      child.kill('SIGTERM');
-      await new Promise(resolvePromise => child.once('close', resolvePromise));
+    const waitForClose = milliseconds => closed ? Promise.resolve() : Promise.race([
+      new Promise(resolvePromise => child.once('close', resolvePromise)),
+      new Promise(resolvePromise => setTimeout(resolvePromise, milliseconds)),
+    ]);
+    const signalGroup = signal => {
+      try { process.kill(-child.pid, signal); }
+      catch { if (child.exitCode === null) child.kill(signal); }
+    };
+    signalGroup('SIGTERM');
+    await waitForClose(10000);
+    if (!closed) {
+      signalGroup('SIGKILL');
+      await waitForClose(5000);
     }
     await writeFile(logPath, Buffer.concat(chunks));
   }
@@ -233,27 +246,35 @@ async function captureSnapshot(page, label, detail = null, trace) {
 }
 
 const overall = {startedAt: new Date().toISOString(), sources: []};
+async function saveProgress() {
+  await writeFile(join(raw, 'progress.json'), JSON.stringify({...overall, updatedAt: new Date().toISOString()}, null, 2));
+}
 let browser;
 try {
   browser = await chromium.launch({headless: true, executablePath: chromium.executablePath(), args: ['--no-sandbox']});
   overall.chromiumVersion = browser.version();
 } catch (error) {
   overall.browserSetupError = error.stack;
+  await saveProgress();
   await writeFile(join(raw, 'summary.json'), JSON.stringify(overall, null, 2));
   process.exitCode = 1;
 }
 
 if (browser) {
+  await saveProgress();
   for (const source of sources) {
-    const sourceResult = {name: source.name, sha: source.sha, stages: []};
+    const sourceResult = {name: source.name, sha: source.sha, stages: [], viewports: []};
     overall.sources.push(sourceResult);
+    await saveProgress();
     source.path = join(root, '..', 'tra03-worktrees', source.name);
     await mkdir(dirname(source.path), {recursive: true});
     const checkout = await run('git', ['worktree', 'add', '--detach', source.path, source.sha], {logPath: join(raw, 'logs', `${source.name}-checkout.log`)});
     sourceResult.stages.push({stage: 'checkout', exitCode: checkout.code});
+    await saveProgress();
     if (checkout.code !== 0) continue;
     const install = await run('npm', ['ci'], {cwd: source.path, logPath: join(raw, 'logs', `${source.name}-npm-ci.log`)});
     sourceResult.stages.push({stage: 'npm-ci', exitCode: install.code});
+    await saveProgress();
     if (install.code !== 0) {
       await run('git', ['worktree', 'remove', '--force', source.path], {logPath: join(raw, 'logs', `${source.name}-cleanup.log`)});
       continue;
@@ -264,26 +285,33 @@ if (browser) {
       logPath: join(raw, 'logs', `${source.name}-build.log`),
     });
     sourceResult.stages.push({stage: 'web-build', exitCode: build.code});
+    await saveProgress();
     if (build.code !== 0) {
       await run('git', ['worktree', 'remove', '--force', source.path], {logPath: join(raw, 'logs', `${source.name}-cleanup.log`)});
       continue;
     }
     sourceResult.nextBuildId = (await readFile(join(source.path, 'apps/web/.next/BUILD_ID'), 'utf8').catch(() => '')).trim() || null;
+    const sampleStage = {stage: 'components-network-samples', status: 'running'};
+    sourceResult.stages.push(sampleStage);
+    await saveProgress();
     try {
-      sourceResult.viewports = await withServer(source, async () => {
-        const result = [];
-        for (const [width, height] of [[390, 844], [1280, 900]]) result.push(await measureViewport(browser, source, width, height));
-        return result;
+      await withServer(source, async () => {
+        for (const [width, height] of [[390, 844], [1280, 900]]) {
+          sourceResult.viewports.push(await measureViewport(browser, source, width, height));
+          await saveProgress();
+        }
       });
-      sourceResult.stages.push({stage: 'components-network-samples', exitCode: 0});
+      Object.assign(sampleStage, {status: 'completed', exitCode: 0});
     } catch (error) {
-      sourceResult.stages.push({stage: 'components-network-samples', exitCode: 1, error: error.stack});
+      Object.assign(sampleStage, {status: 'failed', exitCode: 1, error: error.stack});
       await writeFile(join(raw, 'logs', `${source.name}-sample-error.log`), error.stack ?? String(error));
     }
+    await saveProgress();
     await run('git', ['worktree', 'remove', '--force', source.path], {logPath: join(raw, 'logs', `${source.name}-cleanup.log`)});
   }
   await browser.close();
   overall.finishedAt = new Date().toISOString();
+  await saveProgress();
   await writeFile(join(raw, 'summary.json'), JSON.stringify(overall, null, 2));
   if (overall.sources.some(item => item.stages.some(stage => stage.exitCode !== 0))) process.exitCode = 1;
 }
