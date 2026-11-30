@@ -51,7 +51,7 @@ jobs:
           set -o pipefail
           export W6B_DIRECT_DIAGNOSTICS=1
           export NODE_OPTIONS="--require=$GITHUB_WORKSPACE/apps/web/e2e/helpers/w6b-direct-socket-trace.cjs"
-          node node_modules/next/dist/bin/next start -p 4310 > evidence/server.log 2>&1 &
+          (cd apps/web && node ../../node_modules/next/dist/bin/next start -p 4310) > evidence/server.log 2>&1 &
           server_pid=$!
           cleanup() { kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; }
           trap cleanup EXIT
