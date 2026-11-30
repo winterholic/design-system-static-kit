@@ -136,9 +136,11 @@ async function captureEntry(page, label, path) {
   await Promise.allSettled([]);
   const pageInfo = await page.evaluate(() => ({
     title: document.title,
-    cards: document.querySelectorAll('[data-testid="components-list"] li').length,
+    cards: document.querySelectorAll('[data-testid="components-list"] li').length || document.querySelectorAll('ul[class*="grid"] > li').length,
     countText: document.querySelector('[data-testid="components-count"]')?.textContent?.trim() ?? null,
-    cardLabels: [...document.querySelectorAll('[data-testid="components-list"] h3')].map(node => node.textContent?.trim()).filter(Boolean),
+    cardLabels: [...(document.querySelectorAll('[data-testid="components-list"] h3').length
+      ? document.querySelectorAll('[data-testid="components-list"] h3')
+      : document.querySelectorAll('ul[class*="grid"] > li h3'))].map(node => node.textContent?.trim()).filter(Boolean),
     tabNames: [...document.querySelectorAll('[role="tab"]')].map(node => ({label: node.textContent?.trim(), selected: node.getAttribute('aria-selected')})),
     pager: document.querySelector('nav[aria-label="쪽 이동"]')?.innerText ?? null,
     errors: [...document.querySelectorAll('[role="alert"]')].map(node => node.textContent?.trim()),
@@ -239,9 +241,11 @@ async function captureSnapshot(page, label, detail = null, trace) {
   await Promise.allSettled([...trace.pending]);
   const pageInfo = await page.evaluate(() => ({
     url: location.pathname + location.search,
-    cards: document.querySelectorAll('[data-testid="components-list"] li').length,
+    cards: document.querySelectorAll('[data-testid="components-list"] li').length || document.querySelectorAll('ul[class*="grid"] > li').length,
     countText: document.querySelector('[data-testid="components-count"]')?.textContent?.trim() ?? null,
-    cardLabels: [...document.querySelectorAll('[data-testid="components-list"] h3')].map(node => node.textContent?.trim()).filter(Boolean),
+    cardLabels: [...(document.querySelectorAll('[data-testid="components-list"] h3').length
+      ? document.querySelectorAll('[data-testid="components-list"] h3')
+      : document.querySelectorAll('ul[class*="grid"] > li h3'))].map(node => node.textContent?.trim()).filter(Boolean),
     selectedTab: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim() ?? null,
     pager: document.querySelector('nav[aria-label="쪽 이동"]')?.innerText ?? null,
     alerts: [...document.querySelectorAll('[role="alert"]')].map(node => node.textContent?.trim()),
