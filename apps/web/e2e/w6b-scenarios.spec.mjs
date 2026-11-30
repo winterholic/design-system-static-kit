@@ -362,7 +362,7 @@ for (const width of [390, 1280]) {
       // Core가 거부한 KPI 조합은 상세에서 값을 그대로 보이고 이유를 전달한다
       await page.goto('/components/purpose/card/kpi?visual=soft&v_layout=inline&v_trend=spark&c_label=사용자&c_value=4');
       await expect(page).toHaveURL(/visual=soft.*v_layout=inline.*v_trend=spark/);
-      await expect(page.locator('[data-testid="controls"] a[href*="v_trend=spark"]')).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator('[data-testid="controls"] ul[data-axis="v_trend"] a[href*="v_trend=spark"]')).toHaveAttribute('aria-current', 'true');
       await expect(page.getByTestId('assemble-pending')).toContainText(/P_PURPOSE_COMBO/);
       await expect(page.getByTestId('to-assemble')).toHaveCount(0);
 
