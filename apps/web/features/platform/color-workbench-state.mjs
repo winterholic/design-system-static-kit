@@ -44,6 +44,18 @@ export function preferredPaletteContexts(relations = [], subtokenSets = [], fall
   return preferred.length ? preferred : [...fallback];
 }
 
+/** Resolve a set's registered contexts to the first matching assembly purpose, preserving registry context order.
+ * @param {readonly string[]} contexts
+ * @param {readonly {id: string, context: string}[]} purposes
+ */
+export function purposeForContexts(contexts = [], purposes = []) {
+  for (const context of contexts) {
+    const purpose = purposes.find(item => item.context === context);
+    if (purpose) return purpose;
+  }
+  return purposes[0] ?? null;
+}
+
 export function designTokenName(cssVariable) {
   return cssVariable.replace(/^--kit-/, '');
 }
