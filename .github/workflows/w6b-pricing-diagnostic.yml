@@ -54,26 +54,36 @@ jobs:
       - name: Install Linux Chromium
         run: npx playwright install --with-deps chromium
       - name: Focus browser check, fresh 390px server
+        id: focus390
+        continue-on-error: true
         env:
           STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
           W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/focus-390-server.jsonl
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/focus-390-playwright.json
         run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/pricing-handoff-focus.spec.mjs --grep 'pricing handoff focus 390px' --reporter=list,json --output evidence/focus-390-results 2>&1 | tee evidence/focus-390.log
       - name: Focus browser check, fresh 1280px server
+        id: focus1280
+        continue-on-error: true
         env:
           STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
           W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/focus-1280-server.jsonl
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/focus-1280-playwright.json
         run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/pricing-handoff-focus.spec.mjs --grep 'pricing handoff focus 1280px' --reporter=list,json --output evidence/focus-1280-results 2>&1 | tee evidence/focus-1280.log
       - name: Require streamed shell before synchronous handoff Core and completed response
+        id: focus-trace-order
+        if: always()
         run: node apps/web/e2e/helpers/summarize-pricing-trace.mjs evidence/focus-390-server.jsonl evidence/focus-1280-server.jsonl
       - name: Existing Pricing and KPI W6B scenario B at 390px and 1280px
+        if: steps.focus390.outcome == 'success' && steps.focus1280.outcome == 'success' && steps.focus-trace-order.outcome == 'success'
         env:
           STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
           W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/w6b-server.jsonl
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/w6b-playwright.json
           API_RATE_BUDGET: '120'
         run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence/w6b-results 2>&1 | tee evidence/w6b.log
+      - name: Require focused path pass before W6B evidence can pass
+        if: always()
+        run: test '${{ steps.focus390.outcome }}' = success && test '${{ steps.focus1280.outcome }}' = success && test '${{ steps.focus-trace-order.outcome }}' = success && test '${{ steps.focus390.conclusion }}' = success && test '${{ steps.focus1280.conclusion }}' = success
       - name: Record checksums, ZIP CRCs and summary
         if: always()
         run: |

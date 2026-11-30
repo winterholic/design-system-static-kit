@@ -50,7 +50,14 @@ for (const width of [390, 1280]) {
     mark('bold-click-start', {href: await bold.getAttribute('href'), previousHref});
     await bold.click({noWaitAfter: true});
     mark('bold-click-returned', {previousLinkPresent: await page.getByTestId('to-assemble').count() > 0, currentLinkHref: await page.getByTestId('to-assemble').getAttribute('href').catch(() => null)});
-    await expect(page).toHaveURL(/visual=bold/);
+    let urlWithinFiveSeconds = true;
+    try {
+      await expect(page).toHaveURL(/visual=bold/);
+    } catch (error) {
+      urlWithinFiveSeconds = false;
+      mark('url-not-reflected-within-5s', {url: page.url(), assertion: String(error)});
+    }
+    if (!urlWithinFiveSeconds) await expect(page).toHaveURL(/visual=bold/, {timeout: 30_000});
     await expect(page.locator('[data-testid="controls"] section[aria-labelledby="c-visual"] a[aria-current="true"]')).toBeVisible();
     await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
     const latestHref = await page.getByTestId('to-assemble').getAttribute('href');
@@ -70,6 +77,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
     mark('browser-back-restored-selection', {restoredHref: await page.getByTestId('to-assemble').getAttribute('href')});
     trace.finishedAt = new Date().toISOString();
+    trace.urlReflectionWithinFiveSeconds = urlWithinFiveSeconds;
     await test.info().attach(`pricing-focus-${width}.json`, {body: JSON.stringify(trace, null, 2), contentType: 'application/json'});
+    expect(urlWithinFiveSeconds, 'bold 선택 URL은 기존 5초 기준 안에 반영되어야 합니다').toBe(true);
   });
 }
