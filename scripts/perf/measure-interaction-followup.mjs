@@ -81,7 +81,7 @@ async function measure(browser, viewport, repetition, operation) {
       assert.equal(row.details.resultHref,'/components/hero');
     } else if (operation === 'componentDetailNavigation') {
       row.details.hops = [];
-      for (const [id, query] of [['hero','hero'],['data-table','data-table'],['select-control','select-control']]) {
+      for (const [id, query] of [['hero','hero'],['select-control','select-control'],['data-table','data-table']]) {
         await page.goto(`${baseUrl}/components`);
         const search = page.getByRole('searchbox',{name:'검색'});
         if (!(await has(search))) throw new Unsupported('components catalog search UI not present');
