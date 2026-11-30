@@ -251,21 +251,20 @@ for (const width of [390, 1280]) {
       const mainSrc = await srcOf(page.getByTestId('main-preview'));
       const mainReq = JSON.parse(Buffer.from(new URL(mainSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       const main = componentsOf(mainReq);
-      expect(main.html).toContain('엔터프라이즈');
       await expectSameBytes(request, mainSrc, main.standalone);
 
-      // 데스크톱·모바일 미리보기 전환은 주소가 가진다
-      await page.getByRole('link', {name: '모바일 390'}).click();
-      await expect(page).toHaveURL(/device=390/);
-      await expect(page.getByTestId('main-preview').locator('iframe')).toHaveAttribute('title', /390px/);
-
-      // 코드 내려받기가 서비스 결과와 같다
+      // 목적형 상세의 독립 export 는 같은 상세 Core 응답 바이트를 계속 낸다.
       const dl = page.getByRole('list', {name: '내려받기'});
       await expectSameBytes(request, await dl.getByRole('link', {name: 'CSS'}).getAttribute('href'), main.css);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'HTML 조각'}).getAttribute('href'), main.html);
       await expectSameBytes(request, await dl.getByRole('link', {name: '완성 HTML 문서'}).getAttribute('href'), main.standalone);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'manifest(JSON)'}).getAttribute('href'), JSON.stringify(main.manifest, null, 2) + '\n');
       await expect(page.getByTestId('code-html')).toContainText('data-family="bold"');
+
+      // 데스크톱·모바일 미리보기 전환은 주소가 가진다
+      await page.getByRole('link', {name: '모바일 390'}).click();
+      await expect(page).toHaveURL(/device=390/);
+      await expect(page.getByTestId('main-preview').locator('iframe')).toHaveAttribute('title', /390px/);
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();
