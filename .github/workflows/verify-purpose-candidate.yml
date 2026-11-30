@@ -34,13 +34,20 @@ jobs:
       - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
       - name: W6B scenario B, 390 and 1280
+        id: w6b
+        continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/w6b-b.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence-main/w6b-test-results
       - name: Purpose content delivery overlay
+        id: purpose
+        continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/purpose-delivery.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json --output evidence-main/purpose-test-results
+      - name: Require both focused suites to pass
+        if: always()
+        run: test '${{ steps.w6b.outcome }}' = success && test '${{ steps.purpose.outcome }}' = success
       - name: Checksums
         if: always()
         run: mkdir -p evidence-main && find evidence-main -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > evidence-main/SHA256SUMS
@@ -77,7 +84,7 @@ jobs:
       - name: Existing focused 320px Studio check
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-320/studio-320.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json --output evidence-320/test-results
       - name: Checksums
         if: always()
         run: mkdir -p evidence-320 && find evidence-320 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > evidence-320/SHA256SUMS
