@@ -38,6 +38,16 @@ const settleInitial = async page => {
 const currentPalette = page => page.evaluate(() => window.__studio_api?.state?.document?.doc?.palette ?? null);
 const previewPalette = page => page.evaluate(() => window.__studio_api?.state?.session?.lastValid?.doc?.palette ?? null);
 const compileCount = page => page.evaluate(() => window.__studio_compile_count);
+const captureStudioState = page => page.evaluate(() => ({
+  phase: window.__studio_api?.state?.phase ?? null,
+  selected: window.__studio_api?.state?.document?.doc?.palette ?? null,
+  preview: window.__studio_api?.state?.session?.lastValid?.doc?.palette ?? null,
+  error: window.__studio_api?.state?.session?.error ?? null,
+  compileErrors: window.__studio_api?.state?.session?.compileErrors ?? null,
+  notices: window.__studio_api?.state?.session?.notices ?? null,
+  editRevision: window.__studio_api?.state?.session?.seq ?? null,
+  compileCount: window.__studio_compile_count ?? null,
+}));
 const edit = (page, palette) => page.evaluate(target => window.__studio_api.edit({kind: 'setPalette', palette: target}), palette);
 const waitForPreview = async (page, palette) => waitFor(page, target => window.__studio_api?.state?.session?.lastValid?.doc?.palette === target, 15000);
 const makeContext = async (browser, viewport) => browser.newContext({
@@ -107,6 +117,7 @@ try {
         result.denominator.completedChromiumScenarios++;
       } catch (error) {
         run.error = {stage: run.stage, name: error.name, message: error.message};
+        run.failureSnapshot = await captureStudioState(page).catch(snapshotError => ({snapshotError: snapshotError.message}));
         fail(`${viewport.id}/${run.stage}`, error.message, {name: error.name});
       } finally {
         await context.close();
@@ -184,6 +195,8 @@ try {
         result.denominator.completedChromiumScenarios++;
       } catch (error) {
         run.error = {stage: run.stage, name: error.name, message: error.message};
+        run.failureSnapshot = await captureStudioState(page).catch(snapshotError => ({snapshotError: snapshotError.message}));
+        run.forcedCompileEvents = await page.evaluate(() => window.__studio_forced_compile_events ?? []).catch(() => []);
         fail(`${viewport.id}/${run.stage}`, error.message, {name: error.name});
       } finally {
         await context.close();
