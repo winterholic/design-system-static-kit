@@ -155,13 +155,14 @@ jobs:
           node --version > perf-artifacts/node-version.txt
           npm --version > perf-artifacts/npm-version.txt
           node -e 'console.log(JSON.stringify({buildId: process.env.STATIC_KIT_BUILD_ID, productSha: process.env.STATIC_KIT_BUILD_GIT_SHA, runner: process.env.RUNNER_NAME, runnerOs: process.env.RUNNER_OS, runnerArch: process.env.RUNNER_ARCH}, null, 2))' > perf-artifacts/runtime-identity.json
-          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4312 > perf-artifacts/server.log 2>&1 &
+          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4312 > perf-artifacts/server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
-            if curl --silent --fail http://127.0.0.1:4312/api/version > perf-artifacts/api-version.json; then break; fi
+            if curl --silent --fail http://127.0.0.1:4312/api/version > perf-artifacts/api-version.json && test -s perf-artifacts/api-version.json; then break; fi
             sleep 1
           done
+          if ! test -s perf-artifacts/api-version.json; then cat perf-artifacts/server.log; exit 1; fi
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readFile, writeFile} from 'node:fs/promises';
