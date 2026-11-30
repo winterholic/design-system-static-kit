@@ -1,0 +1,173 @@
+name: Performance After (isolated diagnostics)
+
+on:
+  push:
+    branches: [diagnostics/performance-after-20261201]
+  workflow_dispatch:
+    inputs:
+      baseline_sha:
+        description: Existing performance baseline revision
+        required: true
+        default: 343c1a795c120cc8ce21c460e8b61646e0815b0a
+      current_sha:
+        description: Current production build revision to measure
+        required: true
+        default: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+      vercel_url:
+        description: Production alias
+        required: true
+        default: https://design-system-static-kit.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+    steps:
+      - name: Checkout baseline and current revisions
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline_sha || '343c1a795c120cc8ce21c460e8b61646e0815b0a' }}
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.current_sha || '88c06fd7ce760b6d343c5a22ae0edf808badb3f3' }}
+          path: current
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and dependencies
+        run: |
+          cd current
+          npm ci
+          npx playwright install --with-deps chromium
+          cd ../baseline
+          npm ci
+
+      - name: Capture production identity before measurements
+        env:
+          VERCEL_URL: ${{ inputs.vercel_url || 'https://design-system-static-kit.vercel.app' }}
+        run: |
+          mkdir -p evidence/raw evidence/metadata
+          curl -fsS -D evidence/metadata/vercel-version-before.headers \
+            "$VERCEL_URL/api/version" -o evidence/metadata/vercel-version-before.json
+          node --input-type=module -e "import fs from 'node:fs'; const v=JSON.parse(fs.readFileSync('./evidence/metadata/vercel-version-before.json')); console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId,catalogVersion:v.catalogVersion,contractVersion:v.contractVersion},null,2))"
+
+      - name: Build and measure the existing baseline on Linux
+        env:
+          BASELINE_SHA: ${{ inputs.baseline_sha || '343c1a795c120cc8ce21c460e8b61646e0815b0a' }}
+        run: |
+          cd baseline
+          DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
+          mkdir -p ../evidence/metadata
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/baseline-build-id.txt
+          (DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --port 4173 > ../evidence/metadata/baseline-server.log 2>&1 & echo $! > ../evidence/metadata/baseline-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/explore >/dev/null && break; sleep 2; done
+          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('../evidence/metadata/baseline-local-version.json',JSON.stringify({gitCommitSha:process.env.BASELINE_SHA,buildId:fs.readFileSync('apps/web/.next/BUILD_ID','utf8').trim(),apiVersionEndpointAvailable:false,identitySource:'git checkout SHA + generated Next BUILD_ID; /api/version absent at baseline SHA'},null,2)+'\n')"
+          node scripts/perf/measure.mjs --url http://127.0.0.1:4173 --env linux-prod-baseline --out ../evidence/raw/baseline-linux.json --runs 3
+          kill "$(cat ../evidence/metadata/baseline-server.pid)" || true
+          cd ..
+          cp baseline/docs/dev/catalog-platform-upgrade/PERFORMANCE-BASELINE.json evidence/metadata/PERFORMANCE-BASELINE.source.json
+
+      - name: Build and measure current Linux production build plus Vercel
+        env:
+          VERCEL_URL: ${{ inputs.vercel_url || 'https://design-system-static-kit.vercel.app' }}
+          CURRENT_SHA: ${{ inputs.current_sha || '88c06fd7ce760b6d343c5a22ae0edf808badb3f3' }}
+        run: |
+          cd current
+          DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
+          mkdir -p ../evidence/metadata
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/current-build-id.txt
+          (DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --port 4174 > ../evidence/metadata/current-server.log 2>&1 & echo $! > ../evidence/metadata/current-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4174/explore >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:4174/api/version > ../evidence/metadata/current-local-version.json
+          node --input-type=module -e "import fs from 'node:fs';const v=JSON.parse(fs.readFileSync('../evidence/metadata/current-local-version.json'));if(v.gitCommitSha!==process.env.CURRENT_SHA||v.buildId!==fs.readFileSync('apps/web/.next/BUILD_ID','utf8').trim())throw Error('current local /api/version differs from build SHA/ID');console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}))"
+          node scripts/perf/measure.mjs --url http://127.0.0.1:4174 --env linux-prod-current --out ../evidence/raw/current-linux-and-vercel.json --runs 3 --measureVercel --vercelUrl "$VERCEL_URL" --vercelCommit "$CURRENT_SHA"
+          kill "$(cat ../evidence/metadata/current-server.pid)" || true
+          cd ..
+          curl -fsS -D evidence/metadata/vercel-version-after.headers \
+            "$VERCEL_URL/api/version" -o evidence/metadata/vercel-version-after.json
+          node --input-type=module -e "import fs from 'node:fs'; for(const f of ['before','after']){const v=JSON.parse(fs.readFileSync('./evidence/metadata/vercel-version-'+f+'.json')); console.log(f+': '+v.gitCommitSha+' build='+v.buildId)}"
+
+      - name: Build comparison candidate and evidence archive
+        env:
+          BASELINE_SHA: ${{ inputs.baseline_sha || '343c1a795c120cc8ce21c460e8b61646e0815b0a' }}
+          CURRENT_SHA: ${{ inputs.current_sha || '88c06fd7ce760b6d343c5a22ae0edf808badb3f3' }}
+          VERCEL_URL: ${{ inputs.vercel_url || 'https://design-system-static-kit.vercel.app' }}
+          GH_RUN_ID: ${{ github.run_id }}
+          GH_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const base = read('evidence/raw/baseline-linux.json');
+          const current = read('evidence/raw/current-linux-and-vercel.json');
+          const historic = read('evidence/metadata/PERFORMANCE-BASELINE.source.json');
+          const before = read('evidence/metadata/vercel-version-before.json');
+          const after = read('evidence/metadata/vercel-version-after.json');
+          const envs = [
+            ['historicBaselineLocal', historic.environments.local],
+            ['historicBaselineVercel', historic.environments.vercel],
+            ['remeasuredBaselineLinux', base.environments.local],
+            ['currentLinuxProductionBuild', current.environments.local],
+            ['currentVercelAlias', current.environments.vercel ?? null],
+          ];
+          const metricKeys = ['ttfb','serverFirstByteMs','lcp','cls','inpApprox','requestCount','htmlTransfer','rscTransfer','jsTransfer','cssTransfer','totalTransfer','totalDecoded','domNodes','activeIframes','iframeLoadsAtLoad','compileCount','compileCountAfterInteraction','compileCountAfterSweep','sweepMaxConcurrentIframes','sweepIframeLoads','sweepIframeLoadsDownAndUp','tabSwitchDuration','interactionOkRuns','scrollDuration'];
+          const metricTable = [];
+          const pages = base.environments.local.pages;
+          for (const p of pages) {
+            const row = {pageId:p.pageId, path:p.path, viewport:p.viewport.id, runsCount:p.runs.length, metrics:{}};
+            const counterpart = (env, pageId, viewportId) => env?.pages?.find(x => x.pageId === pageId && x.viewport.id === viewportId)?.median ?? null;
+            const values = Object.fromEntries(envs.map(([name, env]) => [name, counterpart(env, p.pageId, p.viewport.id)]));
+            for (const key of metricKeys) {
+              const m = Object.fromEntries(Object.entries(values).map(([name, v]) => [name, v?.[key] ?? null]));
+              const baseVal = m.remeasuredBaselineLinux;
+              for (const [name, val] of Object.entries(m)) if (typeof val === 'number' && typeof baseVal === 'number' && name.startsWith('current')) m[name+'DeltaVsRemeasuredBaseline'] = +(val-baseVal).toFixed(3);
+              row.metrics[key] = m;
+            }
+            metricTable.push(row);
+          }
+          const sameDeploy = before.gitCommitSha === after.gitCommitSha && before.buildId === after.buildId;
+          const workflowMeta = {runId:process.env.GH_RUN_ID,attempt:process.env.GH_RUN_ATTEMPT,baselineSha:process.env.BASELINE_SHA,currentSha:process.env.CURRENT_SHA,baselineBuildId:fs.readFileSync('evidence/metadata/baseline-build-id.txt','utf8').trim(),currentBuildId:fs.readFileSync('evidence/metadata/current-build-id.txt','utf8').trim(),node:process.version,runner:'GitHub Actions ubuntu-latest',browser:'Playwright Chromium; installed by npx playwright install --with-deps chromium',vercelUrl:process.env.VERCEL_URL};
+          const payload = {
+            schemaVersion:'1.0.0',status:'candidate',generatedAt:new Date().toISOString(),workflow:workflowMeta,
+            vercelIdentity:{before,measurementIdentity:current.environments.vercel?.identity ?? null,after,unchangedDuringRun:sameDeploy,perSampleSha:sameDeploy?before.gitCommitSha:'changed-during-run; inspect before/after and probe timestamp',perSampleBuildId:sameDeploy?before.buildId:'changed-during-run; inspect before/after and probe timestamp'},
+            methodology:{pages:8,viewports:['390x844','1280x800'],repetitions:3,cache:'fresh BrowserContext per page/run; Chromium browser cache behavior per existing measure.mjs',targets:read('evidence/metadata/PERFORMANCE-BASELINE.source.json').targets,baselineAndCurrentMeasuredOnSameLinuxRunner:true,localMeaning:'Next production build + next start on GitHub Actions Linux',vercelMeaning:'public Vercel alias measured from the same GitHub Actions Linux runner; lab sample, not RUM'},
+            comparison:{baselineSource:'PERFORMANCE-BASELINE.json (saved historic Linux/local and Vercel samples)',remeasuredBaseline:'baseline SHA rebuilt and measured on Linux in this run',current:'current SHA rebuilt on Linux plus public Vercel alias',rows:metricTable},
+            interactionCoverage:{
+              initialCatalogRequest:{status:'measured',source:'runs[].requestCount/transfer/ttfb/lcp/cls in raw files'},
+              samePageRevisit:{status:'unmeasured',reason:'measure.mjs creates a fresh BrowserContext for each run; it does not record a revisit latency'},
+              fastTabSwitching:{status:'partially-measured',source:'one generic visible tab/control click per page, interactionOkRuns and tabSwitchDuration; not rapid repeated tab alternation'},
+              search:{status:'unmeasured',reason:'no explicit search operation/assertion in measure.mjs'},
+              repeatedScroll:{status:'measured',source:'one midpoint round-trip plus down/up full sweep; scrollDuration and sweep fields'},
+              componentDetailNavigation:{status:'partially-measured',source:'generic first visible interaction plus components-detail route initial request; not a controlled multi-detail sequence'},
+              paletteChanges:{status:'partially-measured',source:'Studio palette edit probe on dashboard-overview; regular palette catalog rapid switching is not isolated'},
+              typographyComparison:{status:'unmeasured',reason:'typography route initial-load only; no comparison action'},
+              studioContinuousEdit:{status:'measured-if-hook-present',source:'10 palette changes at 15ms intervals, 75ms debounce, preview/cached revisit latency in raw studio runs; check skipped/error per run'}
+            },
+            rawFiles:['raw/baseline-linux.json','raw/current-linux-and-vercel.json','metadata/PERFORMANCE-BASELINE.source.json','metadata/vercel-version-before.json','metadata/vercel-version-after.json'],
+            hashes:Object.fromEntries(['evidence/raw/baseline-linux.json','evidence/raw/current-linux-and-vercel.json','evidence/metadata/PERFORMANCE-BASELINE.source.json','evidence/metadata/vercel-version-before.json','evidence/metadata/vercel-version-after.json'].map(p=>[p.replace('evidence/',''),crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')]))
+          };
+          fs.writeFileSync('evidence/PERFORMANCE-AFTER.candidate.json',JSON.stringify(payload,null,2)+'\n');
+          fs.writeFileSync('evidence/metadata/run-manifest.json',JSON.stringify(workflowMeta,null,2)+'\n');
+          NODE
+          cp evidence/PERFORMANCE-AFTER.candidate.json evidence/PERFORMANCE-AFTER.json
+          (cd evidence && zip -qr ../PERFORMANCE-AFTER-evidence.zip .)
+          shasum -a 256 PERFORMANCE-AFTER-evidence.zip > evidence-zip.sha256
+          cat evidence-zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-after-evidence
+          path: |
+            evidence/
+            PERFORMANCE-AFTER-evidence.zip
+            evidence-zip.sha256
+          retention-days: 30
