@@ -1,0 +1,79 @@
+name: Purpose candidate verification
+on:
+  push:
+    branches: [ci/purpose-preserve-0319bc4f]
+    paths: ['.github/workflows/verify-purpose-candidate.yml', 'apps/web/e2e/purpose-delivery-overlay.spec.mjs']
+permissions:
+  contents: read
+jobs:
+  purpose-delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PRODUCT_SHA: 0319bc4f31a82bf9ed19fabc189d85ef3383865e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Record product and overlay identities
+        run: |
+          echo "product_sha=$PRODUCT_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "overlay_sha=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          mkdir -p evidence-main
+          printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" > evidence-main/identity.txt
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npm --workspace apps/web run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: W6B scenario B, 390 and 1280
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/w6b-b.json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json
+      - name: Purpose content delivery overlay
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/purpose-delivery.json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json
+      - name: Checksums
+        if: always()
+        run: find evidence-main -type f -print0 | sort -z | xargs -0 sha256sum > evidence-main/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: purpose-delivery-linux-chromium
+          path: evidence-main/
+          retention-days: 14
+  isolated-320:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PRODUCT_SHA: 0319bc4f31a82bf9ed19fabc189d85ef3383865e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Record product identity
+        run: |
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          mkdir -p evidence-320
+          printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" > evidence-320/identity.txt
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Existing focused 320px Studio check
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-320/studio-320.json
+        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json
+      - name: Checksums
+        if: always()
+        run: find evidence-320 -type f -print0 | sort -z | xargs -0 sha256sum > evidence-320/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: purpose-candidate-isolated-320
+          path: evidence-320/
+          retention-days: 14
