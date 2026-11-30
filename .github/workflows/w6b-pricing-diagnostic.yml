@@ -1,0 +1,149 @@
+name: W6B purpose handoff candidate CI overlay
+on:
+  push:
+    branches: [ci/purpose-w6b-isolated-20261201]
+    paths:
+      - '.github/workflows/w6b-pricing-diagnostic.yml'
+      - 'apps/web/app/components/purpose/**/availability/route.ts'
+      - 'apps/web/e2e/pricing-handoff-focus.spec.mjs'
+      - 'apps/web/e2e/pricing-handoff-races.spec.mjs'
+      - 'apps/web/e2e/helpers/trace-pricing-rsc-server.cjs'
+      - 'apps/web/e2e/helpers/summarize-pricing-trace.mjs'
+      - 'apps/web/playwright-ci-overlay.config.mjs'
+      - 'apps/web/features/platform/w6b-ci-diagnostic.server.ts'
+      - 'apps/web/features/platform/purpose-handoff-display.server.mjs'
+      - 'apps/web/features/platform/purpose-handoff-worker-client.mjs'
+      - 'apps/web/features/platform/purpose-handoff-worker.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: w6b-pricing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  w6b-pricing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      PRODUCT_SHA: eca978af519f83f0e28ae1690d4eaeec870533a4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and CI overlay-only diff
+        run: |
+          test "$(git rev-parse "$PRODUCT_SHA")" = "$PRODUCT_SHA"
+          git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
+          changed=$(git diff --name-only "$PRODUCT_SHA" HEAD)
+          printf '%s\n' "$changed"
+          unexpected=$(printf '%s\n' "$changed" | grep -Ev '^(\.github/workflows/w6b-pricing-diagnostic\.yml|apps/web/app/components/purpose/\[group\]/\[name\]/availability/route\.ts|apps/web/e2e/pricing-handoff-focus\.spec\.mjs|apps/web/e2e/pricing-handoff-races\.spec\.mjs|apps/web/e2e/helpers/trace-pricing-rsc-server\.cjs|apps/web/e2e/helpers/summarize-pricing-trace\.mjs|apps/web/playwright-ci-overlay\.config\.mjs|apps/web/features/platform/w6b-ci-diagnostic\.server\.ts|apps/web/features/platform/purpose-handoff-display\.server\.mjs|apps/web/features/platform/purpose-handoff-worker-client\.mjs|apps/web/features/platform/purpose-handoff-worker\.mjs)$' || true)
+          if [ -n "$unexpected" ]; then printf 'Unexpected paths outside CI overlay:\n%s\n' "$unexpected"; exit 1; fi
+          git diff --exit-code "$PRODUCT_SHA" HEAD -- apps/web/e2e/w6b-scenarios.spec.mjs apps/web/playwright.config.mjs
+          mkdir -p evidence
+          printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" | tee evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Install Node 22 dependencies
+        run: npm ci
+      - name: Build exact candidate production app with Turbopack
+        run: set -o pipefail; npm --workspace apps/web run build 2>&1 | tee evidence/build.log
+        env:
+          GIT_COMMIT_SHA: ${{ env.PRODUCT_SHA }}
+          STATIC_KIT_BUILD_GIT_SHA: ${{ env.PRODUCT_SHA }}
+      - name: Record Node, Build ID, API versions and build mode
+        run: |
+          node --version | tee evidence/node-version.txt
+          test -s apps/web/.next/BUILD_ID
+          printf 'build_id=%s\n' "$(cat apps/web/.next/BUILD_ID)" | tee -a evidence/identity.txt
+          echo "STATIC_KIT_BUILD_ID=$(cat apps/web/.next/BUILD_ID)" >> "$GITHUB_ENV"
+          node -e "console.log('next=' + require('next/package.json').version)" | tee evidence/build-versions.txt
+          grep -E 'Turbopack|turbopack' evidence/build.log | tee -a evidence/build-versions.txt
+          printf '%s\n' 'browser API build ID/SHA are asserted in each focus trace' >> evidence/build-versions.txt
+      - name: Install Linux Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Focus browser flow at 390px on a fresh server
+        id: focus390
+        continue-on-error: true
+        env:
+          STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
+          W6B_TRACE_DIR: ${{ github.workspace }}/evidence
+          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/focus-390-server.jsonl
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/focus-390-playwright.json
+        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/pricing-handoff-focus.spec.mjs --grep 'pricing handoff focus 390px' --reporter=list,json --output evidence/focus-390-results 2>&1 | tee evidence/focus-390.log
+      - name: Focus browser flow at 1280px on a fresh server
+        id: focus1280
+        continue-on-error: true
+        env:
+          STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
+          W6B_TRACE_DIR: ${{ github.workspace }}/evidence
+          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/focus-1280-server.jsonl
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/focus-1280-playwright.json
+        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/pricing-handoff-focus.spec.mjs --grep 'pricing handoff focus 1280px' --reporter=list,json --output evidence/focus-1280-results 2>&1 | tee evidence/focus-1280.log
+      - name: Availability response inversion and failure retry in Chromium
+        id: races
+        continue-on-error: true
+        env:
+          STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
+          W6B_TRACE_DIR: ${{ github.workspace }}/evidence
+          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/races-server.jsonl
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/races-playwright.json
+        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/pricing-handoff-races.spec.mjs --reporter=list,json --output evidence/races-results 2>&1 | tee evidence/races.log
+      - name: Original W6B B Pricing and KPI flow in both widths
+        id: w6b
+        continue-on-error: true
+        env:
+          STATIC_KIT_BUILD_ID: ${{ env.STATIC_KIT_BUILD_ID }}
+          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/w6b-server.jsonl
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/w6b-playwright.json
+          API_RATE_BUDGET: '120'
+        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence/w6b-results 2>&1 | tee evidence/w6b.log
+      - name: Summarize browser and server order from raw evidence
+        id: trace-summary
+        if: always()
+        env:
+          PRODUCT_SHA: ${{ env.PRODUCT_SHA }}
+        run: node apps/web/e2e/helpers/summarize-pricing-trace.mjs
+      - name: Require focused flow, race/retry, and original W6B B checks
+        if: always()
+        run: |
+          test '${{ steps.focus390.outcome }}' = success && test '${{ steps.focus390.conclusion }}' = success && \
+          test '${{ steps.focus1280.outcome }}' = success && test '${{ steps.focus1280.conclusion }}' = success && \
+          test '${{ steps.races.outcome }}' = success && test '${{ steps.races.conclusion }}' = success && \
+          test '${{ steps.w6b.outcome }}' = success && test '${{ steps.w6b.conclusion }}' = success && \
+          test '${{ steps.trace-summary.outcome }}' = success
+      - name: Record ZIP SHA-256, entry CRCs and integrity result
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          root = pathlib.Path('evidence')
+          info = []
+          for path in sorted(root.rglob('*.zip')):
+              if path.name == 'evidence.zip':
+                  continue
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              with zipfile.ZipFile(path) as archive:
+                  entries = [{'name': item.filename, 'crc32': f'{item.CRC:08x}', 'bytes': item.file_size} for item in archive.infolist()]
+              info.append({'path': str(path), 'sha256': digest, 'entries': entries})
+          (root / 'trace-zip-digests.json').write_text(json.dumps(info, indent=2) + '\n')
+          for p in sorted(root.glob('*-playwright.json')):
+              data = json.loads(p.read_text())
+              (root / (p.stem + '-stats.json')).write_text(json.dumps(data.get('stats', {}), indent=2) + '\n')
+          PY
+          find evidence -type f ! -name SHA256SUMS ! -name evidence.zip ! -name evidence.zip.sha256 -print0 | sort -z | xargs -0 -r sha256sum > evidence/SHA256SUMS
+          zip -qr evidence/evidence.zip evidence
+          sha256sum evidence/evidence.zip | tee evidence/evidence.zip.sha256
+          python3 - <<'PY' | tee evidence/evidence.zip.crc
+          import zipfile
+          with zipfile.ZipFile('evidence/evidence.zip') as archive:
+              for item in archive.infolist():
+                  print(f'{item.CRC:08x} {item.file_size:>10} {item.filename}')
+          PY
+          unzip -t evidence/evidence.zip | tail -n 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w6b-purpose-handoff-eca978af-linux-chromium-evidence
+          path: evidence/
+          retention-days: 14

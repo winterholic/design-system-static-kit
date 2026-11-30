@@ -100,7 +100,7 @@ export function resolvePurposeStudioHandoffDisplay({family, cq, service, registr
  * Availability 요청은 RSC 서버와 같은 Node 이벤트 루프를 공유하므로 Core fallback은 별도 경계에 맡긴다.
  * 기본 서명 일치 응답은 기존 동기 경로 그대로 반환한다.
  */
-export async function resolvePurposeStudioHandoffDisplayAsync({family, cq, registry}) {
+export async function resolvePurposeStudioHandoffDisplayAsync({family, cq, registry, diagnosticRequestId}) {
   const baseline = getCachedPurposeStudioHandoffBaseline({family, cq, registry});
   if (baseline.hit) {
     return {
@@ -111,7 +111,7 @@ export async function resolvePurposeStudioHandoffDisplayAsync({family, cq, regis
   }
 
   const {evaluatePurposeHandoffInWorker} = await import('./purpose-handoff-worker-client.mjs');
-  const evaluated = await evaluatePurposeHandoffInWorker({family, cq: cq ?? readCQ({}, family, registry), registry});
+  const evaluated = await evaluatePurposeHandoffInWorker({family, cq: cq ?? readCQ({}, family, registry), registry, diagnosticRequestId});
   return {
     allowed: evaluated.allowed,
     handoff: evaluated.handoff ? {
@@ -137,6 +137,7 @@ export async function resolvePurposeStudioHandoffDisplayAsync({family, cq, regis
  *   materials?: (kind: string) => any[],
  *   service: import('./purpose-handoff.mjs').HandoffService,
  *   registry?: import('./purpose-handoff.mjs').CQRegistry,
+ *   diagnosticRequestId?: string | null,
  * }} context
  */
 function readPurposeAvailabilityInput(request, {group, name}, context) {
@@ -178,7 +179,7 @@ function readPurposeAvailabilityInput(request, {group, name}, context) {
 
   const cq = readCQ(search, fam, registry);
 
-  return {family: fam, cq, service: context.service, registry};
+  return {family: fam, cq, service: context.service, registry, diagnosticRequestId: context.diagnosticRequestId};
 }
 
 export function handlePurposeAvailabilityRequest(request, params, context) {

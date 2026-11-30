@@ -85,7 +85,7 @@ function dispatch() {
   }
 }
 
-/** @param {{family: object, cq: object, registry: object}} input */
+/** @param {{family: object, cq: object, registry: object, diagnosticRequestId?: string | null}} input */
 export function evaluatePurposeHandoffInWorker(input) {
   return new Promise((resolve, reject) => {
     if (queue.length >= MAX_QUEUED) {
