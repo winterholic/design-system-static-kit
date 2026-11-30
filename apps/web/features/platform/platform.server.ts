@@ -6,6 +6,7 @@ import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {listAllMaterials} from './material-library.mjs';
+import {w6bMark, w6bMeasure} from './w6b-diagnostic.server';
 
 // 조립 플랫폼 서비스 함수는 Core 서비스 진입점에서 이름으로 찾는다.
 // 웹은 src/platform 을 직접 import 하지 않는다(boundary.check.mjs). 함수가 없을 때 대신 만들어 내는 값도 없다.
@@ -19,7 +20,7 @@ export const missingFunctions = () => missing();
 const call = <T>(name: string, arg?: unknown, opts?: unknown): Envelope<T> => {
   const fn = mod[name];
   if (typeof fn !== 'function') return {ok: false, errors: [{code: 'SERVICE_MISSING', path: '$', message: `Core 서비스에 ${name} 함수가 아직 없습니다.`, hint: 'Core 서비스 진입점에 공개되면 연결됩니다.'}]};
-  return fn(arg, opts) as Envelope<T>;
+  return w6bMeasure(`core-${name}`, () => fn(arg, opts) as Envelope<T>, result => ({ok: result.ok}));
 };
 
 // Core omits standalone (and other optional payloads) by default. Request the actual service output
@@ -54,6 +55,7 @@ export const matchPaletteSets = (palette: string) => call<ProposeValue>('propose
 
 /** Purpose-family definitions share the public family material registry; visual-family records are not coerced into purpose definitions. */
 export function purposeFamilies(group?: string): Envelope<PurposeList> {
+  w6bMark('registry-purpose-family-start');
   const purposes = call<{items: Material[]}>('listPlatformMaterials', {kind: 'purpose-family', limit: 200});
   if (!purposes.ok) return purposes;
   const families = call<{items: Material[]}>('listPlatformMaterials', {kind: 'family', limit: 200});
@@ -67,6 +69,7 @@ export function purposeFamilies(group?: string): Envelope<PurposeList> {
   if (!items.length) return {ok: false, errors: [{code: 'PURPOSE_FAMILY_MISSING', path: '$.items', message: 'Core의 purpose-family 재료 목록에 목적 패밀리 정의가 아직 없습니다.'}], warnings: purposes.warnings};
   const visuals = families.value.items.map(row => ({id: row.id.slice('family:'.length), label: row.label}));
   const groups = [...new Set(items.map(item => item.group))];
+  w6bMark('registry-purpose-family-end', {purposeCount: purposes.value.items.length, visualCount: visuals.length});
   return {ok: true, value: {items: group ? items.filter(item => item.group === group) : items, groups, visuals}, warnings: [...purposes.warnings, ...families.warnings]};
 }
 
@@ -75,8 +78,9 @@ const detailCache: any = new LruCache(1000);
 
 export function materials(kind: string): Material[] {
   const hit = cache.get(kind);
-  if (hit) return hit;
-  const items = listAllMaterials(query => call<{items: Material[]; nextCursor: string | null}>('listPlatformMaterials', query), kind);
+  if (hit) { w6bMark('registry-materials-cache-hit', {kind, count: hit.length}); return hit; }
+  w6bMark('registry-materials-start', {kind});
+  const items = w6bMeasure(`registry-materials-${kind}`, () => listAllMaterials(query => call<{items: Material[]; nextCursor: string | null}>('listPlatformMaterials', query), kind), value => ({count: value.length}));
   if (items.length) cache.set(kind, items);
   return items;
 }
@@ -84,7 +88,8 @@ export function materials(kind: string): Material[] {
 // Lists are intentionally summaries; fetch the registered record for seeds, roles, relations and render data.
 export function material(id: string): Material | undefined {
   const hit = detailCache.get(id);
-  if (hit) return hit;
+  if (hit) { w6bMark('registry-detail-cache-hit'); return hit; }
+  w6bMark('registry-detail-start');
   const r = call<Material>('getPlatformMaterial', {id});
   if (!r.ok) return undefined;
   detailCache.set(id, r.value);

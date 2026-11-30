@@ -3,6 +3,7 @@ import {MAX_REQUEST_TOKEN, decodeRequest} from '@/features/platform/render-url';
 import type {AssembleRequest} from '@/features/platform/types';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {toPreviewSvg} from '@/lib/api/preview-svg.mjs';
+import {withW6BDiagnostic, w6bMark, w6bMeasure} from '@/features/platform/w6b-diagnostic.server';
 
 // 요청(JSON)을 Core 서비스에 그대로 넘기고 value.standalone 을 바이트 그대로 돌려준다(웹이 CSS·HTML 을 만들지 않는다).
 // 이 경로는 사용자가 고른 조합·입력한 콘텐츠를 컴파일한다. 그래서 공개 CDN 캐시를 허용하지 않는다(CONTRACTS §5.3, REQUEST §3.3):
@@ -56,6 +57,9 @@ const clamp = (raw: string | null, fallback: number) => {
 };
 
 export function GET(request: Request) {
+  const requestId = request.headers.get('x-w6b-diag-id');
+  return withW6BDiagnostic(requestId, () => {
+  w6bMark('render-route-enter');
   const q = new URL(request.url).searchParams;
   const token = q.get('r');
   if (!token || token.length > MAX_REQUEST_TOKEN) return page(400, '요청을 읽을 수 없습니다', '요청이 없거나 너무 깁니다.');
@@ -63,25 +67,38 @@ export function GET(request: Request) {
   try {
     body = decodeRequest(token);
   } catch {
+    w6bMark('render-token-decode-failed');
     return page(400, '요청을 읽을 수 없습니다', '요청 형식이 올바르지 않습니다.');
   }
+  w6bMark('render-token-decoded');
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return page(400, '요청을 읽을 수 없습니다', '요청은 객체여야 합니다.');
   const part = q.get('part') ?? 'standalone';
   if (!PARTS.includes(part)) return page(400, '알 수 없는 부분입니다', `part 는 ${PARTS.join(', ')} 중 하나입니다.`);
 
   const size: Size = {width: clamp(q.get('w'), 1280), height: clamp(q.get('h'), 800), title: '미리보기'};
   const kind = q.get('k') === 'components' ? 'components' : 'assemble';
+  w6bMark('render-dispatch', {kind, part, width: size.width, height: size.height});
   const etag = etagOf(kind, body as Record<string, unknown>, q, size);
   // 같은 입력을 이미 받은 브라우저는 컴파일 없이 304 를 받는다.
-  if (request.headers.get('if-none-match') === etag) return new Response(null, {status: 304, headers: {etag, 'cache-control': 'private, no-cache'}});
+  if (request.headers.get('if-none-match') === etag) {
+    w6bMark('render-cache-304');
+    return new Response(null, {status: 304, headers: {etag, 'cache-control': 'private, no-cache'}});
+  }
 
   if (kind === 'components') {
-    const r = assembleComponents(body as Record<string, unknown>);
-    return r.ok ? respond(r.value, q, etag, size) : page(422, '이 조합은 만들 수 없습니다', r.errors.map(e => `${e.code}: ${e.message}`).join(' / '));
+    const r = w6bMeasure('render-core-components', () => assembleComponents(body as Record<string, unknown>), value => ({ok: value.ok}));
+    if (!r.ok) return page(422, '이 조합은 만들 수 없습니다', r.errors.map(e => `${e.code}: ${e.message}`).join(' / '));
+    const response = respond(r.value, q, etag, size);
+    w6bMark('render-response-created', {status: response.status});
+    return response;
   }
-  const r = assembleDesign(body as AssembleRequest);
+  const r = w6bMeasure('render-core-design', () => assembleDesign(body as AssembleRequest), value => ({ok: value.ok}));
   if (!r.ok) return page(422, '이 조합은 만들 수 없습니다', r.errors.map(e => `${e.code}: ${e.message}`).join(' / '));
   const index = Math.max(0, Number(q.get('i') ?? 0) || 0);
   const candidate = r.value.candidates[index];
-  return candidate ? respond(candidate.value as unknown as Parts, q, etag, size) : page(404, '후보가 없습니다', `${index}번째 후보가 없습니다.`);
+  if (!candidate) return page(404, '후보가 없습니다', `${index}번째 후보가 없습니다.`);
+  const response = respond(candidate.value as unknown as Parts, q, etag, size);
+  w6bMark('render-response-created', {status: response.status});
+  return response;
+  });
 }
