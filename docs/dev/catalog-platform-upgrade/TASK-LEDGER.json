@@ -6783,14 +6783,14 @@
         "apps/web/e2e/w6b-scenarios.spec.mjs",
         "apps/web/boundary.check.mjs"
       ],
-      "commit": null,
-      "status": "In Progress",
-      "unresolvedIssues": null,
+      "commit": "39da705544060776edef80749fbdf62c0fb86f12",
+      "status": "Verified",
+      "unresolvedIssues": "비활성 후보 Linux general E2E의 유일한 실패는 기존 320px 목적 상세 controls 치수 단언(buttonWidth 286 기대, 302 실측)이다. 목적 handoff W6B 두 viewport와 dedicated Studio matrix는 통과했다.",
       "crossTrackFiles": [
         {
           "file": "apps/web/e2e/w6b-scenarios.spec.mjs",
           "owner": "Track G (CONTRACTS §6 표에 없는 파일: G가 소유자를 정한다)",
-          "reason": "W6-b 실제 상세 클릭→Studio 후보→Blueprint 왕복→내보내기 검증을 목적 재료 상태 보존 단언으로 확장하고, base-only 직접 URL 회귀를 보존"
+          "reason": "W6-b 실제 상세 클릭→Studio 후보→Blueprint 왕복→내보내기 검증을 목적 재료 상태 보존 단언으로 확장하고, 적용 후 handoff 링크 갱신 대기 및 Core 거부 변형 선택자 격리, base-only 직접 URL 회귀를 보존"
         }
       ]
     }
