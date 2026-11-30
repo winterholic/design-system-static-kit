@@ -1,6 +1,9 @@
 name: Components settled layout candidate
 
 on:
+  push:
+    branches: [measure/components-cls-states-20261130]
+    paths: [.github/workflows/components-layout-state.yml]
   workflow_dispatch:
     inputs:
       job:
@@ -15,7 +18,7 @@ permissions:
 
 jobs:
   components-layout-states:
-    if: github.event_name == 'workflow_dispatch' && inputs.job == 'components-layout-states'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.job == 'components-layout-states')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
