@@ -1,0 +1,16 @@
+HTTP/2 200 
+age: 0
+cache-control: no-store
+content-security-policy: frame-ancestors 'self'; object-src 'none'
+content-type: application/json; charset=utf-8
+date: Mon, 30 Nov 2026 22:46:25 GMT
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-matched-path: /api/version
+x-vercel-cache: MISS
+x-vercel-id: pdx1::iad1::wr27t-1796078783805-3b58cec99e7b
+
