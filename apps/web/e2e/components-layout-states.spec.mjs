@@ -114,6 +114,13 @@ for (const viewport of VIEWPORTS) {
     await page.getByRole('tab', {name: /입력/}).click();
     await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('[data-testid="components-list"] [role="alert"]')).toHaveCount(0);
+    const retryCount = page.getByTestId('components-count');
+    await expect(retryCount).not.toHaveText('불러오는 중…');
+    await expect(retryCount).toHaveText(/^\d+개 재료$/);
+    const retryTotal = Number(await retryCount.getAttribute('data-total'));
+    expect(retryTotal).toBeGreaterThan(0);
+    await expect(page.getByTestId('components-list').locator('li')).toHaveCount(retryTotal);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     report.push(await readState('tab-click', 'category-retry-success'));
 
     await mkdir('test-results', {recursive: true});
