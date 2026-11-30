@@ -53,7 +53,8 @@ const expectHandoffContent = async (page, fields) => {
     const href = await page.getByTestId('to-assemble').getAttribute('href');
     if (!href) return null;
     const params = new URL(href, page.url()).searchParams;
-    return Object.fromEntries(Object.keys(fields).map(field => [field, params.get(`pc_${field}`)]));
+    if (params.get('pcv') !== '1') return null;
+    return Object.fromEntries(Object.keys(fields).map(field => [field, JSON.parse(params.get(`pc_${field}`))]));
   }).toEqual(fields);
 };
 const chooseQueryOption = async (page, id, value, param) => {
@@ -275,7 +276,7 @@ for (const width of [390, 1280]) {
       }
       await page.getByRole('button', {name: '콘텐츠 적용'}).click();
       await expect(page.getByTestId('main-preview')).toBeVisible();
-      await expectHandoffContent(page, {plan: '엔터프라이즈', features: '["SSO","감사 로그"]'});
+      await expectHandoffContent(page, {plan: '엔터프라이즈', features: ['SSO', '감사 로그']});
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();

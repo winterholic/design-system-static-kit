@@ -74,3 +74,74 @@ test('shared handoff parser preserves typed shortcut arrays into the accepted St
     assert.equal(evaluated.handoff.result.ok, true, 'Studio Core accepts the exact values');
   }
 });
+
+test('default cold detail evaluation uses cached verification without synchronously calling assembleDesign', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  let assembleDesignCalls = 0;
+  const wrappedService = {
+    ...service,
+    assembleDesign(...args) {
+      assembleDesignCalls++;
+      return service.assembleDesign(...args);
+    },
+  };
+
+  const evaluated = evaluatePurposeStudioHandoff({
+    family: sample,
+    service: wrappedService,
+    registry,
+  });
+
+  assert.equal(evaluated.allowed, true, 'card.pricing must be allowed');
+  assert.equal(assembleDesignCalls, 0, 'default detail must not invoke assembleDesign synchronously');
+});
+
+test('modified user query or non-default combination falls back to executing live Core assembly', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  let assembleDesignCalls = 0;
+  const wrappedService = {
+    ...service,
+    assembleDesign(...args) {
+      assembleDesignCalls++;
+      return service.assembleDesign(...args);
+    },
+  };
+
+  const customCq = readCQ({visual: 'bold'}, sample, registry);
+  const evaluated = evaluatePurposeStudioHandoff({
+    family: sample,
+    cq: customCq,
+    service: wrappedService,
+    registry,
+  });
+
+  assert.equal(evaluated.allowed, true, 'custom bold pricing card handoff is evaluated');
+  assert.ok(assembleDesignCalls > 0, 'non-default fallback must execute actual Core assembly');
+});
+
+test('all 125 default families maintain exact value equivalence between cached verification and live Core execution', () => {
+  for (const family of families) {
+    const cached = evaluatePurposeStudioHandoff({family, service, registry});
+    const live = evaluatePurposeStudioHandoff({family, service, registry, bypassCache: true});
+
+    assert.equal(cached.allowed, live.allowed, `${family.id} allowed status matches`);
+    assert.equal(cached.detailAccepted, live.detailAccepted, `${family.id} detailAccepted matches`);
+    assert.equal(cached.handoffReason, live.handoffReason, `${family.id} handoffReason matches`);
+
+    if (live.allowed) {
+      assert.ok(cached.handoff, `${family.id} cached handoff exists`);
+      assert.equal(cached.handoff.pagePurpose.id, live.handoff.pagePurpose.id, `${family.id} pagePurpose matches`);
+      assert.equal(cached.handoff.href, live.handoff.href, `${family.id} href matches`);
+      assert.deepEqual(cached.handoff.request.components[0].purpose, live.handoff.request.components[0].purpose, `${family.id} request purpose matches`);
+      assert.deepEqual(cached.handoff.request.components[0].variant, live.handoff.request.components[0].variant, `${family.id} request variant matches`);
+      assert.deepEqual(cached.handoff.request.components[0].props, live.handoff.request.components[0].props, `${family.id} request props matches`);
+      assert.deepEqual(cached.handoff.request.components[0].content, live.handoff.request.components[0].content, `${family.id} request content matches`);
+    } else {
+      assert.equal(cached.handoff, null, `${family.id} denied cached handoff is null`);
+    }
+  }
+});
