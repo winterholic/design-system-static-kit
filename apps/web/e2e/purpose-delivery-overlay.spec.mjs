@@ -3,6 +3,7 @@ import * as service from '@winterholic/design-system-static-kit/service';
 
 const bytes = text => Buffer.from(text, 'utf8');
 const payloadOf = async locator => {
+  await locator.scrollIntoViewIfNeeded();
   const media = locator.locator('iframe, img').first();
   await media.waitFor({state: 'attached'});
   const src = await media.getAttribute('src');

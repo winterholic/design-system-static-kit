@@ -37,13 +37,13 @@ jobs:
         id: w6b
         continue-on-error: true
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/w6b-b.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-main/w6b-b.json
         run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence-main/w6b-test-results
       - name: Purpose content delivery overlay
         id: purpose
         continue-on-error: true
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-main/purpose-delivery.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-main/purpose-delivery.json
         run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json --output evidence-main/purpose-test-results
       - name: Require both focused suites to pass
         if: always()
@@ -83,7 +83,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Existing focused 320px Studio check
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: evidence-320/studio-320.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-320/studio-320.json
         run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json --output evidence-320/test-results
       - name: Checksums
         if: always()
