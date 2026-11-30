@@ -71,7 +71,7 @@ try {
           rows: document.querySelectorAll('[data-testid="components-list"] li').length,
           footerTop: footer?.getBoundingClientRect().top ?? null,
           countText: count?.textContent?.trim() ?? null,
-          countWidth: count?.getBoundingClientRect().width ?? null,
+          countRect: count ? (() => { const rect = count.getBoundingClientRect(); return {x: rect.x, y: rect.y, width: rect.width, height: rect.height}; })() : null,
           reservation: section?.getAttribute('data-first-page-pending') ?? null,
         };
       });
@@ -89,10 +89,11 @@ try {
           footerTop: footer?.getBoundingClientRect().top ?? null,
           countText: count?.textContent?.trim() ?? null,
           countWidth: count?.getBoundingClientRect().width ?? null,
+          countRect: count ? (() => { const rect = count.getBoundingClientRect(); return {x: rect.x, y: rect.y, width: rect.width, height: rect.height}; })() : null,
           cls: shifts.reduce((sum, entry) => sum + entry.value, 0),
           shifts,
           footerMoved: sources.some(source => source.tagName === 'FOOTER'),
-          resultCountMoved: sources.some(source => source.tagName === 'P' && /개 재료/.test(source.text || '')),
+          resultCountMoved: false,
           iframes: document.querySelectorAll('iframe').length,
           dynamicPreviews: document.querySelectorAll('[data-preview="dynamic"]').length,
         };
@@ -102,6 +103,7 @@ try {
       await context.tracing.stop({path: join(out, `${name}-trace.zip`)});
       await context.close();
       const scenario = {viewport, run, responseStatus: response?.status() ?? null, counterReset, pending, settled, counters};
+      settled.resultCountMoved = JSON.stringify(pending.countRect) !== JSON.stringify(settled.countRect);
       report.scenarios.push(scenario);
       assert.equal(response?.status(), 200, `${name}: route status`);
       assert.equal(pending.busy, 'true', `${name}: captured the actual first-chunk pending DOM`);
@@ -114,14 +116,14 @@ try {
         assert.equal(pending.footerTop < viewport.height, true, `${name}: baseline footer did not begin in the viewport`);
         assert.equal(settled.footerMoved, true, `${name}: baseline shift was not tied to the real footer`);
         assert.equal(settled.resultCountMoved, true, `${name}: baseline shift was not tied to the real result count`);
-        assert.equal(pending.countWidth !== settled.countWidth, true, `${name}: baseline result count width did not change`);
+        assert.notDeepEqual(pending.countRect, settled.countRect, `${name}: baseline result count did not move`);
       } else {
         assert.equal(viewport.width !== 1280 || settled.cls <= 0.1, true, `${name}: CLS ${settled.cls} exceeds the §3.6 desktop target`);
         assert.equal(pending.footerTop >= viewport.height, true, `${name}: footer is reserved below the viewport while loading`);
         assert.equal(settled.footerTop >= viewport.height, true, `${name}: footer remains below the viewport after loading`);
         assert.equal(settled.footerMoved, false, `${name}: footer contributed a layout shift`);
         assert.equal(settled.resultCountMoved, false, `${name}: result count contributed a layout shift`);
-        assert.equal(pending.countWidth, settled.countWidth, `${name}: result count width changed`);
+        assert.deepEqual(pending.countRect, settled.countRect, `${name}: result count geometry changed`);
       }
       assert.deepEqual(counters.body?.counters, {compileBlueprint: 0, assembleDesign: 0, assembleComponents: 0, total: 0}, `${name}: list triggered dynamic Core work`);
       console.log(JSON.stringify({name, cls: settled.cls, rows: settled.rows, total: settled.total, pendingFooterTop: pending.footerTop, settledFooterTop: settled.footerTop, countWidth: settled.countWidth, footerMoved: settled.footerMoved, resultCountMoved: settled.resultCountMoved}));

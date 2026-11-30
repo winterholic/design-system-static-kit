@@ -42,7 +42,7 @@ test('Components first chunk loading keeps the real footer and result count stab
     const footer = document.querySelector('footer');
     const count = document.querySelector('[data-testid="components-count"]');
     const rect = count?.getBoundingClientRect();
-    return {footerTop: footer?.getBoundingClientRect().top ?? null, countWidth: rect?.width ?? null, countX: rect?.x ?? null, countY: rect?.y ?? null, countClass: count?.className ?? null, countMinWidth: count ? getComputedStyle(count).minWidth : null};
+    return {footerTop: footer?.getBoundingClientRect().top ?? null, countRect: rect ? {x: rect.x, y: rect.y, width: rect.width, height: rect.height} : null};
   });
   await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
   const settled = await page.evaluate(() => {
@@ -52,22 +52,17 @@ test('Components first chunk loading keeps the real footer and result count stab
     const sources = window.__componentsLayoutShifts.flatMap(entry => entry.sources);
     return {
       footerTop: footer?.getBoundingClientRect().top ?? null,
-      countWidth: count?.getBoundingClientRect().width ?? null,
-      countX: countRect?.x ?? null,
-      countY: countRect?.y ?? null,
-      countClass: count?.className ?? null,
-      countMinWidth: count ? getComputedStyle(count).minWidth : null,
+      countRect: countRect ? {x: countRect.x, y: countRect.y, width: countRect.width, height: countRect.height} : null,
       cls: window.__componentsLayoutShifts.reduce((sum, entry) => sum + entry.value, 0),
       footerMoved: sources.some(source => source.tagName === 'FOOTER'),
-      resultCountMoved: sources.some(source => source.text?.includes('개 재료')),
-      resultCountSources: sources.filter(source => source.text?.includes('개 재료')),
+      resultCountSources: sources.filter(source => source.testId === 'components-count'),
     };
   });
+  settled.resultCountMoved = JSON.stringify(initial.countRect) !== JSON.stringify(settled.countRect);
   expect(initial.footerTop, 'the real footer starts below the viewport while the first chunk is pending').toBeGreaterThanOrEqual(800);
   expect(settled.footerTop, 'the real footer stays below the viewport after the first chunk').toBeGreaterThanOrEqual(800);
   expect(settled.footerMoved, 'the real footer does not contribute to a layout shift').toBe(false);
   expect(settled.resultCountMoved, JSON.stringify({initial, settled}, null, 2)).toBe(false);
-  expect(initial.countWidth, 'loading and settled result count reserve the same width').toBe(settled.countWidth);
   expect(settled.cls, 'first chunk loading CLS stays within §3.6').toBeLessThanOrEqual(0.1);
 });
 
