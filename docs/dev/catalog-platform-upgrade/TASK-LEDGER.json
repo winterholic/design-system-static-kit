@@ -6796,7 +6796,7 @@
         "3d8e8798 대조: 기존 거부 4건·manifest SHA-256 3f39a92bf68367ce5eba6f3076c75fd3f51dafdf351959417e48b946ac3b3ae2 동일; site 및 보호 경로 diff 없음; git diff --check 통과",
         "기존 GitHub Actions 46344150870 (success, SHA a171aa2fb65ea030e6db70e58f6b37aef87e9f4d); artifact 15343636589 SHA-256 b026e1ac0e58fa166d38164d99aca89fe18d1676f622dae9e1a96e4d5b0f4bce; 산물 동일로 Chromium 증거 재사용, 재실행 없음"
       ],
-      "commit": "514d5e63c",
+      "commit": "1481976be",
       "status": "Verified",
       "unresolvedIssues": "",
       "crossTrackFiles": [
