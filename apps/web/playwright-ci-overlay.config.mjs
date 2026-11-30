@@ -16,6 +16,6 @@ export default {
     ...base.webServer,
     stdout: 'pipe',
     stderr: 'pipe',
-    env: {...base.webServer.env, NODE_OPTIONS: serverNodeOptions},
+    env: {...base.webServer.env, W6B_DIAGNOSTICS: '1', NODE_OPTIONS: serverNodeOptions},
   },
 };

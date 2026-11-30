@@ -7,6 +7,10 @@ on:
       - 'apps/web/e2e/w6b-scenarios.spec.mjs'
       - 'apps/web/e2e/helpers/trace-pricing-rsc-server.cjs'
       - 'apps/web/playwright-ci-overlay.config.mjs'
+      - 'apps/web/app/components/purpose/[group]/[name]/page.tsx'
+      - 'apps/web/app/platform/render/route.ts'
+      - 'apps/web/features/platform/platform.server.ts'
+      - 'apps/web/features/platform/w6b-diagnostic.server.ts'
       - 'vercel.json'
 permissions:
   contents: read
@@ -29,10 +33,10 @@ jobs:
           git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
           changed=$(git diff --name-only "$PRODUCT_SHA" HEAD)
           printf '%s\n' "$changed"
-          unexpected=$(printf '%s\n' "$changed" | grep -Ev '^(\.github/workflows/w6b-pricing-diagnostic\.yml|apps/web/e2e/w6b-scenarios\.spec\.mjs|apps/web/e2e/helpers/trace-pricing-rsc-server\.cjs|apps/web/playwright-ci-overlay\.config\.mjs|vercel\.json)$' || true)
+          unexpected=$(printf '%s\n' "$changed" | grep -Ev '^(\.github/workflows/w6b-pricing-diagnostic\.yml|apps/web/e2e/w6b-scenarios\.spec\.mjs|apps/web/e2e/helpers/trace-pricing-rsc-server\.cjs|apps/web/playwright-ci-overlay\.config\.mjs|apps/web/app/components/purpose/\[group\]/\[name\]/page\.tsx|apps/web/app/platform/render/route\.ts|apps/web/features/platform/platform\.server\.ts|apps/web/features/platform/w6b-diagnostic\.server\.ts|vercel\.json)$' || true)
           if [ -n "$unexpected" ]; then printf 'Unexpected overlay paths:\n%s\n' "$unexpected"; exit 1; fi
           mkdir -p evidence
-          printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" | tee evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
+          printf 'product_sha=%s\noverlay_sha=%s\ndiagnostic_mode=CI-only via W6B_DIAGNOSTICS=1 in Playwright webServer\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" | tee evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Install dependencies
         run: npm ci
       - name: Production build

@@ -2,6 +2,8 @@
 // 각 시나리오는 웹이 낸 결과(미리보기·내려받기)가 같은 요청의 Core 서비스 결과와 바이트가 같은지, 사전 구현 재료의 표식이 출력에 있는지 본다.
 // 서비스 준비가 빠지면 시나리오가 실패하도록 둔다. 조건부 skip은 두지 않는다.
 import {expect, test} from '@playwright/test';
+import http from 'node:http';
+import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {pick} from './helpers/select.mjs';
 import {readFileSync} from 'node:fs';
@@ -11,6 +13,30 @@ import {typeRequest} from '../../../scripts/lib/preview-requests.mjs';
 import {SCENARIOS} from '../features/platform/type-scenarios.mjs';
 
 const bytes = text => Buffer.from(text, 'utf8');
+const uriHash = uri => createHash('sha256').update(uri).digest('hex').slice(0, 16);
+const nodeHttpProbe = (origin, uri, agent, label) => new Promise(resolve => {
+  const started = process.hrtime.bigint();
+  const target = new URL(uri, origin);
+  const req = http.get(target, {agent}, res => {
+    let responseBytes = 0;
+    res.on('data', chunk => { responseBytes += chunk.length; });
+    res.on('end', () => resolve({label, uriHash: uriHash(target.pathname + target.search), reusedSocket: req.reusedSocket, status: res.statusCode, responseBytes, elapsedMs: Math.round(Number(process.hrtime.bigint() - started) / 1e5) / 10, errorCode: null}));
+  });
+  req.on('error', error => resolve({label, uriHash: uriHash(target.pathname + target.search), reusedSocket: req.reusedSocket, status: null, responseBytes: 0, elapsedMs: Math.round(Number(process.hrtime.bigint() - started) / 1e5) / 10, errorCode: error.code || error.name}));
+});
+const diagnoseLegacyTransport = async (origin, legacyUri) => {
+  const freshAgent = false;
+  const keepAlive = new http.Agent({keepAlive: true, maxSockets: 1});
+  const observations = [];
+  observations.push(await nodeHttpProbe(origin, '/', freshAgent, 'liveness-before-fresh'));
+  observations.push(await nodeHttpProbe(origin, legacyUri, freshAgent, 'legacy-fresh-socket'));
+  observations.push(await nodeHttpProbe(origin, '/', freshAgent, 'liveness-after-fresh'));
+  observations.push(await nodeHttpProbe(origin, '/', keepAlive, 'keepalive-seed'));
+  observations.push(await nodeHttpProbe(origin, legacyUri, keepAlive, 'legacy-reused-socket'));
+  observations.push(await nodeHttpProbe(origin, '/', keepAlive, 'liveness-after-reused'));
+  keepAlive.destroy();
+  console.log('[w6b-legacy-transport-diagnostic]', JSON.stringify(observations));
+};
 // 목록·카드의 미리보기는 iframe 이 아니라 <img> 다. 사전 생성이 없는 요청(사용자가 고른 조합)은 /platform/render?...&part=svg 로 컴파일된 SVG 다.
 // srcOf 는 그 요청의 standalone 주소(part·w·h 를 뺀 같은 주소)를 돌려주고, SVG 가 같은 요청의 Core 결과에서 나온 것인지는 expectSameBytes 가 함께 본다.
 // 시험 영역(interactive)의 iframe 은 그대로 iframe 주소를 돌려준다.
@@ -417,7 +443,12 @@ for (const width of [390, 1280]) {
       const legacyReq = JSON.parse(Buffer.from(new URL(legacySrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       expect(legacyReq.components).toHaveLength(3);
       expect(legacyReq.components.every(x => x.base === 'base-component:card-surface' && !x.purpose)).toBe(true);
-      await expectSameBytes(request, legacySrc, designOf(legacyReq).standalone);
+      try {
+        await expectSameBytes(request, legacySrc, designOf(legacyReq).standalone);
+      } catch (error) {
+        await diagnoseLegacyTransport(new URL(page.url()).origin, legacySrc);
+        throw error;
+      }
 
       // Core가 거부한 KPI 조합은 상세에서 값을 그대로 보이고 이유를 전달한다
       await page.goto('/components/purpose/card/kpi?visual=soft&v_layout=inline&v_trend=spark&c_label=사용자&c_value=4');

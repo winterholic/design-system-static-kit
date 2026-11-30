@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {headers} from 'next/headers';
 import {notFound} from 'next/navigation';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
@@ -10,15 +11,20 @@ import {renderSrc} from '@/features/platform/render-url';
 import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {shortId} from '@/features/platform/labels';
 import styles from '@/features/platform/platform.module.css';
+import {withW6BDiagnostic, w6bMark, w6bMeasure} from '@/features/platform/w6b-diagnostic.server';
 
 type Props = {params: Promise<{group: string; name: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 const AXIS_LABEL: Record<string, string> = {layout: '배치', trend: '추세', emphasis: '강조', size: '크기', behavior: '동작', state: '상태', media: '미디어', tone: '톤', density: '밀도'};
 
 export default async function PurposeFamilyPage({params, searchParams}: Props) {
+  const requestId = (await headers()).get('x-w6b-diag-id');
   const {group, name} = await params;
   const sp = await searchParams;
-  if (!platformReady()) return <PageShell eyebrow="Components" title="컴포넌트"><Unavailable what="컴포넌트 비교" /></PageShell>;
-  const list = purposeFamilies();
+  return withW6BDiagnostic(requestId, () => {
+  w6bMark('page-enter', {group, name});
+  const ready = w6bMeasure('platform-ready', () => platformReady(), value => ({ready: value}));
+  if (!ready) return <PageShell eyebrow="Components" title="컴포넌트"><Unavailable what="컴포넌트 비교" /></PageShell>;
+  const list = w6bMeasure('purpose-registry', () => purposeFamilies(), value => ({ok: value.ok, count: value.ok ? value.value.items.length : 0}));
   if (!list.ok) return <PageShell eyebrow="Components" title="컴포넌트"><Unavailable what="목적 패밀리" requires={'listPlatformMaterials({kind: "purpose-family"}) 목적 패밀리 기록'} /></PageShell>;
   // 시각 패밀리 이름은 Core 재료 기록에서 읽는다. 화면에 고정 이름표를 두면 Core가 패밀리를 늘릴 때 빈 칩·빈 제목이 생긴다.
   const VISUAL_LABEL: Record<string, string> = Object.fromEntries(list.value.visuals.map(v => [v.id, v.label]));
@@ -31,15 +37,24 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const here = (patch = {}) => cqHref(base, fam, cq, patch);
 
   // 선택지 판정: 값 하나씩 바꿔 서비스에 시험 렌더하고, 거부되면 비활성과 이유를 보인다(조합이 금지된 값도 여기서 걸린다).
-  const visualOk = Object.fromEntries(VISUALS.map(v => [v, probe(fam, cq, {visual: v})]));
-  const variantOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, variant: {...c.variant, [axis]: value}}));
-  const propOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
-  const setFit = recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []});
+  const visualOk = w6bMeasure('visual-probes', () => Object.fromEntries(VISUALS.map((v, index) => [v, w6bMeasure(`visual-probe-${index + 1}`, () => probe(fam, cq, {visual: v}), result => ({ok: result.ok}))])), values => ({count: Object.keys(values).length}));
+  let variantProbeCount = 0;
+  let propProbeCount = 0;
+  const variantOk = (axis: string, value: string) => {
+    const index = ++variantProbeCount;
+    return w6bMeasure(`attribute-variant-probe-${index}`, () => probe(fam, cq, c => ({...c, variant: {...c.variant, [axis]: value}})), result => ({ok: result.ok}));
+  };
+  const propOk = (axis: string, value: string) => {
+    const index = ++propProbeCount;
+    return w6bMeasure(`attribute-prop-probe-${index}`, () => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}})), result => ({ok: result.ok}));
+  };
+  const setFit = w6bMeasure('set-recommendation', () => recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []}), value => ({ok: value.ok}));
   const setBlocked = new Map((setFit.ok ? setFit.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]));
-  const typeProbe = (id: string) => probe(fam, cq, {type: shortId(id)});
+  let typeProbeCount = 0;
+  const typeProbe = (id: string) => w6bMeasure(`typography-probe-${++typeProbeCount}`, () => probe(fam, cq, {type: shortId(id)}), result => ({ok: result.ok}));
 
   const main = requestFor(fam, cq);
-  const mainOut = assembleComponents(main);
+  const mainOut = w6bMeasure('detail-main-assemble', () => assembleComponents(main), value => ({ok: value.ok}));
   const chip = (label: string, href: string, current: boolean, p: {ok: boolean; reason?: string}) => (
     <li key={label}>
       <Link href={href} replace scroll={false} aria-current={current ? 'true' : undefined} aria-disabled={!p.ok || undefined} title={p.ok ? undefined : p.reason} data-reason={p.ok ? undefined : p.reason} style={p.ok ? undefined : {opacity: 0.45, pointerEvents: 'none'}} tabIndex={p.ok ? undefined : -1}>{label}{p.ok ? '' : ' (쓸 수 없음)'}</Link>
@@ -54,14 +69,14 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const nonTextFields = Object.entries(fam.content).filter(([, s]) => s.type !== 'string' && !s.type.startsWith('string[]'));
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
-  const {handoff, handoffReason} = evaluatePurposeStudioHandoff({
+  const {handoff, handoffReason} = w6bMeasure('studio-handoff', () => evaluatePurposeStudioHandoff({
     family: fam,
     cq,
     service: {assembleComponents, assembleDesign},
     registry,
-  });
+  }), value => ({handoff: Boolean(value.handoff)}));
 
-  return (
+  const tree = (
     <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
       <p className={styles.meta}>{fam.purpose.split(/(?<=[.다])\s/).slice(1).join(' ')}</p>
       <p className={styles.meta}><Link href="/components">컴포넌트 목록</Link> · 맥락 {fam.contexts.join(', ')} · 기반 {fam.children.map(shortId).join(', ')}</p>
@@ -131,4 +146,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       <p className={styles.meta}>맥락 {contextOf(fam)} 기준으로 판정했습니다.</p>
     </PageShell>
   );
+  w6bMark('page-render-ready', {variantProbeCount, propProbeCount});
+  return tree;
+  });
 }

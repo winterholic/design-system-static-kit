@@ -1,26 +1,53 @@
 'use strict';
 
-// CI-only Node preload: observe the selected Next server's HTTP ingress and
-// response lifecycle without changing application routes or response bytes.
+// CI-only Node preload: correlate application stages with small, sanitized HTTP events.
+const crypto = require('node:crypto');
 const http = require('node:http');
 const originalEmit = http.Server.prototype.emit;
 const marker = Symbol.for('dsk.ci.pricingRscTrace');
+const sockets = new WeakMap();
+let nextRequest = 0;
+let nextSocket = 0;
 
-if (!http.Server.prototype[marker]) {
+const traceEnabled = process.env.W6B_DIAGNOSTICS === '1';
+const stamp = () => new Date().toISOString();
+const digest = value => crypto.createHash('sha256').update(value).digest('hex').slice(0, 16);
+
+if (traceEnabled && !http.Server.prototype[marker]) {
   Object.defineProperty(http.Server.prototype, marker, {value: true});
   http.Server.prototype.emit = function emitWithPricingRscTrace(event, ...args) {
     if (event === 'request') {
       const [req, res] = args;
-      const path = req.url || '';
-      if (path.startsWith('/components/purpose/card/pricing?') && /(?:^|[?&])_rsc=/.test(path)) {
+      const uri = req.url || '/';
+      const isRsc = uri.startsWith('/components/purpose/card/pricing?') && /(?:^|[?&])_rsc=/.test(uri);
+      const isRender = uri.startsWith('/platform/render?');
+      if (isRsc || isRender) {
+        const requestId = `w6b-${process.pid}-${++nextRequest}`;
+        const socket = req.socket;
+        if (!sockets.has(socket)) sockets.set(socket, ++nextSocket);
+        socket.__w6bRequestCount = (socket.__w6bRequestCount || 0) + 1;
+        req.headers['x-w6b-diag-id'] = requestId;
         const started = process.hrtime.bigint();
+        const uriHash = digest(uri);
+        let headerLogged = false;
         const log = (stage, extra = {}) => {
           const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6;
-          process.stderr.write(`[ci-rsc-server] ${JSON.stringify({stage, at: new Date().toISOString(), elapsedMs: Math.round(elapsedMs * 10) / 10, method: req.method, url: path, statusCode: res.statusCode, writableFinished: res.writableFinished, ...extra})}\n`);
+          process.stderr.write(`[ci-rsc-server] ${JSON.stringify({stage, at: stamp(), elapsedMs: Math.round(elapsedMs * 10) / 10, pid: process.pid, requestId, route: isRsc ? 'pricing-rsc' : 'platform-render', uriHash, socketId: sockets.get(socket), socketRequest: socket.__w6bRequestCount, method: req.method, statusCode: res.statusCode, writableFinished: res.writableFinished, ...extra})}\n`);
         };
         log('request-received');
+        const originalWriteHead = res.writeHead;
+        res.writeHead = function writeHeadWithTrace(...writeArgs) {
+          if (!headerLogged) {
+            headerLogged = true;
+            log('first-headers-sent');
+          }
+          return originalWriteHead.apply(this, writeArgs);
+        };
         res.once('finish', () => log('response-finished'));
         res.once('close', () => log('response-closed'));
+        res.once('error', error => log('response-error', {errorCode: error && error.code || 'unknown'}));
+        socket.once('error', error => log('socket-error', {errorCode: error && error.code || 'unknown'}));
+        socket.once('close', hadError => log('socket-closed', {hadError: Boolean(hadError)}));
       }
     }
     return originalEmit.call(this, event, ...args);
