@@ -22,7 +22,7 @@ async function measure(browser, viewport, repetition, operation) {
   const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height}});
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
-  page.setDefaultNavigationTimeout(10000);
+  page.setDefaultNavigationTimeout(30000);
   const row = {operation,viewport:viewport.name,repetition,status:'failed',durationMs:null,details:{},error:null};
   try {
     if (operation === 'samePageRevisit') {
@@ -89,7 +89,8 @@ async function measure(browser, viewport, repetition, operation) {
         await page.getByRole('button',{name:'검색',exact:true}).click();
         await page.waitForURL(url => url.searchParams.get('q') === id);
         const link = page.locator(`a[href="/components/${id}"]`).first();
-        if (!(await has(link))) throw new Unsupported(`catalog does not expose /components/${id}`);
+        try { await link.waitFor({state:'visible'}); }
+        catch { throw new Unsupported(`catalog does not expose /components/${id} after query=${query}`); }
         const durationMs = await elapsed(page, () => link.click(), async () => {
           await page.waitForURL(url => url.pathname === `/components/${id}`);
           await page.getByRole('heading').first().waitFor({state:'visible'});
