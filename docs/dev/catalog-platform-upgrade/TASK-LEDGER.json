@@ -6774,8 +6774,8 @@
     {
       "taskId": "TASK-TRA-05",
       "title": "Explore W5 업무 대시보드 레이아웃 거부 결과 사전 생성",
-      "goal": "Core가 거부하는 네 기본 레이아웃 비교 요청의 정확한 이유를 빌드 시 기록해 첫 요청의 동적 Core 호출을 없앤다.",
-      "scope": "scripts/build-catalog-index.mjs에서 기존 Explore 레이아웃 정규화 요청을 Core로 평가하고 거부 결과만 site/previews/previews-data.json에 기록한다. 허용된 비교와 미등록 키 동적 fallback은 유지한다.",
+      "goal": "네 기본 업무 대시보드 레이아웃 후보를 빌드 시 Core로 판정하고, 현재도 P_PAGE_PATTERN으로 거부되는 요청만 정확한 이유와 키로 사전 기록한다. Core 허용 매핑과 다른 오류는 동적 검증 경로에 둔다.",
+      "scope": "scripts/build-catalog-index.mjs와 scripts/lib/explore-layout-refusal.mjs에서 Explore 레이아웃 후보를 Core로 평가한다. 단일 P_PAGE_PATTERN 결과만 기록하고, 허용 결과·다른 오류는 거부 캐시에서 제외한다. 대표 미리보기 키와 중복하지 않으며 허용 비교와 미등록 키 동적 fallback은 유지한다.",
       "track": "Track A",
       "dependencies": [
         "TASK-TRA-02",
@@ -6783,34 +6783,42 @@
       ],
       "modifiedFiles": [
         "scripts/build-catalog-index.mjs",
-        "site/previews/previews-data.json",
+        "scripts/lib/explore-layout-refusal.mjs",
         "tests/platform-preview-parity.test.mjs",
         "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
       ],
-      "completionCriteria": "documentation-layout, editorial-layout, commerce-grid, product-detail-layout의 work-dashboard 요청이 Core가 반환한 동일한 이유와 캐시 키로 사전 거부된다. 기본 dashboard-grid/admin-settings 미리보기 경로·바이트와 보호 출력은 바뀌지 않고 신규 SVG는 없다. fresh Linux 서버에서 390/1280 기본 비교가 네 이유를 보이며 고정 SVG 200/immutable, Core 호출 delta 0을 확인한다. 변형 요청과 다른 목적은 동적 검증 fallback을 유지한다.",
+      "completionCriteria": "현재 네 P_PAGE_PATTERN 거부의 이유와 키를 보존한다. Core가 허용하는 모의 매핑의 빌드가 성공하고 거부 캐시에 들어가지 않는다. 대표 미리보기 데이터·SVG와 보호 경로가 3d8e8798와 바이트 동일하며 신규 SVG가 없다. 변형 요청과 다른 목적은 동적 검증 fallback을 유지한다. 기존 Chromium 실행 46344150870의 동일 산물을 재사용하고 새 CI를 만들지 않는다.",
       "tests": [
-        "node --test tests/platform-preview-parity.test.mjs",
-        "fresh Linux Chromium: /explore/materials?purpose=work-dashboard&compare=layout at 390px and 1280px",
-        "GitHub Actions 46343108331 (workflow SHA 51450dfc3840810a12c8dd467d6c394baf516d0f; artifact 15343445524)"
+        "Node 22.23.5: node --test tests/platform-preview-parity.test.mjs (5/5 통과)",
+        "Node 22.23.5: node scripts/build-catalog-index.mjs /private/tmp/dsk-w5-generated-final (1,918 previews; 현재 site와 바이트 동일)",
+        "Node 22.23.5: node scripts/check-generated.mjs (REPRODUCIBLE: 5394 generated files match a fresh build byte for byte)",
+        "임시 복사본에서 product-detail-layout을 Core 허용 dashboard-grid 패턴으로 바꾼 Node 22 빌드 성공; W5 거부 3건, 모의 매핑 거부 0건, 대표 키 미리보기 유지",
+        "3d8e8798 대조: 기존 거부 4건·manifest SHA-256 3f39a92bf68367ce5eba6f3076c75fd3f51dafdf351959417e48b946ac3b3ae2 동일; site 및 보호 경로 diff 없음; git diff --check 통과",
+        "기존 GitHub Actions 46344150870 (success, SHA a171aa2fb65ea030e6db70e58f6b37aef87e9f4d); artifact 15343636589 SHA-256 b026e1ac0e58fa166d38164d99aca89fe18d1676f622dae9e1a96e4d5b0f4bce; 산물 동일로 Chromium 증거 재사용, 재실행 없음"
       ],
       "commit": "514d5e63c",
       "status": "Verified",
       "unresolvedIssues": "",
       "crossTrackFiles": [
         {
-          "file": "tests/platform-preview-parity.test.mjs",
+          "file": "scripts/build-catalog-index.mjs",
           "ownerTrack": "Track G (CONTRACTS §6 표에 없는 파일은 Track G가 소유자를 정한다)",
-          "reason": "정규화된 Explore 요청·Core 거부 이유·미리보기 캐시 키 parity 및 사용자 지정 fallback을 회귀 검증"
+          "reason": "Core 판정 결과 중 정확한 P_PAGE_PATTERN만 거부 캐시에 남기도록 생성 흐름 수정"
         },
         {
-          "file": "site/previews/previews-data.json",
-          "ownerTrack": "Track G (generated output)",
-          "reason": "빌드 시 거부 manifest 레코드만 추가. 기존 SVG 생성물은 변경하지 않음"
+          "file": "scripts/lib/explore-layout-refusal.mjs",
+          "ownerTrack": "Track G (CONTRACTS §6 표에 없는 파일은 Track G가 소유자를 정한다)",
+          "reason": "레이아웃 ID와 pattern 값에 의존하지 않는 Core 결과 분류기 추가"
+        },
+        {
+          "file": "tests/platform-preview-parity.test.mjs",
+          "ownerTrack": "Track G (CONTRACTS §6 표에 없는 파일은 Track G가 소유자를 정한다)",
+          "reason": "네 기존 거부, Core 허용 모의 매핑, 동적 fallback 및 미리보기 키 parity 회귀 검증"
         },
         {
           "file": "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
           "ownerTrack": "Track G",
-          "reason": "작업 범위·검증 근거·Track G 교차 파일 허가 기록"
+          "reason": "구현 상태·현재 검증 증거·§6.1 교차 파일 허가 기록"
         }
       ]
     }

@@ -20,9 +20,10 @@ import {CATALOG_VERSION, ENGINE_VERSION, EXPLORE_COMPARE_PREVIEW_SIZE, previewKe
 // 웹이 정한 데이터(사례 목록, 비교 샘플, designId 문법)를 복사하지 않고 그대로 읽는다. 세 파일은 외부 import 가 없는 순수 TS 다.
 import {formatDesignId, resetArgs} from '../apps/web/features/explore/id.ts';
 import {PLATFORM_CASES} from '../apps/web/features/platform/cases.ts';
-import {LAYOUT_PAGE_PATTERN, patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
+import {patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
 import {SAMPLES} from '../apps/web/features/platform/samples.ts';
 import {caseRequest, purposeRequest, typeRequest, allPlatformMaterials} from './lib/preview-requests.mjs';
+import {w5ExploreLayoutRefusal} from './lib/explore-layout-refusal.mjs';
 import {CATALOG_CATEGORIES, classifyCatalogMaterial} from '../apps/web/features/components/catalog-model.mjs';
 import {createPlatform, bindColor, bindType} from '../src/platform/index.mjs';
 import {assembleSpecimen} from '../src/platform/layouts.mjs';
@@ -120,22 +121,20 @@ for (const {kind, id, materials} of exploreComparisons) {
   });
 }
 
-// These four mapped page patterns are rejected for the default work-dashboard purpose.
-// Record Core's exact normalized verdict so Explore can disable them without probing Core on first render.
-const w5RejectedLayouts = ['documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout'];
+// Probe the four current refusal candidates against Core on every build. A candidate is cached only
+// while Core returns exactly P_PAGE_PATTERN; accepted mappings and other errors stay dynamic.
+const w5LayoutCandidates = ['documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout'];
 const w5State = readState(new URLSearchParams({purpose: 'work-dashboard'}));
-for (const layout of w5RejectedLayouts) {
+for (const layout of w5LayoutCandidates) {
   const request = requestOf(withMaterialChoice(w5State, 'layout', `layout:${layout}`));
-  if (!request || request.pattern !== patternOfLayout(layout) || !LAYOUT_PAGE_PATTERN[layout]) {
-    throw new Error(`Explore W5 rejection request does not match the layout map: ${layout}`);
-  }
+  if (!request) throw new Error(`Explore W5 candidate has no normalized request: ${layout}`);
   const result = assembleDesign(request, {include: ['standalone']});
-  if (result.ok || !result.errors.some(error => error.code === 'P_PAGE_PATTERN')) {
-    throw new Error(`Explore W5 layout ${layout} was expected to be rejected by Core with P_PAGE_PATTERN`);
+  const reason = w5ExploreLayoutRefusal(result);
+  if (reason) {
+    const target = {kind: 'assemble', request, width: EXPLORE_COMPARE_PREVIEW_SIZE.width};
+    const key = previewKeyOf(target);
+    if (!items[key]) skip('explore-layout-refusal', layout, reason, target);
   }
-  skip('explore-layout-refusal', layout, errorText(result), {
-    kind: 'assemble', request, width: EXPLORE_COMPARE_PREVIEW_SIZE.width,
-  });
 }
 
 // 4. 목적 패밀리: 실제 Core 출력으로 기본 미리보기와 사용 가능한 모든 시각 패밀리 변형을 미리 만든다.

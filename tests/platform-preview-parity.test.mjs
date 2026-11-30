@@ -7,6 +7,7 @@ import test from 'node:test';
 import {canonicalize} from '../apps/web/lib/api/cache.mjs';
 import {previewKeyOf} from '../apps/web/lib/api/preview-keys.mjs';
 import {caseRequest} from '../scripts/lib/preview-requests.mjs';
+import {w5ExploreLayoutRefusal} from '../scripts/lib/explore-layout-refusal.mjs';
 import {toPreviewSvg} from '../apps/web/lib/api/preview-svg.mjs';
 import {assembleDesign} from '../src/service/index.mjs';
 import {LAYOUT_PAGE_PATTERN} from '../apps/web/features/platform/material-library.mjs';
@@ -65,6 +66,29 @@ test('Explore W5의 네 기본 레이아웃 거부는 정확한 Core 이유와 �
     const otherPurpose = {...request, purpose: 'saas-landing'};
     assert.equal(manifest.skipped.some(record => record.key === previewKeyOf({...target, request: otherPurpose})), false);
   }
+});
+
+test('Core가 허용하는 미래 레이아웃 매핑은 식별자와 관계없이 사전 거부하지 않는다', () => {
+  const futureMappedLayout = {
+    id: 'future-admin-overview',
+    pattern: LAYOUT_PAGE_PATTERN['dashboard-grid'],
+  };
+  const request = {purpose: 'work-dashboard', candidates: 1, pattern: futureMappedLayout.pattern};
+  const core = assembleDesign(request, {include: ['standalone']});
+
+  assert.equal(core.ok, true);
+  assert.equal(w5ExploreLayoutRefusal(core), null);
+  assert.equal(w5ExploreLayoutRefusal({
+    ok: false,
+    errors: [{code: 'P_OTHER', message: '다른 오류는 거부 캐시 대상이 아니다'}],
+  }), null);
+  assert.equal(w5ExploreLayoutRefusal({
+    ok: false,
+    errors: [
+      {code: 'P_PAGE_PATTERN', message: '페이지 패턴'},
+      {code: 'P_OTHER', message: '추가 오류'},
+    ],
+  }), null);
 });
 
 test('Explore 업무 대시보드의 기본 비교 미리보기는 정확한 Core 요청으로 사전 생성한다', () => {
