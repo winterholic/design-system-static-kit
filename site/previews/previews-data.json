@@ -5,6 +5,30 @@
   "totalPreviews": 1918,
   "skipped": [
     {
+      "kind": "explore-layout-refusal",
+      "id": "documentation-layout",
+      "key": "f08f5b68aba7854ed0730cd8e3dee07f",
+      "reason": "work-dashboard 목적은 패턴 docs-reference을 쓰지 않습니다"
+    },
+    {
+      "kind": "explore-layout-refusal",
+      "id": "editorial-layout",
+      "key": "9456582ce28fcf36ba3751899fffa19d",
+      "reason": "work-dashboard 목적은 패턴 editorial-article을 쓰지 않습니다"
+    },
+    {
+      "kind": "explore-layout-refusal",
+      "id": "commerce-grid",
+      "key": "9fc1290e0352deb3d7c213fb0cf310af",
+      "reason": "work-dashboard 목적은 패턴 commerce-listing을 쓰지 않습니다"
+    },
+    {
+      "kind": "explore-layout-refusal",
+      "id": "product-detail-layout",
+      "key": "a389a6b1e0bc24d77a41b0afb18ad43a",
+      "reason": "work-dashboard 목적은 패턴 commerce-detail을 쓰지 않습니다"
+    },
+    {
       "kind": "purpose-family",
       "id": "purpose:card.selection",
       "key": "15ec469728475f4da79e630ab5962b07",

@@ -9,11 +9,12 @@ import {previewKeyOf} from '../apps/web/lib/api/preview-keys.mjs';
 import {caseRequest} from '../scripts/lib/preview-requests.mjs';
 import {toPreviewSvg} from '../apps/web/lib/api/preview-svg.mjs';
 import {assembleDesign} from '../src/service/index.mjs';
+import {LAYOUT_PAGE_PATTERN} from '../apps/web/features/platform/material-library.mjs';
 
 // 웹의 순수 TS(assemble-state.ts 는 확장자 없는 상대 import 를 쓴다)를 Studio 단위 시험과 같은 로더로 읽는다.
 register('../apps/web/features/studio/node-ts-loader.mjs', import.meta.url);
 const {PLATFORM_CASES} = await import('../apps/web/features/platform/cases.ts');
-const {readState, requestOf, writeState} = await import('../apps/web/features/platform/assemble-state.ts');
+const {readState, requestOf, withMaterialChoice, writeState} = await import('../apps/web/features/platform/assemble-state.ts');
 
 test('Explore 사례 카드가 보내는 요청 = 사전 생성이 만든 요청', () => {
   assert.ok(PLATFORM_CASES.length > 0);
@@ -32,6 +33,38 @@ test('요청이 하나라도 다르면 키가 달라 다른 요청의 그림이 
   assert.notEqual(previewKeyOf({kind: 'assemble', request: {...request, mode: 'dark'}}), previewKeyOf({kind: 'assemble', request}));
   assert.notEqual(previewKeyOf({kind: 'assemble', request: {...request, content: {title: 'x'}}}), previewKeyOf({kind: 'assemble', request}));
   assert.notEqual(previewKeyOf({kind: 'assemble', request, width: 390}), previewKeyOf({kind: 'assemble', request, width: 1280}));
+});
+
+test('Explore W5의 네 기본 레이아웃 거부는 정확한 Core 이유와 요청 키로 사전 생성한다', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
+  const state = readState(new URLSearchParams({purpose: 'work-dashboard'}));
+  const rejected = Object.entries(LAYOUT_PAGE_PATTERN)
+    .filter(([layout, pattern]) => pattern !== layout && !['dashboard-grid', 'settings-layout'].includes(layout));
+
+  assert.deepEqual(rejected.map(([layout]) => layout), [
+    'documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout',
+  ]);
+  for (const [layout, pattern] of rejected) {
+    const request = requestOf(withMaterialChoice(state, 'layout', `layout:${layout}`));
+    assert.deepEqual(request, {purpose: 'work-dashboard', candidates: 1, pattern});
+    const core = assembleDesign(request, {include: ['standalone']});
+    assert.equal(core.ok, false);
+    assert.ok(core.errors.some(error => error.code === 'P_PAGE_PATTERN'));
+
+    const target = {kind: 'assemble', request, width: 390};
+    const key = previewKeyOf(target);
+    const refusals = manifest.skipped.filter(record => record.key === key);
+    assert.equal(refusals.length, 1, `${layout}: 정확한 거부 요청을 한 번 기록한다`);
+    assert.equal(refusals[0].kind, 'explore-layout-refusal');
+    assert.equal(refusals[0].id, layout);
+    assert.equal(refusals[0].reason, core.errors.map(error => error.message).join(' '));
+    assert.equal(manifest.items[key], undefined);
+
+    const edited = {...request, content: {title: '내가 고친 대시보드'}};
+    assert.equal(manifest.skipped.some(record => record.key === previewKeyOf({...target, request: edited})), false);
+    const otherPurpose = {...request, purpose: 'saas-landing'};
+    assert.equal(manifest.skipped.some(record => record.key === previewKeyOf({...target, request: otherPurpose})), false);
+  }
 });
 
 test('Explore 업무 대시보드의 기본 비교 미리보기는 정확한 Core 요청으로 사전 생성한다', () => {

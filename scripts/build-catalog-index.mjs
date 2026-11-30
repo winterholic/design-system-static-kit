@@ -9,6 +9,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {register} from 'node:module';
 import {
   assembleComponents, assembleDesign, compileBlueprint, getComponentSpec, getMaterial, getPlatformMaterial,
 } from '../src/service/index.mjs';
@@ -19,7 +20,7 @@ import {CATALOG_VERSION, ENGINE_VERSION, EXPLORE_COMPARE_PREVIEW_SIZE, previewKe
 // 웹이 정한 데이터(사례 목록, 비교 샘플, designId 문법)를 복사하지 않고 그대로 읽는다. 세 파일은 외부 import 가 없는 순수 TS 다.
 import {formatDesignId, resetArgs} from '../apps/web/features/explore/id.ts';
 import {PLATFORM_CASES} from '../apps/web/features/platform/cases.ts';
-import {patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
+import {LAYOUT_PAGE_PATTERN, patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
 import {SAMPLES} from '../apps/web/features/platform/samples.ts';
 import {caseRequest, purposeRequest, typeRequest, allPlatformMaterials} from './lib/preview-requests.mjs';
 import {CATALOG_CATEGORIES, classifyCatalogMaterial} from '../apps/web/features/components/catalog-model.mjs';
@@ -46,6 +47,10 @@ const previewsDir = join(out, 'previews');
 const chunksDir = join(out, 'catalog-chunks');
 await mkdir(previewsDir, {recursive: true});
 await mkdir(chunksDir, {recursive: true});
+
+// Use the same URL → AssembleState → Core request path as Explore, including its TS extension resolver.
+register('../apps/web/features/studio/node-ts-loader.mjs', import.meta.url);
+const {readState, requestOf, withMaterialChoice} = await import('../apps/web/features/platform/assemble-state.ts');
 
 const items = {};
 const skipped = [];
@@ -112,6 +117,24 @@ for (const {kind, id, materials} of exploreComparisons) {
   await emit({
     target: {kind: 'assemble', request}, kind, id,
     title: '미리보기', html: r.value.candidates[0].value.standalone, size: EXPLORE_COMPARE_PREVIEW_SIZE,
+  });
+}
+
+// These four mapped page patterns are rejected for the default work-dashboard purpose.
+// Record Core's exact normalized verdict so Explore can disable them without probing Core on first render.
+const w5RejectedLayouts = ['documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout'];
+const w5State = readState(new URLSearchParams({purpose: 'work-dashboard'}));
+for (const layout of w5RejectedLayouts) {
+  const request = requestOf(withMaterialChoice(w5State, 'layout', `layout:${layout}`));
+  if (!request || request.pattern !== patternOfLayout(layout) || !LAYOUT_PAGE_PATTERN[layout]) {
+    throw new Error(`Explore W5 rejection request does not match the layout map: ${layout}`);
+  }
+  const result = assembleDesign(request, {include: ['standalone']});
+  if (result.ok || !result.errors.some(error => error.code === 'P_PAGE_PATTERN')) {
+    throw new Error(`Explore W5 layout ${layout} was expected to be rejected by Core with P_PAGE_PATTERN`);
+  }
+  skip('explore-layout-refusal', layout, errorText(result), {
+    kind: 'assemble', request, width: EXPLORE_COMPARE_PREVIEW_SIZE.width,
   });
 }
 
