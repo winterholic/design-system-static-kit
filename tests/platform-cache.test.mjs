@@ -80,8 +80,8 @@ const walk = dir => readdirSync(dir).flatMap(f => {
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
 const SERVER_FILES = walk(web).filter(f => /\.(?:mjs|ts|tsx)$/.test(f) && !/\.(?:unit|test|d)\.(?:mjs|ts)$|\.d\.mts$/.test(f) && !f.includes('/features/studio/'));
-// 상한이 따로 있는 것만 예외: ratelimit(RATE_MAX_CLIENTS 초과분을 지운다)
-const BOUNDED = new Set(['lib/api/ratelimit.mjs']);
+// 상한이 따로 있는 것만 예외: ratelimit 은 초과분을 지우고, purpose worker 상태는 CPU별 고정 worker 수로 제한한다.
+const BOUNDED = new Set(['lib/api/ratelimit.mjs', 'features/platform/purpose-handoff-worker-client.mjs']);
 
 test('apps/web 서버 코드에 모듈 수준의 무제한 Map 이 없다', () => {
   const offenders = SERVER_FILES.filter(f => !BOUNDED.has(relative(web, f)))
@@ -92,6 +92,17 @@ test('apps/web 서버 코드에 모듈 수준의 무제한 Map 이 없다', () =
 test('예외로 둔 ratelimit 은 실제로 상한을 두고 있다', () => {
   const src = readFileSync(join(web, 'lib/api/ratelimit.mjs'), 'utf8');
   assert.match(src, /while \(clients\.size > RATE_MAX_CLIENTS\)/);
+});
+
+test('purpose worker 상태는 CPU별 최대 4개이며 대기열은 16개로 제한한다', () => {
+  const src = readFileSync(join(web, 'features/platform/purpose-handoff-worker-client.mjs'), 'utf8');
+  assert.match(src, /const MAX_QUEUED = 16/);
+  assert.match(src, /const MAX_WORKERS = 4/);
+  assert.match(src, /workerCapacityFor\(availableParallelism\(\)\)/);
+  assert.match(src, /workers\.size < WORKER_CAPACITY/);
+  assert.match(src, /if \(queue\.length >= MAX_QUEUED\)/);
+  assert.match(src, /workers\.delete\(instance\)/);
+  assert.match(src, /active\.delete\(instance\)/);
 });
 
 test('동적 요청 LRU 캐시는 계약의 최대 1,000 엔트리 상한을 지킨다 (CONTRACTS §5.3)', () => {

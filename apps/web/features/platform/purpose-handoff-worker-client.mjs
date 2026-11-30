@@ -1,9 +1,14 @@
 import {Worker} from 'node:worker_threads';
+import {availableParallelism} from 'node:os';
 import {recordCompile} from '../perf/counter.server.ts';
 
 // A purpose detail render can fan out a burst of supported-choice checks; keep it bounded while absorbing that burst.
 const MAX_QUEUED = 16;
 const MAX_WORKERS = 4;
+export function workerCapacityFor(cpuCount) {
+  return Math.max(1, Math.min(MAX_WORKERS, Math.floor(cpuCount)));
+}
+const WORKER_CAPACITY = workerCapacityFor(availableParallelism());
 const CORE_TIMEOUT_MS = 30_000;
 /** @type {{input: object, resolve: (value: any) => void, reject: (error: Error) => void}[]} */
 const queue = [];
@@ -79,7 +84,7 @@ function createWorker() {
 }
 
 function dispatch() {
-  while (queue.length > 0 && workers.size < MAX_WORKERS) {
+  while (queue.length > 0 && workers.size < WORKER_CAPACITY) {
     if (!createWorker()) return;
   }
 

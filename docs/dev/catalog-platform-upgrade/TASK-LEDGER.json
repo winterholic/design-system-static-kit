@@ -6764,7 +6764,7 @@
       "taskId": "TASK-TRF-10",
       "title": "Purpose 상세 선택의 Core 조립 경로 보존",
       "goal": "목적형 상세에서 Studio로 이동할 때 목적 ID, 시각·변형·속성·콘텐츠 및 팔레트·세트·타이포·모드를 동일 Core 요청으로 보존한다",
-      "scope": "apps/web/app/components/purpose/[group]/[name]/page.tsx, apps/web/app/studio/assemble/page.tsx, apps/web/e2e/w6b-scenarios.spec.mjs, apps/web/features/platform/{QueryControls.tsx,assemble-state.ts,assemble-state.unit.mjs,component-view-state.ts,component-view.server.ts,labels.d.mts,labels.mjs,labels.ts,purpose-handoff.mjs,purpose-handoff.unit.mjs,purpose-handoff-data.mjs,purpose-handoff-display.server.mjs,purpose-recovery-roundtrip.unit.mjs,types.ts}, docs/dev/catalog-platform-upgrade/{MATERIAL-COVERAGE.json,TASK-LEDGER.json}, docs/platform/evidence/studio-purpose-restore-20261130.raw.log, scripts/{audit-purpose-studio-content.mjs,generate-material-coverage.mjs}, tests/material-coverage-manifest.test.mjs",
+      "scope": "apps/web/app/components/purpose/[group]/[name]/page.tsx, apps/web/app/studio/assemble/page.tsx, apps/web/e2e/w6b-scenarios.spec.mjs, apps/web/features/platform/{QueryControls.tsx,assemble-state.ts,assemble-state.unit.mjs,component-view-state.ts,component-view.server.ts,labels.d.mts,labels.mjs,labels.ts,purpose-handoff.mjs,purpose-handoff.unit.mjs,purpose-handoff-worker-client.mjs,purpose-handoff-data.mjs,purpose-handoff-display.server.mjs,purpose-recovery-roundtrip.unit.mjs,types.ts}, docs/dev/catalog-platform-upgrade/{MATERIAL-COVERAGE.json,TASK-LEDGER.json}, docs/platform/components.md, docs/platform/evidence/studio-purpose-restore-20261130.raw.log, scripts/{audit-purpose-studio-content.mjs,generate-material-coverage.mjs}, tests/{material-coverage-manifest.test.mjs,platform-cache.test.mjs}",
       "track": "Track F",
       "dependencies": [],
       "modifiedFiles": [
@@ -6781,18 +6781,21 @@
         "apps/web/features/platform/labels.ts",
         "apps/web/features/platform/purpose-handoff.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
+        "apps/web/features/platform/purpose-handoff-worker-client.mjs",
         "apps/web/features/platform/purpose-handoff-data.mjs",
         "apps/web/features/platform/purpose-handoff-display.server.mjs",
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/types.ts",
         "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json",
         "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
+        "docs/platform/components.md",
         "docs/platform/evidence/studio-purpose-restore-20261130.raw.log",
         "scripts/audit-purpose-studio-content.mjs",
         "scripts/generate-material-coverage.mjs",
-        "tests/material-coverage-manifest.test.mjs"
+        "tests/material-coverage-manifest.test.mjs",
+        "tests/platform-cache.test.mjs"
       ],
-      "completionCriteria": "KPI·Pricing 지원 조합의 상세→Studio 후보·Blueprint 재조립·내보내기에서 목적 ID와 선택값 일치; Core 거부 조합과 슬롯 불가 Icon Button의 사유 표시 및 선택 유지; base-only URL 회귀; URL 등록값·콘텐츠 크기 검사; boundary·unit·typecheck·Linux Chromium 집중 검증 통과; 보호 경로 diff 0",
+      "completionCriteria": "KPI·Pricing 지원 조합의 상세→Studio 후보·Blueprint 재조립·내보내기에서 목적 ID와 선택값 일치; Core 거부 조합과 슬롯 불가 Icon Button의 사유 표시 및 선택 유지; base-only URL 회귀; URL 등록값·콘텐츠 크기 검사; worker 포화·복구가 min(4, availableParallelism)+16과 일치; worker 상태의 4/16 상한을 정적 검증; Manifest와 F-20 생성 inventory 표 일치; boundary·unit·typecheck·Linux Chromium 집중 검증 통과; 보호 경로 diff 0",
       "tests": [
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
@@ -6803,7 +6806,10 @@
         "npm --workspace apps/web run test:unit",
         "npm run coverage:materials",
         "npm run coverage:materials:check",
-        "tests/material-coverage-manifest.test.mjs"
+        "tests/material-coverage-manifest.test.mjs",
+        "tests/platform-cache.test.mjs",
+        "tests/platform-family-inventory.test.mjs",
+        "node docs/platform/evidence/components/build.mjs --check"
       ],
       "commit": null,
       "status": "In Progress",
@@ -6828,6 +6834,16 @@
           "file": "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json",
           "owner": "Track G (generated output)",
           "reason": "수작업 편집 없이 generate-material-coverage.mjs로만 갱신한다."
+        },
+        {
+          "file": "tests/platform-cache.test.mjs",
+          "owner": "Track G",
+          "reason": "모듈 수준 worker 상태는 실제 CPU별 worker 상한과 16개 대기열 상한으로 제한됨을 정적 검증한다."
+        },
+        {
+          "file": "docs/platform/components.md",
+          "owner": "Track G (CONTRACTS §6 표에 없는 파일: 생성 인벤토리 문서)",
+          "reason": "MATERIAL-COVERAGE 상태를 components 문서 생성기로 동기화한다."
         }
       ]
     }

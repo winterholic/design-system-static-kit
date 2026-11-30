@@ -277,7 +277,7 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:f-17-integration-card` | Integration Card | 독립 재료 | direct | verified | purpose:card.integration |
 | `req:comp:f-18-review-card` | Review Card | 독립 재료 | direct | verified | purpose:card.review |
 | `req:comp:f-19-testimonial-card` | Testimonial Card | 독립 재료 | direct | verified | component:quote |
-| `req:comp:f-20-interactive-selection-card` | Interactive Selection Card | 독립 재료 | direct | verified | purpose:card.selection |
+| `req:comp:f-20-interactive-selection-card` | Interactive Selection Card | 독립 재료 | direct | catalog-visible | purpose:card.selection |
 | `req:comp:f-21-dashboard-widget-card` | Dashboard Widget Card | 복합 패턴 | direct | verified | purpose:card.dashboard-widget |
 | `req:comp:f-22-financial-asset-card` | Financial Asset Card | 독립 재료 | direct | verified | purpose:card.financial-asset |
 | `req:comp:g-01-basic-table` | Basic Table | 독립 재료 | direct | verified | base-component:data-table |
@@ -302,7 +302,7 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:g-20-diff-viewer` | Diff Viewer | 독립 재료 | direct | verified | purpose:table.diff |
 | `req:comp:h-01-modal` | Modal | 독립 재료 | direct | verified | base-component:modal-dialog |
 | `req:comp:h-02-alert-dialog` | Alert Dialog | 변형 | variant | verified | base-component:modal-dialog |
-| `req:comp:h-03-confirmation-dialog` | Confirmation Dialog | 독립 재료 | direct | catalog-visible | purpose:feedback.confirm |
+| `req:comp:h-03-confirmation-dialog` | Confirmation Dialog | 독립 재료 | direct | verified | purpose:feedback.confirm |
 | `req:comp:h-04-drawer` | Drawer | 독립 재료 | direct | catalog-visible | purpose:overlay.drawer |
 | `req:comp:h-05-bottom-sheet` | Bottom Sheet | 변형 | variant | verified | base-component:modal-dialog |
 | `req:comp:h-06-popover` | Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.popover |
@@ -311,7 +311,7 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:h-09-contextual-help` | Contextual Help | 독립 재료 | direct | catalog-visible | purpose:overlay.contextual-help |
 | `req:comp:i-01-alert` | Alert | 독립 재료 | direct | verified | base-component:feedback-message |
 | `req:comp:i-02-banner` | Banner | 변형 | variant | verified | base-component:feedback-message |
-| `req:comp:i-03-callout` | Callout | 독립 재료 | direct | catalog-visible | purpose:feedback.callout |
+| `req:comp:i-03-callout` | Callout | 독립 재료 | direct | verified | purpose:feedback.callout |
 | `req:comp:i-04-toast` | Toast | 변형 | variant | verified | base-component:feedback-message |
 | `req:comp:i-05-snackbar` | Snackbar | 변형 | variant | verified | base-component:feedback-message |
 | `req:comp:i-06-inline-error` | Inline Error | 변형 | variant | verified | base-component:input-control |
@@ -321,12 +321,12 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:i-10-skeleton` | Skeleton | 독립 재료 | direct | verified | state-pattern:loading-skeleton, component:skeleton |
 | `req:comp:i-11-spinner` | Spinner | 독립 재료 | direct | verified | state-pattern:loading-spinner |
 | `req:comp:i-12-linear-progress` | Linear Progress | 독립 재료 | direct | verified | purpose:feedback.progress, component:progress |
-| `req:comp:i-13-circular-progress` | Circular Progress | 독립 재료 | direct | catalog-visible | purpose:feedback.circular-progress |
-| `req:comp:i-14-step-progress` | Step Progress | 변형 | variant | catalog-visible | purpose:feedback.progress |
-| `req:comp:i-15-loading-overlay` | Loading Overlay | 독립 재료 | direct | catalog-visible | purpose:feedback.loading-overlay |
-| `req:comp:i-16-status-indicator` | Status Indicator | 독립 재료 | direct | catalog-visible | purpose:feedback.status-indicator |
+| `req:comp:i-13-circular-progress` | Circular Progress | 독립 재료 | direct | verified | purpose:feedback.circular-progress |
+| `req:comp:i-14-step-progress` | Step Progress | 변형 | variant | verified | purpose:feedback.progress |
+| `req:comp:i-15-loading-overlay` | Loading Overlay | 독립 재료 | direct | verified | purpose:feedback.loading-overlay |
+| `req:comp:i-16-status-indicator` | Status Indicator | 독립 재료 | direct | verified | purpose:feedback.status-indicator |
 | `req:comp:j-01-badge` | Badge | 변형 | variant | verified | component:tags |
-| `req:comp:j-02-status-badge` | Status Badge | 독립 재료 | direct | catalog-visible | purpose:info.status-badge |
+| `req:comp:j-02-status-badge` | Status Badge | 독립 재료 | direct | verified | purpose:info.status-badge |
 | `req:comp:j-03-chip` | Chip | 변형 | variant | verified | component:tags |
 | `req:comp:j-04-filter-chip` | Filter Chip | 변형 | variant | catalog-visible | purpose:form.filter |
 | `req:comp:j-05-tag` | Tag | 변형 | variant | verified | component:tags |
@@ -335,8 +335,8 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 | `req:comp:j-08-accordion` | Accordion | 독립 재료 | direct | verified | purpose:info.accordion |
 | `req:comp:j-09-collapsible` | Collapsible | 독립 재료 | direct | catalog-visible | purpose:info.collapsible |
 | `req:comp:j-10-divider` | Divider | 독립 재료 | direct | verified | component:divider |
-| `req:comp:j-11-counter` | Counter | 독립 재료 | direct | catalog-visible | purpose:info.counter |
-| `req:comp:j-12-notification-indicator` | Notification Indicator | 독립 재료 | direct | catalog-visible | purpose:info.notification-indicator |
+| `req:comp:j-11-counter` | Counter | 독립 재료 | direct | verified | purpose:info.counter |
+| `req:comp:j-12-notification-indicator` | Notification Indicator | 독립 재료 | direct | verified | purpose:info.notification-indicator |
 | `req:comp:j-13-keyboard-shortcut` | Keyboard Shortcut | 독립 재료 | direct | verified | purpose:info.keyboard-shortcut |
 | `req:comp:j-14-metadata-row` | Metadata Row | 독립 재료 | direct | verified | purpose:info.metadata-row |
 | `req:comp:j-15-stat-comparison` | Stat Comparison | 독립 재료 | direct | verified | purpose:info.stat-comparison |

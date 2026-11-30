@@ -239,7 +239,10 @@ test('a second Pricing request is served while a cold Core handoff is still eval
 });
 
 test('worker returns byte-stable Core evaluations for Pricing, KPI, and rejected choices; its bounded queue recovers', async () => {
-  const {evaluatePurposeHandoffInWorker} = await import('./purpose-handoff-worker-client.mjs');
+  const {evaluatePurposeHandoffInWorker, workerCapacityFor} = await import('./purpose-handoff-worker-client.mjs');
+  const {availableParallelism} = await import('node:os');
+  assert.equal(typeof workerCapacityFor, 'function', 'worker capacity is derived from the supported CPU count');
+  assert.deepEqual([1, 2, 3, 4, 8].map(workerCapacityFor), [1, 2, 3, 4, 4], 'CPU support is capped at four workers');
   const pricing = families.find(f => f.id === 'purpose:card.pricing');
   const pricingCq = readCQ({visual: 'bold', device: '390'}, pricing, registry);
   const kpi = families.find(f => f.id === 'purpose:card.kpi');
@@ -308,9 +311,12 @@ test('worker returns byte-stable Core evaluations for Pricing, KPI, and rejected
     'a worker evaluation error must retain its reason',
   );
 
-  const burst = await Promise.allSettled(Array.from({length: 21}, () =>
+  const cpuCount = availableParallelism();
+  const workerCapacity = workerCapacityFor(cpuCount);
+  const totalCapacity = workerCapacity + 16;
+  const burst = await Promise.allSettled(Array.from({length: totalCapacity + 1}, () =>
     evaluatePurposeHandoffInWorker({family: pricing, cq: pricingCq, registry})));
-  assert.equal(burst.filter(result => result.status === 'fulfilled').length, 20, 'four active plus sixteen queued evaluations fit');
+  assert.equal(burst.filter(result => result.status === 'fulfilled').length, totalCapacity, `${workerCapacity} active plus sixteen queued evaluations fit at ${cpuCount} available CPUs`);
   assert.equal(burst.filter(result => result.status === 'rejected').length, 1, 'the finite queue rejects excess work');
   const overflow = burst.find(result => result.status === 'rejected');
   assert.match(overflow.reason.message, /대기열이 가득/);
@@ -322,6 +328,7 @@ test('worker returns byte-stable Core evaluations for Pricing, KPI, and rejected
     recovered.handoff.result.value.candidates[0].value.blueprint,
     expectedRecovery.handoff.result.value.candidates[0].value.blueprint,
   );
+  console.log(`PURPOSE-WORKER-CAPACITY ${JSON.stringify({cpuCount, maxWorkers: workerCapacity, maxQueued: 16, accepted: totalCapacity, recovered: true})}`);
 });
 
 test('purpose handoff preserves defaults and example content through the shared evaluation boundary', () => {
