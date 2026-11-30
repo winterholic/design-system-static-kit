@@ -1,0 +1,6 @@
+{
+  "gitCommitSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+  "buildId": "j1_mpM68xkZ7sG2xdLeR1",
+  "apiVersionEndpointAvailable": false,
+  "identitySource": "git checkout SHA + generated Next BUILD_ID; /api/version absent at baseline SHA"
+}

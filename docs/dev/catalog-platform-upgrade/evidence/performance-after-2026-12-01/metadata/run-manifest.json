@@ -1,0 +1,12 @@
+{
+  "runId": "46530205427",
+  "attempt": "1",
+  "baselineSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+  "currentSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+  "baselineBuildId": "j1_mpM68xkZ7sG2xdLeR1",
+  "currentBuildId": "be56bfee7f78e03a5b182ed4adf919ae",
+  "node": "v22.23.5",
+  "runner": "GitHub Actions ubuntu-latest",
+  "browser": "Playwright Chromium; installed by npx playwright install --with-deps chromium",
+  "vercelUrl": "https://design-system-static-kit.vercel.app"
+}

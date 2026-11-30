@@ -1,0 +1,3408 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "candidate",
+  "generatedAt": "2026-11-30T23:03:36.185Z",
+  "workflow": {
+    "runId": "46530205427",
+    "attempt": "1",
+    "baselineSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+    "currentSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "baselineBuildId": "j1_mpM68xkZ7sG2xdLeR1",
+    "currentBuildId": "be56bfee7f78e03a5b182ed4adf919ae",
+    "node": "v22.23.5",
+    "runner": "GitHub Actions ubuntu-latest",
+    "browser": "Playwright Chromium; installed by npx playwright install --with-deps chromium",
+    "vercelUrl": "https://design-system-static-kit.vercel.app"
+  },
+  "vercelIdentity": {
+    "before": {
+      "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "catalogVersion": "2.4.0",
+      "platformContractVersion": "0.9.0",
+      "contractVersion": "1.3.0",
+      "engineVersion": "0.9.0/1.3.0",
+      "compilerVersion": "0.9.0/1.3.0",
+      "buildId": "3c7eea1e2b512fc95777116adbc95ad7"
+    },
+    "measurementIdentity": {
+      "status": 200,
+      "server": "Vercel",
+      "xVercelId": "pdx1::iad1::d9vg7-1796079371098-d02c72303a1a",
+      "xVercelCache": "MISS",
+      "xMatchedPath": "/explore",
+      "probedAt": "2026-11-30T22:56:11.250Z",
+      "deploymentId": "unverified",
+      "deployedCommit": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "vantage": "linux 로컬 머신에서 공용 인터넷으로 접속(단일 위치, 실사용자 RUM 아님)"
+    },
+    "after": {
+      "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "catalogVersion": "2.4.0",
+      "platformContractVersion": "0.9.0",
+      "contractVersion": "1.3.0",
+      "engineVersion": "0.9.0/1.3.0",
+      "compilerVersion": "0.9.0/1.3.0",
+      "buildId": "3c7eea1e2b512fc95777116adbc95ad7"
+    },
+    "unchangedDuringRun": true,
+    "perSampleSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "perSampleBuildId": "3c7eea1e2b512fc95777116adbc95ad7"
+  },
+  "methodology": {
+    "pages": 8,
+    "viewports": [
+      "390x844",
+      "1280x800"
+    ],
+    "repetitions": 3,
+    "cache": "fresh BrowserContext per page/run; Chromium browser cache behavior per existing measure.mjs",
+    "targets": {
+      "lcp": "<= 2500ms",
+      "inp": "<= 200ms",
+      "cls": "<= 0.1",
+      "activeIframes": "0개 (일반 카탈로그)",
+      "dynamicCompiles": "0회 (목록 요청 시)",
+      "initialCards": "<= 24개"
+    },
+    "baselineAndCurrentMeasuredOnSameLinuxRunner": true,
+    "localMeaning": "Next production build + next start on GitHub Actions Linux",
+    "vercelMeaning": "public Vercel alias measured from the same GitHub Actions Linux runner; lab sample, not RUM"
+  },
+  "comparison": {
+    "baselineSource": "PERFORMANCE-BASELINE.json (saved historic Linux/local and Vercel samples)",
+    "remeasuredBaseline": "baseline SHA rebuilt and measured on Linux in this run",
+    "current": "current SHA rebuilt on Linux plus public Vercel alias",
+    "rows": [
+      {
+        "pageId": "explore",
+        "path": "/explore",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 27,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 76,
+            "currentLinuxProductionBuild": 19,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -57,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -62
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 19,
+            "currentVercelAlias": 140
+          },
+          "lcp": {
+            "historicBaselineLocal": 56,
+            "historicBaselineVercel": 768,
+            "remeasuredBaselineLinux": 168,
+            "currentLinuxProductionBuild": 568,
+            "currentVercelAlias": 756,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 400,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 588
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 96,
+            "currentVercelAlias": 144,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -154,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -106
+          },
+          "requestCount": {
+            "historicBaselineLocal": 34,
+            "historicBaselineVercel": 28,
+            "remeasuredBaselineLinux": 33,
+            "currentLinuxProductionBuild": 25,
+            "currentVercelAlias": 25,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -8,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -8
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 603565,
+            "historicBaselineVercel": 603127,
+            "remeasuredBaselineLinux": 295666,
+            "currentLinuxProductionBuild": 16077,
+            "currentVercelAlias": 13743,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -279589,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -281923
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 74727,
+            "historicBaselineVercel": 26202,
+            "remeasuredBaselineLinux": 26574,
+            "currentLinuxProductionBuild": 7583,
+            "currentVercelAlias": 7001,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -18991,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -19573
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 509542,
+            "historicBaselineVercel": 495303,
+            "remeasuredBaselineLinux": 494814,
+            "currentLinuxProductionBuild": 153983,
+            "currentVercelAlias": 154543,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -340831,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -340271
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 10962,
+            "currentVercelAlias": 11518,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -48424,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -47868
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1247220,
+            "historicBaselineVercel": 1184018,
+            "remeasuredBaselineLinux": 876440,
+            "currentLinuxProductionBuild": 395148,
+            "currentVercelAlias": 399056,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -481292,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -477384
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1657486,
+            "currentVercelAlias": 1659749
+          },
+          "domNodes": {
+            "historicBaselineLocal": 504,
+            "historicBaselineVercel": 488,
+            "remeasuredBaselineLinux": 488,
+            "currentLinuxProductionBuild": 522,
+            "currentVercelAlias": 522,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 34,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 34
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": 2,
+            "remeasuredBaselineLinux": 2,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 8,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 8,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -8
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2101,
+            "historicBaselineVercel": 2102,
+            "remeasuredBaselineLinux": 2101,
+            "currentLinuxProductionBuild": 71,
+            "currentVercelAlias": 68,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2030,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2033
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 62,
+            "historicBaselineVercel": 69,
+            "remeasuredBaselineLinux": 103,
+            "currentLinuxProductionBuild": 417,
+            "currentVercelAlias": 253,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 314,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 150
+          }
+        }
+      },
+      {
+        "pageId": "explore",
+        "path": "/explore",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 28,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 81,
+            "currentLinuxProductionBuild": 16,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -65,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -67
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 21,
+            "currentVercelAlias": 124
+          },
+          "lcp": {
+            "historicBaselineLocal": 60,
+            "historicBaselineVercel": 464,
+            "remeasuredBaselineLinux": 176,
+            "currentLinuxProductionBuild": 892,
+            "currentVercelAlias": 1080,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 716,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 904
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 96,
+            "currentVercelAlias": 24,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -154,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -226
+          },
+          "requestCount": {
+            "historicBaselineLocal": 62,
+            "historicBaselineVercel": 60,
+            "remeasuredBaselineLinux": 58,
+            "currentLinuxProductionBuild": 48,
+            "currentVercelAlias": 48,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -10,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -10
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 800881,
+            "historicBaselineVercel": 800344,
+            "remeasuredBaselineLinux": 556715,
+            "currentLinuxProductionBuild": 16077,
+            "currentVercelAlias": 13743,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -540638,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -542972
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 138973,
+            "historicBaselineVercel": 145936,
+            "remeasuredBaselineLinux": 137588,
+            "currentLinuxProductionBuild": 23898,
+            "currentVercelAlias": 20827,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -113690,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -116761
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 604135,
+            "historicBaselineVercel": 604664,
+            "remeasuredBaselineLinux": 604135,
+            "currentLinuxProductionBuild": 184221,
+            "currentVercelAlias": 184980,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -419914,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -419155
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19514,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -39872
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1605993,
+            "historicBaselineVercel": 1610330,
+            "remeasuredBaselineLinux": 1357824,
+            "currentLinuxProductionBuild": 636908,
+            "currentVercelAlias": 650836,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -720916,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -706988
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 2666129,
+            "currentVercelAlias": 2670244
+          },
+          "domNodes": {
+            "historicBaselineLocal": 512,
+            "historicBaselineVercel": 496,
+            "remeasuredBaselineLinux": 496,
+            "currentLinuxProductionBuild": 526,
+            "currentVercelAlias": 526,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 30,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 30
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 6,
+            "historicBaselineVercel": 6,
+            "remeasuredBaselineLinux": 6,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -6,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -6
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 12,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 12,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -12
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2101,
+            "historicBaselineVercel": 2102,
+            "remeasuredBaselineLinux": 2101,
+            "currentLinuxProductionBuild": 87,
+            "currentVercelAlias": 70,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2014,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2031
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 102,
+            "historicBaselineVercel": 67,
+            "remeasuredBaselineLinux": 119,
+            "currentLinuxProductionBuild": 446,
+            "currentVercelAlias": 416,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 327,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 297
+          }
+        }
+      },
+      {
+        "pageId": "materials",
+        "path": "/materials",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 3,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 11
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 28
+          },
+          "lcp": {
+            "historicBaselineLocal": 28,
+            "historicBaselineVercel": 88,
+            "remeasuredBaselineLinux": 80,
+            "currentLinuxProductionBuild": 80,
+            "currentVercelAlias": 144,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 64
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 72,
+            "currentLinuxProductionBuild": 72,
+            "currentVercelAlias": 80,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 8
+          },
+          "requestCount": {
+            "historicBaselineLocal": 26,
+            "historicBaselineVercel": 26,
+            "remeasuredBaselineLinux": 26,
+            "currentLinuxProductionBuild": 26,
+            "currentVercelAlias": 26,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 22793,
+            "historicBaselineVercel": 23017,
+            "remeasuredBaselineLinux": 22449,
+            "currentLinuxProductionBuild": 9704,
+            "currentVercelAlias": 8637,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -12745,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -13812
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 287036,
+            "historicBaselineVercel": 289379,
+            "remeasuredBaselineLinux": 287054,
+            "currentLinuxProductionBuild": 20168,
+            "currentVercelAlias": 17199,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -266886,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -269855
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 512785,
+            "historicBaselineVercel": 513274,
+            "remeasuredBaselineLinux": 512785,
+            "currentLinuxProductionBuild": 152237,
+            "currentVercelAlias": 152913,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -360548,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -359872
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19306,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40080
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 882000,
+            "historicBaselineVercel": 885056,
+            "remeasuredBaselineLinux": 881674,
+            "currentLinuxProductionBuild": 200263,
+            "currentVercelAlias": 197963,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -681411,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -683711
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 704090,
+            "currentVercelAlias": 711655
+          },
+          "domNodes": {
+            "historicBaselineLocal": 141,
+            "historicBaselineVercel": 141,
+            "remeasuredBaselineLinux": 133,
+            "currentLinuxProductionBuild": 334,
+            "currentVercelAlias": 347,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 201,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 214
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": null,
+            "currentVercelAlias": null
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 53,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          }
+        }
+      },
+      {
+        "pageId": "materials",
+        "path": "/materials",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 3,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 11
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 4,
+            "currentVercelAlias": 21
+          },
+          "lcp": {
+            "historicBaselineLocal": 28,
+            "historicBaselineVercel": 96,
+            "remeasuredBaselineLinux": 92,
+            "currentLinuxProductionBuild": 104,
+            "currentVercelAlias": 148,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 12,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 56
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 16,
+            "currentLinuxProductionBuild": 24,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 8,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "requestCount": {
+            "historicBaselineLocal": 37,
+            "historicBaselineVercel": 37,
+            "remeasuredBaselineLinux": 37,
+            "currentLinuxProductionBuild": 36,
+            "currentVercelAlias": 36,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 22793,
+            "historicBaselineVercel": 23017,
+            "remeasuredBaselineLinux": 22449,
+            "currentLinuxProductionBuild": 9704,
+            "currentVercelAlias": 8636,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -12745,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -13813
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 386607,
+            "historicBaselineVercel": 389461,
+            "remeasuredBaselineLinux": 384099,
+            "currentLinuxProductionBuild": 30747,
+            "currentVercelAlias": 25795,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -353352,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -358304
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 611191,
+            "historicBaselineVercel": 611720,
+            "remeasuredBaselineLinux": 611191,
+            "currentLinuxProductionBuild": 178126,
+            "currentVercelAlias": 179018,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -433065,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -432173
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19300,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40086
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1079977,
+            "historicBaselineVercel": 1083584,
+            "remeasuredBaselineLinux": 1077125,
+            "currentLinuxProductionBuild": 236731,
+            "currentVercelAlias": 232749,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -840394,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -844376
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 791065,
+            "currentVercelAlias": 800778
+          },
+          "domNodes": {
+            "historicBaselineLocal": 144,
+            "historicBaselineVercel": 144,
+            "remeasuredBaselineLinux": 136,
+            "currentLinuxProductionBuild": 336,
+            "currentVercelAlias": 349,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 200,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 213
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": null,
+            "currentVercelAlias": null
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 51,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 52,
+            "currentVercelAlias": 53,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          }
+        }
+      },
+      {
+        "pageId": "color",
+        "path": "/materials/color",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 3,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 10,
+            "currentLinuxProductionBuild": 164,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 154,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 4
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 200,
+            "currentVercelAlias": 610
+          },
+          "lcp": {
+            "historicBaselineLocal": 40,
+            "historicBaselineVercel": 96,
+            "remeasuredBaselineLinux": 112,
+            "currentLinuxProductionBuild": 260,
+            "currentVercelAlias": 892,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 148,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 780
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 80,
+            "currentVercelAlias": 144,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -170,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -106
+          },
+          "requestCount": {
+            "historicBaselineLocal": 31,
+            "historicBaselineVercel": 31,
+            "remeasuredBaselineLinux": 31,
+            "currentLinuxProductionBuild": 25,
+            "currentVercelAlias": 25,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -6,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -6
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 371188,
+            "historicBaselineVercel": 371451,
+            "remeasuredBaselineLinux": 369984,
+            "currentLinuxProductionBuild": 35707,
+            "currentVercelAlias": 37325,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -334277,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -332659
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 292170,
+            "historicBaselineVercel": 294655,
+            "remeasuredBaselineLinux": 290907,
+            "currentLinuxProductionBuild": 18958,
+            "currentVercelAlias": 16199,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -271949,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -274708
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 610117,
+            "historicBaselineVercel": 610646,
+            "remeasuredBaselineLinux": 610117,
+            "currentLinuxProductionBuild": 161630,
+            "currentVercelAlias": 162033,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -448487,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -448084
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19584,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -39802
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1332861,
+            "historicBaselineVercel": 1336138,
+            "remeasuredBaselineLinux": 1330394,
+            "currentLinuxProductionBuild": 234449,
+            "currentVercelAlias": 235171,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1095945,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1095223
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 985169,
+            "currentVercelAlias": 990694
+          },
+          "domNodes": {
+            "historicBaselineLocal": 2689,
+            "historicBaselineVercel": 2689,
+            "remeasuredBaselineLinux": 2661,
+            "currentLinuxProductionBuild": 512,
+            "currentVercelAlias": 512,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2149,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2149
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2101,
+            "historicBaselineVercel": 2101,
+            "remeasuredBaselineLinux": 2101,
+            "currentLinuxProductionBuild": 78,
+            "currentVercelAlias": 64,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2023,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2037
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 53,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 52,
+            "currentLinuxProductionBuild": 51,
+            "currentVercelAlias": 59,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 7
+          }
+        }
+      },
+      {
+        "pageId": "color",
+        "path": "/materials/color",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 3,
+            "historicBaselineVercel": 8,
+            "remeasuredBaselineLinux": 8,
+            "currentLinuxProductionBuild": 167,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 159,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 6
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 157,
+            "currentVercelAlias": 459
+          },
+          "lcp": {
+            "historicBaselineLocal": 44,
+            "historicBaselineVercel": 104,
+            "remeasuredBaselineLinux": 128,
+            "currentLinuxProductionBuild": 272,
+            "currentVercelAlias": 560,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 144,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 432
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 16,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -234,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -234
+          },
+          "requestCount": {
+            "historicBaselineLocal": 37,
+            "historicBaselineVercel": 37,
+            "remeasuredBaselineLinux": 37,
+            "currentLinuxProductionBuild": 35,
+            "currentVercelAlias": 35,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 371188,
+            "historicBaselineVercel": 371451,
+            "remeasuredBaselineLinux": 369984,
+            "currentLinuxProductionBuild": 35707,
+            "currentVercelAlias": 37353,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -334277,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -332631
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 386607,
+            "historicBaselineVercel": 389461,
+            "remeasuredBaselineLinux": 385617,
+            "currentLinuxProductionBuild": 28738,
+            "currentVercelAlias": 24666,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -356879,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -360951
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 611191,
+            "historicBaselineVercel": 611720,
+            "remeasuredBaselineLinux": 611191,
+            "currentLinuxProductionBuild": 187519,
+            "currentVercelAlias": 188532,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -423672,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -422659
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19309,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40077
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1428372,
+            "historicBaselineVercel": 1432018,
+            "remeasuredBaselineLinux": 1426178,
+            "currentLinuxProductionBuild": 270118,
+            "currentVercelAlias": 269808,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1156060,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1156370
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1070870,
+            "currentVercelAlias": 1079803
+          },
+          "domNodes": {
+            "historicBaselineLocal": 2690,
+            "historicBaselineVercel": 2690,
+            "remeasuredBaselineLinux": 2662,
+            "currentLinuxProductionBuild": 514,
+            "currentVercelAlias": 514,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2148,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2148
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2101,
+            "historicBaselineVercel": 2101,
+            "remeasuredBaselineLinux": 2100,
+            "currentLinuxProductionBuild": 76,
+            "currentVercelAlias": 58,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2024,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2042
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 53,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 52,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          }
+        }
+      },
+      {
+        "pageId": "palettes",
+        "path": "/materials/palettes",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 3,
+            "currentLinuxProductionBuild": 16,
+            "currentVercelAlias": 15,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 13,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 12
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 14,
+            "currentVercelAlias": 190
+          },
+          "lcp": {
+            "historicBaselineLocal": 24,
+            "historicBaselineVercel": 104,
+            "remeasuredBaselineLinux": 72,
+            "currentLinuxProductionBuild": 108,
+            "currentVercelAlias": 328,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 36,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 256
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 56,
+            "currentLinuxProductionBuild": 80,
+            "currentVercelAlias": 152,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 24,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 96
+          },
+          "requestCount": {
+            "historicBaselineLocal": 39,
+            "historicBaselineVercel": 40,
+            "remeasuredBaselineLinux": 43,
+            "currentLinuxProductionBuild": 25,
+            "currentVercelAlias": 25,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -18,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -18
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 18527,
+            "historicBaselineVercel": 18721,
+            "remeasuredBaselineLinux": 18269,
+            "currentLinuxProductionBuild": 19084,
+            "currentVercelAlias": 18975,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 815,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 706
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 293007,
+            "historicBaselineVercel": 312224,
+            "remeasuredBaselineLinux": 297873,
+            "currentLinuxProductionBuild": 18958,
+            "currentVercelAlias": 17026,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -278915,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -280847
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 512785,
+            "historicBaselineVercel": 513274,
+            "remeasuredBaselineLinux": 512785,
+            "currentLinuxProductionBuild": 161630,
+            "currentVercelAlias": 162329,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -351155,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -350456
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19324,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40062
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 883705,
+            "historicBaselineVercel": 903605,
+            "remeasuredBaselineLinux": 888313,
+            "currentLinuxProductionBuild": 217826,
+            "currentVercelAlias": 217609,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -670487,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -670704
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 834499,
+            "currentVercelAlias": 841214
+          },
+          "domNodes": {
+            "historicBaselineLocal": 114,
+            "historicBaselineVercel": 114,
+            "remeasuredBaselineLinux": 108,
+            "currentLinuxProductionBuild": 493,
+            "currentVercelAlias": 493,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 385,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 385
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 68,
+            "currentVercelAlias": 70,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 68,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 70
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 52,
+            "currentLinuxProductionBuild": 52,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          }
+        }
+      },
+      {
+        "pageId": "palettes",
+        "path": "/materials/palettes",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 4,
+            "currentLinuxProductionBuild": 12,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 8,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 10
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 14,
+            "currentVercelAlias": 187
+          },
+          "lcp": {
+            "historicBaselineLocal": 28,
+            "historicBaselineVercel": 88,
+            "remeasuredBaselineLinux": 72,
+            "currentLinuxProductionBuild": 112,
+            "currentVercelAlias": 260,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 40,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 188
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 24,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 24,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 16
+          },
+          "requestCount": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 52,
+            "currentLinuxProductionBuild": 35,
+            "currentVercelAlias": 35,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -17,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -17
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 18527,
+            "historicBaselineVercel": 18721,
+            "remeasuredBaselineLinux": 18269,
+            "currentLinuxProductionBuild": 19084,
+            "currentVercelAlias": 18970,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 815,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 701
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 390681,
+            "historicBaselineVercel": 404839,
+            "remeasuredBaselineLinux": 388295,
+            "currentLinuxProductionBuild": 28940,
+            "currentVercelAlias": 24751,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -359355,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -363544
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 611191,
+            "historicBaselineVercel": 611720,
+            "remeasuredBaselineLinux": 611191,
+            "currentLinuxProductionBuild": 187519,
+            "currentVercelAlias": 188717,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -423672,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -422474
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19311,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40075
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1079785,
+            "historicBaselineVercel": 1094666,
+            "remeasuredBaselineLinux": 1077141,
+            "currentLinuxProductionBuild": 253697,
+            "currentVercelAlias": 251752,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -823444,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -825389
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 920443,
+            "currentVercelAlias": 929153
+          },
+          "domNodes": {
+            "historicBaselineLocal": 117,
+            "historicBaselineVercel": 117,
+            "remeasuredBaselineLinux": 111,
+            "currentLinuxProductionBuild": 495,
+            "currentVercelAlias": 495,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 384,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 384
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 70,
+            "currentVercelAlias": 61,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 70,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 61
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 52,
+            "currentLinuxProductionBuild": 53,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          }
+        }
+      },
+      {
+        "pageId": "typography",
+        "path": "/materials/typography",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 8,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 29,
+            "currentLinuxProductionBuild": 25,
+            "currentVercelAlias": 15,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -4,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -14
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 21,
+            "currentVercelAlias": 224
+          },
+          "lcp": {
+            "historicBaselineLocal": 40,
+            "historicBaselineVercel": 536,
+            "remeasuredBaselineLinux": 140,
+            "currentLinuxProductionBuild": 136,
+            "currentVercelAlias": 364,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -4,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 224
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 154,
+            "historicBaselineVercel": 155,
+            "remeasuredBaselineLinux": 131,
+            "currentLinuxProductionBuild": 104,
+            "currentVercelAlias": 168,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -27,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 37
+          },
+          "requestCount": {
+            "historicBaselineLocal": 45,
+            "historicBaselineVercel": 44,
+            "remeasuredBaselineLinux": 43,
+            "currentLinuxProductionBuild": 26,
+            "currentVercelAlias": 26,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -17,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -17
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 125945,
+            "historicBaselineVercel": 125507,
+            "remeasuredBaselineLinux": 72820,
+            "currentLinuxProductionBuild": 15796,
+            "currentVercelAlias": 13803,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -57024,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -59017
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 333271,
+            "historicBaselineVercel": 311359,
+            "remeasuredBaselineLinux": 288398,
+            "currentLinuxProductionBuild": 19563,
+            "currentVercelAlias": 17864,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -268835,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -270534
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 524660,
+            "historicBaselineVercel": 525149,
+            "remeasuredBaselineLinux": 524660,
+            "currentLinuxProductionBuild": 153538,
+            "currentVercelAlias": 153963,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -371122,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -370697
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19308,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40078
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1043262,
+            "historicBaselineVercel": 1021401,
+            "remeasuredBaselineLinux": 945264,
+            "currentLinuxProductionBuild": 207051,
+            "currentVercelAlias": 204953,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -738213,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -740311
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 793147,
+            "currentVercelAlias": 801326
+          },
+          "domNodes": {
+            "historicBaselineLocal": 332,
+            "historicBaselineVercel": 316,
+            "remeasuredBaselineLinux": 315,
+            "currentLinuxProductionBuild": 785,
+            "currentVercelAlias": 785,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 470,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 470
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 1,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 7,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 6,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -6
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 154,
+            "historicBaselineVercel": 155,
+            "remeasuredBaselineLinux": 131,
+            "currentLinuxProductionBuild": 70,
+            "currentVercelAlias": 60,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -61,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -71
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 52,
+            "currentVercelAlias": 53,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          }
+        }
+      },
+      {
+        "pageId": "typography",
+        "path": "/materials/typography",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 7,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 22,
+            "currentLinuxProductionBuild": 20,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -8
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 23,
+            "currentVercelAlias": 146
+          },
+          "lcp": {
+            "historicBaselineLocal": 40,
+            "historicBaselineVercel": 364,
+            "remeasuredBaselineLinux": 124,
+            "currentLinuxProductionBuild": 152,
+            "currentVercelAlias": 392,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 28,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 268
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 154,
+            "historicBaselineVercel": 141,
+            "remeasuredBaselineLinux": 135,
+            "currentLinuxProductionBuild": 56,
+            "currentVercelAlias": 32,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -79,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -103
+          },
+          "requestCount": {
+            "historicBaselineLocal": 63,
+            "historicBaselineVercel": 62,
+            "remeasuredBaselineLinux": 59,
+            "currentLinuxProductionBuild": 38,
+            "currentVercelAlias": 38,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -21,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -21
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 125945,
+            "historicBaselineVercel": 125507,
+            "remeasuredBaselineLinux": 125257,
+            "currentLinuxProductionBuild": 15796,
+            "currentVercelAlias": 13803,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -109461,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -111454
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 434990,
+            "historicBaselineVercel": 415885,
+            "remeasuredBaselineLinux": 427023,
+            "currentLinuxProductionBuild": 30966,
+            "currentVercelAlias": 26829,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -396057,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -400194
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 623066,
+            "historicBaselineVercel": 623595,
+            "remeasuredBaselineLinux": 623066,
+            "currentLinuxProductionBuild": 179427,
+            "currentVercelAlias": 180151,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -443639,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -442915
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19346,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40040
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1243387,
+            "historicBaselineVercel": 1224373,
+            "remeasuredBaselineLinux": 1234732,
+            "currentLinuxProductionBuild": 244343,
+            "currentVercelAlias": 240140,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -990389,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -994592
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 879374,
+            "currentVercelAlias": 891199
+          },
+          "domNodes": {
+            "historicBaselineLocal": 335,
+            "historicBaselineVercel": 319,
+            "remeasuredBaselineLinux": 319,
+            "currentLinuxProductionBuild": 787,
+            "currentVercelAlias": 787,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 468,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 468
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 1,
+            "remeasuredBaselineLinux": 1,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 7,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 7,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -7
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 154,
+            "historicBaselineVercel": 141,
+            "remeasuredBaselineLinux": 135,
+            "currentLinuxProductionBuild": 63,
+            "currentVercelAlias": 71,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -72,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -64
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 53,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 54,
+            "currentLinuxProductionBuild": 57,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 3,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2
+          }
+        }
+      },
+      {
+        "pageId": "components",
+        "path": "/components",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 6,
+            "currentLinuxProductionBuild": 9,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 3,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 8
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 15,
+            "currentVercelAlias": 119
+          },
+          "lcp": {
+            "historicBaselineLocal": 32,
+            "historicBaselineVercel": 96,
+            "remeasuredBaselineLinux": 108,
+            "currentLinuxProductionBuild": 304,
+            "currentVercelAlias": 532,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 196,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 424
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 88,
+            "currentLinuxProductionBuild": 64,
+            "currentVercelAlias": 72,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -24,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -16
+          },
+          "requestCount": {
+            "historicBaselineLocal": 33,
+            "historicBaselineVercel": 27,
+            "remeasuredBaselineLinux": 31,
+            "currentLinuxProductionBuild": 24,
+            "currentVercelAlias": 24,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -7,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -7
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 357713,
+            "historicBaselineVercel": 357963,
+            "remeasuredBaselineLinux": 161082,
+            "currentLinuxProductionBuild": 5687,
+            "currentVercelAlias": 4952,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -155395,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -156130
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 93952,
+            "historicBaselineVercel": 27694,
+            "remeasuredBaselineLinux": 26035,
+            "currentLinuxProductionBuild": 10615,
+            "currentVercelAlias": 9462,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -15420,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -16573
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 499448,
+            "historicBaselineVercel": 480833,
+            "remeasuredBaselineLinux": 480344,
+            "currentLinuxProductionBuild": 156735,
+            "currentVercelAlias": 156891,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -323609,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -323453
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 10962,
+            "currentVercelAlias": 11754,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -48424,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -47632
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1010499,
+            "historicBaselineVercel": 925876,
+            "remeasuredBaselineLinux": 726847,
+            "currentLinuxProductionBuild": 274866,
+            "currentVercelAlias": 277581,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -451981,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -449266
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 987902,
+            "currentVercelAlias": 988871
+          },
+          "domNodes": {
+            "historicBaselineLocal": 674,
+            "historicBaselineVercel": 674,
+            "remeasuredBaselineLinux": 642,
+            "currentLinuxProductionBuild": 379,
+            "currentVercelAlias": 379,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -263,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -263
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": 2,
+            "remeasuredBaselineLinux": 2,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 2,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 67,
+            "currentVercelAlias": 61,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 67,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 61
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 66,
+            "currentLinuxProductionBuild": 86,
+            "currentVercelAlias": 107,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 20,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 41
+          }
+        }
+      },
+      {
+        "pageId": "components",
+        "path": "/components",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 4,
+            "currentLinuxProductionBuild": 14,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 10,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 10
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 9,
+            "currentVercelAlias": 198
+          },
+          "lcp": {
+            "historicBaselineLocal": 36,
+            "historicBaselineVercel": 100,
+            "remeasuredBaselineLinux": 100,
+            "currentLinuxProductionBuild": 436,
+            "currentVercelAlias": 608,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 336,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 508
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0.138,
+            "currentVercelAlias": 0.138,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0.138,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0.138
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 64,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 64,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 16
+          },
+          "requestCount": {
+            "historicBaselineLocal": 59,
+            "historicBaselineVercel": 49,
+            "remeasuredBaselineLinux": 57,
+            "currentLinuxProductionBuild": 47,
+            "currentVercelAlias": 47,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -10,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -10
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 245515,
+            "historicBaselineVercel": 380470,
+            "remeasuredBaselineLinux": 244139,
+            "currentLinuxProductionBuild": 5687,
+            "currentVercelAlias": 4951,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -238452,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -239188
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 143261,
+            "historicBaselineVercel": 147578,
+            "remeasuredBaselineLinux": 136853,
+            "currentLinuxProductionBuild": 23660,
+            "currentVercelAlias": 19951,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -113193,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -116902
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 588591,
+            "historicBaselineVercel": 589120,
+            "remeasuredBaselineLinux": 588591,
+            "currentLinuxProductionBuild": 182624,
+            "currentVercelAlias": 183613,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -405967,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -404978
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19319,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40067
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 1036753,
+            "historicBaselineVercel": 1176270,
+            "remeasuredBaselineLinux": 1028969,
+            "currentLinuxProductionBuild": 471450,
+            "currentVercelAlias": 479009,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -557519,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -549960
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1732904,
+            "currentVercelAlias": 1734190
+          },
+          "domNodes": {
+            "historicBaselineLocal": 681,
+            "historicBaselineVercel": 681,
+            "remeasuredBaselineLinux": 649,
+            "currentLinuxProductionBuild": 382,
+            "currentVercelAlias": 382,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -267,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -267
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 6,
+            "historicBaselineVercel": 6,
+            "remeasuredBaselineLinux": 6,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -6,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -6
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 6,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 6,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -6
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 67,
+            "currentVercelAlias": 63,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 67,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 63
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 61,
+            "historicBaselineVercel": 57,
+            "remeasuredBaselineLinux": 112,
+            "currentLinuxProductionBuild": 53,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -59,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -60
+          }
+        }
+      },
+      {
+        "pageId": "components-detail",
+        "path": "/components/card",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 2,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 5,
+            "currentLinuxProductionBuild": 7,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 9
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 9,
+            "currentVercelAlias": 111
+          },
+          "lcp": {
+            "historicBaselineLocal": 28,
+            "historicBaselineVercel": 268,
+            "remeasuredBaselineLinux": 80,
+            "currentLinuxProductionBuild": 108,
+            "currentVercelAlias": 236,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 28,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 156
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 163,
+            "historicBaselineVercel": 165,
+            "remeasuredBaselineLinux": 128,
+            "currentLinuxProductionBuild": 88,
+            "currentVercelAlias": 88,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -40,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40
+          },
+          "requestCount": {
+            "historicBaselineLocal": 31,
+            "historicBaselineVercel": 22,
+            "remeasuredBaselineLinux": 31,
+            "currentLinuxProductionBuild": 17,
+            "currentVercelAlias": 17,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -14,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -14
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 84950,
+            "historicBaselineVercel": 85200,
+            "remeasuredBaselineLinux": 84563,
+            "currentLinuxProductionBuild": 24720,
+            "currentVercelAlias": 25149,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -59843,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -59414
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 215005,
+            "historicBaselineVercel": 107388,
+            "remeasuredBaselineLinux": 215005,
+            "currentLinuxProductionBuild": 7583,
+            "currentVercelAlias": 7011,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -207422,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -207994
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 499448,
+            "historicBaselineVercel": 499937,
+            "remeasuredBaselineLinux": 499448,
+            "currentLinuxProductionBuild": 160181,
+            "currentVercelAlias": 161037,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -339267,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -338411
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 10962,
+            "currentVercelAlias": 11696,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -48424,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -47690
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 858789,
+            "historicBaselineVercel": 751911,
+            "remeasuredBaselineLinux": 858402,
+            "currentLinuxProductionBuild": 210177,
+            "currentVercelAlias": 211342,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -648225,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -647060
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 718491,
+            "currentVercelAlias": 720785
+          },
+          "domNodes": {
+            "historicBaselineLocal": 423,
+            "historicBaselineVercel": 423,
+            "remeasuredBaselineLinux": 414,
+            "currentLinuxProductionBuild": 360,
+            "currentVercelAlias": 360,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -54,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -54
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 1,
+            "remeasuredBaselineLinux": 1,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 163,
+            "historicBaselineVercel": 165,
+            "remeasuredBaselineLinux": 128,
+            "currentLinuxProductionBuild": 51,
+            "currentVercelAlias": 51,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -77,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -77
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 53,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          }
+        }
+      },
+      {
+        "pageId": "components-detail",
+        "path": "/components/card",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 3,
+            "currentLinuxProductionBuild": 7,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 4,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 11
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 11,
+            "currentVercelAlias": 182
+          },
+          "lcp": {
+            "historicBaselineLocal": 36,
+            "historicBaselineVercel": 92,
+            "remeasuredBaselineLinux": 108,
+            "currentLinuxProductionBuild": 112,
+            "currentVercelAlias": 380,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 4,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 272
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 132,
+            "historicBaselineVercel": 185,
+            "remeasuredBaselineLinux": 130,
+            "currentLinuxProductionBuild": 88,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -42,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -114
+          },
+          "requestCount": {
+            "historicBaselineLocal": 40,
+            "historicBaselineVercel": 40,
+            "remeasuredBaselineLinux": 40,
+            "currentLinuxProductionBuild": 29,
+            "currentVercelAlias": 29,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -11,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -11
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 84950,
+            "historicBaselineVercel": 85200,
+            "remeasuredBaselineLinux": 84563,
+            "currentLinuxProductionBuild": 24720,
+            "currentVercelAlias": 25151,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -59843,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -59412
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 233621,
+            "historicBaselineVercel": 236395,
+            "remeasuredBaselineLinux": 233621,
+            "currentLinuxProductionBuild": 24097,
+            "currentVercelAlias": 21038,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -209524,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -212583
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 607695,
+            "historicBaselineVercel": 608224,
+            "remeasuredBaselineLinux": 607695,
+            "currentLinuxProductionBuild": 190419,
+            "currentVercelAlias": 191719,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -417276,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -415976
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19384,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -40002
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 985652,
+            "historicBaselineVercel": 989205,
+            "remeasuredBaselineLinux": 985265,
+            "currentLinuxProductionBuild": 264121,
+            "currentVercelAlias": 263766,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -721144,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -721499
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 889653,
+            "currentVercelAlias": 893550
+          },
+          "domNodes": {
+            "historicBaselineLocal": 426,
+            "historicBaselineVercel": 426,
+            "remeasuredBaselineLinux": 417,
+            "currentLinuxProductionBuild": 364,
+            "currentVercelAlias": 364,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -53,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -53
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 1,
+            "remeasuredBaselineLinux": 1,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 1,
+            "currentVercelAlias": 1
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 132,
+            "historicBaselineVercel": 185,
+            "remeasuredBaselineLinux": 130,
+            "currentLinuxProductionBuild": 54,
+            "currentVercelAlias": 48,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -76,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -82
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 52,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 53,
+            "currentVercelAlias": 53,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          }
+        }
+      },
+      {
+        "pageId": "studio",
+        "path": "/studio",
+        "viewport": "mobile-390",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 10,
+            "remeasuredBaselineLinux": 2,
+            "currentLinuxProductionBuild": 4,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 2,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 12
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 22
+          },
+          "lcp": {
+            "historicBaselineLocal": 96,
+            "historicBaselineVercel": 188,
+            "remeasuredBaselineLinux": 152,
+            "currentLinuxProductionBuild": 160,
+            "currentVercelAlias": 216,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 8,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 64
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 56,
+            "currentVercelAlias": 80,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -194,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -170
+          },
+          "requestCount": {
+            "historicBaselineLocal": 26,
+            "historicBaselineVercel": 26,
+            "remeasuredBaselineLinux": 26,
+            "currentLinuxProductionBuild": 17,
+            "currentVercelAlias": 17,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -9,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -9
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 9200,
+            "historicBaselineVercel": 9500,
+            "remeasuredBaselineLinux": 9071,
+            "currentLinuxProductionBuild": 3421,
+            "currentVercelAlias": 3472,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -5650,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -5599
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 33830,
+            "historicBaselineVercel": 38939,
+            "remeasuredBaselineLinux": 33830,
+            "currentLinuxProductionBuild": 7225,
+            "currentVercelAlias": 6341,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -26605,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -27489
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 587517,
+            "historicBaselineVercel": 588046,
+            "remeasuredBaselineLinux": 587517,
+            "currentLinuxProductionBuild": 182234,
+            "currentVercelAlias": 183011,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -405283,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -404506
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 10962,
+            "currentVercelAlias": 11512,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -48424,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -47874
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 689933,
+            "historicBaselineVercel": 695871,
+            "remeasuredBaselineLinux": 689804,
+            "currentLinuxProductionBuild": 203842,
+            "currentVercelAlias": 204409,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -485962,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -485395
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 661247,
+            "currentVercelAlias": 662312
+          },
+          "domNodes": {
+            "historicBaselineLocal": 92,
+            "historicBaselineVercel": 92,
+            "remeasuredBaselineLinux": 89,
+            "currentLinuxProductionBuild": 90,
+            "currentVercelAlias": 93,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 4
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2102,
+            "historicBaselineVercel": 2102,
+            "remeasuredBaselineLinux": 2101,
+            "currentLinuxProductionBuild": 69,
+            "currentVercelAlias": 63,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2032,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2038
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 53,
+            "historicBaselineVercel": 52,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 52,
+            "currentVercelAlias": 52,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -1
+          }
+        }
+      },
+      {
+        "pageId": "studio",
+        "path": "/studio",
+        "viewport": "desktop-1280",
+        "runsCount": 3,
+        "metrics": {
+          "ttfb": {
+            "historicBaselineLocal": 1,
+            "historicBaselineVercel": 9,
+            "remeasuredBaselineLinux": 3,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 14,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 11
+          },
+          "serverFirstByteMs": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 4,
+            "currentVercelAlias": 24
+          },
+          "lcp": {
+            "historicBaselineLocal": 96,
+            "historicBaselineVercel": 196,
+            "remeasuredBaselineLinux": 168,
+            "currentLinuxProductionBuild": 164,
+            "currentVercelAlias": 232,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -4,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 64
+          },
+          "cls": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "inpApprox": {
+            "historicBaselineLocal": 250,
+            "historicBaselineVercel": 250,
+            "remeasuredBaselineLinux": 250,
+            "currentLinuxProductionBuild": 16,
+            "currentVercelAlias": 16,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -234,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -234
+          },
+          "requestCount": {
+            "historicBaselineLocal": 34,
+            "historicBaselineVercel": 35,
+            "remeasuredBaselineLinux": 35,
+            "currentLinuxProductionBuild": 27,
+            "currentVercelAlias": 27,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -8,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -8
+          },
+          "htmlTransfer": {
+            "historicBaselineLocal": 9200,
+            "historicBaselineVercel": 9500,
+            "remeasuredBaselineLinux": 9071,
+            "currentLinuxProductionBuild": 3421,
+            "currentVercelAlias": 3472,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -5650,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -5599
+          },
+          "rscTransfer": {
+            "historicBaselineLocal": 137344,
+            "historicBaselineVercel": 142448,
+            "remeasuredBaselineLinux": 134815,
+            "currentLinuxProductionBuild": 24299,
+            "currentVercelAlias": 21044,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -110516,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -113771
+          },
+          "jsTransfer": {
+            "historicBaselineLocal": 588591,
+            "historicBaselineVercel": 589120,
+            "remeasuredBaselineLinux": 588591,
+            "currentLinuxProductionBuild": 182234,
+            "currentVercelAlias": 182721,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -406357,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -405870
+          },
+          "cssTransfer": {
+            "historicBaselineLocal": 59386,
+            "historicBaselineVercel": 59386,
+            "remeasuredBaselineLinux": 59386,
+            "currentLinuxProductionBuild": 18154,
+            "currentVercelAlias": 19552,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -41232,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -39834
+          },
+          "totalTransfer": {
+            "historicBaselineLocal": 794521,
+            "historicBaselineVercel": 800454,
+            "remeasuredBaselineLinux": 791863,
+            "currentLinuxProductionBuild": 228108,
+            "currentVercelAlias": 226780,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -563755,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -565083
+          },
+          "totalDecoded": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 751037,
+            "currentVercelAlias": 754870
+          },
+          "domNodes": {
+            "historicBaselineLocal": 97,
+            "historicBaselineVercel": 97,
+            "remeasuredBaselineLinux": 94,
+            "currentLinuxProductionBuild": 95,
+            "currentVercelAlias": 98,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 1,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 4
+          },
+          "activeIframes": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": 0,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 0
+          },
+          "iframeLoadsAtLoad": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "compileCount": {
+            "historicBaselineLocal": 0,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": 0,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 0
+          },
+          "compileCountAfterInteraction": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "compileCountAfterSweep": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": null
+          },
+          "sweepMaxConcurrentIframes": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoads": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "sweepIframeLoadsDownAndUp": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 0,
+            "currentVercelAlias": 0
+          },
+          "tabSwitchDuration": {
+            "historicBaselineLocal": 2102,
+            "historicBaselineVercel": 2104,
+            "remeasuredBaselineLinux": 2101,
+            "currentLinuxProductionBuild": 73,
+            "currentVercelAlias": 66,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": -2028,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": -2035
+          },
+          "interactionOkRuns": {
+            "historicBaselineLocal": null,
+            "historicBaselineVercel": null,
+            "remeasuredBaselineLinux": null,
+            "currentLinuxProductionBuild": 3,
+            "currentVercelAlias": 3
+          },
+          "scrollDuration": {
+            "historicBaselineLocal": 53,
+            "historicBaselineVercel": 53,
+            "remeasuredBaselineLinux": 53,
+            "currentLinuxProductionBuild": 122,
+            "currentVercelAlias": 118,
+            "currentLinuxProductionBuildDeltaVsRemeasuredBaseline": 69,
+            "currentVercelAliasDeltaVsRemeasuredBaseline": 65
+          }
+        }
+      }
+    ]
+  },
+  "interactionCoverage": {
+    "initialCatalogRequest": {
+      "status": "measured",
+      "source": "runs[].requestCount/transfer/ttfb/lcp/cls in raw files"
+    },
+    "samePageRevisit": {
+      "status": "unmeasured",
+      "reason": "measure.mjs creates a fresh BrowserContext for each run; it does not record a revisit latency"
+    },
+    "fastTabSwitching": {
+      "status": "partially-measured",
+      "source": "one generic visible tab/control click per page, interactionOkRuns and tabSwitchDuration; not rapid repeated tab alternation"
+    },
+    "search": {
+      "status": "unmeasured",
+      "reason": "no explicit search operation/assertion in measure.mjs"
+    },
+    "repeatedScroll": {
+      "status": "measured",
+      "source": "one midpoint round-trip plus down/up full sweep; scrollDuration and sweep fields"
+    },
+    "componentDetailNavigation": {
+      "status": "partially-measured",
+      "source": "generic first visible interaction plus components-detail route initial request; not a controlled multi-detail sequence"
+    },
+    "paletteChanges": {
+      "status": "partially-measured",
+      "source": "Studio palette edit probe on dashboard-overview; regular palette catalog rapid switching is not isolated"
+    },
+    "typographyComparison": {
+      "status": "unmeasured",
+      "reason": "typography route initial-load only; no comparison action"
+    },
+    "studioContinuousEdit": {
+      "status": "measured-if-hook-present",
+      "source": "10 palette changes at 15ms intervals, 75ms debounce, preview/cached revisit latency in raw studio runs; check skipped/error per run"
+    }
+  },
+  "rawFiles": [
+    "raw/baseline-linux.json",
+    "raw/current-linux-and-vercel.json",
+    "metadata/PERFORMANCE-BASELINE.source.json",
+    "metadata/vercel-version-before.json",
+    "metadata/vercel-version-after.json"
+  ],
+  "hashes": {
+    "raw/baseline-linux.json": "e17fdd95c6885bde6e495afdb44d0f101f67d78fa8df92050b577eaad12c5e35",
+    "raw/current-linux-and-vercel.json": "8a58f9a97e30417221dd054957ba70e8c10929da55dd2a35cf4830168875dbad",
+    "metadata/PERFORMANCE-BASELINE.source.json": "5d2e0855abf6ac3833a5506f8a7097c9be2892e9b3165f198c6f0e95d26b7975",
+    "metadata/vercel-version-before.json": "ef260bce3d3ef4c0fa2ab90697aec9489528092ff165b716aa556b587246aacb",
+    "metadata/vercel-version-after.json": "ef260bce3d3ef4c0fa2ab90697aec9489528092ff165b716aa556b587246aacb"
+  }
+}

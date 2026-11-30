@@ -1,0 +1,9 @@
+
+> @winterholic/static-kit-web@0.1.0 start
+> next start --port 4174
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:4174
+- Network:       http://10.1.1.10:4174
+✓ Ready in 125ms
+✓ Running next.config.mjs took 18ms
