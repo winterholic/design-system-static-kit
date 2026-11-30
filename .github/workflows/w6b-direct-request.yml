@@ -43,15 +43,15 @@ jobs:
         run: |
           node --version | tee evidence/node-version.txt
           node --version >> "$GITHUB_STEP_SUMMARY"
-          node -p "require('./apps/web/node_modules/@playwright/test/package.json').version" | tee evidence/playwright-version.txt
-          node -p "require('./apps/web/node_modules/@playwright/test/package.json').version" >> "$GITHUB_STEP_SUMMARY"
+          node -p "require('./node_modules/@playwright/test/package.json').version" | tee evidence/playwright-version.txt
+          node -p "require('./node_modules/@playwright/test/package.json').version" >> "$GITHUB_STEP_SUMMARY"
           printf 'build_id=%s\n' "$(cat apps/web/.next/BUILD_ID)" | tee -a evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Direct APIRequestContext experiment against production build
         run: |
           set -o pipefail
           export W6B_DIRECT_DIAGNOSTICS=1
           export NODE_OPTIONS="--require=$GITHUB_WORKSPACE/apps/web/e2e/helpers/w6b-direct-socket-trace.cjs"
-          node apps/web/node_modules/next/dist/bin/next start -p 4310 > evidence/server.log 2>&1 &
+          node node_modules/next/dist/bin/next start -p 4310 > evidence/server.log 2>&1 &
           server_pid=$!
           cleanup() { kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; }
           trap cleanup EXIT
@@ -61,7 +61,7 @@ jobs:
             sleep 1
           done
           test "$ready" = 1
-          export PRODUCT_SHA OVERLAY_SHA="$(git rev-parse HEAD)" PLAYWRIGHT_VERSION="$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" W6B_EVIDENCE_DIR=evidence
+          export PRODUCT_SHA OVERLAY_SHA="$(git rev-parse HEAD)" PLAYWRIGHT_VERSION="$(node -p "require('./node_modules/@playwright/test/package.json').version")" W6B_EVIDENCE_DIR=evidence
           node apps/web/e2e/helpers/w6b-direct-request.mjs 2>&1 | tee evidence/client.log
       - name: Preserve experiment evidence
         if: always()
