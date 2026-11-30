@@ -112,13 +112,14 @@ jobs:
           BASELINE_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba
           BASELINE_BUILD_ID="components-cls-red-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run build)
-          (cd baseline-product && exec env GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
+          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
-            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/red/api-version.json; then break; fi
+            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/red/api-version.json && test -s perf-artifacts/red/api-version.json; then break; fi
             sleep 1
           done
+          if ! test -s perf-artifacts/red/api-version.json; then cat perf-artifacts/red/server.log; exit 1; fi
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readFile, writeFile} from 'node:fs/promises';
