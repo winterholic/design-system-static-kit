@@ -1,0 +1,77 @@
+name: W6B direct request socket comparison
+on:
+  push:
+    branches: [ci/purpose-w6b-direct-request-20261130]
+    paths:
+      - '.github/workflows/w6b-direct-request.yml'
+      - 'apps/web/e2e/helpers/w6b-direct-request.mjs'
+      - 'apps/web/e2e/helpers/w6b-direct-socket-trace.cjs'
+permissions:
+  contents: read
+jobs:
+  direct-request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PRODUCT_SHA: 4ddb9e0ea6aafd3af724be8bff02293e83d1b63d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify product and diagnostic overlay scope
+        run: |
+          git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
+          test "$(git rev-parse "$PRODUCT_SHA:apps/web/app/platform/render/route.ts")" = "$(git rev-parse HEAD:apps/web/app/platform/render/route.ts)"
+          test "$(git rev-parse "$PRODUCT_SHA:apps/web/e2e/w6b-scenarios.spec.mjs")" = "$(git rev-parse HEAD:apps/web/e2e/w6b-scenarios.spec.mjs)"
+          changed=$(git diff --name-only "$PRODUCT_SHA" HEAD)
+          printf '%s\n' "$changed"
+          unexpected=$(printf '%s\n' "$changed" | grep -Ev '^(\.github/workflows/w6b-direct-request\.yml|apps/web/e2e/helpers/w6b-direct-request\.mjs|apps/web/e2e/helpers/w6b-direct-socket-trace\.cjs)$' || true)
+          test -z "$unexpected"
+          mkdir -p evidence
+          printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" | tee evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Install dependencies
+        run: npm ci
+      - name: Production build
+        run: npm --workspace apps/web run build
+        env:
+          GIT_COMMIT_SHA: ${{ env.PRODUCT_SHA }}
+      - name: Record runtime identity
+        run: |
+          node --version | tee evidence/node-version.txt
+          node --version >> "$GITHUB_STEP_SUMMARY"
+          node -p "require('./apps/web/node_modules/@playwright/test/package.json').version" | tee evidence/playwright-version.txt
+          node -p "require('./apps/web/node_modules/@playwright/test/package.json').version" >> "$GITHUB_STEP_SUMMARY"
+          printf 'build_id=%s\n' "$(cat apps/web/.next/BUILD_ID)" | tee -a evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Direct APIRequestContext experiment against production build
+        run: |
+          set -o pipefail
+          export W6B_DIRECT_DIAGNOSTICS=1
+          export NODE_OPTIONS="--require=$GITHUB_WORKSPACE/apps/web/e2e/helpers/w6b-direct-socket-trace.cjs"
+          node apps/web/node_modules/next/dist/bin/next start -p 4310 > evidence/server.log 2>&1 &
+          server_pid=$!
+          cleanup() { kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          ready=0
+          for _ in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:4310/ -o /dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          export PRODUCT_SHA OVERLAY_SHA="$(git rev-parse HEAD)" PLAYWRIGHT_VERSION="$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" W6B_EVIDENCE_DIR=evidence
+          node apps/web/e2e/helpers/w6b-direct-request.mjs 2>&1 | tee evidence/client.log
+      - name: Preserve experiment evidence
+        if: always()
+        run: |
+          find evidence -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > evidence/SHA256SUMS
+          cat evidence/identity.txt >> "$GITHUB_STEP_SUMMARY"
+          test ! -f evidence/summary.json || cat evidence/summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w6b-direct-request-evidence
+          path: evidence/
+          retention-days: 14
