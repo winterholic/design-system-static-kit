@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
-      PRODUCT_SHA: eca978af519f83f0e28ae1690d4eaeec870533a4
+      PRODUCT_SHA: 59f657f9ddf8188817089e1539ecfc1db3bc5b43
     steps:
       - uses: actions/checkout@v4
         with:
@@ -144,6 +144,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w6b-purpose-handoff-eca978af-linux-chromium-evidence
+          name: w6b-purpose-handoff-59f657f9-linux-chromium-evidence
           path: evidence/
           retention-days: 14
