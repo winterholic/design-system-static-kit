@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile} from 'node:fs/promises';
+import {extname, resolve, sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -43,6 +45,49 @@ async function filesUnder(path, prefix = '') {
   return found.sort();
 }
 
+async function startBuildOutputServer(staticRoot, routes) {
+  const server = createServer(async (request, response) => {
+    const requestUrl = new URL(request.url, 'http://local.test');
+    const originalPath = requestUrl.pathname;
+    let pathname = originalPath;
+    const headers = {};
+    for (const route of routes) {
+      const match = pathname.match(new RegExp(route.src));
+      if (!match) continue;
+      Object.assign(headers, route.headers ?? {});
+      if (route.dest) {
+        if (route.check) {
+          const candidate = resolve(staticRoot, `.${pathname}`);
+          const candidateInfo = await stat(candidate).catch(() => null);
+          if (candidateInfo?.isFile()) break;
+        }
+        pathname = route.dest.replaceAll('$1', match[1] ?? '');
+        break;
+      }
+      if (!route.continue) break;
+    }
+    const target = resolve(staticRoot, `.${pathname}`);
+    if (target !== staticRoot && !target.startsWith(staticRoot + sep)) {
+      response.writeHead(400, headers).end('invalid path');
+      return;
+    }
+    const info = await stat(target).catch(() => null);
+    if (!info?.isFile()) {
+      const error = info?.isDirectory() ? 'EISDIR' : 'ENOENT';
+      response.writeHead(info?.isDirectory() ? 500 : 404, {...headers, 'X-Local-Resolution-Error': error}).end(error);
+      return;
+    }
+    const bytes = await readFile(target);
+    const type = extname(target) === '.html' ? 'text/html; charset=utf-8' : extname(target) === '.mjs' ? 'text/javascript; charset=utf-8' : 'application/octet-stream';
+    response.writeHead(200, {...headers, 'Content-Type': type, 'Content-Length': bytes.length, 'X-Observed-Query': requestUrl.search}).end(bytes);
+  });
+  await new Promise((resolveListen, rejectListen) => {
+    server.once('error', rejectListen);
+    server.listen(0, '127.0.0.1', resolveListen);
+  });
+  return {server, origin: `http://127.0.0.1:${server.address().port}`};
+}
+
 test('default mode keeps the full Vercel public copy including all established public groups', async t => {
   const {web} = await fixture(t);
   const result = run(join(web, 'scripts/sync-static.mjs'));
@@ -73,6 +118,61 @@ test('QA artifact mode preserves the legacy URL tree and dependencies while excl
   assert.ok(config.routes.some(({src, dest}) => src === '^/test-lab/(.+)/$' && dest === '/test-lab/$1/index.html'));
   assert.ok(config.routes.some(({src, headers, continue: keepRouting}) => src === '^/test-lab(?:/.*)?$' && headers?.['X-Robots-Tag'] === 'noindex, nofollow' && keepRouting));
   assert.ok(config.routes.some(({src, dest}) => src === '^/combos/src/(.+)$' && dest === '/src/$1'));
+});
+
+test('generated Build Output routes preserve slashless test-lab indexes and all legacy request contracts', async t => {
+  const {web, site} = await fixture(t);
+  const sample = join(site, 'test-lab/cases/c-815/index.html');
+  const directHtml = join(site, 'test-lab/cases/c-815/detail.html');
+  const rendererHtml = join(site, 'combos/render.html');
+  const rendererModule = join(site, 'src/combos/render.mjs');
+  await mkdir(join(sample, '..'), {recursive: true});
+  await writeFile(sample, '<!doctype html><meta name="robots" content="noindex, nofollow"><p>case c-815</p>');
+  await writeFile(directHtml, '<!doctype html><p>direct html</p>');
+  await writeFile(rendererHtml, '<!doctype html><meta name="robots" content="noindex"><script type="module" src="../src/combos/render.mjs"></script>');
+  await writeFile(rendererModule, 'export const renderer = "legacy";');
+  const out = join(web, '.qa/qa-static');
+  const result = run(join(web, 'scripts/sync-static.mjs'), ['--mode', 'qa-artifact', '--out', out]);
+  assert.equal(result.status, 0, result.stderr);
+  const staticRoot = join(out, '.vercel/output/static');
+  const config = JSON.parse(await readFile(join(out, '.vercel/output/config.json'), 'utf8'));
+  const {server, origin} = await startBuildOutputServer(staticRoot, config.routes);
+  t.after(() => new Promise(resolveClose => server.close(resolveClose)));
+
+  for (const [path, expectedFile] of [
+    ['/test-lab', join(site, 'test-lab/index.html')],
+    ['/test-lab/', join(site, 'test-lab/index.html')],
+    ['/test-lab/cases/c-815', sample],
+    ['/test-lab/cases/c-815/', sample],
+  ]) {
+    const response = await fetch(origin + path + '?sample=c-815&query=a%20b');
+    assert.equal(response.status, 200, `${path}: ${response.headers.get('x-local-resolution-error') ?? 'route failed'}`);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(response.headers.get('x-observed-query'), '?sample=c-815&query=a%20b');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(expectedFile));
+  }
+  const slashlessRule = config.routes.find(({src}) => src === '^/test-lab/(.+)$');
+  assert.deepEqual(slashlessRule, {src: '^/test-lab/(.+)$', dest: '/test-lab/$1/index.html', check: true}, 'slashless directories need an explicit filesystem-aware index rewrite');
+
+  const direct = await fetch(origin + '/test-lab/cases/c-815/detail.html?view=direct');
+  assert.equal(direct.status, 200);
+  assert.equal(direct.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(direct.headers.get('x-observed-query'), '?view=direct');
+  assert.deepEqual(Buffer.from(await direct.arrayBuffer()), await readFile(directHtml));
+  const missing = await fetch(origin + '/test-lab/cases/not-a-case.html');
+  assert.equal(missing.status, 404);
+
+  const expectedRenderer = await readFile(rendererHtml);
+  for (const pagePath of ['/combos/render.html?mode=old', '/combos/render.html/?mode=old']) {
+    const page = await fetch(origin + pagePath);
+    assert.equal(page.status, 200, pagePath);
+    assert.equal(page.headers.get('x-observed-query'), '?mode=old');
+    assert.deepEqual(Buffer.from(await page.arrayBuffer()), expectedRenderer);
+    const moduleUrl = new URL('../src/combos/render.mjs', page.url);
+    const module = await fetch(moduleUrl);
+    assert.equal(module.status, 200, moduleUrl.pathname);
+    assert.deepEqual(Buffer.from(await module.arrayBuffer()), await readFile(rendererModule));
+  }
 });
 
 test('invalid QA artifact arguments fail before changing the default public tree', async t => {

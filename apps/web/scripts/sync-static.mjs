@@ -91,6 +91,8 @@ if (mode === 'qa-artifact') {
       {src: '^/test-lab(?:/.*)?$', headers: {'X-Robots-Tag': 'noindex, nofollow'}, continue: true},
       {src: '^/test-lab/?$', dest: '/test-lab/index.html'},
       {src: '^/test-lab/(.+)/$', dest: '/test-lab/$1/index.html'},
+      // Keep direct files when they exist, then rewrite slashless directory requests to their index.html.
+      {src: '^/test-lab/(.+)$', dest: '/test-lab/$1/index.html', check: true},
       {src: '^/combos/src/(.+)$', dest: '/src/$1'},
       {src: '^/combos/render\\.html/$', dest: '/combos/render.html'},
     ],
