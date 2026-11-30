@@ -35,7 +35,7 @@ await page.waitForFunction(() => {
   return images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0);
 }, {timeout: 30000});
 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-await page.waitForLoadState('networkidle', {timeout: 30000});
+await page.waitForLoadState('networkidle', {timeout: 3000}).catch(() => {});
 const elapsedMs = Date.now() - started;
 const results = await page.locator('[data-testid="compare-result"]').evaluateAll(nodes => nodes.map(node => ({
   side: node.getAttribute('data-side'), value: node.getAttribute('data-value'), request: node.getAttribute('data-request'),
