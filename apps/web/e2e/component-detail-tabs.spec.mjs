@@ -120,6 +120,67 @@ test('부품 변형 축 이름이 Playground 축과 겹쳐도 따로 선택되�
   await expect(frame.getByRole('table')).toBeVisible();
 });
 
+test('Playground 데이터 표는 320px 문서를 넘치지 않고 표 영역 안에서 전체 내용을 스크롤한다', async ({page}, testInfo) => {
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/components/data-table?tab=playground');
+  const frame = page.frameLocator('iframe[title="data-table 컴파일 미리보기"]');
+  await expect(frame.getByRole('table')).toBeVisible();
+  await page.screenshot({path: testInfo.outputPath('data-table-playground-320-before.png'), fullPage: true});
+
+  const geometry = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const controls = [...document.querySelectorAll('#panel-playground select')].map(select => {
+      const rect = select.getBoundingClientRect();
+      return {label: select.getAttribute('aria-label'), x: rect.x, right: rect.right, width: rect.width};
+    });
+    return {
+      document: {clientWidth: width, scrollWidth: document.documentElement.scrollWidth},
+      controlsBeyondViewport: controls.filter(control => control.x < 0 || control.right > width),
+    };
+  });
+  expect(geometry).toEqual({document: {clientWidth: 320, scrollWidth: 320}, controlsBeyondViewport: []});
+
+  const tableScroll = frame.locator('.kit-table-scroll');
+  const tableGeometry = await tableScroll.evaluate(element => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    overflowX: getComputedStyle(element).overflowX,
+    tableWidth: element.querySelector('table')?.scrollWidth,
+  }));
+  expect(tableGeometry.overflowX).toBe('auto');
+  expect(tableGeometry.scrollWidth).toBeGreaterThan(tableGeometry.clientWidth);
+  expect(tableGeometry.tableWidth).toBe(tableGeometry.scrollWidth);
+  await tableScroll.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  await expect.poll(() => tableScroll.evaluate(element => element.scrollLeft + element.clientWidth)).toBe(tableGeometry.scrollWidth);
+});
+
+test('Playground 너비 선택과 인접 상세의 키보드·선택·Studio 링크는 좁은 화면에서 유지된다', async ({page}, testInfo) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/components/data-table?tab=playground');
+    await expect(page.frameLocator('iframe[title="data-table 컴파일 미리보기"]').getByRole('table')).toBeVisible();
+    await page.screenshot({path: testInfo.outputPath(`data-table-playground-${width}.png`), fullPage: true});
+    const geometry = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(geometry.scrollWidth, `document width at ${width}px`).toBeLessThanOrEqual(geometry.clientWidth);
+  }
+
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/components/data-table?tab=playground');
+  const overview = page.getByRole('tab', {name: 'Overview'});
+  await overview.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('tab', {name: 'Playground'})).toHaveAttribute('aria-selected', 'true');
+  await page.getByLabel('밀도').selectOption('compact');
+  await expect(page).toHaveURL(/density=compact/);
+  await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveAttribute('href', /componentAxes=density%3Acompact/);
+});
+
 test('360px 에서도 9개 탭이 모두 화면 안에 보인다', async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
   await page.goto('/components/button-control');
