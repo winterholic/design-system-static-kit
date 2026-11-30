@@ -98,7 +98,7 @@ jobs:
         run: npm --workspace apps/web run build
         env:
           DSK_PERF_METRICS: '1'
-          STATIC_KIT_BUILD_ID: components-cls-${{ github.run_id }}-${{ github.run_attempt }}
+          BUILD_ID: components-cls-${{ github.run_id }}-${{ github.run_attempt }}
           STATIC_KIT_BUILD_GIT_SHA: ${{ github.sha }}
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -111,8 +111,8 @@ jobs:
           mkdir -p perf-artifacts/red
           BASELINE_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba
           BASELINE_BUILD_ID="components-cls-red-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run build)
-          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
+          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run build)
+          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
@@ -154,8 +154,8 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > perf-artifacts/product-sha.txt
           node --version > perf-artifacts/node-version.txt
           npm --version > perf-artifacts/npm-version.txt
-          node -e 'console.log(JSON.stringify({buildId: process.env.STATIC_KIT_BUILD_ID, productSha: process.env.STATIC_KIT_BUILD_GIT_SHA, runner: process.env.RUNNER_NAME, runnerOs: process.env.RUNNER_OS, runnerArch: process.env.RUNNER_ARCH}, null, 2))' > perf-artifacts/runtime-identity.json
-          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4312 > perf-artifacts/server.log 2>&1 &
+          node -e 'console.log(JSON.stringify({buildId: process.env.BUILD_ID, productSha: process.env.STATIC_KIT_BUILD_GIT_SHA, runner: process.env.RUNNER_NAME, runnerOs: process.env.RUNNER_OS, runnerArch: process.env.RUNNER_ARCH}, null, 2))' > perf-artifacts/runtime-identity.json
+          DSK_PERF_METRICS=1 BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4312 > perf-artifacts/server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
