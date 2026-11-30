@@ -48,6 +48,14 @@ const expectSameBytes = async (request, src, expected) => {
 const designOf = req => { const r = service.assembleDesign(req, {include: ['html', 'css', 'tokens', 'manifest', 'blueprint', 'script', 'standalone']}); if (!r.ok) throw new Error(r.errors[0].message); return r.value.candidates[0].value; };
 const componentsOf = req => { const r = service.assembleComponents(req); if (!r.ok) throw new Error(r.errors[0].message); return r.value; };
 const urlState = page => Object.fromEntries(new URL(page.url()).searchParams);
+const expectHandoffContent = async (page, fields) => {
+  await expect.poll(async () => {
+    const href = await page.getByTestId('to-assemble').getAttribute('href');
+    if (!href) return null;
+    const params = new URL(href, page.url()).searchParams;
+    return Object.fromEntries(Object.keys(fields).map(field => [field, params.get(`pc_${field}`)]));
+  }).toEqual(fields);
+};
 const chooseQueryOption = async (page, id, value, param) => {
   await page.locator(`#${id}`).click();
   await page.locator(`[data-select-popup="${id}"] [role="option"][data-value="${value}"]`).click();
@@ -267,6 +275,7 @@ for (const width of [390, 1280]) {
       }
       await page.getByRole('button', {name: '콘텐츠 적용'}).click();
       await expect(page.getByTestId('main-preview')).toBeVisible();
+      await expectHandoffContent(page, {plan: '엔터프라이즈', features: '["SSO","감사 로그"]'});
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();
@@ -318,6 +327,7 @@ for (const width of [390, 1280]) {
       await page.getByLabel(/^delta/).fill('+8%');
       await page.getByRole('button', {name: '콘텐츠 적용'}).click();
       await expect(page.getByTestId('main-preview')).toBeVisible();
+      await expectHandoffContent(page, {label: '활성 사용자', value: '12,400', delta: '+8%'});
       await page.getByTestId('to-assemble').click();
       await expect(page).toHaveURL(/\/studio\/assemble\?/);
       const kpiState = urlState(page);
