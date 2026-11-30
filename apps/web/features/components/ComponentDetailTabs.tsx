@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {Button, ButtonLink} from '@/ui';
 import {startUrl} from '@/features/studio/url';
@@ -56,21 +56,37 @@ function Preview({type, selection, width, onVerdict}: {type: string; selection: 
   const src = renderHref(type, selection);
   const [verdict, setVerdict] = useState<RenderVerdict | null>(null);
   const currentVerdict = isCurrentRenderVerdict(verdict, src) ? verdict : null;
-  const onLoad = (event: React.SyntheticEvent<HTMLIFrameElement>) => {
-    const document = event.currentTarget.contentDocument;
-    const next = renderDocumentVerdict(src, document?.contentType, document?.body?.innerText);
-    setVerdict(next);
-    onVerdict(next);
-  };
-  const onError = () => {
-    const next = renderDocumentVerdict(src, '', 'Core 선택 검증 결과를 가져오지 못했습니다.');
-    setVerdict(next);
-    onVerdict(next);
-  };
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    let objectUrl: string | null = null;
+    setVerdict(null);
+    setPreviewUrl(null);
+    fetch(src, {cache: 'no-store'}).then(async response => {
+      const body = await response.text();
+      const next = renderDocumentVerdict(src, response.status, response.headers.get('content-type'), body);
+      if (!live) return;
+      setVerdict(next);
+      onVerdict(next);
+      if (next.ok) {
+        objectUrl = URL.createObjectURL(new Blob([body], {type: response.headers.get('content-type') ?? 'text/html'}));
+        setPreviewUrl(objectUrl);
+      }
+    }).catch(error => {
+      if (!live) return;
+      const next = renderDocumentVerdict(src, 0, '', error instanceof Error ? error.message : 'Core 선택 검증 결과를 가져오지 못했습니다.');
+      setVerdict(next);
+      onVerdict(next);
+    });
+    return () => {
+      live = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [src, onVerdict]);
   return currentVerdict && !currentVerdict.ok
     ? <p className={styles.note} data-testid="core-preview-diagnostic" role="status">렌더되지 않았습니다. Core 검증 결과: {currentVerdict.reason}</p>
     // key 로 새 iframe 을 만든다. 같은 iframe 의 src 를 바꾸면 부모 세션 히스토리에 항목이 늘어 뒤로 가기가 iframe 만 되돌린다.
-    : <iframe key={src} title={`${type} 컴파일 미리보기`} className={styles.frame} src={src} onLoad={onLoad} onError={onError} style={{width, maxWidth: '100%', height: 420, marginInline: width === 390 ? 'auto' : undefined}} />;
+    : previewUrl ? <iframe key={src} title={`${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height: 420, marginInline: width === 390 ? 'auto' : undefined}} /> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
 }
 
 function AxisControl({axis, label = AXIS_LABELS[axis], options, value, disabledReason, onChange}: {axis: string; label?: string; options: (string | number | boolean | PlaygroundOption)[]; value: string; disabledReason?: string; onChange: (value: string) => void}) {
@@ -197,9 +213,13 @@ export function ComponentDetailTabs({view, note}: Props) {
   // Playground 11축이 이미 다루는 변형(크기·외형·상태) 밖의 부품 변형 축. 빠지면 shape·mode·search 같은 계약 축을 고를 수 없다.
   const extraGroups = view.variantGroups.filter(group => !['size', 'appearance', 'state'].includes(group.name.toLowerCase()));
   const studioHref = startUrl({catalogVersion: '2.6.0', component: view.type, componentAxes: buildStudioComponentAxes(view.variantGroups, selection, view.playground.familyMemberPresets?.[String(selection.visualFamily)])});
-  const renderPreview = (chosen: Selection) => <Preview type={view.type} selection={chosen} width={viewport === 390 ? 390 : '100%'} onVerdict={setRenderVerdict} />;
   const currentPreviewSrc = renderHref(view.type, selection);
+  const receiveRenderVerdict = useCallback((verdict: RenderVerdict) => {
+    if (verdict.src === currentPreviewSrc) setRenderVerdict(verdict);
+  }, [currentPreviewSrc]);
+  const renderPreview = (chosen: Selection) => <Preview type={view.type} selection={chosen} width={viewport === 390 ? 390 : '100%'} onVerdict={receiveRenderVerdict} />;
   const currentRenderVerdict = isCurrentRenderVerdict(renderVerdict, currentPreviewSrc) ? renderVerdict : null;
+  useEffect(() => setRenderVerdict(null), [currentPreviewSrc]);
   const visibleAxes = playgroundAxes(view);
 
   return <section className={styles.detailTabs} aria-label={`${view.label} 상세`}>

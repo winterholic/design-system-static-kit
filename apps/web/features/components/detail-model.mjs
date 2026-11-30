@@ -20,9 +20,9 @@ export function playgroundAxes(view) {
 }
 
 /** Interpret the actual document returned by the Core-backed preview request. */
-export function renderDocumentVerdict(src, contentType, body) {
-  const ok = /^text\/html(?:\s*;|$)/i.test(contentType ?? '');
-  return {src, ok, reason: ok ? null : String(body ?? '').trim() || 'Core가 이 선택을 거부했습니다.'};
+export function renderDocumentVerdict(src, status, contentType, body) {
+  const ok = status >= 200 && status < 300 && /^text\/html(?:\s*;|$)/i.test(contentType ?? '');
+  return {src, ok, reason: ok ? null : String(body ?? '').trim() || `Core 선택 검증에 실패했습니다 (${status}).`};
 }
 
 /** A verdict for an older selection cannot authorize the current Studio link. */

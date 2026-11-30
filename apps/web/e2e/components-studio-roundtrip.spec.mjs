@@ -1,9 +1,15 @@
 import {expect, test} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
-test('Components opens the selected registered material in Studio, preserves work, previews and exports it', async ({page}) => {
+test('Components opens the selected registered material in Studio, preserves work, previews and exports it', async ({page, request}) => {
   const exportRequests = [];
+  const previewRequests = [];
   page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/export')) exportRequests.push(request.url()); });
+  page.on('request', request => { if (/\/components\/select-control\/render(?:\/|\?|$)/.test(new URL(request.url()).pathname + new URL(request.url()).search)) previewRequests.push(request.url()); });
+  const versionResponse = await request.get('/api/version');
+  expect(versionResponse.status()).toBe(200);
+  const version = await versionResponse.json();
+  expect(version).toMatchObject({catalogVersion: '2.4.0', contractVersion: '1.3.0', platformContractVersion: '0.9.0'});
   await page.goto('/components/select-control?tab=playground');
 
   // 변형 축은 Playground 의 부품 변형 선택이다. mode 는 라이트·다크 축과 이름이 겹쳐 `mode (부품 변형)`으로 보인다.
@@ -12,11 +18,13 @@ test('Components opens the selected registered material in Studio, preserves wor
     await expect(page.getByLabel(axis, {exact: true})).toHaveValue(value);
   }
   await expect.poll(() => exportRequests.length).toBe(0);
+  expect(new Set(previewRequests).size, 'Playground must make at most one Core GET for each exact preview URL').toBe(previewRequests.length);
 
   const studioLink = page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'});
   await expect(studioLink).toHaveAttribute('href', /maxMenuHeight%3A192/);
   const href = await studioLink.getAttribute('href');
   expect(href).toContain('component=select-control');
+  expect(href).toContain('catalogVersion=2.6.0');
   expect(href).toContain('componentAxes=mode%3Amultiple%2Csearch%3Alocal%2Csize%3Amd%2Cshape%3Apill%2Cstate%3Aready%2CmaxMenuHeight%3A192');
   await studioLink.click();
 
@@ -68,12 +76,16 @@ test('an older successful preview cannot reopen Studio after the current selecti
   const oldResponseGate = new Promise(resolve => { releaseOldResponse = resolve; });
   const oldResponseSeen = new Promise(resolve => { markOldResponseSeen = resolve; });
   let heldOldResponse = false;
+  let oldResponseStatus;
+  let currentRejectedStatus;
   const exportRequests = [];
   page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/export')) exportRequests.push(request.url()); });
   await page.route('**/components/select-control/render**', async route => {
     const response = await route.fetch();
     const url = new URL(route.request().url());
-    if (!heldOldResponse && url.searchParams.get('shape') === 'pill') {
+    if (url.searchParams.get('shape') === 'square') currentRejectedStatus = response.status();
+    if (!heldOldResponse && url.searchParams.get('shape') === 'soft') {
+      oldResponseStatus = response.status();
       heldOldResponse = true;
       markOldResponseSeen();
       await oldResponseGate;
@@ -81,12 +93,21 @@ test('an older successful preview cannot reopen Studio after the current selecti
     await route.fulfill({response});
   });
 
-  await page.goto('/components/select-control?tab=playground&visualFamily=family%3Asoft&shape=pill', {waitUntil: 'domcontentloaded'});
+  await page.goto('/components/select-control?tab=playground&visualFamily=family%3Asoft&shape=soft', {waitUntil: 'domcontentloaded'});
   await oldResponseSeen;
+  expect(oldResponseStatus, 'the held stale fixture must be an actual successful Core response').toBe(200);
   await page.getByLabel('shape', {exact: true}).selectOption('square');
   await expect(page.getByTestId('core-preview-diagnostic')).toContainText(/shape는 family:soft가 pill로 고정합니다/);
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
+  expect(currentRejectedStatus, 'the current square selection must be rejected over HTTP').toBe(404);
   releaseOldResponse();
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
   expect(exportRequests).toHaveLength(0);
+});
+
+test('an HTML HTTP error is not accepted as a Core preview or Studio-link authorization', async ({page}) => {
+  await page.route('**/components/select-control/render**', route => route.fulfill({status: 500, contentType: 'text/html', body: '<html><body>Internal Server Error</body></html>'}));
+  await page.goto('/components/select-control?tab=playground&visualFamily=family%3Asoft&shape=soft', {waitUntil: 'domcontentloaded'});
+  await expect(page.getByTestId('core-preview-diagnostic')).toContainText('Internal Server Error');
+  await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
 });
