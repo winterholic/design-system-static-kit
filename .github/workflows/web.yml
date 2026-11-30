@@ -78,8 +78,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
-      RED_SHA: e0c4811c901add0cd9a84f7e556e61a566ce0be4
-      PRODUCT_SHA: 4afa19d5481c5bf24dd12d8c5db0e59cef09b14a
+      RED_SHA: b389232ab8cfdcf4f620f2d439a2c8f51552a2fc
+      PRODUCT_SHA: dfc6d517269fa11b48766475dc4ff3823136437c
     steps:
       - uses: actions/checkout@v4
         with:
