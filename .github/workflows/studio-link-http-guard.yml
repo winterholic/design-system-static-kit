@@ -1,0 +1,89 @@
+name: Playground Studio HTTP guard regression
+
+on:
+  push:
+    branches: [ci/studio-link-http-guard-20261130]
+    paths: ['.github/workflows/studio-link-http-guard.yml', 'vercel.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-link-http-guard-20261130
+  cancel-in-progress: false
+
+jobs:
+  studio-link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PRODUCT_SHA: cb1c37c9d8ed24b3f22a0b746d5d3b2f25d3308c
+    steps:
+      - name: Checkout exact product candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: product/.nvmrc
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+      - name: Install dependencies
+        working-directory: product
+        run: npm ci
+      - name: Build product candidate
+        working-directory: product
+        run: npm --workspace apps/web run build
+      - name: Typecheck product candidate
+        working-directory: product
+        run: npm --workspace apps/web run typecheck
+      - name: Install Chromium
+        working-directory: product/apps/web
+        run: npx playwright install --with-deps chromium
+      - name: Run focused roundtrip on production build
+        working-directory: product/apps/web
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-link-results.json
+        run: npm run test:e2e -- e2e/components-studio-roundtrip.spec.mjs --output=test-results/studio-link --reporter=list,json --trace on
+      - name: Record run and evidence digests
+        if: always()
+        working-directory: product/apps/web
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          JOB_NAME: ${{ github.job }}
+        run: |
+          mkdir -p ../../evidence
+          {
+            echo "product_sha=$PRODUCT_SHA"
+            echo "workflow_sha=$WORKFLOW_SHA"
+            echo "run_id=$RUN_ID"
+            echo "run_attempt=$RUN_ATTEMPT"
+            echo "job=$JOB_NAME"
+            echo "build_id=$(cat .next/BUILD_ID 2>/dev/null || true)"
+            find test-results -type f \( -name '*.json' -o -name '*.zip' \) -print0 2>/dev/null | sort -z | xargs -0 -r shasum -a 256 || true
+          } > ../../evidence/manifest.txt
+          cat ../../evidence/manifest.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload focused Chromium evidence
+        id: evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-link-http-guard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            product/apps/web/test-results/studio-link-results.json
+            product/apps/web/test-results/studio-link/**
+            product/apps/web/.next/BUILD_ID
+            product/evidence/manifest.txt
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Record uploaded artifact digest
+        if: always()
+        env:
+          ARTIFACT_DIGEST: ${{ steps.evidence.outputs.artifact-digest }}
+          ARTIFACT_ID: ${{ steps.evidence.outputs.artifact-id }}
+        run: |
+          echo "artifact_id=$ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "artifact_digest=$ARTIFACT_DIGEST" >> "$GITHUB_STEP_SUMMARY"
