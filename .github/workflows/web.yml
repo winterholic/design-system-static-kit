@@ -80,11 +80,12 @@ jobs:
     env:
       RED_SHA: e0c4811c901add0cd9a84f7e556e61a566ce0be4
       PRODUCT_SHA: 4afa19d5481c5bf24dd12d8c5db0e59cef09b14a
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Configure isolated Chromium path
+        run: echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/playwright-browsers" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
