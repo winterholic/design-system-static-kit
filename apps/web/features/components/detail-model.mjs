@@ -1,3 +1,5 @@
+import {variantKey} from '../../lib/api/variant-keys.mjs';
+
 export const DETAIL_TABS = Object.freeze([
   {id: 'overview', label: 'Overview'},
   {id: 'variants', label: 'Variants'},
@@ -15,6 +17,22 @@ const allowedTabs = new Set(DETAIL_TABS.map(tab => tab.id));
 
 export function playgroundAxes(view) {
   return Array.isArray(view?.playgroundAxes) ? view.playgroundAxes : AXES;
+}
+
+/** Component axes sent to legacy Studio include the active visual family's Core-locked values. */
+export function buildStudioComponentAxes(groups, selection, familyPreset = {}) {
+  return Object.fromEntries(groups.map(group => [
+    group.name,
+    String(familyPreset[group.name] ?? selection[variantKey(group.name)] ?? group.defaultValue),
+  ]));
+}
+
+export function componentFamilyPresets(base, families) {
+  if (!base) return {};
+  return Object.fromEntries(families.flatMap(family => {
+    const preset = family.members?.[base]?.preset;
+    return preset ? [[family.id, preset]] : [];
+  }));
 }
 
 export function buildTabs(view) {

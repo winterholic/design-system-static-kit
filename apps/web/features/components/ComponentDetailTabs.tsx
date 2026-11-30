@@ -6,7 +6,7 @@ import {Button, ButtonLink} from '@/ui';
 import {startUrl} from '@/features/studio/url';
 import {PLAYGROUND_KEYS, variantKey} from '@/lib/api/variant-keys.mjs';
 import {CopyBlock} from './CopyBlock';
-import {buildTabs, exportedSources, playgroundAxes} from './detail-model.mjs';
+import {buildStudioComponentAxes, buildTabs, exportedSources, playgroundAxes} from './detail-model.mjs';
 import type {ComponentView} from './spec.server';
 import type {PlaygroundOption} from './playground.server';
 import styles from './components.module.css';
@@ -191,7 +191,7 @@ export function ComponentDetailTabs({view, note}: Props) {
 
   // Playground 11축이 이미 다루는 변형(크기·외형·상태) 밖의 부품 변형 축. 빠지면 shape·mode·search 같은 계약 축을 고를 수 없다.
   const extraGroups = view.variantGroups.filter(group => !['size', 'appearance', 'state'].includes(group.name.toLowerCase()));
-  const studioHref = startUrl({catalogVersion: '2.6.0', component: view.type, componentAxes: Object.fromEntries(view.variantGroups.map(group => [group.name, String(selection[variantKey(group.name)] ?? group.defaultValue)]))});
+  const studioHref = startUrl({catalogVersion: '2.6.0', component: view.type, componentAxes: buildStudioComponentAxes(view.variantGroups, selection, view.playground.familyMemberPresets?.[String(selection.visualFamily)])});
   const renderPreview = (chosen: Selection) => <Preview type={view.type} selection={chosen} width={viewport === 390 ? 390 : '100%'} />;
   const visibleAxes = playgroundAxes(view);
 

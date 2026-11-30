@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache} from './detail-model.mjs';
+import * as detailModel from './detail-model.mjs';
+import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache, componentFamilyPresets} from './detail-model.mjs';
+import {getPlatformMaterial} from '@winterholic/design-system-static-kit/service';
 
 const view = overrides => ({
   type: 'button', material: {states: {values: ['default', 'disabled']}, variants: {size: ['sm', 'md'], appearance: ['solid', 'outline']}, defaults: {size: 'md', appearance: 'solid'}, tokens: ['color.action'], blueprint: {node: 'button'}},
@@ -39,4 +41,40 @@ test('동적 컴파일 캐시는 계약 버전을 키에 넣고 최대 크기를
   assert.equal(cache.size, 2);
   assert.equal(cache.has('a'), false);
   assert.notEqual(cache.key('same'), createCompileCache(2, {platform: 'p2', contract: 'c1'}).key('same'));
+});
+
+test('Studio component axes use Core locked values and preserve the other selected axes', () => {
+  const soft = getPlatformMaterial({id: 'family:soft'});
+  const quiet = getPlatformMaterial({id: 'family:quiet'});
+  assert.equal(soft.ok, true);
+  assert.equal(quiet.ok, true);
+  const familyPresets = componentFamilyPresets('base-component:select-control', [soft.value, quiet.value]);
+  const groups = [
+    {name: 'shape', defaultValue: 'soft'},
+    {name: 'mode', defaultValue: 'single'},
+    {name: 'maxMenuHeight', defaultValue: 288},
+  ];
+  assert.deepEqual(detailModel.buildStudioComponentAxes(groups, {shape: 'soft', 'variant.mode': 'multiple', maxMenuHeight: 192}, familyPresets['family:soft']), {
+    shape: 'pill', mode: 'multiple', maxMenuHeight: '192',
+  });
+  assert.deepEqual(detailModel.buildStudioComponentAxes(groups, {shape: 'pill', 'variant.mode': 'multiple', maxMenuHeight: 192}, familyPresets['family:quiet']), {
+    shape: 'soft', mode: 'multiple', maxMenuHeight: '192',
+  });
+});
+
+test('Studio link keeps ordinary component choices and leaves open axes alone', () => {
+  const soft = getPlatformMaterial({id: 'family:soft'});
+  const buttonPreset = soft.value.members['base-component:button-control'].preset;
+  const tablePreset = soft.value.members['base-component:data-table'].preset;
+  assert.deepEqual(detailModel.buildStudioComponentAxes([
+    {name: 'appearance', defaultValue: 'solid'}, {name: 'size', defaultValue: 'md'}, {name: 'shape', defaultValue: 'soft'},
+  ], {appearance: 'outline', size: 'lg', shape: 'soft'}, buttonPreset), {
+    appearance: 'outline', size: 'lg', shape: 'pill',
+  });
+  assert.deepEqual(detailModel.buildStudioComponentAxes([
+    {name: 'density', defaultValue: 'comfortable'}, {name: 'sortable', defaultValue: false},
+  ], {'variant.density': 'compact', sortable: true}, tablePreset), {
+    density: 'compact', sortable: 'true',
+  });
+  assert.deepEqual(componentFamilyPresets(null, [soft.value]), {});
 });

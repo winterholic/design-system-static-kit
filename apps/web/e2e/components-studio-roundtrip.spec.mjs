@@ -14,12 +14,13 @@ test('Components opens the selected registered material in Studio, preserves wor
   await expect(studioLink).toHaveAttribute('href', /maxMenuHeight%3A192/);
   const href = await studioLink.getAttribute('href');
   expect(href).toContain('component=select-control');
-  expect(href).toContain('componentAxes=mode%3Amultiple%2Csearch%3Alocal%2Csize%3Amd%2Cshape%3Asoft%2Cstate%3Aready%2CmaxMenuHeight%3A192');
+  expect(href).toContain('componentAxes=mode%3Amultiple%2Csearch%3Alocal%2Csize%3Amd%2Cshape%3Apill%2Cstate%3Aready%2CmaxMenuHeight%3A192');
   await studioLink.click();
 
   const preview = page.frameLocator('[data-testid="preview-frame"]');
   await expect(preview.locator('.kit-select')).toHaveAttribute('data-mode', 'multiple');
   await expect(preview.locator('.kit-select')).toHaveAttribute('data-search', 'local');
+  await expect(preview.locator('.kit-select')).toHaveAttribute('data-shape', 'pill');
   await expect(preview.locator('.kit-select')).toHaveAttribute('data-menu-height', '192');
   await expect(page.getByRole('treeitem').filter({hasText: '선택 상자'})).toBeVisible();
   await page.getByRole('treeitem').filter({hasText: '선택 상자'}).click();

@@ -225,9 +225,11 @@ test('Components start inserts the registered 2.6.0 node with the selected mater
   state = reducer(state, {type: 'edit', intent: {kind: 'start', request: {catalogVersion: '2.6.0', component: 'select-control', componentAxes: {mode: 'multiple', search: 'local', maxMenuHeight: '192'}}}, at: 1});
   const node = state.document.doc?.tree.children.find(child => child.type === 'select-control');
   assert.deepEqual({type: node?.type, mode: node?.mode, search: node?.search, maxMenuHeight: node?.maxMenuHeight}, {type: 'select-control', mode: 'multiple', search: 'local', maxMenuHeight: 192});
+  assert.equal(node?.shape, 'soft', '기존 shape 생략 URL은 등록 부품 기본 shape를 유지한다');
   const html = core().service.compileBlueprint(state.document.doc, {include: ['html']});
   assert.equal(html.ok, true);
   assert.match(html.value.html, /role="combobox"/);
+  assert.match(html.value.html, /data-shape="soft"/);
   assert.equal(state.session.error, null);
   assert.equal(state.session.origin, null);
   assert.equal((await import('./model.ts')).needsConfirm(state), true);

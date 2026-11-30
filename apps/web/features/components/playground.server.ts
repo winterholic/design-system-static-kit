@@ -1,6 +1,7 @@
 import 'server-only';
 import {CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, checkCompatibility, getPlatformMaterial, listPlatformMaterials} from '@winterholic/design-system-static-kit/service';
 import {LruCache} from '@/lib/api/cache.mjs';
+import {componentFamilyPresets} from './detail-model.mjs';
 
 type Row = {id: string; label: string};
 export type PlaygroundOption = {value: string; label: string; ok: boolean; reason?: string};
@@ -8,6 +9,7 @@ export type PlaygroundContract = {
   base: string | null;
   defaults: {palette: string; subtokenSet: string; visualFamily: string; typeSystem: string; density: string; mode: string};
   axes: Record<'palette' | 'subtokenSet' | 'visualFamily' | 'typeSystem' | 'density' | 'mode', PlaygroundOption[]>;
+  familyMemberPresets: Record<string, Record<string, string | number | boolean>>;
 };
 
 const cache = new LruCache(64);
@@ -69,6 +71,10 @@ export function playgroundContract(type: string): PlaygroundContract {
   });
   const result: PlaygroundContract = {
     base, defaults,
+    familyMemberPresets: componentFamilyPresets(base, families.flatMap(item => {
+      const family = getPlatformMaterial({id: item.id}) as {ok: boolean; value?: {members?: Record<string, {preset?: Record<string, string | number | boolean>}>}};
+      return family.ok && family.value ? [family.value] : [];
+    })),
     axes: {
       palette: options(palettes, 'palette'), subtokenSet: options(sets, 'subtokenSet'),
       visualFamily: options(families, 'visualFamily'), typeSystem: options(types, 'typeSystem'),
