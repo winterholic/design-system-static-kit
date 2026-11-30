@@ -1,0 +1,182 @@
+name: Performance Linux one-shot
+
+on:
+  push:
+    branches:
+      - ci/perf-76132-20261130
+
+permissions:
+  contents: read
+
+jobs:
+  perf-linux:
+    name: Pinned Linux production performance run
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout measured source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: 76132af3941046cb20eb7d7b791dfe26927aa8ba
+
+      - name: Set up Node 22.23.5
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and measure the pinned production source
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p perf-artifacts
+          SOURCE_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba
+          BUILD_ID="linux-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export BUILD_ID
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(node --version)" = "v22.23.5"
+          printf '%s\n' "$SOURCE_SHA" > perf-artifacts/measured-head.txt
+          printf '%s\n' "$GITHUB_SHA" > perf-artifacts/workflow-commit.txt
+          printf '%s\n' "$BUILD_ID" > perf-artifacts/build-id-env.txt
+          cat > perf-artifacts/reproduction.txt <<'TEXT'
+          Source commit: 76132af3941046cb20eb7d7b791dfe26927aa8ba
+          Runner: GitHub-hosted ubuntu-latest standard runner
+          Runtime: Node 22.23.5; Chromium installed by Playwright from package-lock version
+          Commands: npm ci; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" npx playwright install --with-deps chromium; DSK_PERF_METRICS=1 STATIC_KIT_BUILD_GIT_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba STATIC_KIT_BUILD_ID="$BUILD_ID" npm run web:build; start apps/web with next start at 127.0.0.1:4310 and same runtime env; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" node scripts/perf/measure.mjs --url http://127.0.0.1:4310 --env github-linux-production --out perf-artifacts/performance-linux.json --runs 3
+          Vercel deployment was disabled only for ci/perf-76132-20261130; no Vercel URL was contacted.
+          TEXT
+          node --version > perf-artifacts/node-version.txt
+          npm --version > perf-artifacts/npm-version.txt
+
+          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" npm run web:build 2>&1 | tee perf-artifacts/build.log
+          printf '%s\n' "$(cat apps/web/.next/BUILD_ID)" > perf-artifacts/next-build-id.txt
+
+          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > perf-artifacts/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/api-version.json; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {chromium} from '@playwright/test';
+          import {readFile, writeFile} from 'node:fs/promises';
+          const expectedSha = '76132af3941046cb20eb7d7b791dfe26927aa8ba';
+          const api = JSON.parse(await readFile('perf-artifacts/api-version.json', 'utf8'));
+          assert.equal(api.gitCommitSha, expectedSha, 'version API must report the pinned source SHA');
+          assert.equal(api.buildId, process.env.BUILD_ID, 'version API must report the unique run build ID');
+          const browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox']});
+          const browserVersion = browser.version();
+          await browser.close();
+          await writeFile('perf-artifacts/runtime-identity.json', JSON.stringify({
+            measuredSha: expectedSha,
+            workflowCommitSha: process.env.GITHUB_SHA,
+            node: process.version,
+            chromium: browserVersion,
+            nextBuildId: (await readFile('perf-artifacts/next-build-id.txt', 'utf8')).trim(),
+            apiVersion: api,
+            apiVersionCapturedAt: new Date().toISOString(),
+            machine: process.platform,
+            runner: process.env.RUNNER_NAME,
+            runnerOs: process.env.RUNNER_OS,
+            runnerArch: process.env.RUNNER_ARCH,
+            deploymentTarget: 'isolated local Next.js production server on GitHub-hosted ubuntu-latest; not Vercel',
+          }, null, 2) + '\n');
+          NODE
+          BUILD_ID="$BUILD_ID" node scripts/perf/measure.mjs --url http://127.0.0.1:4310 --env github-linux-production --out perf-artifacts/performance-linux.json --runs 3 2>&1 | tee perf-artifacts/measure.log
+
+          # Supplemental raw initial-card and counter snapshots. Unsupported card selectors are explicit nulls.
+          node --input-type=module <<'NODE'
+          import {chromium} from '@playwright/test';
+          import {writeFile} from 'node:fs/promises';
+          const pages = [
+            {id:'explore',path:'/explore',cards:'ul[aria-labelledby="explore-all"] > li'},
+            {id:'materials',path:'/materials',cards:'[data-testid="platform-materials"] > li'},
+            {id:'color',path:'/materials/color',cards:null},
+            {id:'palettes',path:'/materials/palettes',cards:null},
+            {id:'typography',path:'/materials/typography',cards:'[data-testid="type-catalog-grid"] > li'},
+            {id:'components',path:'/components',cards:'[data-testid="components-list"] li'},
+            {id:'components-detail',path:'/components/card',cards:null},
+            {id:'studio',path:'/studio',cards:null},
+          ];
+          const viewports = [{id:'mobile-390',width:390,height:844},{id:'desktop-1280',width:1280,height:800}];
+          const browser = await chromium.launch({headless:true,args:['--no-sandbox','--disable-setuid-sandbox']});
+          const samples=[];
+          for (const spec of pages) for (const viewport of viewports) for (let run=1;run<=3;run++) {
+            const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},isMobile:viewport.width===390});
+            const page=await context.newPage();
+            let status=null,error=null,counterBefore=null,counterAfter=null,cardCount=null,cardReason=null;
+            try {
+              const resetResponse=await page.request.post('http://127.0.0.1:4310/api/dev/perf-counters');
+              if (resetResponse.ok()) { const body=await resetResponse.json(); counterBefore=body.enabled ? body.counters : null; }
+              const response=await page.goto(`http://127.0.0.1:4310${spec.path}`,{waitUntil:'networkidle',timeout:60000});
+              status=response?.status() ?? null;
+              if (spec.cards) cardCount=await page.locator(spec.cards).count();
+              else cardReason='not a paginated catalog list; no page-specific card selector';
+              const countersResponse=await page.request.get('http://127.0.0.1:4310/api/dev/perf-counters');
+              if (countersResponse.ok()) { const body=await countersResponse.json(); counterAfter=body.enabled ? body.counters : null; }
+              else cardReason ??= `counter endpoint HTTP ${countersResponse.status()}`;
+            } catch (err) { error=String(err); }
+            samples.push({pageId:spec.id,path:spec.path,viewport:viewport.id,width:viewport.width,height:viewport.height,run,status,cardSelector:spec.cards,cardCount,cardMissingReason:cardReason,error,activeIframeCount:status===null?null:await page.locator('iframe').count().catch(()=>null),dynamicAssemblyCounters:{beforeReset:counterBefore,afterNavigation:counterAfter,unavailable:counterBefore===null||counterAfter===null}});
+            await context.close();
+          }
+          await browser.close();
+          await writeFile('perf-artifacts/card-counter-samples.json',JSON.stringify({sampleCount:samples.length,expectedSamples:48,samples},null,2)+'\n');
+          NODE
+
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile} from 'node:fs/promises';
+          const data=JSON.parse(await readFile('perf-artifacts/performance-linux.json','utf8'));
+          const pages=data.environments.local.pages;
+          const expected=new Set(['explore','materials','color','palettes','typography','components','components-detail','studio']);
+          const coverage={expectedPages:8,expectedViewports:2,minimumRunsPerCell:3,expectedCells:48,actualCells:pages.length,missingCells:[],unexpectedCells:[],samplesMissing:[],sampleTotal:0,measurementSha:data.environments.local.identity.commit,environment:data.environments.local.environment,metrics:{lcp:'raw per-run value preserved',cls:'raw per-run value preserved',eventTiming:'inpApprox raw value; 0 can mean no >=16ms event entry',nullCounters:'unavailable instrumentation/API is null',zeroCounters:'instrumented real zero remains 0'}};
+          for(const id of expected) for(const width of [390,1280]) {
+            const cell=pages.find(p=>p.pageId===id && p.width===width);
+            if(!cell) coverage.missingCells.push({pageId:id,width});
+            else { if(cell.runs.length<3) coverage.samplesMissing.push({pageId:id,width,expected:3,actual:cell.runs.length}); coverage.sampleTotal+=cell.runs.length; }
+          }
+          coverage.unexpectedCells=pages.filter(p=>!expected.has(p.pageId)||![390,1280].includes(p.width)).map(p=>({pageId:p.pageId,width:p.width}));
+          const detail=JSON.parse(await readFile('perf-artifacts/card-counter-samples.json','utf8'));
+          coverage.supplementalCardCounterSamples=detail.sampleCount;
+          coverage.supplementalSamplesMissing=detail.samples.filter(s=>s.status!==200||s.error).map(s=>({pageId:s.pageId,width:s.width,run:s.run,status:s.status,error:s.error}));
+          coverage.counterSemantics='0 is retained as an observed counter value only when enabled=true; null plus unavailable=true means not observed. Card count null has an explicit reason.';
+          assert.deepEqual(coverage.missingCells,[]); assert.deepEqual(coverage.unexpectedCells,[]); assert.deepEqual(coverage.samplesMissing,[]); assert.equal(coverage.sampleTotal,48); assert.equal(detail.sampleCount,48);
+          await writeFile('perf-artifacts/coverage.json',JSON.stringify(coverage,null,2)+'\n');
+          NODE
+
+      - name: Write artifact checksums
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zlib
+          root = pathlib.Path('perf-artifacts')
+          rows = []
+          for path in sorted(root.rglob('*')):
+              if path.is_file() and path.name != 'file-checksums.json':
+                  data = path.read_bytes()
+                  import hashlib
+                  rows.append({'path': str(path.relative_to(root)), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'crc32': f'{zlib.crc32(data) & 0xffffffff:08x}'})
+          (root / 'file-checksums.json').write_text(json.dumps({'files': rows}, indent=2) + '\n')
+          PY
+
+      - name: Upload raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-linux-76132-${{ github.run_id }}
+          path: perf-artifacts/
+          if-no-files-found: error
+          retention-days: 14
