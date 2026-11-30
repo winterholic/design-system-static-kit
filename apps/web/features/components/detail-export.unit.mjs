@@ -48,7 +48,12 @@ test('family:soft의 Core shape를 Code부터 Studio 시작 URL·Blueprint·HTML
   assert.equal(code.ok, true, code.reason);
   assert.match(code.files['index.html'], /class="kit-select"[^>]*data-mode="multiple"[^>]*data-search="local"[^>]*data-size="md"[^>]*data-shape="pill"[^>]*data-state="ready"[^>]*data-menu-height="192"/);
 
-  const componentAxes = buildStudioComponentAxes(view.variantGroups, selection, family.value.members['base-component:select-control'].preset);
+  const omittedShape = {...selection};
+  delete omittedShape.shape;
+  const omittedShapeCode = exportComponentView(view, omittedShape);
+  assert.equal(omittedShapeCode.ok, true, omittedShapeCode.reason);
+  assert.match(omittedShapeCode.files['index.html'], /data-shape="pill"/);
+  const componentAxes = buildStudioComponentAxes(view.variantGroups, omittedShape, family.value.members['base-component:select-control'].preset);
   const url = startUrl({catalogVersion: '2.6.0', component: 'select-control', componentAxes});
   const request = parseUrl(new URL(url, 'http://localhost').search).start;
   assert.equal(request.componentAxes.shape, 'pill');
@@ -81,4 +86,12 @@ test('Code permits a legal standalone shape and Core rejects a caller override o
   });
   assert.equal(locked.ok, false);
   assert.match(locked.reason, /shape는 family:soft가 pill로 고정합니다/);
+
+  const familyView = {...view, playground: {base: 'base-component:select-control', defaults: {mode: 'light', density: 'comfortable'}}};
+  const lockedPill = exportComponentView(familyView, {
+    palette: 'palette:static-kit', subtokenSet: 'subtoken-set:standard', typeSystem: 'type-system:mkt-launch', visualFamily: 'family:soft',
+    shape: 'pill', 'variant.mode': 'single', mode: 'light', search: 'none', size: 'md', state: 'ready', maxMenuHeight: 288,
+  });
+  assert.equal(lockedPill.ok, false);
+  assert.match(lockedPill.reason, /shape는 family:soft가 pill로 고정합니다/);
 });

@@ -116,7 +116,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   }, [availabilityRequest, view.type, view.detail]);
 
   useEffect(() => {
-    if (activeTab !== 'code') return;
+    if (!['code', 'playground'].includes(activeTab)) return;
     const query = new URLSearchParams({selection: JSON.stringify(selection)});
     let live = true;
     setExportResult(null); setExportError(null);
@@ -246,7 +246,13 @@ export function ComponentDetailTabs({view, note}: Props) {
         })}</div>
         {extraGroups.length ? <div className={styles.variantGroups} role="group" aria-label="부품 변형 축">{extraGroups.map(group => <AxisControl key={group.name} axis={variantKey(group.name)} label={PLAYGROUND_KEYS.includes(group.name) ? `${group.name} (부품 변형)` : group.name} options={group.values} value={String(selection[variantKey(group.name)] ?? group.defaultValue)} onChange={value => updateSelection(variantKey(group.name), value)} />)}</div> : null}
         {renderPreview(selection)}
-        {view.variantGroups.length ? <p className={styles.openStudio}><ButtonLink href={studioHref} variant="secondary">선택한 부품을 Studio에서 열기</ButtonLink></p> : null}
+        {view.variantGroups.length ? <p className={styles.openStudio}>
+          {exportResult
+            ? <ButtonLink href={studioHref} variant="secondary">선택한 부품을 Studio에서 열기</ButtonLink>
+            : exportError
+              ? <span role="status">Studio에서 열 수 없는 선택입니다. Core 검증 결과: {exportError}</span>
+              : <span role="status">Studio 링크를 만들기 전에 Core에서 선택을 확인하고 있습니다.</span>}
+        </p> : null}
       </> : null}
       {activeTab === 'tokens' ? <><h2 className="section-title">Tokens</h2><ul className={styles.chips}>{(view.material?.tokens ?? []).map(token => <li key={token}><code>{token}</code></li>)}</ul></> : null}
       {activeTab === 'code' ? <><h2 className="section-title">Code</h2>{exportError ? <p className={styles.note} role="status">검증된 선택 결과를 가져오지 못했습니다: {exportError}</p> : null}{exportResult ? <>

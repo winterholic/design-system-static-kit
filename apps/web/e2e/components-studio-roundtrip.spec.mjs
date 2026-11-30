@@ -32,6 +32,10 @@ test('Components opens the selected registered material in Studio, preserves wor
   await expect(page.getByRole('dialog')).toContainText('작업 중인 문서가 있습니다');
   await expect(page.locator('[data-field="id"]')).toHaveValue('region-edited');
   await page.getByRole('button', {name: '이어서 작업'}).click();
+  await expect(preview.locator('.kit-select')).toHaveAttribute('data-mode', 'multiple');
+  await expect(preview.locator('.kit-select')).toHaveAttribute('data-search', 'local');
+  await expect(preview.locator('.kit-select')).toHaveAttribute('data-shape', 'pill');
+  await expect(preview.locator('.kit-select')).toHaveAttribute('data-menu-height', '192');
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', {name: 'HTML 내보내기'}).click();
@@ -40,5 +44,14 @@ test('Components opens the selected registered material in Studio, preserves wor
   expect(html).toContain('data-mode="multiple"');
   expect(html).toContain('data-search="local"');
   expect(html).toContain('data-menu-height="192"');
+  expect(html).toContain('data-shape="pill"');
   expect(html).toContain('region-edited');
+});
+
+test('Core rejects an explicit family-locked select shape and Playground exposes the reason without a Studio link', async ({page}) => {
+  for (const shape of ['pill', 'square']) {
+    await page.goto(`/components/select-control?tab=playground&shape=${shape}`);
+    await expect(page.getByRole('status')).toContainText(/shape는 family:soft가 pill로 고정합니다/);
+    await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
+  }
 });

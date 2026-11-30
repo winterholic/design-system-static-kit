@@ -43,7 +43,7 @@ test('동적 컴파일 캐시는 계약 버전을 키에 넣고 최대 크기를
   assert.notEqual(cache.key('same'), createCompileCache(2, {platform: 'p2', contract: 'c1'}).key('same'));
 });
 
-test('Studio component axes use Core locked values and preserve the other selected axes', () => {
+test('Studio component axes default locked values but preserve explicit selections for Core validation', () => {
   const soft = getPlatformMaterial({id: 'family:soft'});
   const quiet = getPlatformMaterial({id: 'family:quiet'});
   assert.equal(soft.ok, true);
@@ -57,8 +57,11 @@ test('Studio component axes use Core locked values and preserve the other select
   assert.deepEqual(detailModel.buildStudioComponentAxes(groups, {shape: 'soft', 'variant.mode': 'multiple', maxMenuHeight: 192}, familyPresets['family:soft']), {
     shape: 'pill', mode: 'multiple', maxMenuHeight: '192',
   });
+  assert.deepEqual(detailModel.buildStudioComponentAxes(groups, {shape: 'square', 'variant.mode': 'multiple', maxMenuHeight: 192}, familyPresets['family:soft']), {
+    shape: 'square', mode: 'multiple', maxMenuHeight: '192',
+  });
   assert.deepEqual(detailModel.buildStudioComponentAxes(groups, {shape: 'pill', 'variant.mode': 'multiple', maxMenuHeight: 192}, familyPresets['family:quiet']), {
-    shape: 'soft', mode: 'multiple', maxMenuHeight: '192',
+    shape: 'pill', mode: 'multiple', maxMenuHeight: '192',
   });
 });
 

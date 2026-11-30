@@ -23,7 +23,9 @@ export function playgroundAxes(view) {
 export function buildStudioComponentAxes(groups, selection, familyPreset = {}) {
   return Object.fromEntries(groups.map(group => [
     group.name,
-    String(familyPreset[group.name] ?? selection[variantKey(group.name)] ?? group.defaultValue),
+    String((selection[variantKey(group.name)] !== undefined && String(selection[variantKey(group.name)]) !== String(group.defaultValue)
+      ? selection[variantKey(group.name)]
+      : familyPreset[group.name] ?? selection[variantKey(group.name)] ?? group.defaultValue)),
   ]));
 }
 
