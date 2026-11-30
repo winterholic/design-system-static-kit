@@ -116,7 +116,7 @@ async function pageMetrics(page, width) {
       const r = rect(el); return {selector: selectorFor(el), text: (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 140), width: r.width, height: r.height, rect: r,
         below44: r.width < 44 || r.height < 44, visuallyHidden: Boolean(el.closest('.visually-hidden,[aria-hidden="true"]'))};
     }).filter(x => x.below44 && !x.visuallyHidden);
-    const swatches = [...document.querySelectorAll('span[class*="seedChip"],span[class*="stepChip"],span[class*="stripChip"],span[class*="swatch"],i[class*="swatch"],[data-swatch],[data-color]')].filter(visible).map(el => ({selector: selectorFor(el), rect: rect(el), background: getComputedStyle(el).backgroundColor,
+    const swatches = [...document.querySelectorAll('span[class*="seedChip"],span[class*="stepChip"],span[class*="stripChip"],span[class*="swatch"]:not([class*="swatches"]),span[class*="swatches"] > i,span[class*="swatches"] > span,i[class*="swatch"],[data-swatch],[data-color]')].filter(visible).map(el => ({selector: selectorFor(el), rect: rect(el), background: getComputedStyle(el).backgroundColor,
       backgroundImage: getComputedStyle(el).backgroundImage, purpose: 'color sample fill; no text contrast pair'}));
     const nonTextVisuals = [...document.querySelectorAll('img,svg,canvas,video,iframe')].filter(visible).map(el => ({selector: selectorFor(el), kind: el.localName, rect: rect(el), source: el.getAttribute('src') || el.getAttribute('data-src') || null,
       role: el.getAttribute('role'), ariaLabel: el.getAttribute('aria-label')}));
@@ -150,7 +150,13 @@ async function captureTarget(browser, target) {
           try { return Boolean(frame.contentDocument?.querySelector('table')); } catch { return false; }
         }), {timeout: 15000}).catch(error => { failure = `any preview table wait: ${error}`; });
       } else if (view.targeted) {
-        await page.locator('iframe').first().waitFor({state: 'visible', timeout: 15000}).catch(() => {});
+        const mainPreview = page.locator('[data-testid="main-preview"]');
+        if (await mainPreview.count()) {
+          await mainPreview.scrollIntoViewIfNeeded();
+          await mainPreview.locator('iframe').waitFor({state: 'visible', timeout: 15000}).catch(error => { failure = `main specimen iframe wait: ${error}`; });
+          await page.waitForTimeout(250);
+          await page.evaluate(() => scrollTo(0, 0));
+        }
         await page.waitForTimeout(300);
       }
     } catch (error) { failure = String(error); }
