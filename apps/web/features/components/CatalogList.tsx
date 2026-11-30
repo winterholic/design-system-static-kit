@@ -82,7 +82,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
   const changeFamily = (value: string) => route({family: value});
 
   return (
-    <section className={styles.catalog}>
+    <section className={styles.catalog} data-first-page-pending={rows.length === 0 ? 'true' : undefined}>
       <form className={styles.catalogToolbar} role="search" aria-label="컴포넌트 전체 검색" onSubmit={submitSearch}>
         <label className={styles.barField}>
           <span>전체 재료 검색</span>
@@ -100,7 +100,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
       <div id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading}>
         <div className={styles.catalogHeading}>
           <h2>{q ? '검색 결과' : categoryLabel}</h2>
-          <p data-testid="components-count" data-total={total} role="status" aria-live="polite">{loading ? '불러오는 중…' : `${total}개 재료`}</p>
+          <p className={styles.count} data-testid="components-count" data-total={total} role="status" aria-live="polite">{loading ? '불러오는 중…' : `${total}개 재료`}</p>
         </div>
         {error ? <p role="alert">{error}</p> : null}
         {!loading && !error && rows.length === 0 ? <div className={styles.empty}>
