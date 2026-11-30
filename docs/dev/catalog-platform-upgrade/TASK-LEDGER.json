@@ -4,10 +4,10 @@
   "summary": {
     "totalTasks": 53,
     "byStatus": {
-      "Verified": 30,
+      "Verified": 31,
       "Implemented": 9,
       "Pending": 11,
-      "In Progress": 2,
+      "In Progress": 1,
       "Completed": 1
     },
     "byTrack": {
@@ -6790,10 +6790,11 @@
       "completionCriteria": "documentation-layout, editorial-layout, commerce-grid, product-detail-layout의 work-dashboard 요청이 Core가 반환한 동일한 이유와 캐시 키로 사전 거부된다. 기본 dashboard-grid/admin-settings 미리보기 경로·바이트와 보호 출력은 바뀌지 않고 신규 SVG는 없다. fresh Linux 서버에서 390/1280 기본 비교가 네 이유를 보이며 고정 SVG 200/immutable, Core 호출 delta 0을 확인한다. 변형 요청과 다른 목적은 동적 검증 fallback을 유지한다.",
       "tests": [
         "node --test tests/platform-preview-parity.test.mjs",
-        "fresh Linux Chromium: /explore/materials?purpose=work-dashboard&compare=layout at 390px and 1280px"
+        "fresh Linux Chromium: /explore/materials?purpose=work-dashboard&compare=layout at 390px and 1280px",
+        "GitHub Actions 46343108331 (workflow SHA 51450dfc3840810a12c8dd467d6c394baf516d0f; artifact 15343445524)"
       ],
-      "commit": null,
-      "status": "In Progress",
+      "commit": "514d5e63c",
+      "status": "Verified",
       "unresolvedIssues": "",
       "crossTrackFiles": [
         {
