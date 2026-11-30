@@ -53,8 +53,37 @@ const expectHandoffContent = async (page, fields) => {
     const href = await page.getByTestId('to-assemble').getAttribute('href');
     if (!href) return null;
     const params = new URL(href, page.url()).searchParams;
-    return Object.fromEntries(Object.keys(fields).map(field => [field, params.get(`pc_${field}`)]));
+    // pcv=1 stores scalar and array values as JSON; compare their decoded meaning.
+    if (params.get('pcv') !== '1') return null;
+    return Object.fromEntries(Object.keys(fields).map(field => [field, JSON.parse(params.get(`pc_${field}`))]));
   }).toEqual(fields);
+};
+const isPricingRsc = request => {
+  const url = new URL(request.url());
+  return url.pathname === '/components/purpose/card/pricing' && url.searchParams.has('_rsc');
+};
+const capturePricingNavigation = async (page, testInfo, events, clickStartedAt, error) => {
+  const screen = await page.evaluate(() => ({
+    capturedAt: new Date().toISOString(),
+    performanceNow: performance.now(),
+    url: location.href,
+    title: document.title,
+    viewport: {width: innerWidth, height: innerHeight},
+    visibleText: document.body.innerText.slice(0, 1200),
+  })).catch(e => ({captureError: String(e)}));
+  const screenshotStartedAt = new Date().toISOString();
+  const screenshot = await page.screenshot({animations: 'disabled'}).catch(() => null);
+  const screenshotFinishedAt = new Date().toISOString();
+  const report = {
+    navigationError: error ? String(error) : null, clickStartedAt, diagnosticAt: new Date().toISOString(), screen,
+    screenshotStartedAt, screenshotFinishedAt, requestLifecycle: events,
+    serverLogPrefix: '[ci-rsc-server] (Playwright webServer stderr)',
+  };
+  await testInfo.attach('pricing-detail-navigation-diagnostic.json', {
+    body: Buffer.from(JSON.stringify(report, null, 2)), contentType: 'application/json',
+  });
+  if (screenshot) await testInfo.attach('pricing-detail-navigation-screen.png', {body: screenshot, contentType: 'image/png'});
+  console.log('[w6b-pricing-navigation-diagnostic]', JSON.stringify(report));
 };
 const chooseQueryOption = async (page, id, value, param) => {
   await page.locator(`#${id}`).click();
@@ -179,7 +208,7 @@ for (const width of [390, 1280]) {
       await expect(page.getByTestId('custom-result')).toContainText(`호환 ${acceptedCore.value.candidates.length}개 · 거부 ${acceptedCore.value.rejected.length}개`);
     });
 
-    test('시나리오 B: 컴포넌트(가격 카드) → 시각 패밀리·상태·콘텐츠 → 금지 조합 → 코드 → 페이지 조립', async ({page, request}) => {
+    test('시나리오 B: 컴포넌트(가격 카드) → 시각 패밀리·상태·콘텐츠 → 금지 조합 → 코드 → 페이지 조립', async ({page, request}, testInfo) => {
       // 공개 목적 패밀리 목록과 화면의 모든 쪽을 대조한다. 가격 카드는 검색으로 바로 찾는다.
       await page.goto('/components');
       const purposes = new Set();
@@ -209,8 +238,39 @@ for (const width of [390, 1280]) {
       await page.getByRole('button', {name: '검색', exact: true}).click();
       const card = page.getByTestId('components-list').locator('a[href="/components/purpose/card/pricing"]');
       await expect(card).toBeVisible();
-      await card.click();
-      await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing/);
+      const navigationEvents = [];
+      const clickStartedAt = new Date().toISOString();
+      const clickStarted = performance.now();
+      const record = (event, request, extra = {}) => navigationEvents.push({
+        event, at: new Date().toISOString(),
+        elapsedMs: Math.round((performance.now() - clickStarted) * 10) / 10,
+        url: request.url(), ...extra,
+      });
+      const onRequest = request => { if (isPricingRsc(request)) record('request', request, {method: request.method(), resourceType: request.resourceType()}); };
+      const onResponse = response => { if (isPricingRsc(response.request())) record('response', response.request(), {status: response.status()}); };
+      const onFinished = request => { if (isPricingRsc(request)) record('requestfinished', request, {timing: request.timing()}); };
+      const onFailed = request => { if (isPricingRsc(request)) record('requestfailed', request, {failure: request.failure(), timing: request.timing()}); };
+      page.on('request', onRequest);
+      page.on('response', onResponse);
+      page.on('requestfinished', onFinished);
+      page.on('requestfailed', onFailed);
+      let navigationError;
+      try {
+        // Preserve the normal card click and the existing 5-second navigation budget.
+        await card.click({timeout: 5000});
+        await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing/, {timeout: 5000});
+      } catch (error) {
+        navigationError = error;
+        throw error;
+      } finally {
+        // Attach the lifecycle on successful navigation too, so failures in later
+        // pricing assertions still have matching browser and server timestamps.
+        await capturePricingNavigation(page, testInfo, navigationEvents, clickStartedAt, navigationError);
+        page.off('request', onRequest);
+        page.off('response', onResponse);
+        page.off('requestfinished', onFinished);
+        page.off('requestfailed', onFailed);
+      }
 
       // 시각 패밀리 전부 비교: 칸 수는 Core 에 등록된 시각 패밀리 수와 같아야 한다(4종 고정이 아니다). 칸마다 보이는 이름이 있어야 한다.
       const registered = service.listPlatformMaterials({kind: 'family', limit: 200});
@@ -275,7 +335,7 @@ for (const width of [390, 1280]) {
       }
       await page.getByRole('button', {name: '콘텐츠 적용'}).click();
       await expect(page.getByTestId('main-preview')).toBeVisible();
-      await expectHandoffContent(page, {plan: '엔터프라이즈', features: '["SSO","감사 로그"]'});
+      await expectHandoffContent(page, {plan: '엔터프라이즈', features: ['SSO', '감사 로그']});
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();
