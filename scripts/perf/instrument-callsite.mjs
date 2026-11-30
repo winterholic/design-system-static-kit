@@ -1,0 +1,23 @@
+import {readFile, writeFile} from 'node:fs/promises';
+
+const file = process.argv[2];
+if (!file) throw new Error('usage: node instrument-callsite.mjs <platform.server.ts>');
+const source = await readFile(file, 'utf8');
+const anchor = `  const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;\n  if (hit) return hit;`;
+const replacement = `  const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;\n  const trace = (stage: string, details: Record<string, unknown> = {}) => {\n    if (process.env.DSK_PROBE_CALLSITE === '1') console.log('[DSK_PROBE_CALLSITE]', JSON.stringify({stage, request: req, ...details}));\n  };\n  trace('probe-enter');\n  if (hit) { trace('probe-cache-hit', {result: hit}); return hit; }`;
+if (!source.includes(anchor)) throw new Error('exact probeCache anchor was not found; source revision differs');
+let output = source.replace(anchor, replacement);
+const previewAnchor = `  if (preview?.ok) {\n    const known = {ok: true as const};`;
+const previewReplacement = `  if (preview?.ok) {\n    trace('preview-cache-hit');\n    const known = {ok: true as const};`;
+if (!output.includes(previewAnchor)) throw new Error('exact previewCache anchor was not found');
+output = output.replace(previewAnchor, previewReplacement);
+const knownAnchor = `  const known = pregeneratedProbe(req);\n  if (known) {`;
+const knownReplacement = `  const known = pregeneratedProbe(req);\n  trace(known ? 'pregenerated-hit' : 'pregenerated-miss', known ? {result: known} : {});\n  if (known) {`;
+if (!output.includes(knownAnchor)) throw new Error('exact pregeneratedProbe anchor was not found');
+output = output.replace(knownAnchor, knownReplacement);
+const compileAnchor = `  recordCompile('assembleDesign');\n  const r = call<AssembleValue>('assembleDesign', req, {include: []});`;
+const compileReplacement = `  trace('core-assembleDesign-call');\n  recordCompile('assembleDesign');\n  const r = call<AssembleValue>('assembleDesign', req, {include: []});\n  trace('core-assembleDesign-return', r.ok ? {ok: true} : {ok: false, errors: r.errors});`;
+if (!output.includes(compileAnchor)) throw new Error('exact Core call anchor was not found');
+output = output.replace(compileAnchor, compileReplacement);
+await writeFile(file, output);
+console.log(JSON.stringify({instrumented: file, sourceRevision: '76132af3941046cb20eb7d7b791dfe26927aa8ba'}));
