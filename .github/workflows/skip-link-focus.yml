@@ -1,0 +1,35 @@
+name: Skip link focus regression
+on:
+  workflow_dispatch:
+    inputs:
+      purpose:
+        description: 'Run the focused Linux Chromium skip-link regression'
+        type: choice
+        required: true
+        default: verify
+        options: [verify]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npm --workspace apps/web run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm --workspace apps/web run test:e2e -- e2e/skip-link-focus.spec.mjs --output=test-results/skip-link-focus --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/skip-link-focus-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skip-link-focus-${{ github.run_id }}
+          path: apps/web/test-results/
+          retention-days: 14

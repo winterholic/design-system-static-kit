@@ -41,13 +41,11 @@ for (const viewport of [{width: 1440, height: 720}, {width: 320, height: 900}]) 
   });
 }
 
-test('본문 건너뛰기를 쓰지 않는 표준 목차 앵커는 기존 위치와 URL을 유지한다', async ({page}) => {
+test('본문 건너뛰기를 쓰지 않는 일반 앵커는 URL과 첫 Tab 포커스를 유지한다', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 720});
-  await page.goto('/docs/guide/getting-started');
-  const tocLink = page.locator('nav a[href^="#"]').first();
-  await expect(tocLink).toBeVisible();
-  const href = await tocLink.getAttribute('href');
-  await tocLink.click();
-  await expect(page).toHaveURL(new RegExp(`${href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-  await expect(page.locator(href)).toBeInViewport();
+  await page.goto('/materials/color?tab=sets#sets');
+  await expect(page).toHaveURL(/#sets$/);
+  await expect(page.locator('#sets')).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', {name: '본문으로 건너뛰기'})).toBeFocused();
 });
