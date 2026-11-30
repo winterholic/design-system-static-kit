@@ -66,9 +66,9 @@ for (const width of widths) {
   check(`${width}px bold UI reflected within 5s`, Boolean(browser.uiWithinFiveSeconds), uiReady?.at ?? uiTimedOut?.at ?? 'no UI timing event');
   check(`${width}px RSC body precedes availability Core`, ordered, {requestId, availabilityRequestId: availabilityRequest?.requestId, rscFinished: rscFinished?.at, availabilityRequestAt: availabilityRequest?.at, firstCoreStart: coreStarts[0]?.at, lastCoreEnd: coreEnds.at(-1)?.at, availabilityFinished: availabilityFinished?.at});
   const secondDuringColdCore = Boolean(coreStarts[0] && coreEnds.at(-1) && featuredClick && featuredRequest && featuredMatched?.event && featuredFinished
-    && time(coreStarts[0].at) <= time(featuredClick.at)
-    && time(featuredRequest.at) <= time(featuredMatched.event.at)
+    && time(coreStarts[0].at) <= time(featuredMatched.event.at)
     && time(featuredMatched.event.at) <= time(featuredFinished.at)
+    && Math.abs(time(featuredRequest.at) - time(featuredMatched.event.at)) <= 250
     && time(featuredFinished.at) < time(coreEnds.at(-1).at));
   check(`${width}px featured RSC completes while cold Core is running`, secondDuringColdCore, {
     coldCoreMs: coreEnds.at(-1)?.durationMs,
