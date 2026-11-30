@@ -50,21 +50,21 @@ if (enabled && !http.Server.prototype[marker]) {
         const write = res.write;
         const end = res.end;
         const writeHead = res.writeHead;
-        const event = (stage, extra = {}) => log({stage, at: stamp(), elapsedMs: Math.round(Number(process.hrtime.bigint() - started) / 1e5) / 10, pid: process.pid, requestId, route, uriHash, socketId: sockets.get(socket), socketRequest: socket.__w6bRequestCount, method: req.method, statusCode: res.statusCode, writableFinished: res.writableFinished, byteCount, selection, ...extra});
-        event('request-received');
-        res.writeHead = function tracedWriteHead(...writeArgs) { const result = writeHead.apply(this, writeArgs); event('first-headers-sent', {headers: this.getHeaders()}); return result; };
+        const logStage = (stage, extra = {}) => log({stage, at: stamp(), elapsedMs: Math.round(Number(process.hrtime.bigint() - started) / 1e5) / 10, pid: process.pid, requestId, route, uriHash, socketId: sockets.get(socket), socketRequest: socket.__w6bRequestCount, method: req.method, statusCode: res.statusCode, writableFinished: res.writableFinished, byteCount, selection, ...extra});
+        logStage('request-received');
+        res.writeHead = function tracedWriteHead(...writeArgs) { const result = writeHead.apply(this, writeArgs); logStage('first-headers-sent', {headers: this.getHeaders()}); return result; };
         const countChunk = chunk => {
           if (chunk == null) return;
           const size = Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(String(chunk));
           byteCount += size;
-          if (!firstBytesLogged && size) { firstBytesLogged = true; event('first-response-bytes', {chunkBytes: size}); }
+          if (!firstBytesLogged && size) { firstBytesLogged = true; logStage('first-response-bytes', {chunkBytes: size}); }
         };
         res.write = function tracedWrite(chunk, ...writeArgs) { countChunk(chunk); return write.call(this, chunk, ...writeArgs); };
         res.end = function tracedEnd(chunk, ...writeArgs) { countChunk(chunk); return end.call(this, chunk, ...writeArgs); };
-        res.once('finish', () => event('response-finished'));
-        res.once('close', () => event('response-closed'));
-        res.once('error', error => event('response-error', {errorCode: error && error.code || 'unknown'}));
-        socket.once('error', error => event('socket-error', {errorCode: error && error.code || 'unknown'}));
+        res.once('finish', () => logStage('response-finished'));
+        res.once('close', () => logStage('response-closed'));
+        res.once('error', error => logStage('response-error', {errorCode: error && error.code || 'unknown'}));
+        socket.once('error', error => logStage('socket-error', {errorCode: error && error.code || 'unknown'}));
         const context = globalThis.__w6bRequestContext;
         return context.run(requestId, () => originalEmit.call(this, event, ...args));
       }
