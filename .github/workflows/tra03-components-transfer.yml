@@ -1,0 +1,39 @@
+name: TRA-03 Components transfer comparison
+on:
+  push:
+    branches: [ci/tra03-components-transfer-20261130]
+    paths:
+      - '.github/workflows/tra03-components-transfer.yml'
+      - 'scripts/perf/tra03-components-runner.mjs'
+      - 'vercel.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  components-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install runner tooling
+        run: npm ci
+      - name: Install one Chromium build for both source revisions
+        run: npx playwright install --with-deps chromium
+      - name: Build and measure Components only
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/perf/tra03-components-runner.mjs
+      - name: Preserve raw evidence, including setup failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tra03-components-${{ github.run_id }}
+          path: tra03-raw/
+          if-no-files-found: warn
+          retention-days: 30
