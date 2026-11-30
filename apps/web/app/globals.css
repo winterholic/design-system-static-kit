@@ -110,3 +110,4 @@ pre { max-width: 100%; overflow-x: auto; }
   width: auto; height: auto; overflow: visible; clip: auto; padding: 8px 12px;
   border-radius: var(--radius); background: var(--color-fg); color: var(--color-bg);
 }
+main:target { scroll-margin-block-start: var(--header-height); }
