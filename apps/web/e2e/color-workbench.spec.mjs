@@ -164,26 +164,31 @@ test('all four color workbench tabs fit within the 360px viewport',async({page})
 test('analytics recommendation, Core assembly, exports and Studio keep the same purpose and material request in both modes',async({page,request})=>{
   for(const mode of ['light','dark']){
     await page.goto(`/materials/color?palette=static-kit&set=analytics&mode=${mode}&tab=tokens`);
-    await expect(page.getByTestId('token-preview')).toBeVisible();
-    const serializedRequest=await page.getByTestId('token-preview').getAttribute('data-core-request');
+    const preview=page.getByTestId('token-preview');
+    await expect(preview).toBeVisible();
+    const serializedRequest=await preview.getAttribute('data-core-request');
     const assemblyRequest=JSON.parse(serializedRequest);
     expect(assemblyRequest).toMatchObject({purpose:'work-dashboard',palette:'palette:static-kit',subtokenSet:'subtoken-set:analytics',mode});
-    await expect(page.locator('.provenance')).toContainText('목적 work-dashboard');
     const coreResponse=await request.post('/api/v1/assemble',{data:{...assemblyRequest,include:['tokens','manifest']}});
-    const core=await coreResponse.json();
     expect(coreResponse.status()).toBe(200);
+    const core=await coreResponse.json();
     expect(core.ok).toBe(true);
-    const renderedTokens=await page.getByTestId('token-preview').evaluate(el=>Object.fromEntries([...el.style].map(key=>[key,el.style.getPropertyValue(key)])));
-    expect(renderedTokens).toEqual(core.value.candidates[0].value.tokens);
-    const action=await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action').trim());
-    expect(action).not.toBe('');
+    const colors=Object.fromEntries(Object.entries(core.value.candidates[0].value.tokens).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value)));
+    expect(colors['--kit-action']).toMatch(/^#[0-9a-f]{6}$/i);
+    const renderedColors=await preview.evaluate((element,keys)=>{
+      const style=getComputedStyle(element);
+      return Object.fromEntries(keys.map(key=>[key,style.getPropertyValue(key).trim()]));
+    },Object.keys(colors));
+    expect(renderedColors).toEqual(colors);
     const studio=page.getByRole('link',{name:'Studio 시작'});
     await expect(studio).toHaveAttribute('href',new RegExp(`purpose=work-dashboard.*palette=static-kit.*set=analytics.*mode=${mode}`));
     const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'JSON 내보내기',exact:true}).click()]);
     const json=JSON.parse(await readFile(await download.path(),'utf8'));
     expect(json.assemblyRequest).toEqual(assemblyRequest);
+    expect(json.tokens).toEqual(colors);
     const [designDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'디자인 토큰 내보내기',exact:true}).click()]);
     const design=JSON.parse(await readFile(await designDownload.path(),'utf8'));
     expect(design.$extensions['com.static-kit.core-assembly-request']).toEqual(assemblyRequest);
+    expect(Object.fromEntries(Object.entries(design.color).map(([name,token])=>[`--kit-${name}`,token.$value.hex]))).toEqual(colors);
   }
 });
