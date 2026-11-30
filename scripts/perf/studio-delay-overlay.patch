@@ -1,0 +1,34 @@
+--- a/apps/web/features/studio/compiler.ts
++++ b/apps/web/features/studio/compiler.ts
+@@ -158,10 +158,27 @@
+ export function coreCompile(core: Core): CompileFn {
+   return (doc, scheme) => {
+     const source = scheme === 'document' ? doc : {...doc, mode: scheme};
+-    const r = core.service.compileBlueprint(source, {include: ['html']});
+-    return r.ok
+-      ? {ok: true, html: (r.value.html as string) ?? '', warnings: r.warnings ?? []}
+-      : {ok: false, errors: r.errors ?? []};
++    const compile = () => core.service.compileBlueprint(source, {include: ['html']});
++    const probe = typeof window === 'undefined' ? null : window as unknown as {
++      __studio_probe_compile_delays?: Record<string, number>;
++      __studio_probe_compile_events?: {event: string; palette: string; at: number}[];
++    };
++    const delayMs = Math.max(0, Number(probe?.__studio_probe_compile_delays?.[String(doc.palette)] ?? 0));
++    if (!delayMs || !probe) {
++      const r = compile();
++      return r.ok
++        ? {ok: true, html: (r.value.html as string) ?? '', warnings: r.warnings ?? []}
++        : {ok: false, errors: r.errors ?? []};
++    }
++    const events = probe.__studio_probe_compile_events ??= [];
++    events.push({event: 'started', palette: String(doc.palette), at: performance.now()});
++    return new Promise<CompileResult>(resolve => setTimeout(() => {
++      const r = compile();
++      events.push({event: 'completed', palette: String(doc.palette), at: performance.now()});
++      resolve(r.ok
++        ? {ok: true, html: (r.value.html as string) ?? '', warnings: r.warnings ?? []}
++        : {ok: false, errors: r.errors ?? []});
++    }, delayMs));
+   };
+ }
+ 

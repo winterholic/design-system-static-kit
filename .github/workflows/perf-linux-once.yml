@@ -54,6 +54,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(node --version)" = "v22.23.5"
           cp workflow-src/scripts/perf/studio-linux-probe.mjs scripts/perf/studio-linux-probe.mjs
+          cp workflow-src/scripts/perf/studio-delay-overlay.patch scripts/perf/studio-delay-overlay.patch
+          git apply scripts/perf/studio-delay-overlay.patch
+          git diff -- apps/web/features/studio/compiler.ts > perf-artifacts/instrumentation-overlay.diff
+          sha256sum scripts/perf/studio-delay-overlay.patch > perf-artifacts/instrumentation-overlay.sha256
           printf '%s\n' "$SOURCE_SHA" > perf-artifacts/measured-head.txt
           printf '%s\n' "$GITHUB_SHA" > perf-artifacts/workflow-commit.txt
           printf '%s\n' "$BUILD_ID" > perf-artifacts/build-id-env.txt
@@ -64,8 +68,8 @@ jobs:
           Product source SHA: 76132af3941046cb20eb7d7b791dfe26927aa8ba
           Workflow commit SHA: recorded in workflow-commit.txt and GitHub run headSha (distinct from product source SHA).
           Runner: GitHub-hosted ubuntu-latest; Node 22.23.5; Chromium installed by Playwright from package-lock.
-          Reproduction: npm ci; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" npx playwright install --with-deps chromium; DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 STATIC_KIT_BUILD_GIT_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba STATIC_KIT_BUILD_ID="$BUILD_ID" npm run web:build; start apps/web with the same four environment variables at 127.0.0.1:4310; PERF_BASE_URL=http://127.0.0.1:4310 PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" node scripts/perf/studio-linux-probe.mjs
-          Scope: Studio only, one rapid-edit and one controlled stale-response scenario at each of 390px and 1280px. No catalog navigation samples are run.
+          Reproduction: npm ci; PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" npx playwright install --with-deps chromium; apply scripts/perf/studio-delay-overlay.patch from the workflow commit to apps/web/features/studio/compiler.ts in the exact source checkout; DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 STATIC_KIT_BUILD_GIT_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba STATIC_KIT_BUILD_ID="$BUILD_ID" npm run web:build; start apps/web with the same four environment variables at 127.0.0.1:4310; PERF_BASE_URL=http://127.0.0.1:4310 PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" node scripts/perf/studio-linux-probe.mjs
+          Scope: Studio only, one rapid-edit and one controlled stale-response scenario at each of 390px and 1280px. A measured-build-only compiler overlay injects 700ms/8ms completion ordering for the stale-response race; it is not in the product SHA or deployment. No catalog navigation samples are run.
           Deployment: Vercel auto-deploy is disabled only for ci/perf-76132-20261130 by the existing branch-specific vercel.json setting. No Vercel URL is contacted and no public project setting is changed.
           TEXT
           export DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1
@@ -106,7 +110,7 @@ jobs:
             runner: process.env.RUNNER_NAME,
             runnerOs: process.env.RUNNER_OS,
             runnerArch: process.env.RUNNER_ARCH,
-            deploymentTarget: 'isolated local Next.js DSK_STUDIO_PROBE=1 measurement build on GitHub-hosted ubuntu-latest; not Vercel',
+            deploymentTarget: 'isolated local Next.js DSK_STUDIO_PROBE=1 measurement build with a temporary deterministic-delay overlay on GitHub-hosted ubuntu-latest; not Vercel',
           }, null, 2) + '\n');
           NODE
           PERF_BASE_URL=http://127.0.0.1:4310 node scripts/perf/studio-linux-probe.mjs 2>&1 | tee perf-artifacts/studio-probe-console.log

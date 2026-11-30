@@ -143,36 +143,25 @@ try {
         run.newPalette = picks[1];
         run.compileObservations = {before: initial.compileCount};
         run.stage = 'install-controlled-delay';
-        run.patchInfo = await page.evaluate(() => {
-          const service = window.__studio_api.core.service;
-          const originalMethod = service.compileBlueprint;
-          const original = originalMethod.bind(service);
-          window.__studio_forced_compile_events = [];
-          service.compileBlueprint = async (doc, options) => {
-            const palette = doc.palette;
-            const delayMs = palette === window.__studio_stale_old ? 700 : 8;
-            window.__studio_forced_compile_events.push({event: 'started', palette, delayMs, at: performance.now()});
-            await new Promise(resolve => setTimeout(resolve, delayMs));
-            const value = original(doc, options);
-            window.__studio_forced_compile_events.push({event: 'completed', palette, at: performance.now()});
-            return value;
-          };
-          return {servicePresent: Boolean(service), methodType: typeof service.compileBlueprint, replaced: service.compileBlueprint !== originalMethod, frozen: Object.isFrozen(service)};
-        });
-        await page.evaluate(old => { window.__studio_stale_old = old; }, run.oldPalette);
+        run.patchInfo = await page.evaluate(({oldPalette, newPalette}) => {
+          window.__studio_probe_compile_events = [];
+          window.__studio_stale_old = oldPalette;
+          window.__studio_probe_compile_delays = {[oldPalette]: 700, [newPalette]: 8};
+          return {delayHookPresent: true, oldDelayMs: 700, newDelayMs: 8};
+        }, {oldPalette: run.oldPalette, newPalette: run.newPalette});
         run.stage = 'old-request-start';
         await edit(page, run.oldPalette);
-        await waitFor(page, () => (window.__studio_forced_compile_events ?? []).some(e => e.event === 'started'));
+        await waitFor(page, () => (window.__studio_probe_compile_events ?? []).some(e => e.event === 'started'));
         run.compileObservations.afterOldStarted = await compileCount(page);
         await page.waitForTimeout(110);
         run.stage = 'new-request-start';
         await edit(page, run.newPalette);
-        await waitFor(page, () => window.__studio_forced_compile_events?.some(e => e.event === 'started' && e.palette !== window.__studio_stale_old));
+        await waitFor(page, () => window.__studio_probe_compile_events?.some(e => e.event === 'started' && e.palette !== window.__studio_stale_old));
         await waitForPreview(page, run.newPalette);
         run.assertions.newerPreviewFirst = true;
         run.compileObservations.afterNewPreview = await compileCount(page);
         run.stage = 'old-response-completion';
-        await waitFor(page, () => window.__studio_forced_compile_events?.some(e => e.event === 'completed' && e.palette === window.__studio_stale_old), 12000);
+        await waitFor(page, () => window.__studio_probe_compile_events?.some(e => e.event === 'completed' && e.palette === window.__studio_stale_old), 12000);
         run.assertions.oldResponseCompleted = true;
         const observedPalettes = await page.evaluate(async old => {
           const seen = [];
@@ -182,7 +171,7 @@ try {
             if (value && seen.at(-1) !== value) seen.push(value);
             await new Promise(resolve => setTimeout(resolve, 5));
           }
-          return {seen, oldWasApplied: seen.includes(old), selected: window.__studio_api?.state?.document?.doc?.palette ?? null, preview: window.__studio_api?.state?.session?.lastValid?.doc?.palette ?? null, events: window.__studio_forced_compile_events};
+          return {seen, oldWasApplied: seen.includes(old), selected: window.__studio_api?.state?.document?.doc?.palette ?? null, preview: window.__studio_api?.state?.session?.lastValid?.doc?.palette ?? null, events: window.__studio_probe_compile_events};
         }, run.oldPalette);
         run.observedAfterRace = observedPalettes;
         run.assertions.bothCompilesStarted = (observedPalettes.events.filter(e => e.event === 'started').length === 2);
@@ -198,7 +187,7 @@ try {
       } catch (error) {
         run.error = {stage: run.stage, name: error.name, message: error.message};
         run.failureSnapshot = await captureStudioState(page).catch(snapshotError => ({snapshotError: snapshotError.message}));
-        run.forcedCompileEvents = await page.evaluate(() => window.__studio_forced_compile_events ?? []).catch(() => []);
+        run.forcedCompileEvents = await page.evaluate(() => window.__studio_probe_compile_events ?? []).catch(() => []);
         fail(`${viewport.id}/${run.stage}`, error.message, {name: error.name});
       } finally {
         await context.close();
