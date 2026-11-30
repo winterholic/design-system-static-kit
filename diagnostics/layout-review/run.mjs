@@ -155,7 +155,6 @@ async function captureTarget(browser, target) {
           await mainPreview.scrollIntoViewIfNeeded();
           await mainPreview.locator('iframe').waitFor({state: 'visible', timeout: 15000}).catch(error => { failure = `main specimen iframe wait: ${error}`; });
           await page.waitForTimeout(250);
-          await page.evaluate(() => scrollTo(0, 0));
         }
         await page.waitForTimeout(300);
       }
