@@ -23,6 +23,8 @@ for (const width of [390, 1280]) {
     });
 
     mark('navigate-start', {path: detailPath});
+    const response = await page.goto(detailPath, {waitUntil: 'commit', timeout: 25_000});
+    mark('document-commit', {status: response?.status(), headers: response?.headers()});
     const version = await page.evaluate(async () => {
       const response = await fetch('/api/version', {cache: 'no-store'});
       return {status: response.status, value: await response.json()};
@@ -32,8 +34,6 @@ for (const width of [390, 1280]) {
     expect(trace.apiVersion.commitSha).toBe(process.env.PRODUCT_SHA);
     expect(trace.apiVersion.buildId).toBe(process.env.STATIC_KIT_BUILD_ID);
     expect(trace.apiVersion.engineVersion).toBeTruthy();
-    const response = await page.goto(detailPath, {waitUntil: 'commit', timeout: 25_000});
-    mark('document-commit', {status: response?.status(), headers: response?.headers()});
     await expect(page.getByRole('heading', {name: '가격 카드'})).toBeVisible();
     mark('pricing-shell-visible', {heading: await page.locator('h1').innerText()});
     await expect(page.locator('[data-testid="controls"]')).toBeVisible();
