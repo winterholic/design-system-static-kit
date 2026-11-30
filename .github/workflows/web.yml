@@ -131,6 +131,7 @@ jobs:
           git -C "$RUNNER_TEMP/components-cls-red" add apps/web/features/components/CatalogList.tsx
           git -C "$RUNNER_TEMP/components-cls-red" commit -m 'test: inject the settled-state reservation regression'
           RED_SHA="$(git -C "$RUNNER_TEMP/components-cls-red" rev-parse HEAD)"
+          export RED_SHA
           echo "RED_SHA=$RED_SHA" >> "$GITHUB_ENV"
           printf '%s\n' "$RED_SHA" > perf-artifacts/red/product-sha.txt
           (cd "$RUNNER_TEMP/components-cls-red" && npm ci)
