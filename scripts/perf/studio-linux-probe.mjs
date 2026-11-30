@@ -49,7 +49,7 @@ const captureStudioState = page => page.evaluate(() => ({
   compileCount: window.__studio_compile_count ?? null,
 }));
 const edit = (page, palette) => page.evaluate(target => window.__studio_api.edit({kind: 'setPalette', palette: target}), palette);
-const waitForPreview = async (page, palette) => waitFor(page, target => window.__studio_api?.state?.session?.lastValid?.doc?.palette === target, 15000);
+const waitForPreview = async (page, palette) => page.waitForFunction(target => window.__studio_api?.state?.session?.lastValid?.doc?.palette === target, palette, {timeout: 15000});
 const makeContext = async (browser, viewport) => browser.newContext({
   viewport: {width: viewport.width, height: viewport.height},
   isMobile: viewport.isMobile,
@@ -143,9 +143,10 @@ try {
         run.newPalette = picks[1];
         run.compileObservations = {before: initial.compileCount};
         run.stage = 'install-controlled-delay';
-        await page.evaluate(() => {
+        run.patchInfo = await page.evaluate(() => {
           const service = window.__studio_api.core.service;
-          const original = service.compileBlueprint.bind(service);
+          const originalMethod = service.compileBlueprint;
+          const original = originalMethod.bind(service);
           window.__studio_forced_compile_events = [];
           service.compileBlueprint = async (doc, options) => {
             const palette = doc.palette;
@@ -156,6 +157,7 @@ try {
             window.__studio_forced_compile_events.push({event: 'completed', palette, at: performance.now()});
             return value;
           };
+          return {servicePresent: Boolean(service), methodType: typeof service.compileBlueprint, replaced: service.compileBlueprint !== originalMethod, frozen: Object.isFrozen(service)};
         });
         await page.evaluate(old => { window.__studio_stale_old = old; }, run.oldPalette);
         run.stage = 'old-request-start';
