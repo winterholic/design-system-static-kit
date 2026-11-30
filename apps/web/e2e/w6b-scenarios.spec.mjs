@@ -288,7 +288,11 @@ for (const width of [390, 1280]) {
       await expect(page.getByTestId('assemble-pending')).toContainText(/선택한 변형·속성·콘텐츠는 바꾸지 않았습니다/);
 
       // Pricing 지원 조합: 실제 상세 컨트롤 클릭으로 시각·변형·속성·재료·콘텐츠를 선택한다
-      await page.goto('/components/purpose/card/pricing');
+      await page.goto('/components');
+      await page.getByRole('searchbox', {name: '검색'}).fill('card.pricing');
+      await page.getByRole('button', {name: '검색', exact: true}).click();
+      await page.getByTestId('components-list').locator('a[href="/components/purpose/card/pricing"]').click();
+      await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing/);
       await page.locator('[data-testid="controls"] a[href*="visual=bold"]').first().click();
       await expect(page).toHaveURL(/visual=bold/);
       await page.locator('[data-testid="controls"] a[href*="v_emphasis=featured"]').first().click();
@@ -352,16 +356,21 @@ for (const width of [390, 1280]) {
       expect(blueprint.value.html).toBe(candidate.value.standalone);
       expect(blueprint.value.css).toBe(candidate.value.css);
 
-      const exportUrl = new URL(page.url());
-      exportUrl.searchParams.set('step', 'export');
-      await page.goto(exportUrl.pathname + exportUrl.search);
+      await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
+      await expect(page).toHaveURL(/step=content/);
+      await page.getByRole('link', {name: '내보내기로'}).click();
+      await expect(page).toHaveURL(/step=export/);
       const exported = designOf(req);
       await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="html"]').getAttribute('href'), exported.html);
       await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="css"]').getAttribute('href'), exported.css);
       await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), exported.standalone);
 
-      // KPI도 지원 조합을 클릭해 업무 대시보드 슬롯으로 보낸다
-      await page.goto('/components/purpose/card/kpi');
+      // KPI도 Components 목록에서 실제로 열고 지원 조합을 클릭해 업무 대시보드 슬롯으로 보낸다
+      await page.goto('/components');
+      await page.getByRole('searchbox', {name: '검색'}).fill('card.kpi');
+      await page.getByRole('button', {name: '검색', exact: true}).click();
+      await page.getByTestId('components-list').locator('a[href="/components/purpose/card/kpi"]').click();
+      await expect(page).toHaveURL(/\/components\/purpose\/card\/kpi/);
       await page.locator('[data-testid="controls"] a[href*="visual=bold"]').first().click();
       await expect(page).toHaveURL(/visual=bold/);
       await page.locator('[data-testid="controls"] a[href*="v_trend=spark"]').first().click();
@@ -395,9 +404,10 @@ for (const width of [390, 1280]) {
       const kpiBlueprint = service.compileBlueprint(kpiValue.blueprint, {include: ['html', 'css']});
       expect(kpiBlueprint.ok, JSON.stringify(kpiBlueprint.errors)).toBe(true);
       expect(kpiBlueprint.value.html).toBe(kpiValue.standalone);
-      const kpiExportUrl = new URL(page.url());
-      kpiExportUrl.searchParams.set('step', 'export');
-      await page.goto(kpiExportUrl.pathname + kpiExportUrl.search);
+      await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
+      await expect(page).toHaveURL(/step=content/);
+      await page.getByRole('link', {name: '내보내기로'}).click();
+      await expect(page).toHaveURL(/step=export/);
       await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), kpiValue.standalone);
 
       // 예전 base-only Studio URL은 purpose component로 승격되지 않는다.
