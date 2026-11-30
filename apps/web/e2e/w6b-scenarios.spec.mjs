@@ -356,6 +356,10 @@ for (const width of [390, 1280]) {
       expect(blueprint.value.html).toBe(candidate.value.standalone);
       expect(blueprint.value.css).toBe(candidate.value.css);
 
+      await page.getByTestId('candidates').locator('li').first().getByRole('link', {name: '이 후보로 계속'}).click();
+      await expect(page).toHaveURL(/step=swap/);
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+      await expectSameBytes(request, await srcOf(page.getByTestId('swap-preview')), designOf(req).standalone);
       await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
       await expect(page).toHaveURL(/step=content/);
       await page.getByRole('link', {name: '내보내기로'}).click();
@@ -404,6 +408,10 @@ for (const width of [390, 1280]) {
       const kpiBlueprint = service.compileBlueprint(kpiValue.blueprint, {include: ['html', 'css']});
       expect(kpiBlueprint.ok, JSON.stringify(kpiBlueprint.errors)).toBe(true);
       expect(kpiBlueprint.value.html).toBe(kpiValue.standalone);
+      await page.getByTestId('candidates').locator('li').first().getByRole('link', {name: '이 후보로 계속'}).click();
+      await expect(page).toHaveURL(/step=swap/);
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+      await expectSameBytes(request, await srcOf(page.getByTestId('swap-preview')), kpiValue.standalone);
       await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
       await expect(page).toHaveURL(/step=content/);
       await page.getByRole('link', {name: '내보내기로'}).click();
