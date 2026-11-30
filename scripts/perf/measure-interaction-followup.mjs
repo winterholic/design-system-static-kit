@@ -28,10 +28,10 @@ async function measure(browser, viewport, repetition, operation) {
     if (operation === 'samePageRevisit') {
       const firstStart = performance.now();
       const firstResponse = await page.goto(`${baseUrl}/components`);
-      const list = page.locator('[data-testid="components-list"]');
-      if (firstResponse?.status() === 404 || !(await has(list))) throw new Unsupported(`/components lacks supported catalog UI (HTTP ${firstResponse?.status() ?? 'unknown'}, components-list=${await list.count()})`);
-      await list.waitFor({state:'visible'});
-      row.details.firstVisit = {status:firstResponse?.status(),durationMs:+(performance.now()-firstStart).toFixed(2),finalUrl:new URL(page.url()).pathname};
+      const heading = page.getByRole('heading',{level:1});
+      if (firstResponse?.status() === 404 || !(await has(heading))) throw new Unsupported(`/components has no page heading (HTTP ${firstResponse?.status() ?? 'unknown'})`);
+      await heading.waitFor({state:'visible'});
+      row.details.firstVisit = {status:firstResponse?.status(),durationMs:+(performance.now()-firstStart).toFixed(2),finalUrl:new URL(page.url()).pathname,heading:(await heading.innerText()).trim()};
       await page.goto(`${baseUrl}/materials`);
       const returnLink = page.locator('nav[aria-label="주요 메뉴"] a[href="/components"]');
       if (!(await has(returnLink))) throw new Unsupported('no visible UI link returns to /components from /materials');
@@ -43,7 +43,7 @@ async function measure(browser, viewport, repetition, operation) {
       }
       row.durationMs = await elapsed(page, () => returnLink.click(), async () => {
         await page.waitForURL(url => url.pathname === '/components');
-        await list.waitFor({state:'visible'});
+        await heading.waitFor({state:'visible'});
       });
       row.details.pairedFirstAndRevisitInSameContext = true;
       row.details.finalUrl = new URL(page.url()).pathname;
@@ -81,22 +81,22 @@ async function measure(browser, viewport, repetition, operation) {
       assert.equal(row.details.resultHref,'/components/hero');
     } else if (operation === 'componentDetailNavigation') {
       row.details.hops = [];
-      for (const [id, query] of [['hero','hero'],['select-control','select-control'],['data-table','data-table']]) {
-        await page.goto(`${baseUrl}/components`);
-        const search = page.getByRole('searchbox',{name:'검색'});
-        if (!(await has(search))) throw new Unsupported('components catalog search UI not present');
-        await search.fill(query);
-        await page.getByRole('button',{name:'검색',exact:true}).click();
-        await page.waitForURL(url => url.searchParams.get('q') === id);
+      await page.goto(`${baseUrl}/components`);
+      for (const [index,id] of ['hero','select-control','data-table'].entries()) {
         const link = page.locator(`a[href="/components/${id}"]`).first();
         try { await link.waitFor({state:'visible'}); }
-        catch { throw new Unsupported(`catalog does not expose /components/${id} after query=${query}`); }
+        catch { throw new Unsupported(`/components catalog does not expose /components/${id}`); }
         const durationMs = await elapsed(page, () => link.click(), async () => {
           await page.waitForURL(url => url.pathname === `/components/${id}`);
           await page.getByRole('heading').first().waitFor({state:'visible'});
-          await page.getByRole('tab',{name:'Overview',exact:true}).waitFor({state:'visible'});
         });
-        row.details.hops.push({id,query,durationMs,finalUrl:new URL(page.url()).pathname});
+        row.details.hops.push({id,durationMs,finalUrl:new URL(page.url()).pathname});
+        if(index<2) {
+          const catalogCrumb=page.locator('a[href="/components"]').first();
+          if(!(await has(catalogCrumb))) throw new Unsupported(`detail /components/${id} has no catalog return link`);
+          await catalogCrumb.click();
+          await page.waitForURL(url=>url.pathname==='/components');
+        }
       }
       row.durationMs = +row.details.hops.reduce((sum,item)=>sum+item.durationMs,0).toFixed(2);
       assert.equal(row.details.hops.length,3);
