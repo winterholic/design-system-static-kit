@@ -12,12 +12,12 @@ on:
         description: 'Web E2E 실행 범위'
         type: choice
         default: all
-        options: [all, layout, general]
+        options: [all, layout, general, layout-review]
 permissions:
   contents: read
 jobs:
   web:
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'general'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -51,7 +51,7 @@ jobs:
           retention-days: 14
   web-layout:
     name: Layout Quality
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'layout'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -73,3 +73,99 @@ jobs:
           name: web-layout-evidence
           path: apps/web/test-results/
           retention-days: 14
+  layout-review-diagnostics:
+    name: Layout Review Diagnostics
+    if: github.event_name == 'workflow_dispatch' && inputs.job == 'layout-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CANDIDATE_SHA: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+      BASELINE_SHA: 343c1a795c120cc8ce21c460e8b61646e0815b0a
+      CANDIDATE_DIR: ${{ github.workspace }}/product-candidate
+      BASELINE_DIR: ${{ github.workspace }}/product-baseline
+      CANDIDATE_BASE_URL: http://127.0.0.1:4310
+      BASELINE_BASE_URL: http://127.0.0.1:4311
+      EVIDENCE_DIR: diagnostics/layout-review/evidence
+      OVERLAY_FILES: .github/workflows/web.yml,diagnostics/layout-review/run.mjs
+    steps:
+      - name: Checkout diagnostics overlay
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Checkout exact candidate product revision
+        uses: actions/checkout@v4
+        with:
+          ref: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+          path: product-candidate
+          fetch-depth: 1
+      - name: Checkout exact comparison baseline revision
+        uses: actions/checkout@v4
+        with:
+          ref: 343c1a795c120cc8ce21c460e8b61646e0815b0a
+          path: product-baseline
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: product-candidate/.nvmrc
+          cache: npm
+          cache-dependency-path: product-candidate/package-lock.json
+      - name: Verify checkouts and record runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          test "$(git -C "$CANDIDATE_DIR" rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C "$BASELINE_DIR" rev-parse HEAD)" = "$BASELINE_SHA"
+          cp diagnostics/layout-review/run.mjs "$EVIDENCE_DIR/diagnostic-source.mjs"
+          cp .github/workflows/web.yml "$EVIDENCE_DIR/workflow-source.yml"
+          {
+            echo "runner=${ImageOS} ${ImageVersion}"
+            echo "node=$(node --version)"
+            echo "candidate_sha=$CANDIDATE_SHA"
+            echo "baseline_sha=$BASELINE_SHA"
+            echo "workflow_sha=$GITHUB_SHA"
+            echo "run_id=$GITHUB_RUN_ID"
+          } | tee "$EVIDENCE_DIR/runner.txt"
+          printf '%s\n' 'npm ci && npm --workspace apps/web run build (candidate)' 'npm ci && npm --workspace apps/web run build (baseline)' 'npx playwright install --with-deps chromium' 'node diagnostics/layout-review/run.mjs' > "$EVIDENCE_DIR/commands.txt"
+      - name: Install and build candidate product
+        working-directory: product-candidate
+        run: npm ci && npm --workspace apps/web run build && cat apps/web/.next/BUILD_ID
+      - name: Record candidate build ID
+        run: echo "CANDIDATE_BUILD_ID=$(cat product-candidate/apps/web/.next/BUILD_ID)" >> "$GITHUB_ENV"
+      - name: Install and build comparison baseline
+        working-directory: product-baseline
+        run: npm ci && npm --workspace apps/web run build && cat apps/web/.next/BUILD_ID
+      - name: Record baseline build ID
+        run: echo "BASELINE_BUILD_ID=$(cat product-baseline/apps/web/.next/BUILD_ID)" >> "$GITHUB_ENV"
+      - name: Install pinned Chromium for the candidate Playwright version
+        working-directory: product-candidate
+        run: npx playwright install --with-deps chromium
+      - name: Start both production builds on the same Linux runner
+        run: |
+          set -euo pipefail
+          (cd "$CANDIDATE_DIR" && nohup npm --workspace apps/web run start -- -p 4310 > "$RUNNER_TEMP/candidate-next.log" 2>&1 < /dev/null & echo $! > "$RUNNER_TEMP/candidate-next.pid")
+          (cd "$BASELINE_DIR" && nohup npm --workspace apps/web run start -- -p 4311 > "$RUNNER_TEMP/baseline-next.log" 2>&1 < /dev/null & echo $! > "$RUNNER_TEMP/baseline-next.pid")
+          for port in 4310 4311; do
+            ready=0
+            for attempt in $(seq 1 90); do
+              if curl --silent --fail "http://127.0.0.1:${port}/" >/dev/null; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          done
+          echo "Both production servers returned HTTP 200."
+      - name: Capture six-view six-width comparison and targeted diagnostics
+        run: node diagnostics/layout-review/run.mjs
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SHA: ${{ github.sha }}
+          RUNNER_IMAGE: ${{ runner.os }} / ${{ runner.arch }}
+          CANDIDATE_BUILD_ID: ${{ env.CANDIDATE_BUILD_ID }}
+          BASELINE_BUILD_ID: ${{ env.BASELINE_BUILD_ID }}
+      - name: Upload screenshots, raw observations, and command evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-review-linux-chromium-${{ github.run_id }}
+          path: diagnostics/layout-review/evidence/
+          if-no-files-found: warn
+          retention-days: 30
