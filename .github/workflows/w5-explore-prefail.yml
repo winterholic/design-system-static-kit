@@ -16,7 +16,7 @@ jobs:
       - name: Checkout exact measured product source
         uses: actions/checkout@v4
         with:
-          ref: 514d5e63c00c80421a4449a8e25e3d746458e947
+          ref: 3d8e8798b3c8d9699c4979d1e69f465973c30d09
 
       - name: Checkout diagnostics
         uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
           DSK_PROBE_CALLSITE: '1'
         run: |
           set -euo pipefail
-          SOURCE_SHA=514d5e63c00c80421a4449a8e25e3d746458e947
+          SOURCE_SHA=3d8e8798b3c8d9699c4979d1e69f465973c30d09
           BUILD_ID="linux-callsite-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           node diagnostics/scripts/perf/instrument-callsite.mjs apps/web/features/platform/platform.server.ts
@@ -56,11 +56,11 @@ jobs:
       - name: Measure each viewport in a fresh server process
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
-          EXPECTED_PRODUCT_SHA: 514d5e63c00c80421a4449a8e25e3d746458e947
+          EXPECTED_PRODUCT_SHA: 3d8e8798b3c8d9699c4979d1e69f465973c30d09
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_SHA=514d5e63c00c80421a4449a8e25e3d746458e947
+          SOURCE_SHA=3d8e8798b3c8d9699c4979d1e69f465973c30d09
           BUILD_ID="linux-callsite-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           for width in 390 1280; do
             export BUILD_ID
