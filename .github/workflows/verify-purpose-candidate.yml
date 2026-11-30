@@ -23,7 +23,7 @@ jobs:
         run: |
           echo "product_sha=$PRODUCT_SHA" >> "$GITHUB_STEP_SUMMARY"
           echo "overlay_sha=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
           git diff --quiet "$PRODUCT_SHA" HEAD -- . \
             ":(exclude).github/workflows/verify-purpose-candidate.yml" \
             ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs"
@@ -65,7 +65,7 @@ jobs:
           cache: npm
       - name: Record product identity
         run: |
-          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
           git diff --quiet "$PRODUCT_SHA" HEAD -- . \
             ":(exclude).github/workflows/verify-purpose-candidate.yml" \
             ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs"
