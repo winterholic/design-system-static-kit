@@ -13,6 +13,7 @@ import {typeRequest} from '../../../scripts/lib/preview-requests.mjs';
 import {SCENARIOS} from '../features/platform/type-scenarios.mjs';
 
 const bytes = text => Buffer.from(text, 'utf8');
+const uriHashOf = src => createHash('sha256').update(src).digest('hex').slice(0, 16);
 const uriHash = uri => createHash('sha256').update(uri).digest('hex').slice(0, 16);
 const nodeHttpProbe = (origin, uri, agent, label) => new Promise(resolve => {
   const started = process.hrtime.bigint();
@@ -58,10 +59,22 @@ const srcOf = async (locator) => {
   svgOf.set(standalone, {svgUrl, size});
   return standalone;
 };
-const expectSameBytes = async (request, src, expected) => {
-  const res = await request.get(src);
+const expectSameBytes = async (request, src, expected, diagnosticLabel = null) => {
+  const uriHash = diagnosticLabel ? uriHashOf(src) : null;
+  const startedAt = new Date().toISOString();
+  const started = process.hrtime.bigint();
+  if (diagnosticLabel) console.log('[w6b-origin-boundary]', JSON.stringify({stage: 'api-get-start', diagnosticLabel, at: startedAt, monoNs: started.toString(), uriHash}));
+  let res;
+  try {
+    res = await request.get(src);
+  } catch (error) {
+    if (diagnosticLabel) console.log('[w6b-origin-boundary]', JSON.stringify({stage: 'api-get-error', diagnosticLabel, at: new Date().toISOString(), monoNs: process.hrtime.bigint().toString(), elapsedMs: Number(process.hrtime.bigint() - started) / 1e6, uriHash, errorCode: error && error.cause && error.cause.code || error && error.code || error && error.name, message: String(error && error.message || error).slice(0, 300)}));
+    throw error;
+  }
+  const responseBody = await res.body();
+  if (diagnosticLabel) console.log('[w6b-origin-boundary]', JSON.stringify({stage: 'api-get-response', diagnosticLabel, at: new Date().toISOString(), monoNs: process.hrtime.bigint().toString(), elapsedMs: Number(process.hrtime.bigint() - started) / 1e6, uriHash, status: res.status(), responseBytes: responseBody.length}));
   expect(res.status(), src).toBe(200);
-  expect(await res.body(), src).toEqual(bytes(expected));
+  expect(responseBody, src).toEqual(bytes(expected));
   // 카드에 실제로 쓰인 SVG 도 같은 문서에서 나왔다
   const svg = svgOf.get(src);
   if (svg) {
@@ -424,8 +437,11 @@ for (const width of [390, 1280]) {
       const legacyReq = JSON.parse(Buffer.from(new URL(legacySrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       expect(legacyReq.components).toHaveLength(3);
       expect(legacyReq.components.every(x => x.base === 'base-component:card-surface' && !x.purpose)).toBe(true);
+      const designStarted = process.hrtime.bigint();
+      const legacyExpected = designOf(legacyReq).standalone;
+      console.log('[w6b-origin-boundary]', JSON.stringify({stage: 'designOf-complete', diagnosticLabel: 'legacy-1280', at: new Date().toISOString(), monoNs: process.hrtime.bigint().toString(), durationMs: Number(process.hrtime.bigint() - designStarted) / 1e6, uriHash: uriHashOf(legacySrc), expectedBytes: Buffer.byteLength(legacyExpected, 'utf8')}));
       try {
-        await expectSameBytes(request, legacySrc, designOf(legacyReq).standalone);
+        await expectSameBytes(request, legacySrc, legacyExpected, 'legacy-1280');
       } catch (error) {
         await diagnoseLegacyTransport(new URL(page.url()).origin, legacySrc);
         throw error;

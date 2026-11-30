@@ -17,6 +17,28 @@ const digest = value => crypto.createHash('sha256').update(value).digest('hex').
 if (traceEnabled && !http.Server.prototype[marker]) {
   Object.defineProperty(http.Server.prototype, marker, {value: true});
   http.Server.prototype.emit = function emitWithPricingRscTrace(event, ...args) {
+    if (event === 'connection') {
+      const [socket] = args;
+      const socketId = ++nextSocket;
+      sockets.set(socket, socketId);
+      const connectedAt = process.hrtime.bigint();
+      const logSocket = (stage, extra = {}) => process.stderr.write(`[ci-rsc-socket] ${JSON.stringify({stage, at: stamp(), elapsedMs: Math.round(Number(process.hrtime.bigint() - connectedAt) / 1e5) / 10, pid: process.pid, socketId, ...extra})}\n`);
+      logSocket('connection-open', {remoteAddress: socket.remoteAddress, remotePort: socket.remotePort});
+      let firstLine = '';
+      socket.on('data', chunk => {
+        if (firstLine.includes('\r\n')) return;
+        firstLine += chunk.toString('latin1');
+        if (firstLine.length > 8192) firstLine = firstLine.slice(0, 8192);
+        const end = firstLine.indexOf('\r\n');
+        if (end >= 0) {
+          const match = /^(GET|HEAD|POST|PUT|DELETE|OPTIONS|PATCH) ([^ ]+) HTTP\//.exec(firstLine.slice(0, end));
+          if (match) logSocket('request-line-received', {method: match[1], uriHash: digest(match[2]), firstDataBytes: chunk.length});
+        }
+      });
+      socket.once('timeout', () => logSocket('socket-timeout'));
+      socket.once('error', error => logSocket('socket-error', {errorCode: error && error.code || 'unknown'}));
+      socket.once('close', hadError => logSocket('socket-closed', {hadError: Boolean(hadError)}));
+    }
     if (event === 'request') {
       const [req, res] = args;
       const uri = req.url || '/';

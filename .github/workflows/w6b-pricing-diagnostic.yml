@@ -1,7 +1,7 @@
 name: W6B pricing card diagnostic
 on:
   push:
-    branches: [ci/purpose-w6b-4ddb9e0-20261130]
+    branches: [ci/purpose-w6b-4ddb9e0-origin-boundary-20261130]
     paths:
       - '.github/workflows/w6b-pricing-diagnostic.yml'
       - 'apps/web/e2e/w6b-scenarios.spec.mjs'
@@ -51,27 +51,13 @@ jobs:
           node --version >> "$GITHUB_STEP_SUMMARY"
       - name: Install Linux Chromium
         run: npx playwright install --with-deps chromium
-      - name: Cold default detail GET on a fresh 390px server
-        id: cold390
-        continue-on-error: true
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/cold-390-playwright.json
-          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/cold-390-server.log
-        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '390px cold default detail GET' --reporter=list,json --output evidence/cold-390-results 2>&1 | tee evidence/cold-390.log
-      - name: Cold default detail GET on a fresh 1280px server
-        id: cold1280
-        continue-on-error: true
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/cold-1280-playwright.json
-          W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/cold-1280-server.log
-        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '1280px cold default detail GET' --reporter=list,json --output evidence/cold-1280-results 2>&1 | tee evidence/cold-1280.log
-      - name: W6B scenario B at 390px and 1280px
+      - name: W6B scenario B at 1280px only
         id: w6b
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence/w6b-playwright.json
           W6B_DIAGNOSTICS_PATH: ${{ github.workspace }}/evidence/w6b-server.log
-        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence/playwright-results 2>&1 | tee evidence/w6b.log
+        run: set -o pipefail; npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '1280px.*시나리오 B' --reporter=list,json --output evidence/playwright-results 2>&1 | tee evidence/w6b.log
       - name: Record Playwright counts and evidence checksums
         if: always()
         run: |
@@ -91,4 +77,4 @@ jobs:
           retention-days: 14
       - name: Require W6B scenario B pass
         if: always()
-        run: test '${{ steps.cold390.outcome }}' = success && test '${{ steps.cold1280.outcome }}' = success && test '${{ steps.w6b.outcome }}' = success
+        run: test '${{ steps.w6b.outcome }}' = success
