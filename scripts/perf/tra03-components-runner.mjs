@@ -51,7 +51,7 @@ async function waitServer(child, logPath) {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error(`next start exited ${child.exitCode}; see ${logPath}`);
     try {
-      const response = await fetch(`${baseUrl}/api/version`, {cache: 'no-store'});
+      const response = await fetch(`${baseUrl}/components`, {cache: 'no-store'});
       if (response.ok) return;
     } catch {}
     await new Promise(resolvePromise => setTimeout(resolvePromise, 500));
@@ -64,7 +64,17 @@ async function withServer(source, callback) {
   const chunks = [];
   const child = spawn('npm', ['--workspace', 'apps/web', 'run', 'start', '--', '--hostname', '127.0.0.1', '--port', String(port)], {
     cwd: source.path,
-    env: {...process.env, STATIC_KIT_BUILD_GIT_SHA: source.sha, STATIC_KIT_BUILD_ID: `${source.name}-${source.sha.slice(0, 12)}`, DSK_PERF_METRICS: '1'},
+    env: {
+      ...process.env,
+      STATIC_KIT_BUILD_GIT_SHA: source.sha,
+      STATIC_KIT_BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`,
+      VERCEL_GIT_COMMIT_SHA: source.sha,
+      NEXT_PUBLIC_GIT_SHA: source.sha,
+      GIT_COMMIT_SHA: source.sha,
+      GITHUB_SHA: source.sha,
+      BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`,
+      DSK_PERF_METRICS: '1',
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   });
@@ -281,7 +291,16 @@ if (browser) {
     }
     const build = await run('npm', ['--workspace', 'apps/web', 'run', 'build'], {
       cwd: source.path,
-      env: {...process.env, STATIC_KIT_BUILD_GIT_SHA: source.sha, STATIC_KIT_BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`},
+      env: {
+        ...process.env,
+        STATIC_KIT_BUILD_GIT_SHA: source.sha,
+        STATIC_KIT_BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`,
+        VERCEL_GIT_COMMIT_SHA: source.sha,
+        NEXT_PUBLIC_GIT_SHA: source.sha,
+        GIT_COMMIT_SHA: source.sha,
+        GITHUB_SHA: source.sha,
+        BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`,
+      },
       logPath: join(raw, 'logs', `${source.name}-build.log`),
     });
     sourceResult.stages.push({stage: 'web-build', exitCode: build.code});
