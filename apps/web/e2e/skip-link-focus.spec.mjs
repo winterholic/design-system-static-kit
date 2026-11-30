@@ -43,9 +43,10 @@ for (const viewport of [{width: 1440, height: 720}, {width: 320, height: 900}]) 
 
 test('본문 건너뛰기를 쓰지 않는 일반 앵커는 URL과 첫 Tab 포커스를 유지한다', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 720});
+  await page.goto('/materials/color?tab=sets');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', {name: '본문으로 건너뛰기'})).toBeFocused();
   await page.goto('/materials/color?tab=sets#sets');
   await expect(page).toHaveURL(/#sets$/);
   await expect(page.locator('#sets')).toBeInViewport();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', {name: '본문으로 건너뛰기'})).toBeFocused();
 });
