@@ -1,5 +1,5 @@
 // 조립 흐름의 상태 = 조립 요청의 짧은 표기. 주소(쿼리)와 요청(재료 id 접두)을 오간다. Materials·Components 의 "Studio에서 쓰기" 가 같은 표기를 쓴다.
-import type {AssembleRequest} from './types';
+import type {AssembleRequest, PurposeFamily} from './types';
 import {PURPOSES} from './labels';
 import {patternOfLayout} from './material-library.mjs';
 
@@ -8,6 +8,9 @@ export type AssembleState = {
   mode: 'light' | 'dark' | null; step: Step;
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
+  /** Purpose detail selection passed through Studio to Core components[]. */
+  purposeComponent: string | null; pvisual: string | null;
+  pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>;
   shell: string | null; width: string | null; density: string | null; device: 390 | 1280;
   /** 선택된 Core 레이아웃과 상태 패턴. URL에서 복원해 조립 요청에 그대로 전달한다. */
   layout: string | null; state: string | null;
@@ -25,14 +28,37 @@ export const STEP_LABEL: Record<Step, string> = {purpose: '페이지 유형', di
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const pick = (q: URLSearchParams, key: string) => { const v = q.get(key); return v && ID.test(v) ? v : null; };
+const readAxes = (q: URLSearchParams, prefix: string, axes: Record<string, string[]>) => Object.fromEntries(Object.entries(axes).flatMap(([axis, values]) => {
+  const v = q.get(`${prefix}${axis}`);
+  return v && values.includes(v) ? [[axis, v]] : [];
+}));
+export type PurposeHandoffRegistry = {families: PurposeFamily[]; visuals: string[]; palettes: string[]; sets: string[]; types: string[]};
 
-export function readState(q: URLSearchParams): AssembleState {
+export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry): AssembleState {
   const purpose = pick(q, 'purpose');
   const step = q.get('step') as Step | null;
   const mode = q.get('mode');
+  const purposeComponent = pick(q, 'pcid');
+  const purposeFamily = registry?.families.find(f => f.id === `purpose:${purposeComponent}`);
+  const requestedVisual = pick(q, 'pcvisual');
+  const pcontent: Record<string, unknown> = {};
+  if (purposeFamily) for (const [field, spec] of Object.entries(purposeFamily.content)) {
+    const value = q.get(`pc_${field}`);
+    if (spec.type === 'string' && value !== null && value.length <= 200) pcontent[field] = value;
+    if ((spec.type === 'string[]' || spec.type === 'number[]') && value !== null && value.length <= 2000) {
+      try {
+        const items: unknown = JSON.parse(value);
+        if (Array.isArray(items) && items.length <= 20 && (spec.type === 'string[]'
+          ? items.every(x => typeof x === 'string' && x.length <= 200)
+          : items.every(x => typeof x === 'number' && Number.isFinite(x)))) pcontent[field] = items;
+      } catch { /* invalid arrays are dropped at the URL boundary */ }
+    }
+  }
   return {
     purpose: PURPOSES.some(p => p.id === purpose) ? purpose : null,
-    style: pick(q, 'style'), palette: pick(q, 'palette'), set: pick(q, 'set'), type: pick(q, 'type'), family: pick(q, 'family'),
+    style: pick(q, 'style'), palette: registry ? (pick(q, 'palette') && registry.palettes.includes(`palette:${pick(q, 'palette')}`) ? pick(q, 'palette') : null) : pick(q, 'palette'),
+    set: registry ? (pick(q, 'set') && registry.sets.includes(`subtoken-set:${pick(q, 'set')}`) ? pick(q, 'set') : null) : pick(q, 'set'),
+    type: registry ? (pick(q, 'type') && registry.types.includes(`type-system:${pick(q, 'type')}`) ? pick(q, 'type') : null) : pick(q, 'type'), family: pick(q, 'family'),
     mode: mode === 'dark' || mode === 'light' ? mode : null,
     surface: pick(q, 'surface'), motion: pick(q, 'motion'), background: pick(q, 'background'), media: pick(q, 'media'),
     spat: /^(empty|loading|error|success)\.[a-z0-9-]{1,40}$/.test(q.get('spat') ?? '') ? q.get('spat') : null,
@@ -42,6 +68,10 @@ export function readState(q: URLSearchParams): AssembleState {
     content: Object.fromEntries(CONTENT_FIELDS.flatMap(([f]) => { const v = q.get(`c_${f}`); return v && v.length <= 200 ? [[f, v]] : []; })),
     pending: PURPOSES.some(p => p.id === q.get('pending')) ? q.get('pending') : null,
     component: pick(q, 'component'), cvisual: pick(q, 'cvisual'), ctitle: (q.get('ctitle') ?? '').slice(0, 40) || null,
+    purposeComponent: purposeFamily ? purposeComponent : null,
+    pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
+    pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
+    pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent,
     step: step && (STEPS as readonly string[]).includes(step) ? step : 'purpose',
   };
 }
@@ -49,8 +79,16 @@ export function readState(q: URLSearchParams): AssembleState {
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
+  if (state.purposeComponent) q.set('pcid', state.purposeComponent);
+  if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
+  for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
+  for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, v);
+  for (const [field, v] of Object.entries(state.pcontent ?? {})) {
+    const encoded = typeof v === 'string' ? v : JSON.stringify(v);
+    if (encoded.length <= 2000) q.set(`pc_${field}`, encoded);
+  }
   if (state.step && state.step !== 'purpose') q.set('step', state.step);
   const s = q.toString();
   return '/studio/assemble' + (s ? `?${s}` : '');
@@ -74,7 +112,7 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
     ...(state.spat ? {states: {[state.spat.split('.')[0]]: `state-pattern:${state.spat.slice(state.spat.indexOf('.') + 1)}`}} : {}),
     ...(state.state ? {states: {[state.state.split('-')[0]]: `state-pattern:${state.state}`}} : {}),
     ...(state.shell ? {shell: state.shell} : {}), ...(state.width ? {width: state.width} : {}), ...(state.density ? {density: state.density} : {}),
-    ...(state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
+    ...(state.purposeComponent ? {components: [1, 2, 3].map(n => ({purpose: `purpose:${state.purposeComponent}`, id: `purpose-${n}`, ...(state.pvisual ? {family: `family:${state.pvisual}`} : {}), ...(Object.keys(state.pvariant).length ? {variant: state.pvariant} : {}), ...(Object.keys(state.pprops).length ? {props: state.pprops} : {}), content: state.pcontent}))} : state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
     ...(content && Object.keys(content).length ? {content} : {}),
   };
 }

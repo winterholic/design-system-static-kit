@@ -17,7 +17,7 @@ type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
 /** 요구한 값이 허용 목록에 있을 때만 쓴다. 알 수 없는 값은 기본값으로 읽는다(주소가 임의 값을 서비스에 넘기지 않는다). */
-export function readCQ(sp: SP, fam: PurposeFamily): CQ {
+export function readCQ(sp: SP, fam: PurposeFamily, registered?: {visuals: string[]; palettes: string[]; sets: string[]; types: string[]}): CQ {
   const pickOf = (axes: Record<string, string[]>, prefix: string) => Object.fromEntries(Object.entries(axes).map(([axis, values]) => {
     const asked = one(sp[`${prefix}_${axis}`]);
     return [axis, asked && values.includes(asked) ? asked : fam.defaults[axis] ?? values[0]];
@@ -25,14 +25,20 @@ export function readCQ(sp: SP, fam: PurposeFamily): CQ {
   const content: Record<string, string> = {};
   for (const [field, spec] of Object.entries(fam.content)) {
     const v = one(sp[`c_${field}`]);
-    if ((spec.type === 'string' || spec.type === 'string[]') && v !== null && v.length <= 200) content[field] = v;
+    if (spec.type === 'string' && v !== null && v.length <= 200) content[field] = v;
+    if (spec.type === 'string[]' && v !== null && v.length <= 200) {
+      const items = v.split('|').map(x => x.trim()).filter(Boolean);
+      if (items.length <= 20 && items.every(x => x.length <= 200)) content[field] = v;
+    }
   }
   const v = one(sp.visual);
   const pal = one(sp.palette), set = one(sp.set), type = one(sp.type);
   return {
-    visual: v && (VISUALS as readonly string[]).includes(v) ? v : 'soft',
+    visual: v && (VISUALS as readonly string[]).includes(v) && (!registered || registered.visuals.includes(`family:${v}`)) ? v : 'soft',
     variant: pickOf(fam.variants, 'v'), props: pickOf(fam.props, 'p'), content,
-    palette: pal && SAFE.test(pal) ? pal : null, set: set && SAFE.test(set) ? set : null, type: type && SAFE.test(type) ? type : null,
+    palette: pal && SAFE.test(pal) && (!registered || registered.palettes.includes(`palette:${pal}`)) ? pal : null,
+    set: set && SAFE.test(set) && (!registered || registered.sets.includes(`subtoken-set:${set}`)) ? set : null,
+    type: type && SAFE.test(type) && (!registered || registered.types.includes(`type-system:${type}`)) ? type : null,
     mode: one(sp.mode) === 'dark' ? 'dark' : 'light', device: one(sp.device) === '390' ? 390 : 1280,
   };
 }

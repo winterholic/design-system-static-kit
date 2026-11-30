@@ -2,12 +2,12 @@
   "version": "1.3.0",
   "updatedAt": "2026-11-29",
   "summary": {
-    "totalTasks": 52,
+    "totalTasks": 53,
     "byStatus": {
       "Verified": 30,
       "Implemented": 9,
       "Pending": 11,
-      "In Progress": 1,
+      "In Progress": 2,
       "Completed": 1
     },
     "byTrack": {
@@ -17,7 +17,7 @@
       "Track C": 3,
       "Track D": 19,
       "Track E": 4,
-      "Track F": 9
+      "Track F": 10
     }
   },
   "tasks": [
@@ -6757,6 +6757,40 @@
           "file": "apps/web/e2e/foundations-categories.spec.mjs",
           "ownerTrack": "Track F",
           "reason": "390px·1280px E2E 명세에 backgroundSize 24px 24px 및 border 1px solid 회귀 단언 추가"
+        }
+      ]
+    },
+    {
+      "taskId": "TASK-TRF-10",
+      "title": "Purpose 상세 선택의 Core 조립 경로 보존",
+      "goal": "목적형 상세에서 Studio로 이동할 때 목적 ID, 시각·변형·속성·콘텐츠 및 팔레트·세트·타이포·모드를 동일 Core 요청으로 보존한다",
+      "scope": "apps/web/app/components/purpose/[group]/[name]/page.tsx, apps/web/app/studio/assemble/page.tsx, apps/web/features/platform/{assemble-state.ts,component-view.server.ts,types.ts,assemble-state.unit.mjs}, apps/web/e2e/w6b-scenarios.spec.mjs, docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
+      "track": "Track F",
+      "dependencies": [],
+      "modifiedFiles": [
+        "apps/web/app/components/purpose/[group]/[name]/page.tsx",
+        "apps/web/app/studio/assemble/page.tsx",
+        "apps/web/features/platform/assemble-state.ts",
+        "apps/web/features/platform/assemble-state.unit.mjs",
+        "apps/web/features/platform/component-view.server.ts",
+        "apps/web/features/platform/types.ts",
+        "apps/web/e2e/w6b-scenarios.spec.mjs",
+        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
+      ],
+      "completionCriteria": "KPI·Pricing 지원 조합의 상세→Studio 후보·Blueprint 재조립·내보내기에서 목적 ID와 선택값 일치; Core 거부 조합과 슬롯 불가 Icon Button의 사유 표시 및 선택 유지; base-only URL 회귀; URL 등록값·콘텐츠 크기 검사; boundary·unit·typecheck·Linux Chromium 집중 검증 통과; 보호 경로 diff 0",
+      "tests": [
+        "apps/web/features/platform/assemble-state.unit.mjs",
+        "apps/web/e2e/w6b-scenarios.spec.mjs",
+        "apps/web/boundary.check.mjs"
+      ],
+      "commit": null,
+      "status": "In Progress",
+      "unresolvedIssues": null,
+      "crossTrackFiles": [
+        {
+          "file": "apps/web/e2e/w6b-scenarios.spec.mjs",
+          "owner": "Track G (CONTRACTS §6 표에 없는 파일: G가 소유자를 정한다)",
+          "reason": "W6-b 실제 상세 클릭→Studio 후보→Blueprint 왕복→내보내기 검증을 목적 재료 상태 보존 단언으로 확장하고, base-only 직접 URL 회귀를 보존"
         }
       ]
     }

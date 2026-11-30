@@ -5,6 +5,12 @@ import * as service from '@winterholic/design-system-static-kit/service';
 const {assembleDesign} = service;
 
 const stateFrom = search => readState(new URLSearchParams(search));
+const page = kind => service.listPlatformMaterials({kind, limit: 200}).value.items;
+const purposeRegistry = {
+  families: [service.getPlatformMaterial({id: 'purpose:card.kpi'}).value, service.getPlatformMaterial({id: 'purpose:card.pricing'}).value],
+  visuals: page('family').map(x => x.id), palettes: page('palette').map(x => x.id),
+  sets: page('subtoken-set').map(x => x.id), types: page('type-system').map(x => x.id),
+};
 
 test('Studio option probes apply the same URL field patch and preserve every other selection in the Core request', () => {
   const initial = stateFrom('purpose=saas-landing&style=brutalist&palette=ocean-cool&set=analytics&type=work-console&family=quiet&mode=dark&component=card-surface&cvisual=bold&ctitle=Metric&shell=sidebar&width=wide&density=compact&layout=dashboard-grid&state=error-alert&surface=hairline-panel&motion=still&background=solid&media=product-shot&c_title=Ops');
@@ -27,6 +33,64 @@ test('Studio option probes apply the same URL field patch and preserve every oth
   const removed = requestOf(withQueryChoice(initial, 'surface', null));
   assert.equal(Object.hasOwn(removed, 'surface'), false);
   for (const key of Object.keys(current)) if (key !== 'surface') assert.deepEqual(removed[key], current[key], `${key} survives removing surface`);
+});
+
+test('purpose-family handoff URL retains the registered purpose component choices in the Core request', () => {
+  const handed = readState(new URLSearchParams('purpose=work-dashboard&step=compare&palette=ocean-cool&set=analytics&type=work-insight&mode=dark&pcid=card.kpi&pcvisual=bold&pcv_layout=stacked&pcp_state=default&pc_label=월간%20활성%20사용자&pc_value=12%2C400&pc_series=%5B4%2C5%5D'), purposeRegistry);
+  const request = requestOf(handed);
+  assert.deepEqual(request.components, [1, 2, 3].map(n => ({
+    purpose: 'purpose:card.kpi', id: `purpose-${n}`, family: 'family:bold',
+    variant: {layout: 'stacked'}, props: {state: 'default'},
+    content: {label: '월간 활성 사용자', value: '12,400', series: [4, 5]},
+  })));
+  assert.deepEqual(request, requestOf(readState(new URL(writeState(handed), 'http://localhost').searchParams, purposeRegistry)));
+  assert.equal(request.palette, 'palette:ocean-cool');
+  assert.equal(request.subtokenSet, 'subtoken-set:analytics');
+  assert.equal(request.typeSystem, 'type-system:work-insight');
+  assert.equal(request.mode, 'dark');
+});
+
+test('purpose handoff uses Core purpose outputs and Blueprint round-trip for KPI and enterprise pricing', () => {
+  for (const search of [
+    'purpose=work-dashboard&pcid=card.kpi&pcvisual=bold&pcv_layout=stacked&pcv_trend=spark&pcp_size=medium&pcp_behavior=static&pcp_state=default&pc_label=활성%20사용자&pc_value=12%2C400&pc_delta=%2B8%25',
+    'purpose=saas-landing&pcid=card.pricing&pcvisual=bold&pcv_emphasis=featured&pcp_size=large&pcp_state=default&pc_plan=엔터프라이즈&pc_price=₩129%2C000&pc_period=월&pc_description=기업용%20보안%20및%20지원&pc_features=%5B%22SSO%22%2C%22감사%20로그%22%5D&pc_ctaLabel=문의하기',
+  ]) {
+    const request = requestOf(readState(new URLSearchParams(search), purposeRegistry), 3);
+    const assembled = assembleDesign(request, {include: ['blueprint', 'standalone', 'html', 'css']});
+    assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
+    const candidate = assembled.value.candidates[0];
+    const componentId = request.components[0].purpose.slice('purpose:'.length);
+    assert.equal((candidate.value.html.match(new RegExp(`data-purpose="${componentId}"`, 'g')) ?? []).length, 3);
+    assert.match(candidate.value.html, /data-family="bold"/);
+    assert.match(candidate.value.html, /엔터프라이즈|활성 사용자/);
+    assert.deepEqual(candidate.value.blueprint.materials.purposes.map(x => x.visual), Array(3).fill('family:bold'));
+    assert.match(JSON.stringify(candidate.value.blueprint), new RegExp(request.components[0].purpose.replace('.', '\\.')));
+    const rebuilt = service.compileBlueprint(candidate.value.blueprint, {include: ['html', 'css']});
+    assert.equal(rebuilt.ok, true, JSON.stringify(rebuilt.errors));
+    assert.equal(rebuilt.value.html, candidate.value.standalone);
+    assert.equal(rebuilt.value.css, candidate.value.css);
+  }
+});
+
+test('Core-rejected purpose choices remain visible in handoff state and invalid URL values are bounded', () => {
+  const selected = readState(new URLSearchParams('purpose=work-dashboard&pcid=card.kpi&pcvisual=soft&pcv_layout=inline&pcv_trend=spark&pcp_state=default&pc_unknown=x&pc_label=사용자&pc_value=4&pc_caption=' + 'x'.repeat(201)), purposeRegistry);
+  assert.equal(selected.purposeComponent, 'card.kpi');
+  assert.equal(selected.pvisual, 'soft');
+  assert.deepEqual(selected.pvariant, {layout: 'inline', trend: 'spark'});
+  assert.deepEqual(selected.pcontent, {label: '사용자', value: '4'}, 'oversized and unregistered content fields are discarded');
+  const rejected = service.assembleComponents({context: 'dashboard', items: [{
+    purpose: 'purpose:card.kpi', visual: 'family:soft', variant: selected.pvariant,
+    props: {size: 'medium', behavior: 'static', state: 'default'}, content: selected.pcontent,
+  }]});
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.errors[0].code, 'P_PURPOSE_COMBO');
+
+  const unknown = readState(new URLSearchParams('purpose=work-dashboard&pcid=card.kpi&pcvisual=not-registered&palette=not-registered&set=not-registered&type=not-registered'), purposeRegistry);
+  assert.equal(unknown.purposeComponent, 'card.kpi');
+  assert.equal(unknown.pvisual, null);
+  assert.equal(unknown.palette, null);
+  assert.equal(unknown.set, null);
+  assert.equal(unknown.type, null);
 });
 
 test('Studio option patches cover separate state axes without collapsing their sibling request data', () => {

@@ -4,7 +4,7 @@ import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
 import {STEPS, STEP_LABEL, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
-import {assembleDesign, material, materials, platformReady, probeDesign, recommend} from '@/features/platform/platform.server';
+import {assembleDesign, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -49,8 +49,13 @@ function repair(state: AssembleState): {state: AssembleState; dropped: {what: st
 export default async function AssemblePage({searchParams}: Props) {
   const sp = await searchParams;
   const q = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (Array.isArray(v) ? v.map(x => [k, x]) : v === undefined ? [] : [[k, v]])) as [string, string][]);
-  const state = readState(q);
   if (!platformReady()) return <PageShell eyebrow="Studio" title="조립"><Unavailable what="조립 흐름" /></PageShell>;
+  const purposeList = purposeFamilies();
+  const registry = purposeList.ok ? {
+    families: purposeList.value.items, visuals: purposeList.value.visuals.map(v => `family:${v.id}`),
+    palettes: materials('palette').map(m => m.id), sets: materials('subtoken-set').map(m => m.id), types: materials('type-system').map(m => m.id),
+  } : undefined;
+  const state = readState(q, registry);
   const purpose = purposeOf(state.purpose);
   const step: Step = purpose ? state.step : 'purpose';
   const s = {...state, step};
@@ -63,7 +68,7 @@ export default async function AssemblePage({searchParams}: Props) {
       <StepBar state={s} />
       <div className={styles.toolbar}>
         <BackButton />
-        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}` : '페이지 유형을 골라 주세요'}</span>
+        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
       </div>
       {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
       {step === 'direction' && purpose && <DirectionStep state={s} here={here} />}
