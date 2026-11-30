@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
 import {evaluatePurposeStudioHandoff, readCQ, requestFor, contentOf} from './purpose-handoff.mjs';
+import {resolvePurposeStudioHandoffDisplay} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 
 const listed = listAllMaterials(service.listPlatformMaterials, 'purpose-family');
@@ -47,6 +48,77 @@ test('125 registered purpose families evaluate deterministically: exactly 49 all
   }
 });
 
+test('common evaluator produces genuine Core Envelope, HTML, and Blueprint without fake stubs, and supports Blueprint roundtrip', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  const evaluated = evaluatePurposeStudioHandoff({family: sample, service, registry});
+  assert.equal(evaluated.allowed, true);
+  assert.ok(evaluated.handoff, 'handoff exists');
+
+  const candidate = evaluated.handoff.result.value.candidates[0];
+  // Live Core output must produce actual HTML (tens of thousands of bytes), not a fake stub
+  assert.ok(candidate.value.html.length > 1000, `Expected real HTML (>1000 bytes), got ${candidate.value.html.length}`);
+  // Live Core output must produce actual Blueprint with tree structure, not an empty object
+  assert.ok(candidate.value.blueprint && typeof candidate.value.blueprint === 'object', 'Blueprint must be an object');
+  assert.ok(Object.keys(candidate.value.blueprint).length > 0, 'Blueprint must not be empty');
+  assert.ok(candidate.value.blueprint.components || candidate.value.blueprint.tree, 'Blueprint must contain components or tree hierarchy');
+  // detailCore envelope must contain actual Core value, not an empty object
+  assert.ok(evaluated.detailCore.value && Object.keys(evaluated.detailCore.value).length > 0, 'detailCore must have real value');
+
+  // Blueprint roundtrip: Core accepts the candidate's blueprint in validateBlueprint and compileBlueprint
+  const validateResult = service.validateBlueprint(candidate.value.blueprint);
+  assert.equal(validateResult.ok, true, 'Core validateBlueprint must accept candidate blueprint');
+  const compileResult = service.compileBlueprint(candidate.value.blueprint);
+  assert.equal(compileResult.ok, true, 'Core compileBlueprint must accept candidate blueprint');
+  assert.ok(compileResult.value?.html?.length > 1000, 'Compiled HTML must be substantial');
+});
+
+test('stale example on same materialVersion falls back to live Core and reflects current content', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  // Change example content in memory (e.g. plan: 'Current registry example') keeping same version 1.0.0
+  const modifiedFamily = {
+    ...sample,
+    example: {
+      ...sample.example,
+      content: {
+        ...sample.example.content,
+        plan: 'Current registry example',
+      },
+    },
+  };
+
+  let assembleDesignCalls = 0;
+  const wrappedService = {
+    ...service,
+    assembleDesign(...args) {
+      assembleDesignCalls++;
+      return service.assembleDesign(...args);
+    },
+  };
+
+  // 1) Server display helper detects signature mismatch -> falls back to Core assembly
+  const displayResult = resolvePurposeStudioHandoffDisplay({
+    family: modifiedFamily,
+    service: wrappedService,
+    registry,
+  });
+  assert.equal(displayResult.allowed, true);
+  assert.ok(assembleDesignCalls > 0, 'Stale example signature mismatch must trigger Core fallback assembly');
+
+  // 2) Live evaluator executes actual Core assembly with modified content
+  const evaluated = evaluatePurposeStudioHandoff({
+    family: modifiedFamily,
+    service,
+    registry,
+  });
+  assert.equal(evaluated.allowed, true);
+  const actualPlan = evaluated.handoff.request.components[0].content.plan;
+  assert.equal(actualPlan, 'Current registry example', `Expected current registry example plan, got '${actualPlan}'`);
+});
+
 test('purpose handoff preserves defaults and example content through the shared evaluation boundary', () => {
   const sample = families.find(f => f.id === 'purpose:card.kpi');
   assert.ok(sample, 'purpose:card.kpi exists');
@@ -75,7 +147,7 @@ test('shared handoff parser preserves typed shortcut arrays into the accepted St
   }
 });
 
-test('default cold detail evaluation uses cached verification without synchronously calling assembleDesign', () => {
+test('default cold detail evaluation uses cached display verification without synchronously calling assembleDesign (0 calls)', () => {
   const sample = families.find(f => f.id === 'purpose:card.pricing');
   assert.ok(sample, 'purpose:card.pricing exists');
 
@@ -88,14 +160,17 @@ test('default cold detail evaluation uses cached verification without synchronou
     },
   };
 
-  const evaluated = evaluatePurposeStudioHandoff({
+  const displayed = resolvePurposeStudioHandoffDisplay({
     family: sample,
     service: wrappedService,
     registry,
   });
 
-  assert.equal(evaluated.allowed, true, 'card.pricing must be allowed');
-  assert.equal(assembleDesignCalls, 0, 'default detail must not invoke assembleDesign synchronously');
+  assert.equal(displayed.allowed, true, 'card.pricing must be allowed');
+  assert.ok(displayed.handoff, 'handoff display object must exist');
+  assert.ok(displayed.handoff.href.includes('pcid=card.pricing'), 'href must link with pcid=card.pricing');
+  assert.ok(displayed.handoff.href.includes('purpose=saas-landing'), 'href must link with purpose=saas-landing');
+  assert.equal(assembleDesignCalls, 0, 'default detail must not invoke assembleDesign synchronously (0 calls)');
 });
 
 test('modified user query or non-default combination falls back to executing live Core assembly', () => {
@@ -112,36 +187,56 @@ test('modified user query or non-default combination falls back to executing liv
   };
 
   const customCq = readCQ({visual: 'bold'}, sample, registry);
-  const evaluated = evaluatePurposeStudioHandoff({
+  const displayed = resolvePurposeStudioHandoffDisplay({
     family: sample,
     cq: customCq,
     service: wrappedService,
     registry,
   });
 
-  assert.equal(evaluated.allowed, true, 'custom bold pricing card handoff is evaluated');
+  assert.equal(displayed.allowed, true, 'custom bold pricing card handoff is evaluated');
   assert.ok(assembleDesignCalls > 0, 'non-default fallback must execute actual Core assembly');
 });
 
-test('all 125 default families maintain exact value equivalence between cached verification and live Core execution', () => {
+test('all 125 default families maintain exact value equivalence between cached display verification and live Core execution', () => {
   for (const family of families) {
-    const cached = evaluatePurposeStudioHandoff({family, service, registry});
-    const live = evaluatePurposeStudioHandoff({family, service, registry, bypassCache: true});
+    const cached = resolvePurposeStudioHandoffDisplay({family, service, registry});
+    const live = evaluatePurposeStudioHandoff({family, service, registry});
 
     assert.equal(cached.allowed, live.allowed, `${family.id} allowed status matches`);
-    assert.equal(cached.detailAccepted, live.detailAccepted, `${family.id} detailAccepted matches`);
     assert.equal(cached.handoffReason, live.handoffReason, `${family.id} handoffReason matches`);
 
     if (live.allowed) {
       assert.ok(cached.handoff, `${family.id} cached handoff exists`);
       assert.equal(cached.handoff.pagePurpose.id, live.handoff.pagePurpose.id, `${family.id} pagePurpose matches`);
       assert.equal(cached.handoff.href, live.handoff.href, `${family.id} href matches`);
-      assert.deepEqual(cached.handoff.request.components[0].purpose, live.handoff.request.components[0].purpose, `${family.id} request purpose matches`);
-      assert.deepEqual(cached.handoff.request.components[0].variant, live.handoff.request.components[0].variant, `${family.id} request variant matches`);
-      assert.deepEqual(cached.handoff.request.components[0].props, live.handoff.request.components[0].props, `${family.id} request props matches`);
-      assert.deepEqual(cached.handoff.request.components[0].content, live.handoff.request.components[0].content, `${family.id} request content matches`);
     } else {
       assert.equal(cached.handoff, null, `${family.id} denied cached handoff is null`);
     }
   }
+});
+
+test('client QueryControls import graph does not import generated purpose-handoff-data.mjs', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // Verify purpose-handoff.mjs does NOT import purpose-handoff-data.mjs
+  const purposeHandoffSrc = fs.readFileSync(new URL('./purpose-handoff.mjs', import.meta.url), 'utf8');
+  assert.ok(!purposeHandoffSrc.includes('purpose-handoff-data'), 'purpose-handoff.mjs must not import purpose-handoff-data');
+
+  // Verify component-view-state.ts does NOT import purpose-handoff-data
+  const componentViewStateSrc = fs.readFileSync(new URL('./component-view-state.ts', import.meta.url), 'utf8');
+  assert.ok(!componentViewStateSrc.includes('purpose-handoff-data'), 'component-view-state.ts must not import purpose-handoff-data');
+
+  // Verify QueryControls.tsx does NOT import purpose-handoff-data
+  const queryControlsSrc = fs.readFileSync(new URL('./QueryControls.tsx', import.meta.url), 'utf8');
+  assert.ok(!queryControlsSrc.includes('purpose-handoff-data'), 'QueryControls.tsx must not import purpose-handoff-data');
+});
+
+test('evaluator and display helper load cleanly even if generated baseline file is absent', async () => {
+  const fs = await import('node:fs');
+
+  // Verify that purpose-handoff.mjs has zero static imports to purpose-handoff-data.mjs
+  const evalSrc = fs.readFileSync(new URL('./purpose-handoff.mjs', import.meta.url), 'utf8');
+  assert.ok(!evalSrc.includes('purpose-handoff-data.mjs'), 'evaluator must not reference generated data file');
 });

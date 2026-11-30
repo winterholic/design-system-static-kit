@@ -1,6 +1,6 @@
+import {createHash} from 'node:crypto';
 import {PURPOSES, shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
-import {HANDOFF_BASELINE, HANDOFF_BASELINE_VERSION} from './purpose-handoff-data.mjs';
 
 /** @typedef {import('./types').PurposeFamily} PurposeFamily */
 /** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280}} CQ */
@@ -145,55 +145,45 @@ export function isDefaultCQ(family, cq) {
   return true;
 }
 
+/** 객체 키를 재귀적으로 정렬한 결정론적 JSON 문자열을 생성한다. */
+export function canonicalJson(obj) {
+  if (obj === null || typeof obj !== 'object') {
+    return JSON.stringify(obj);
+  }
+  if (Array.isArray(obj)) {
+    return '[' + obj.map(canonicalJson).join(',') + ']';
+  }
+  const keys = Object.keys(obj).sort();
+  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(obj[k])).join(',') + '}';
+}
+
 /**
- * 목적 패밀리 상세의 Studio 전달 판정. 상세 페이지와 Manifest 생성기가 이 함수를 공유한다.
+ * 목적 패밀리의 기본 판단 입력(메타데이터, 기본값, 축, 예시 내용)의 결정론적 서명을 만든다.
+ * @param {PurposeFamily} family
+ * @returns {string}
+ */
+export function computeFamilySignature(family) {
+  const norm = {
+    id: family.id,
+    contexts: family.contexts ?? [],
+    defaults: family.defaults ?? {},
+    variants: family.variants ?? {},
+    props: family.props ?? {},
+    example: {
+      variant: family.example?.variant ?? {},
+      props: family.example?.props ?? {},
+      content: family.example?.content ?? {},
+    },
+  };
+  return createHash('sha256').update(canonicalJson(norm)).digest('hex').slice(0, 32);
+}
+
+/**
+ * 목적 패밀리 상세의 Studio 전달 판정. 항상 실제 Core Envelope, HTML·CSS·Blueprint·진단을 생성한다.
  * @param {{family: PurposeFamily, cq?: CQ, service: HandoffService, registry: CQRegistry, bypassCache?: boolean}} input
  */
-export function evaluatePurposeStudioHandoff({family, cq, service, registry, bypassCache = false}) {
+export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   const currentCq = cq ?? readCQ({}, family, registry);
-
-  if (!bypassCache && isDefaultCQ(family, currentCq)) {
-    const cached = HANDOFF_BASELINE?.[family.id];
-    const expectedVersion = family.supportedVersions?.materialVersion ?? family.version ?? '1.0.0';
-    if (cached && cached.version === expectedVersion) {
-      const short = shortId(family.id);
-      return {
-        allowed: cached.allowed,
-        detailAccepted: cached.detailAccepted,
-        detailCore: {ok: cached.detailAccepted, errors: [], value: {}},
-        handoff: cached.allowed ? {
-          pagePurpose: cached.pagePurpose,
-          href: cached.href,
-          request: cached.request,
-          normalized: cached.normalized ?? {pcontentIssues: []},
-          result: {
-            ok: true,
-            value: {
-              candidates: [{
-                id: 'c1',
-                rank: 1,
-                score: 1,
-                adjustedScore: 1,
-                value: {
-                  html: `<div data-purpose="${short}"></div>`,
-                  css: '',
-                  tokens: {},
-                  manifest: {},
-                  blueprint: {},
-                  standalone: `<div data-purpose="${short}"></div>`,
-                  sizes: {desktop: 0, mobile: 0},
-                },
-              }],
-            },
-          },
-        } : null,
-        handoffFailure: cached.allowed ? null : {ok: false, errors: [{code: 'P_HANDOFF_DENIED', message: cached.handoffReason}]},
-        handoffReason: cached.handoffReason,
-        handoffAttempts: [],
-      };
-    }
-  }
-
   const pageRequest = requestFor(family, currentCq);
   const detailCore = service.assembleComponents(pageRequest);
   if (!detailCore.ok) {

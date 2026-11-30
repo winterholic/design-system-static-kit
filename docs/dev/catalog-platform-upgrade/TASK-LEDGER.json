@@ -6764,7 +6764,7 @@
       "taskId": "TASK-TRF-10",
       "title": "Purpose 상세 선택의 Core 조립 경로 보존",
       "goal": "목적형 상세에서 Studio로 이동할 때 목적 ID, 시각·변형·속성·콘텐츠 및 팔레트·세트·타이포·모드를 동일 Core 요청으로 보존한다",
-      "scope": "apps/web/app/components/purpose/[group]/[name]/page.tsx, apps/web/app/studio/assemble/page.tsx, apps/web/e2e/w6b-scenarios.spec.mjs, apps/web/features/platform/{QueryControls.tsx,assemble-state.ts,assemble-state.unit.mjs,component-view-state.ts,component-view.server.ts,labels.d.mts,labels.mjs,labels.ts,purpose-handoff.mjs,purpose-handoff.unit.mjs,purpose-handoff-data.mjs,purpose-recovery-roundtrip.unit.mjs,types.ts}, docs/dev/catalog-platform-upgrade/{MATERIAL-COVERAGE.json,TASK-LEDGER.json}, docs/platform/evidence/studio-purpose-restore-20261130.raw.log, scripts/{audit-purpose-studio-content.mjs,generate-material-coverage.mjs}, tests/material-coverage-manifest.test.mjs",
+      "scope": "apps/web/app/components/purpose/[group]/[name]/page.tsx, apps/web/app/studio/assemble/page.tsx, apps/web/e2e/w6b-scenarios.spec.mjs, apps/web/features/platform/{QueryControls.tsx,assemble-state.ts,assemble-state.unit.mjs,component-view-state.ts,component-view.server.ts,labels.d.mts,labels.mjs,labels.ts,purpose-handoff.mjs,purpose-handoff.unit.mjs,purpose-handoff-data.mjs,purpose-handoff-display.server.mjs,purpose-recovery-roundtrip.unit.mjs,types.ts}, docs/dev/catalog-platform-upgrade/{MATERIAL-COVERAGE.json,TASK-LEDGER.json}, docs/platform/evidence/studio-purpose-restore-20261130.raw.log, scripts/{audit-purpose-studio-content.mjs,generate-material-coverage.mjs}, tests/material-coverage-manifest.test.mjs",
       "track": "Track F",
       "dependencies": [],
       "modifiedFiles": [
@@ -6782,6 +6782,7 @@
         "apps/web/features/platform/purpose-handoff.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
         "apps/web/features/platform/purpose-handoff-data.mjs",
+        "apps/web/features/platform/purpose-handoff-display.server.mjs",
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/types.ts",
         "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json",

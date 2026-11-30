@@ -4,7 +4,7 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
-import {contextOf, contentOf, cqHref, evaluatePurposeStudioHandoff, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
+import {contextOf, contentOf, cqHref, resolvePurposeStudioHandoffDisplay, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
@@ -54,7 +54,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const nonTextFields = Object.entries(fam.content).filter(([, s]) => s.type !== 'string' && !s.type.startsWith('string[]'));
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
-  const {handoff, handoffReason} = evaluatePurposeStudioHandoff({
+  const {handoff, handoffReason} = resolvePurposeStudioHandoffDisplay({
     family: fam,
     cq,
     service: {assembleComponents, assembleDesign},
