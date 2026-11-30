@@ -83,11 +83,17 @@ async function pageMetrics(page, width) {
       }
       const swatch = el.closest('[class*="swatch"],[class*="palette"],[data-swatch],[data-color]');
       const style = getComputedStyle(el), px = Number.parseFloat(style.fontSize), weight = Number.parseInt(style.fontWeight, 10) || 400;
+      const threshold = px >= 24 || (px >= 18.67 && weight >= 700) ? 3 : 4.5;
+      const sourceKind = swatch ? 'color-swatch-or-palette-label' : composite ? 'image-or-composite-background' : bg ? 'solid-computed-background' : 'transparent-or-unresolved-background';
+      const status = swatch || composite || !bg || translucentForeground ? 'hold' : 'measured';
+      const rgb = s => { const a = s.match(/[\d.]+/g)?.map(Number) ?? []; return a.length >= 3 ? a.slice(0,3) : null; };
+      const lum = color => { const c = rgb(color); if (!c) return null; const linear = c.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]; };
+      const foregroundLum = lum(fg), backgroundLum = bg ? lum(bg) : null;
+      const ratio = foregroundLum == null || backgroundLum == null ? null : (Math.max(foregroundLum, backgroundLum) + 0.05) / (Math.min(foregroundLum, backgroundLum) + 0.05);
       contrast.push({selector: selectorFor(el), text: text.slice(0, 180), foreground: fg, background: bg,
         backgroundSelector: bgSelector, fontSizePx: px, fontWeight: weight,
-        threshold: px >= 24 || (px >= 18.67 && weight >= 700) ? 3 : 4.5,
-        sourceKind: swatch ? 'color-swatch-or-palette-label' : composite ? 'image-or-composite-background' : bg ? 'solid-computed-background' : 'transparent-or-unresolved-background',
-        status: swatch || composite || !bg || translucentForeground ? 'hold' : 'measured',
+        threshold, sourceKind, status: status === 'measured' && ratio == null ? 'hold' : status, ratio: status === 'measured' ? ratio : null,
+        result: status !== 'measured' || ratio == null ? 'hold' : ratio + 1e-5 >= threshold ? 'pass' : 'violation',
       });
     }
     const tables = [...document.querySelectorAll('table')].filter(visible).map(table => {
@@ -129,18 +135,6 @@ async function pageMetrics(page, width) {
   }, {width, selectorForSource: selectorFor.toString()});
 }
 
-async function contrastRatio(page, selector, foreground, background) {
-  return page.evaluate(({selector, foreground, background}) => {
-    const rgb = s => { const a = s.match(/[\d.]+/g)?.map(Number) ?? []; return a.length >= 3 ? a.slice(0,3) : null; };
-    const lum = color => {
-      const c = rgb(color); if (!c) return null;
-      const linear = c.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-    };
-    const a = lum(foreground), b = lum(background); return a == null || b == null ? null : (Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05);
-  }, {selector, foreground, background});
-}
-
 async function captureTarget(browser, target) {
   const context = await browser.newContext({viewport: {width: 1280, height}, reducedMotion: 'no-preference'});
   const page = await context.newPage();
@@ -169,13 +163,6 @@ async function captureTarget(browser, target) {
       for (const frame of page.frames().slice(1)) {
         try { record.embeddedFrames.push({url: frame.url(), metrics: await pageMetrics(frame, width)}); }
         catch (error) { record.embeddedFrames.push({url: frame.url(), error: String(error)}); }
-      }
-      for (const metricSet of [record.metrics, ...record.embeddedFrames.map(f => f.metrics).filter(Boolean)]) for (const row of metricSet.contrast) {
-        if (row.status === 'measured') {
-          const frame = record.embeddedFrames.find(f => f.metrics === metricSet);
-          row.ratio = await contrastRatio(frame ? page.frame({url: frame.url}) : page, row.selector, row.foreground, row.background);
-          row.result = row.ratio == null ? 'hold' : row.ratio + 1e-5 >= row.threshold ? 'pass' : 'violation';
-        }
       }
     }
     output.pages.push(record);
