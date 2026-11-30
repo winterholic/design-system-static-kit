@@ -1,4 +1,4 @@
-import {platformReady, purposeFamilies, materials} from '@/features/platform/platform.server';
+import {platformReady, purposeFamilies, materials, assembleComponents, assembleDesign} from '@/features/platform/platform.server';
 import {handlePurposeAvailabilityRequestAsync} from '@/features/platform/purpose-handoff-display.server.mjs';
 import {w6bCiEvent} from '@/features/platform/w6b-ci-diagnostic.server';
 
@@ -14,6 +14,7 @@ export async function GET(
     platformReady,
     purposeFamilies,
     materials,
+    service: {assembleComponents, assembleDesign},
     diagnosticRequestId: request.headers.get('x-w6b-diag-id'),
   });
   w6bCiEvent('availability-handler-end', {group, name, status: response.status});
