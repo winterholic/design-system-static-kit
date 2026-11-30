@@ -126,6 +126,7 @@ for (const viewport of VIEWPORTS) {
       expect(state.reserved, `${state.state}: settled state must release the first-page reservation; ${JSON.stringify(state)}`).toBeNull();
       expect(Number.parseFloat(state.minHeight), `${state.state}: settled CSS min-height must not reserve a viewport`).toBeLessThan(viewport.height);
       expect(state.sectionRect?.height, `${state.state}: settled section geometry`).toBeGreaterThan(0);
+      expect(state.clsWithoutRecentInput, `${state.state}: direct URL CLS ≤ §3.6`).toBeLessThanOrEqual(0.1);
     }
     expect(report.find(item => item.state === 'first-page-pending')?.reserved, 'the first-page request reserves space while pending').toBe('true');
     expect(report.find(item => item.state === 'first-page-settled')?.rows, 'first page remains a 24-card chunk').toBeLessThanOrEqual(24);
