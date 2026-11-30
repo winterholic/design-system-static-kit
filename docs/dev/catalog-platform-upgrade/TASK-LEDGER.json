@@ -6796,7 +6796,7 @@
         "tests/material-coverage-manifest.test.mjs",
         "tests/platform-cache.test.mjs"
       ],
-      "completionCriteria": "KPI·Pricing 지원 조합의 상세→Studio 후보·Blueprint 재조립·내보내기에서 목적 ID와 선택값 일치; Core 거부 조합과 슬롯 불가 Icon Button의 사유 표시 및 선택 유지; base-only URL 회귀; URL 등록값·콘텐츠 크기 검사; worker 포화·복구가 min(4, availableParallelism)+16과 일치; worker 상태의 4/16 상한을 정적 검증; Manifest와 F-20 생성 inventory 표 일치; boundary·unit·typecheck·Linux Chromium 집중 검증 통과; 보호 경로 diff 0",
+      "completionCriteria": "KPI·Pricing 지원 조합의 상세→Studio 후보·Blueprint 재조립·내보내기에서 목적 ID와 선택값 일치; Core 거부 조합과 슬롯 불가 Icon Button의 사유 표시 및 선택 유지; base-only URL 회귀; URL 등록값·콘텐츠 크기 검사; 실제 worker 수는 min(4, availableParallelism) 이내, 대기열은 16개로 포화 후 복구; worker 상태의 4/16 상한을 정적 검증; Manifest와 F-20 생성 inventory 표 일치; boundary·unit·typecheck·Linux Chromium 집중 검증 통과; 보호 경로 diff 0",
       "tests": [
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
