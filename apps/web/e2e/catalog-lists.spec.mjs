@@ -21,6 +21,9 @@ test('Components first chunk loading keeps the real footer and result count stab
           value: entry.value,
           sources: (entry.sources ?? []).map(source => ({
             tagName: source.node?.tagName ?? null,
+            id: source.node?.id ?? null,
+            testId: source.node?.getAttribute?.('data-testid') ?? null,
+            className: typeof source.node?.className === 'string' ? source.node.className : null,
             text: source.node?.textContent?.trim().replace(/\\s+/g, ' ').slice(0, 100) ?? null,
             previousRect: source.previousRect ? {x: source.previousRect.x, y: source.previousRect.y, width: source.previousRect.width, height: source.previousRect.height} : null,
             currentRect: source.currentRect ? {x: source.currentRect.x, y: source.currentRect.y, width: source.currentRect.width, height: source.currentRect.height} : null,
@@ -38,25 +41,32 @@ test('Components first chunk loading keeps the real footer and result count stab
   const initial = await page.evaluate(() => {
     const footer = document.querySelector('footer');
     const count = document.querySelector('[data-testid="components-count"]');
-    return {footerTop: footer?.getBoundingClientRect().top ?? null, countWidth: count?.getBoundingClientRect().width ?? null};
+    const rect = count?.getBoundingClientRect();
+    return {footerTop: footer?.getBoundingClientRect().top ?? null, countWidth: rect?.width ?? null, countX: rect?.x ?? null, countY: rect?.y ?? null, countClass: count?.className ?? null, countMinWidth: count ? getComputedStyle(count).minWidth : null};
   });
   await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
   const settled = await page.evaluate(() => {
     const footer = document.querySelector('footer');
     const count = document.querySelector('[data-testid="components-count"]');
+    const countRect = count?.getBoundingClientRect();
     const sources = window.__componentsLayoutShifts.flatMap(entry => entry.sources);
     return {
       footerTop: footer?.getBoundingClientRect().top ?? null,
       countWidth: count?.getBoundingClientRect().width ?? null,
+      countX: countRect?.x ?? null,
+      countY: countRect?.y ?? null,
+      countClass: count?.className ?? null,
+      countMinWidth: count ? getComputedStyle(count).minWidth : null,
       cls: window.__componentsLayoutShifts.reduce((sum, entry) => sum + entry.value, 0),
       footerMoved: sources.some(source => source.tagName === 'FOOTER'),
       resultCountMoved: sources.some(source => source.text?.includes('개 재료')),
+      resultCountSources: sources.filter(source => source.text?.includes('개 재료')),
     };
   });
   expect(initial.footerTop, 'the real footer starts below the viewport while the first chunk is pending').toBeGreaterThanOrEqual(800);
   expect(settled.footerTop, 'the real footer stays below the viewport after the first chunk').toBeGreaterThanOrEqual(800);
   expect(settled.footerMoved, 'the real footer does not contribute to a layout shift').toBe(false);
-  expect(settled.resultCountMoved, 'the live result count does not contribute to a layout shift').toBe(false);
+  expect(settled.resultCountMoved, JSON.stringify({initial, settled}, null, 2)).toBe(false);
   expect(initial.countWidth, 'loading and settled result count reserve the same width').toBe(settled.countWidth);
   expect(settled.cls, 'first chunk loading CLS stays within §3.6').toBeLessThanOrEqual(0.1);
 });
