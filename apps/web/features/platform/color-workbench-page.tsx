@@ -1,9 +1,9 @@
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, assembleDesign} from './platform.server';
-import {first, shortId, readMode} from './labels';
+import {first, shortId, readMode, PURPOSES} from './labels';
 import {writeState} from './assemble-state';
-import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
+import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, purposeForContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
 import {ColorWorkbench} from './ColorWorkbench';
 import type {AssembleRequest, Envelope, Material, ProposeValue} from './types';
 
@@ -40,16 +40,22 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
       const candidates = payload.candidates.map(x => x.set);
       if (!selectedSet) selectedSet = candidates[0] ?? '';
       if (selectedSet && candidates.includes(selectedSet)) {
-        const typeFit = recommend({kind:'type-system',selected:[selectedPalette.id],context:'landing',fit:true});
-        const type = typeFit.ok ? typeFit.value.ranked[0]?.id : undefined;
-        const request: AssembleRequest = {purpose:'saas-landing',palette:selectedPalette.id,subtokenSet:selectedSet,...(type ? {typeSystem:type} : {}),mode,candidates:1};
-        const out = assembleDesign(request);
-        if (out.ok) {
-          const value = out.value.candidates[0]?.value;
-          if (value) assembled = {tokens:value.tokens, manifest:value.manifest, quality:out.value.candidates[0]?.quality, selection:out.value.candidates[0]?.selection, request};
-          else assemblyErrors = ['Core 조립 결과에서 실제 토큰을 찾지 못했습니다.'];
-        } else assemblyErrors = out.errors.map(error => `${error.code}: ${error.message}`);
-        studioHref = writeState({purpose:'saas-landing',palette:shortId(selectedPalette.id),set:shortId(selectedSet),type:type ? shortId(type) : null,mode,step:'swap'});
+        const setMaterial = setRows.find(row => row.id === selectedSet);
+        const contexts = preferredPaletteContexts(selectedPalette.relations, setMaterial ? [setMaterial] : [], setMaterial?.contexts ?? []);
+        const purpose = purposeForContexts(contexts, PURPOSES);
+        if (!purpose) assemblyErrors = ['등록된 서브토큰 맥락에 맞는 조립 목적이 없습니다.'];
+        else {
+          const typeFit = recommend({kind:'type-system',selected:[selectedPalette.id,selectedSet],context:purpose.context,fit:true});
+          const type = typeFit.ok ? typeFit.value.ranked[0]?.id : undefined;
+          const request: AssembleRequest = {purpose:purpose.id,palette:selectedPalette.id,subtokenSet:selectedSet,...(type ? {typeSystem:type} : {}),mode,candidates:1};
+          const out = assembleDesign(request);
+          if (out.ok) {
+            const value = out.value.candidates[0]?.value;
+            if (value) assembled = {tokens:value.tokens, manifest:value.manifest, quality:out.value.candidates[0]?.quality, selection:out.value.candidates[0]?.selection, request};
+            else assemblyErrors = ['Core 조립 결과에서 실제 토큰을 찾지 못했습니다.'];
+          } else assemblyErrors = out.errors.map(error => `${error.code}: ${error.message}`);
+          studioHref = writeState({purpose:purpose.id,palette:shortId(selectedPalette.id),set:shortId(selectedSet),type:type ? shortId(type) : null,mode,step:'swap'});
+        }
       }
     }
   }

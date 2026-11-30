@@ -52,9 +52,10 @@ export function ColorWorkbench(props:Props) {
   const setMode=(value:'light'|'dark')=>window.location.assign(hrefFromCurrent('/materials/color',{...query,mode:value}));
   const copy=async(text:string,label:string)=>{try{await navigator.clipboard.writeText(text);setNotice(`${label} 복사됨`);}catch{setNotice('복사하지 못했습니다. 내보내기 영역에서 직접 선택해 주세요.');}};
   const tokenCss=tokenEntries.map(([key,value])=>`  ${key}: ${value};`).join('\n');
-  const tokenJson=JSON.stringify({palette:palette?.id??null,subtokenSet:selectedSet||null,mode,primitiveSeeds:palette?.seeds??{},tokens:Object.fromEntries(tokenEntries)},null,2);
+  const assemblyRequest=(assembled as any)?.request??null;
+  const tokenJson=JSON.stringify({assemblyRequest,palette:palette?.id??null,subtokenSet:selectedSet||null,mode,primitiveSeeds:palette?.seeds??{},tokens:Object.fromEntries(tokenEntries)},null,2);
   const toDtcg=(value:string)=>({$value:{colorSpace:'srgb',components:hexComponents(value),hex:value},$type:'color'});
-  const dtcg=JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
+  const dtcg=JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',$extensions:{'com.static-kit.core-assembly-request':assemblyRequest},primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
   const download=(name:string,body:string,type:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(a.href);};
   const seedState=normalizeSeedInput(seedText);
 
@@ -105,17 +106,17 @@ export function ColorWorkbench(props:Props) {
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
         {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
           {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
-          {assembled ? <TokenDrivenPreview tokens={tokenMap} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
+          {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
-          <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 선택 조합 외 렌더 0</p>
+          <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
         </section> : <p className={styles.error} role="status">호환되는 세트를 선택하면 실제 조립 미리보기가 표시됩니다.</p>}
       </>}</section> : null}
 
     {activeTab==='tokens' ? <section id="color-panel-tokens" role="tabpanel" aria-labelledby="color-tab-tokens" className={styles.panel}>
       {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>실제 토큰을 아직 조립하지 못했습니다.</strong><Link href={share('sets')}>세트 호환 확인</Link></div> : <>
         <div className={styles.libraryTop}><div><h3 id="tokens">{palette.label} · {sets.find(x=>x.id===selectedSet)?.label}</h3><p>Core 팔레트 원본 시드와 assembleDesign 출력 {tokenEntries.length}개를 함께 보여줍니다. 조합을 바꾸면 미리보기와 내보내기도 함께 바뀝니다.</p></div><span className={styles.counter}>{mode==='light'?'라이트':'다크'} · Core tokens</span></div>
-        <TokenDrivenPreview tokens={tokenMap} />
-        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
+        <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} />
+        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`/* Core assembly request: ${JSON.stringify(assemblyRequest)} */\n:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
         {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
         <div className={styles.tokenGroups} data-testid="color-token-list">{tokenGroups.map(([group,rows])=><details key={group} open><summary>{group} <span>{rows.length}</span></summary><ul>{rows.map(([key,value])=><li key={key}><code>{key}</code><span className={styles.tokenValue}><i style={{background:value}} aria-hidden="true" />{value}</span><button type="button" onClick={()=>copy(key.startsWith('seed.')?value:`${key}: ${value};`,key)}>복사</button></li>)}</ul></details>)}</div>
       </>}</section> : null}
@@ -130,9 +131,9 @@ export function ColorWorkbench(props:Props) {
   </div>;
 }
 
-function TokenDrivenPreview({tokens, compact = false}:{tokens:Record<string,string>;compact?:boolean}) {
+function TokenDrivenPreview({tokens, compact = false, request}:{tokens:Record<string,string>;compact?:boolean;request?:Record<string,unknown>|null}) {
   return <div className={`${styles.tokenPreview} ${compact?styles.compactPreview:''}`} style={tokens as React.CSSProperties}
-    data-testid={compact?'set-color-sample':'token-preview'} data-color-source="core">
+    data-testid={compact?'set-color-sample':'token-preview'} data-color-source="core" data-core-request={compact||!request?undefined:JSON.stringify(request)}>
     <div className={styles.previewCard}>
       <div className={styles.previewTop}>
         <div><h4>분기 성과 요약</h4><p>제품 사용 현황과 주요 변화를 확인합니다.</p></div>
