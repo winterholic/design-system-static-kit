@@ -2,7 +2,7 @@ name: Purpose candidate verification
 on:
   push:
     branches: [ci/purpose-preserve-0319bc4f]
-    paths: ['.github/workflows/verify-purpose-candidate.yml', 'apps/web/e2e/purpose-delivery-overlay.spec.mjs']
+    paths: ['.github/workflows/verify-purpose-candidate.yml', 'apps/web/e2e/purpose-delivery-overlay.spec.mjs', 'apps/web/playwright-ci-overlay.config.mjs']
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,8 @@ jobs:
           git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
           git diff --quiet "$PRODUCT_SHA" HEAD -- . \
             ":(exclude).github/workflows/verify-purpose-candidate.yml" \
-            ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs"
+            ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs" \
+            ":(exclude)apps/web/playwright-ci-overlay.config.mjs"
           mkdir -p evidence-main
           printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" > evidence-main/identity.txt
       - run: npm ci
@@ -38,13 +39,13 @@ jobs:
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-main/w6b-b.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence-main/w6b-test-results
+        run: npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/w6b-scenarios.spec.mjs --grep '시나리오 B' --reporter=list,json --output evidence-main/w6b-test-results
       - name: Purpose content delivery overlay
         id: purpose
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-main/purpose-delivery.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json --output evidence-main/purpose-test-results
+        run: npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/purpose-delivery-overlay.spec.mjs --reporter=list,json --output evidence-main/purpose-test-results
       - name: Require both focused suites to pass
         if: always()
         run: test '${{ steps.w6b.outcome }}' = success && test '${{ steps.purpose.outcome }}' = success
@@ -75,7 +76,8 @@ jobs:
           git merge-base --is-ancestor "$PRODUCT_SHA" HEAD
           git diff --quiet "$PRODUCT_SHA" HEAD -- . \
             ":(exclude).github/workflows/verify-purpose-candidate.yml" \
-            ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs"
+            ":(exclude)apps/web/e2e/purpose-delivery-overlay.spec.mjs" \
+            ":(exclude)apps/web/playwright-ci-overlay.config.mjs"
           mkdir -p evidence-320
           printf 'product_sha=%s\noverlay_sha=%s\n' "$PRODUCT_SHA" "$(git rev-parse HEAD)" > evidence-320/identity.txt
       - run: npm ci
@@ -84,7 +86,7 @@ jobs:
       - name: Existing focused 320px Studio check
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/evidence-320/studio-320.json
-        run: npx playwright test --config apps/web/playwright.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json --output evidence-320/test-results
+        run: npx playwright test --config apps/web/playwright-ci-overlay.config.mjs apps/web/e2e/studio-set-truncate.spec.mjs --grep '320px Editorial Paper' --reporter=list,json --output evidence-320/test-results
       - name: Checksums
         if: always()
         run: mkdir -p evidence-320 && find evidence-320 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > evidence-320/SHA256SUMS
