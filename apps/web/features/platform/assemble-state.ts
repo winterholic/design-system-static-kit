@@ -10,7 +10,7 @@ export type AssembleState = {
   component: string | null; cvisual: string | null; ctitle: string | null;
   /** Purpose detail selection passed through Studio to Core components[]. */
   purposeComponent: string | null; pvisual: string | null;
-  pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>;
+  pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>; pcontentIssues: string[];
   shell: string | null; width: string | null; density: string | null; device: 390 | 1280;
   /** 선택된 Core 레이아웃과 상태 패턴. URL에서 복원해 조립 요청에 그대로 전달한다. */
   layout: string | null; state: string | null;
@@ -27,6 +27,8 @@ export type Step = (typeof STEPS)[number];
 export const STEP_LABEL: Record<Step, string> = {purpose: '페이지 유형', direction: '디자인 방향', compare: '후보 비교', swap: '재료 교체', content: '콘텐츠', export: '내보내기'};
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const PURPOSE_CONTENT_VALUE_LIMIT = 2000;
+const PURPOSE_CONTENT_URL_LIMIT = 12000;
 const pick = (q: URLSearchParams, key: string) => { const v = q.get(key); return v && ID.test(v) ? v : null; };
 const readAxes = (q: URLSearchParams, prefix: string, axes: Record<string, string[]>) => Object.fromEntries(Object.entries(axes).flatMap(([axis, values]) => {
   const v = q.get(`${prefix}${axis}`);
@@ -40,19 +42,56 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
   const mode = q.get('mode');
   const purposeComponent = pick(q, 'pcid');
   const purposeFamily = registry?.families.find(f => f.id === `purpose:${purposeComponent}`);
+  const structuredPurposeContent = q.get('pcv') === '1';
   const requestedVisual = pick(q, 'pcvisual');
   const pcontent: Record<string, unknown> = {};
+  const pcontentIssues: string[] = [];
+  const serializedIssues = q.get('pc_error');
+  if (serializedIssues) pcontentIssues.push(serializedIssues.slice(0, 500));
+  const keepContent = (field: string, value: unknown, maxStringLength = 200) => {
+    if (typeof value === 'string' && value.length > maxStringLength) {
+      pcontentIssues.push(`${field}: 문자열이 ${maxStringLength}자를 넘어 전달하지 않았습니다.`);
+      return;
+    }
+    pcontent[field] = value;
+  };
   if (purposeFamily) for (const [field, spec] of Object.entries(purposeFamily.content)) {
     const value = q.get(`pc_${field}`);
-    if (spec.type === 'string' && value !== null && value.length <= 200) pcontent[field] = value;
-    if ((spec.type === 'string[]' || spec.type === 'number[]') && value !== null && value.length <= 2000) {
-      try {
-        const items: unknown = JSON.parse(value);
-        if (Array.isArray(items) && items.length <= 20 && (spec.type === 'string[]'
-          ? items.every(x => typeof x === 'string' && x.length <= 200)
-          : items.every(x => typeof x === 'number' && Number.isFinite(x)))) pcontent[field] = items;
-      } catch { /* invalid arrays are dropped at the URL boundary */ }
+    if (value === null) continue;
+    if (value.length > PURPOSE_CONTENT_VALUE_LIMIT) {
+      pcontentIssues.push(`${field}: URL 값이 ${PURPOSE_CONTENT_VALUE_LIMIT}자를 넘어 전달하지 않았습니다.`);
+      continue;
     }
+    if (structuredPurposeContent) {
+      try {
+        const decoded: unknown = JSON.parse(value);
+        keepContent(field, decoded);
+      } catch {
+        pcontentIssues.push(`${field}: 구조화 값이 올바른 JSON이 아니어서 전달하지 않았습니다.`);
+      }
+    } else if (spec.type === 'string') {
+      keepContent(field, value);
+    } else if (spec.type === 'string[]') {
+      // Legacy detail URLs wrote strings as plain query values and string arrays as JSON text.
+      try {
+        const decoded: unknown = JSON.parse(value);
+        if (Array.isArray(decoded) && decoded.length <= 20 && decoded.every(x => typeof x === 'string' && x.length <= 200)) keepContent(field, decoded, PURPOSE_CONTENT_VALUE_LIMIT);
+        else if (Array.isArray(decoded)) pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 배열은 최대 20개이며 각 문자열은 200자 이하여야 합니다.`);
+        else pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 값은 배열이어야 합니다.`);
+      } catch { pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 값이 올바른 JSON 배열이 아닙니다.`); }
+    } else {
+      // Older URLs stored primitive strings verbatim and other values as JSON.
+      const exampleValue = purposeFamily.example?.content?.[field];
+      const numericUnion = /(?:^|\s|\|)number(?:\b|\s|\()/i.test(spec.type);
+      if (typeof exampleValue === 'string' && !numericUnion) keepContent(field, value);
+      else {
+        try { keepContent(field, JSON.parse(value)); }
+        catch { keepContent(field, value); }
+      }
+    }
+  }
+  if (purposeFamily) for (const key of q.keys()) if (key.startsWith('pc_') && key !== 'pc_error' && !Object.hasOwn(purposeFamily.content, key.slice(3))) {
+    pcontentIssues.push(`${key.slice(3)}: ${purposeFamily.id}에 등록되지 않은 콘텐츠 필드입니다.`);
   }
   return {
     purpose: PURPOSES.some(p => p.id === purpose) ? purpose : null,
@@ -71,7 +110,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
     purposeComponent: purposeFamily ? purposeComponent : null,
     pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
     pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
-    pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent,
+    pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent, pcontentIssues,
     step: step && (STEPS as readonly string[]).includes(step) ? step : 'purpose',
   };
 }
@@ -85,12 +124,28 @@ export function writeState(state: Partial<AssembleState>): string {
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
   for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
   for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, v);
+  const contentErrors: string[] = [...(state.pcontentIssues ?? [])];
   for (const [field, v] of Object.entries(state.pcontent ?? {})) {
-    const encoded = typeof v === 'string' ? v : JSON.stringify(v);
-    if (encoded.length <= 2000) q.set(`pc_${field}`, encoded);
+    let encoded: string;
+    try {
+      const json = JSON.stringify(v);
+      if (json === undefined) throw new TypeError('value is not JSON serializable');
+      encoded = json;
+    }
+    catch { contentErrors.push(`${field}: URL로 직렬화할 수 없는 값입니다.`); continue; }
+    if (encoded.length <= PURPOSE_CONTENT_VALUE_LIMIT) q.set(`pc_${field}`, encoded);
+    else contentErrors.push(`${field}: URL 값이 ${PURPOSE_CONTENT_VALUE_LIMIT}자를 넘어 전달하지 않았습니다.`);
   }
+  if (Object.keys(state.pcontent ?? {}).length) q.set('pcv', '1');
+  if (contentErrors.length) q.set('pc_error', contentErrors.join(' '));
   if (state.step && state.step !== 'purpose') q.set('step', state.step);
   const s = q.toString();
+  if (s.length > PURPOSE_CONTENT_URL_LIMIT) {
+    const bounded = new URLSearchParams();
+    for (const [key, value] of q) if (!key.startsWith('pc_') && key !== 'pc_error') bounded.set(key, value);
+    bounded.set('pc_error', `목적 재료 콘텐츠가 URL 길이 제한 ${PURPOSE_CONTENT_URL_LIMIT}자를 넘어 전달되지 않았습니다.`);
+    return '/studio/assemble?' + bounded.toString();
+  }
   return '/studio/assemble' + (s ? `?${s}` : '');
 }
 

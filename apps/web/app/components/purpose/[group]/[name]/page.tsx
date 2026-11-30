@@ -62,11 +62,12 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
     const q = new URL(href, 'http://localhost').searchParams;
     const normalized = readState(q, registry);
     const request = requestOf(normalized, 1)!;
-    return {pagePurpose, href, request, result: assembleDesign(request)};
+    return {pagePurpose, href, request, normalized, result: assembleDesign(request)};
   }) : [];
-  const handoff = handoffAttempts.find(a => a.result.ok);
+  const handoff = handoffAttempts.find(a => a.result.ok && a.normalized.pcontentIssues.length === 0);
   const handoffFailure = mainOut.ok ? handoffAttempts.find(a => !a.result.ok)?.result : mainOut;
-  const handoffReason = handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(e => `${e.code}: ${e.message}`))].join(' ') : null;
+  const handoffReason = handoffAttempts.find(a => a.normalized.pcontentIssues.length)?.normalized.pcontentIssues.join(' ')
+    ?? (handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(e => `${e.code}: ${e.message}`))].join(' ') : null);
 
   return (
     <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>

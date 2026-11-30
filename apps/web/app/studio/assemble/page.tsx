@@ -70,6 +70,7 @@ export default async function AssemblePage({searchParams}: Props) {
         <BackButton />
         <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
       </div>
+      {s.pcontentIssues.length ? <p className="note" role="alert" data-testid="purpose-content-issues">목적 재료 콘텐츠를 모두 전달하지 못했습니다. {s.pcontentIssues.join(' ')}</p> : null}
       {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
       {step === 'direction' && purpose && <DirectionStep state={s} here={here} />}
       {step === 'compare' && purpose && req && <CompareStep state={s} here={here} />}

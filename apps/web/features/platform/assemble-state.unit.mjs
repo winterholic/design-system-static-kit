@@ -7,10 +7,37 @@ const {assembleDesign} = service;
 const stateFrom = search => readState(new URLSearchParams(search));
 const page = kind => service.listPlatformMaterials({kind, limit: 200}).value.items;
 const purposeRegistry = {
-  families: [service.getPlatformMaterial({id: 'purpose:card.kpi'}).value, service.getPlatformMaterial({id: 'purpose:card.pricing'}).value],
+  families: ['purpose:card.kpi', 'purpose:card.pricing', 'purpose:card.article', 'purpose:card.notification', 'purpose:card.product', 'purpose:card.profile', 'purpose:feedback.circular-progress']
+    .map(id => service.getPlatformMaterial({id}).value),
   visuals: page('family').map(x => x.id), palettes: page('palette').map(x => x.id),
   sets: page('subtoken-set').map(x => x.id), types: page('type-system').map(x => x.id),
 };
+
+test('purpose detail content keeps schema-backed strings, enum strings, numbers, booleans and structured arrays through the Studio URL and Core output', () => {
+  const samples = [
+    {id: 'purpose:card.article', content: {date: '2026-11-29', mediaIcon: 'book', href: '#purpose-article'}},
+    {id: 'purpose:card.kpi', content: {deltaDirection: 'down', series: [7, 3, 1]}},
+    {id: 'purpose:card.notification', content: {unread: false}},
+    {id: 'purpose:card.product', content: {rating: 4.8}},
+    {id: 'purpose:card.profile', content: {stats: [{label: '프로젝트', value: '12'}, {label: '응답률', value: '98%'}]}},
+    {id: 'purpose:feedback.circular-progress', content: {value: 73}},
+  ];
+  for (const {id, content} of samples) {
+    const family = purposeRegistry.families.find(x => x.id === id);
+    const state = {purpose: 'work-dashboard', step: 'compare', purposeComponent: id.slice('purpose:'.length), pvisual: 'quiet', pvariant: family.example.variant, pprops: family.example.props, pcontent: {...family.example.content, ...content}};
+    const firstRequest = requestOf(readState(new URL(writeState(state), 'http://localhost').searchParams, purposeRegistry), 1);
+    assert.deepEqual(firstRequest.components[0].content, state.pcontent, `${id} content survives detail → Studio URL → requestOf`);
+    const secondRequest = requestOf(readState(new URL(writeState(readState(new URL(writeState(state), 'http://localhost').searchParams, purposeRegistry)), 'http://localhost').searchParams, purposeRegistry), 1);
+    assert.deepEqual(secondRequest, firstRequest, `${id} content survives a direct-link refresh round trip`);
+    const assembled = assembleDesign(firstRequest, {include: ['blueprint', 'standalone', 'html', 'css']});
+    assert.equal(assembled.ok, true, `${id} is accepted by Core: ${JSON.stringify(assembled.errors)}`);
+    assert.deepEqual(assembled.value.candidates[0].value.blueprint.materials.purposes[0].content, state.pcontent);
+    const rebuilt = service.compileBlueprint(assembled.value.candidates[0].value.blueprint, {include: ['html', 'css']});
+    assert.equal(rebuilt.ok, true, JSON.stringify(rebuilt.errors));
+    assert.equal(rebuilt.value.html, assembled.value.candidates[0].value.standalone);
+    assert.equal(rebuilt.value.css, assembled.value.candidates[0].value.css);
+  }
+});
 
 test('Studio option probes apply the same URL field patch and preserve every other selection in the Core request', () => {
   const initial = stateFrom('purpose=saas-landing&style=brutalist&palette=ocean-cool&set=analytics&type=work-console&family=quiet&mode=dark&component=card-surface&cvisual=bold&ctitle=Metric&shell=sidebar&width=wide&density=compact&layout=dashboard-grid&state=error-alert&surface=hairline-panel&motion=still&background=solid&media=product-shot&c_title=Ops');
@@ -33,6 +60,17 @@ test('Studio option probes apply the same URL field patch and preserve every oth
   const removed = requestOf(withQueryChoice(initial, 'surface', null));
   assert.equal(Object.hasOwn(removed, 'surface'), false);
   for (const key of Object.keys(current)) if (key !== 'surface') assert.deepEqual(removed[key], current[key], `${key} survives removing surface`);
+});
+
+test('base-only Studio URLs keep the original component request path', () => {
+  const state = readState(new URLSearchParams('purpose=work-dashboard&component=card-surface&ctitle=Metric'));
+  const request = requestOf(state);
+  assert.equal(state.purposeComponent, null);
+  assert.equal(Object.hasOwn(request, 'pcontentIssues'), false);
+  assert.deepEqual(request.components[0], {
+    base: 'base-component:card-surface',
+    content: {id: 'c1', title: 'Metric 1', body: 'Metric 1 내용'},
+  });
 });
 
 test('purpose-family handoff URL retains the registered purpose component choices in the Core request', () => {
@@ -78,6 +116,8 @@ test('Core-rejected purpose choices remain visible in handoff state and invalid 
   assert.equal(selected.pvisual, 'soft');
   assert.deepEqual(selected.pvariant, {layout: 'inline', trend: 'spark'});
   assert.deepEqual(selected.pcontent, {label: '사용자', value: '4'}, 'oversized and unregistered content fields are discarded');
+  assert.match(selected.pcontentIssues.join(' '), /caption.*200자를 넘어/);
+  assert.match(selected.pcontentIssues.join(' '), /unknown.*등록되지 않은/);
   const rejected = service.assembleComponents({context: 'dashboard', items: [{
     purpose: 'purpose:card.kpi', visual: 'family:soft', variant: selected.pvariant,
     props: {size: 'medium', behavior: 'static', state: 'default'}, content: selected.pcontent,
@@ -91,6 +131,27 @@ test('Core-rejected purpose choices remain visible in handoff state and invalid 
   assert.equal(unknown.palette, null);
   assert.equal(unknown.set, null);
   assert.equal(unknown.type, null);
+});
+
+test('purpose content serialization reports malformed, unknown, and oversized values instead of silently dropping them', () => {
+  const malformed = readState(new URLSearchParams('purpose=work-dashboard&pcid=card.kpi&pcv=1&pc_series=%5B1%2C'), purposeRegistry);
+  assert.deepEqual(malformed.pcontent, {});
+  assert.match(malformed.pcontentIssues.join(' '), /series.*올바른 JSON/);
+  const afterNavigation = readState(new URL(writeState({...malformed, step: 'compare'}), 'http://localhost').searchParams, purposeRegistry);
+  assert.match(afterNavigation.pcontentIssues.join(' '), /series.*올바른 JSON/);
+  assert.equal(readState(new URLSearchParams('purpose=work-dashboard&pcid=card.kpi&pc_label=j%3Aliteral'), purposeRegistry).pcontent.label, 'j:literal');
+
+  const tooLargeUrl = writeState({purpose: 'work-dashboard', purposeComponent: 'card.kpi', pcontent: {label: 'x'.repeat(2500)}});
+  const tooLarge = readState(new URL(tooLargeUrl, 'http://localhost').searchParams, purposeRegistry);
+  assert.deepEqual(tooLarge.pcontent, {});
+  assert.match(tooLarge.pcontentIssues.join(' '), /label.*2000자를 넘어/);
+
+  const notSerializable = readState(new URL(writeState({purpose: 'work-dashboard', purposeComponent: 'card.kpi', pcontent: {label: undefined}}), 'http://localhost').searchParams, purposeRegistry);
+  assert.match(notSerializable.pcontentIssues.join(' '), /label.*직렬화할 수 없는 값/);
+
+  const tooLongUrl = writeState({purpose: 'work-dashboard', purposeComponent: 'card.kpi', pcontent: Object.fromEntries(Array.from({length: 8}, (_, i) => [`field${i}`, 'x'.repeat(1800)]))});
+  const tooLong = readState(new URL(tooLongUrl, 'http://localhost').searchParams, purposeRegistry);
+  assert.match(tooLong.pcontentIssues.join(' '), /URL 길이 제한 12000자를 넘어/);
 });
 
 test('Studio option patches cover separate state axes without collapsing their sibling request data', () => {
