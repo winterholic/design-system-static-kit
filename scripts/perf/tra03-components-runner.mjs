@@ -247,21 +247,27 @@ if (browser) {
   for (const source of sources) {
     const sourceResult = {name: source.name, sha: source.sha, stages: []};
     overall.sources.push(sourceResult);
-    source.path = join(raw, 'worktrees', source.name);
+    source.path = join(root, '..', 'tra03-worktrees', source.name);
     await mkdir(dirname(source.path), {recursive: true});
     const checkout = await run('git', ['worktree', 'add', '--detach', source.path, source.sha], {logPath: join(raw, 'logs', `${source.name}-checkout.log`)});
     sourceResult.stages.push({stage: 'checkout', exitCode: checkout.code});
     if (checkout.code !== 0) continue;
     const install = await run('npm', ['ci'], {cwd: source.path, logPath: join(raw, 'logs', `${source.name}-npm-ci.log`)});
     sourceResult.stages.push({stage: 'npm-ci', exitCode: install.code});
-    if (install.code !== 0) continue;
+    if (install.code !== 0) {
+      await run('git', ['worktree', 'remove', '--force', source.path], {logPath: join(raw, 'logs', `${source.name}-cleanup.log`)});
+      continue;
+    }
     const build = await run('npm', ['--workspace', 'apps/web', 'run', 'build'], {
       cwd: source.path,
       env: {...process.env, STATIC_KIT_BUILD_GIT_SHA: source.sha, STATIC_KIT_BUILD_ID: `tra03-${source.name}-${source.sha.slice(0, 12)}`},
       logPath: join(raw, 'logs', `${source.name}-build.log`),
     });
     sourceResult.stages.push({stage: 'web-build', exitCode: build.code});
-    if (build.code !== 0) continue;
+    if (build.code !== 0) {
+      await run('git', ['worktree', 'remove', '--force', source.path], {logPath: join(raw, 'logs', `${source.name}-cleanup.log`)});
+      continue;
+    }
     sourceResult.nextBuildId = (await readFile(join(source.path, 'apps/web/.next/BUILD_ID'), 'utf8').catch(() => '')).trim() || null;
     try {
       sourceResult.viewports = await withServer(source, async () => {

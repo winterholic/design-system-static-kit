@@ -9,22 +9,41 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: tra03-components-transfer-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   components-transfer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Initialize setup evidence
+        run: |
+          mkdir -p tra03-raw/setup
+          printf '{"phase":"setup","status":"started"}\n' > tra03-raw/setup/status.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - name: Install runner tooling
-        run: npm ci
+        run: |
+          set +e
+          npm ci > tra03-raw/setup/npm-ci.log 2>&1
+          result=$?
+          printf '{"step":"npm ci","exitCode":%s}\n' "$result" > tra03-raw/setup/npm-ci.json
+          cat tra03-raw/setup/npm-ci.log
+          exit "$result"
       - name: Install one Chromium build for both source revisions
-        run: npx playwright install --with-deps chromium
+        run: |
+          set +e
+          npx playwright install --with-deps chromium > tra03-raw/setup/chromium-install.log 2>&1
+          result=$?
+          printf '{"step":"playwright install chromium","exitCode":%s}\n' "$result" > tra03-raw/setup/chromium-install.json
+          cat tra03-raw/setup/chromium-install.log
+          exit "$result"
       - name: Build and measure Components only
         env:
           GITHUB_SHA: ${{ github.sha }}
