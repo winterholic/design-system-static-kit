@@ -62,9 +62,31 @@ assert.ok(previewRequests.length === 2 && previewRequests.every(item =>
 );
 const after = await (await fetch(`${baseUrl}/api/dev/perf-counters`, {cache: 'no-store'})).json();
 assert.equal(after.counters.total, 0, 'pre-generated success and refusal verdicts do not call Core');
+const customResponse = await page.goto(`${baseUrl}${route}&c_title=${encodeURIComponent('내가 고친 대시보드')}`, {waitUntil: 'domcontentloaded', timeout: 60000});
+const customRefusals = await page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option').evaluateAll(nodes =>
+  nodes.filter(node => ['documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout'].includes(node.value))
+    .map(node => ({id: node.value, disabled: node.disabled, reason: node.title})),
+);
+assert.equal(customResponse?.status(), 200);
+assert.deepEqual(customRefusals.map(({id, reason}) => ({id, reason})).sort((a, b) => a.id.localeCompare(b.id)), expectedRefusals,
+  'a user-edited request still uses live Core validation and shows the same refusal reasons');
+const afterCustom = await (await fetch(`${baseUrl}/api/dev/perf-counters`, {cache: 'no-store'})).json();
+const customDelta = afterCustom.counters.total - after.counters.total;
+assert.ok(customDelta >= 4, `edited content must miss the pregenerated keys and reach Core, got ${customDelta}`);
+
+const otherPurposeResponse = await page.goto(`${baseUrl}/explore/materials?purpose=saas-landing&compare=layout`, {waitUntil: 'domcontentloaded', timeout: 60000});
+const unavailableCount = await page.getByTestId('compare-unavailable').count();
+const afterOtherPurpose = await (await fetch(`${baseUrl}/api/dev/perf-counters`, {cache: 'no-store'})).json();
+const otherPurposeDelta = afterOtherPurpose.counters.total - afterCustom.counters.total;
+assert.equal(otherPurposeResponse?.status(), 200);
+assert.equal(unavailableCount, 2);
+assert.ok(otherPurposeDelta > 0, 'a different purpose must continue through live Core validation');
 const result = {width, route, measuredProductSha: version.gitCommitSha, buildId: version.buildId, node: process.version,
   browser: browser.version(), processCountersBefore: before.counters, documentStatus: response?.status() ?? null,
   elapsedMs, compareResults: results, visibleRefusals, previewRequests, processCountersAfter: after.counters,
+  fallback: {customResponseStatus: customResponse?.status() ?? null, customCoreCallDelta: customDelta,
+    otherPurposeResponseStatus: otherPurposeResponse?.status() ?? null, otherPurposeUnavailableCount: unavailableCount,
+    otherPurposeCoreCallDelta: otherPurposeDelta},
   counterDelta: {assembleDesign: after.counters.assembleDesign - before.counters.assembleDesign,
     compileBlueprint: after.counters.compileBlueprint - before.counters.compileBlueprint,
     assembleComponents: after.counters.assembleComponents - before.counters.assembleComponents,
