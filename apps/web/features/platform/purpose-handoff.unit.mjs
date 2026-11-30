@@ -134,6 +134,57 @@ test('changed Studio content schema invalidates the default display entry at the
   assert.equal(displayed.handoffReason, live.handoffReason);
 });
 
+test('selected pricing handoff preserves the live Core decision and href after yielding to the RSC shell', async () => {
+  const {resolvePurposeStudioHandoffDisplayAfterYield} = await import('./purpose-handoff-display.server.mjs');
+  assert.equal(typeof resolvePurposeStudioHandoffDisplayAfterYield, 'function');
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  const cq = readCQ({visual: 'bold', device: '390'}, sample, registry);
+  const timings = [];
+  const timedService = {
+    assembleComponents(request) {
+      const started = performance.now();
+      const result = service.assembleComponents(request);
+      timings.push({method: 'assembleComponents', ms: performance.now() - started});
+      return result;
+    },
+    assembleDesign(request, opts) {
+      const started = performance.now();
+      const result = service.assembleDesign(request, opts);
+      timings.push({method: 'assembleDesign', ms: performance.now() - started, request, opts, result});
+      return result;
+    },
+  };
+  let calls = 0;
+  const serviceThatRecordsCore = {
+    assembleComponents() { calls++; throw new Error('Core reached after shell yield'); },
+    assembleDesign() { calls++; throw new Error('Core reached after shell yield'); },
+  };
+
+  const pending = resolvePurposeStudioHandoffDisplayAfterYield({family: sample, cq, service: serviceThatRecordsCore, registry});
+  assert.equal(calls, 0, 'Core must not run synchronously while the RSC shell is being produced');
+  await assert.rejects(pending, /Core reached after shell yield/);
+  assert.equal(calls, 1, 'the deferred path must still enter the shared Core evaluator');
+
+  const deferred = await resolvePurposeStudioHandoffDisplayAfterYield({family: sample, cq, service: timedService, registry});
+  const live = evaluatePurposeStudioHandoff({family: sample, cq, service: timedService, registry});
+  assert.equal(deferred.allowed, live.allowed);
+  assert.equal(deferred.handoff.pagePurpose.id, live.handoff.pagePurpose.id);
+  assert.equal(deferred.handoff.pagePurpose.label, live.handoff.pagePurpose.label);
+  assert.equal(deferred.handoff.href, live.handoff.href);
+  assert.equal(deferred.handoff.href.includes('pcvisual=bold'), true, 'the selected visual must reach the assembly URL');
+  assert.equal(live.detailCore.ok, true, 'the selected pricing panel remains Core validated');
+  assert.equal(live.handoff.result.ok, true, 'the selected assembly remains Core validated');
+  assert.ok(live.handoff.result.value.candidates[0].value.html.includes('data-family="bold"'));
+  assert.ok(live.handoff.result.value.candidates[0].value.blueprint);
+  const firstDesign = timings.find(call => call.method === 'assembleDesign');
+  assert.ok(firstDesign, 'the deferred path must execute the real Core design call');
+  const repeatStarted = performance.now();
+  const repeated = service.assembleDesign(firstDesign.request, firstDesign.opts);
+  const repeatMs = performance.now() - repeatStarted;
+  assert.deepEqual(repeated, firstDesign.result, 'same-input Core re-call preserves its complete Envelope');
+  console.log(`PURPOSE-RSC-CORE ${JSON.stringify({purpose: firstDesign.request.purpose, components: firstDesign.request.components.length, firstCallMs: +firstDesign.ms.toFixed(1), sameInputRecallMs: +repeatMs.toFixed(1), envelopeEqual: true})}`);
+});
+
 test('purpose handoff preserves defaults and example content through the shared evaluation boundary', () => {
   const sample = families.find(f => f.id === 'purpose:card.kpi');
   assert.ok(sample, 'purpose:card.kpi exists');

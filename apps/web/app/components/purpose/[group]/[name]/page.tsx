@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
+import {Suspense} from 'react';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
 import {contextOf, contentOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
-import {resolvePurposeStudioHandoffDisplay} from '@/features/platform/purpose-handoff-display.server.mjs';
+import {PurposeStudioHandoffDisplay} from '@/features/platform/PurposeStudioHandoffDisplay';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
@@ -55,13 +56,6 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const nonTextFields = Object.entries(fam.content).filter(([, s]) => s.type !== 'string' && !s.type.startsWith('string[]'));
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
-  const {handoff, handoffReason} = resolvePurposeStudioHandoffDisplay({
-    family: fam,
-    cq,
-    service: {assembleComponents, assembleDesign},
-    registry,
-  });
-
   return (
     <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
       <p className={styles.meta}>{fam.purpose.split(/(?<=[.다])\s/).slice(1).join(' ')}</p>
@@ -126,10 +120,16 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       ) : null}
 
       <h2 className="section-title">이 컴포넌트로 페이지 조립</h2>
-      {handoff
-        ? <p><Link href={handoff.href} className={styles.chipLink} data-testid="to-assemble">Studio에서 페이지로 조립하기</Link> <span className={styles.meta}>{handoff.pagePurpose.label}에 {fam.id} · {VISUAL_LABEL[cq.visual] ?? cq.visual} 선택을 전달합니다.</span></p>
-        : <p className="note" data-testid="assemble-pending">{handoffReason ?? '이 목적 패밀리와 맞는 페이지 유형을 찾지 못했습니다.'} 선택한 변형·속성·콘텐츠는 바꾸지 않았습니다.</p>}
-      <p className={styles.meta}>맥락 {contextOf(fam)} 기준으로 판정했습니다.</p>
+      <Suspense fallback={<p className={styles.meta} role="status">Studio 전달을 확인하는 중입니다. 선택한 변형·속성·콘텐츠를 유지하고 있습니다.</p>}>
+        <PurposeStudioHandoffDisplay
+          family={fam}
+          cq={cq}
+          service={{assembleComponents, assembleDesign}}
+          registry={registry}
+          visualLabels={VISUAL_LABEL}
+          context={contextOf(fam)}
+        />
+      </Suspense>
     </PageShell>
   );
 }

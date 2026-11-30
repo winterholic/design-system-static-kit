@@ -64,3 +64,9 @@ export function resolvePurposeStudioHandoffDisplay({family, cq, service, registr
     handoffReason: evaluated.handoffReason,
   };
 }
+
+/** Let the current RSC shell flush before the first on-demand Core page evaluation. */
+export async function resolvePurposeStudioHandoffDisplayAfterYield(input) {
+  await new Promise(resolve => setImmediate(resolve));
+  return resolvePurposeStudioHandoffDisplay(input);
+}
