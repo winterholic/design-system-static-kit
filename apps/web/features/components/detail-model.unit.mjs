@@ -81,3 +81,15 @@ test('Studio link keeps ordinary component choices and leaves open axes alone', 
   });
   assert.deepEqual(componentFamilyPresets(null, [soft.value]), {});
 });
+
+test('Playground Studio link verdict comes from the matching render document and rejects stale successes', () => {
+  assert.equal(typeof detailModel.renderDocumentVerdict, 'function', 'the render-backed verdict helper exists');
+  assert.equal(typeof detailModel.isCurrentRenderVerdict, 'function', 'the current-request guard exists');
+  const renderSrc = '/components/select-control/render?shape=square&visualFamily=family%3Asoft';
+  const accepted = detailModel.renderDocumentVerdict(renderSrc, 'text/html; charset=utf-8', '');
+  const rejected = detailModel.renderDocumentVerdict(renderSrc, 'text/plain; charset=utf-8', 'shape는 family:soft가 pill로 고정합니다');
+  assert.deepEqual(accepted, {src: renderSrc, ok: true, reason: null});
+  assert.deepEqual(rejected, {src: renderSrc, ok: false, reason: 'shape는 family:soft가 pill로 고정합니다'});
+  assert.equal(detailModel.isCurrentRenderVerdict(accepted, renderSrc), true);
+  assert.equal(detailModel.isCurrentRenderVerdict(accepted, '/components/select-control/render?shape=pill&visualFamily=family%3Asoft'), false);
+});

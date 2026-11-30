@@ -6,7 +6,7 @@ import {Button, ButtonLink} from '@/ui';
 import {startUrl} from '@/features/studio/url';
 import {PLAYGROUND_KEYS, variantKey} from '@/lib/api/variant-keys.mjs';
 import {CopyBlock} from './CopyBlock';
-import {buildStudioComponentAxes, buildTabs, exportedSources, playgroundAxes} from './detail-model.mjs';
+import {buildStudioComponentAxes, buildTabs, exportedSources, isCurrentRenderVerdict, playgroundAxes, renderDocumentVerdict} from './detail-model.mjs';
 import type {ComponentView} from './spec.server';
 import type {PlaygroundOption} from './playground.server';
 import styles from './components.module.css';
@@ -50,23 +50,27 @@ function renderHref(type: string, selection: Selection) {
   return `/components/${type}/render${query.size ? `?${query}` : ''}`;
 }
 
-function Preview({type, selection, width}: {type: string; selection: Selection; width: number | '100%'}) {
+type RenderVerdict = {src: string; ok: boolean; reason: string | null};
+
+function Preview({type, selection, width, onVerdict}: {type: string; selection: Selection; width: number | '100%'; onVerdict: (verdict: RenderVerdict) => void}) {
   const src = renderHref(type, selection);
-  const [reason, setReason] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    setReason(null);
-    fetch(src).then(async response => {
-      if (response.ok) return;
-      const message = (await response.text()).trim();
-      if (live) setReason(message || `Core가 이 선택을 거부했습니다 (${response.status}).`);
-    }).catch(() => { if (live) setReason('Core 선택 검증 결과를 가져오지 못했습니다.'); });
-    return () => { live = false; };
-  }, [src]);
-  return reason
-    ? <p className={styles.note} role="status">렌더되지 않았습니다. Core 검증 결과: {reason}</p>
+  const [verdict, setVerdict] = useState<RenderVerdict | null>(null);
+  const currentVerdict = isCurrentRenderVerdict(verdict, src) ? verdict : null;
+  const onLoad = (event: React.SyntheticEvent<HTMLIFrameElement>) => {
+    const document = event.currentTarget.contentDocument;
+    const next = renderDocumentVerdict(src, document?.contentType, document?.body?.innerText);
+    setVerdict(next);
+    onVerdict(next);
+  };
+  const onError = () => {
+    const next = renderDocumentVerdict(src, '', 'Core 선택 검증 결과를 가져오지 못했습니다.');
+    setVerdict(next);
+    onVerdict(next);
+  };
+  return currentVerdict && !currentVerdict.ok
+    ? <p className={styles.note} data-testid="core-preview-diagnostic" role="status">렌더되지 않았습니다. Core 검증 결과: {currentVerdict.reason}</p>
     // key 로 새 iframe 을 만든다. 같은 iframe 의 src 를 바꾸면 부모 세션 히스토리에 항목이 늘어 뒤로 가기가 iframe 만 되돌린다.
-    : <iframe key={src} title={`${type} 컴파일 미리보기`} className={styles.frame} src={src} style={{width, maxWidth: '100%', height: 420, marginInline: width === 390 ? 'auto' : undefined}} />;
+    : <iframe key={src} title={`${type} 컴파일 미리보기`} className={styles.frame} src={src} onLoad={onLoad} onError={onError} style={{width, maxWidth: '100%', height: 420, marginInline: width === 390 ? 'auto' : undefined}} />;
 }
 
 function AxisControl({axis, label = AXIS_LABELS[axis], options, value, disabledReason, onChange}: {axis: string; label?: string; options: (string | number | boolean | PlaygroundOption)[]; value: string; disabledReason?: string; onChange: (value: string) => void}) {
@@ -100,6 +104,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   const [variantIndex, setVariantIndex] = useState(0);
   const [exportResult, setExportResult] = useState<{html: string; css: string; tokens: string; blueprint: string} | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [renderVerdict, setRenderVerdict] = useState<RenderVerdict | null>(null);
   const viewport: 390 | 1280 = selection.viewport === '390' ? 390 : 1280;
   const availabilityRequest = JSON.stringify({palette: selection.palette, subtokenSet: selection.subtokenSet, visualFamily: selection.visualFamily, typeSystem: selection.typeSystem, density: selection.density, mode: selection.mode});
 
@@ -116,7 +121,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   }, [availabilityRequest, view.type, view.detail]);
 
   useEffect(() => {
-    if (!['code', 'playground'].includes(activeTab)) return;
+    if (activeTab !== 'code') return;
     const query = new URLSearchParams({selection: JSON.stringify(selection)});
     let live = true;
     setExportResult(null); setExportError(null);
@@ -192,7 +197,9 @@ export function ComponentDetailTabs({view, note}: Props) {
   // Playground 11축이 이미 다루는 변형(크기·외형·상태) 밖의 부품 변형 축. 빠지면 shape·mode·search 같은 계약 축을 고를 수 없다.
   const extraGroups = view.variantGroups.filter(group => !['size', 'appearance', 'state'].includes(group.name.toLowerCase()));
   const studioHref = startUrl({catalogVersion: '2.6.0', component: view.type, componentAxes: buildStudioComponentAxes(view.variantGroups, selection, view.playground.familyMemberPresets?.[String(selection.visualFamily)])});
-  const renderPreview = (chosen: Selection) => <Preview type={view.type} selection={chosen} width={viewport === 390 ? 390 : '100%'} />;
+  const renderPreview = (chosen: Selection) => <Preview type={view.type} selection={chosen} width={viewport === 390 ? 390 : '100%'} onVerdict={setRenderVerdict} />;
+  const currentPreviewSrc = renderHref(view.type, selection);
+  const currentRenderVerdict = isCurrentRenderVerdict(renderVerdict, currentPreviewSrc) ? renderVerdict : null;
   const visibleAxes = playgroundAxes(view);
 
   return <section className={styles.detailTabs} aria-label={`${view.label} 상세`}>
@@ -247,11 +254,11 @@ export function ComponentDetailTabs({view, note}: Props) {
         {extraGroups.length ? <div className={styles.variantGroups} role="group" aria-label="부품 변형 축">{extraGroups.map(group => <AxisControl key={group.name} axis={variantKey(group.name)} label={PLAYGROUND_KEYS.includes(group.name) ? `${group.name} (부품 변형)` : group.name} options={group.values} value={String(selection[variantKey(group.name)] ?? group.defaultValue)} onChange={value => updateSelection(variantKey(group.name), value)} />)}</div> : null}
         {renderPreview(selection)}
         {view.variantGroups.length ? <p className={styles.openStudio}>
-          {exportResult
+          {currentRenderVerdict?.ok
             ? <ButtonLink href={studioHref} variant="secondary">선택한 부품을 Studio에서 열기</ButtonLink>
-            : exportError
-              ? <span role="status">Studio에서 열 수 없는 선택입니다. Core 검증 결과: {exportError}</span>
-              : <span role="status">Studio 링크를 만들기 전에 Core에서 선택을 확인하고 있습니다.</span>}
+            : currentRenderVerdict
+              ? <span data-testid="studio-link-status" role="status">Studio 링크를 닫았습니다. Core 사유는 미리보기 영역에 표시됩니다.</span>
+              : <span data-testid="studio-link-status" role="status">미리보기에서 현재 선택의 Core 판정을 기다리고 있습니다.</span>}
         </p> : null}
       </> : null}
       {activeTab === 'tokens' ? <><h2 className="section-title">Tokens</h2><ul className={styles.chips}>{(view.material?.tokens ?? []).map(token => <li key={token}><code>{token}</code></li>)}</ul></> : null}

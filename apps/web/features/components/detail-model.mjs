@@ -19,6 +19,17 @@ export function playgroundAxes(view) {
   return Array.isArray(view?.playgroundAxes) ? view.playgroundAxes : AXES;
 }
 
+/** Interpret the actual document returned by the Core-backed preview request. */
+export function renderDocumentVerdict(src, contentType, body) {
+  const ok = /^text\/html(?:\s*;|$)/i.test(contentType ?? '');
+  return {src, ok, reason: ok ? null : String(body ?? '').trim() || 'Core가 이 선택을 거부했습니다.'};
+}
+
+/** A verdict for an older selection cannot authorize the current Studio link. */
+export function isCurrentRenderVerdict(verdict, src) {
+  return Boolean(verdict && verdict.src === src);
+}
+
 /** Component axes sent to legacy Studio include the active visual family's Core-locked values. */
 export function buildStudioComponentAxes(groups, selection, familyPreset = {}) {
   return Object.fromEntries(groups.map(group => [
