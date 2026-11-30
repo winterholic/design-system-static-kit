@@ -96,12 +96,6 @@ export function resolvePurposeStudioHandoffDisplay({family, cq, service, registr
   };
 }
 
-/** Let the current RSC shell flush before the first on-demand Core page evaluation. */
-export async function resolvePurposeStudioHandoffDisplayAfterYield(input) {
-  await new Promise(resolve => setImmediate(resolve));
-  return resolvePurposeStudioHandoffDisplay(input);
-}
-
 /**
  * Route handler implementation for purpose handoff availability.
  *
@@ -146,25 +140,10 @@ export function handlePurposeAvailabilityRequest(request, {group, name}, context
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 
-  let search = {};
-  const rawSelection = searchParams.get('selection');
-  if (rawSelection) {
-    if (rawSelection.length > 4096) {
-      return new Response('선택 값이 너무 큽니다.', {status: 400});
-    }
-    try {
-      const parsed = JSON.parse(rawSelection);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        search = parsed;
-      }
-    } catch {
-      return new Response('선택 형식이 올바르지 않습니다.', {status: 400});
-    }
-  } else {
-    for (const key of searchParams.keys()) {
-      const all = searchParams.getAll(key);
-      search[key] = all.length > 1 ? all : all[0];
-    }
+  const search = {};
+  for (const key of searchParams.keys()) {
+    const all = searchParams.getAll(key);
+    search[key] = all.length > 1 ? all : all[0];
   }
 
   const cq = readCQ(search, fam, registry);

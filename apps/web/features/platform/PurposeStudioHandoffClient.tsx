@@ -1,27 +1,24 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import styles from './platform.module.css';
+import {
+  createHandoffCache,
+  type HandoffResult,
+  type PurposeStudioHandoffCache,
+} from './purpose-handoff-cache';
 
-export type HandoffResult = {
-  allowed: boolean;
-  handoff: {
-    pagePurpose: {id: string; label: string; context?: string};
-    href: string;
-  } | null;
-  handoffReason: string | null;
-};
-
-const handoffCache = new Map<string, HandoffResult>();
-const inFlightPromises = new Map<string, Promise<HandoffResult>>();
+export type {HandoffResult, PurposeStudioHandoffCache};
+export {createHandoffCache};
 
 type Props = {
   familyId: string;
   visual: string;
   visualLabel: string;
   basePath: string;
+  normalizedQuery?: string;
   initialResult: HandoffResult | null;
 };
 
@@ -30,35 +27,40 @@ export function PurposeStudioHandoffClient({
   visual,
   visualLabel,
   basePath,
+  normalizedQuery,
   initialResult,
 }: Props) {
   const searchParams = useSearchParams();
-  const searchString = searchParams.toString();
+  const searchString = normalizedQuery !== undefined ? normalizedQuery : searchParams.toString();
   const currentKey = `${basePath}?${searchString}`;
 
-  // Seeding cache with server-verified baseline
-  if (initialResult && !handoffCache.has(currentKey)) {
-    handoffCache.set(currentKey, initialResult);
-    if (!handoffCache.has(basePath)) {
-      handoffCache.set(basePath, initialResult);
-    }
+  const cacheRef = useRef<PurposeStudioHandoffCache | null>(null);
+  if (!cacheRef.current) {
+    cacheRef.current = createHandoffCache();
+  }
+  const cache = cacheRef.current;
+  const inFlightRef = useRef<Map<string, Promise<HandoffResult>>>(new Map());
+
+  // Seed cache with server-verified baseline for current selection
+  if (initialResult && !cache.has(currentKey)) {
+    cache.set(currentKey, initialResult);
   }
 
   const [state, setState] = useState<{key: string; result: HandoffResult | null}>(() => {
-    const cached = handoffCache.get(currentKey) ?? (searchString === '' ? initialResult : null);
+    const cached = cache.get(currentKey) ?? initialResult;
     return {key: currentKey, result: cached};
   });
 
   if (state.key !== currentKey) {
-    const cached = handoffCache.get(currentKey) ?? (searchString === '' ? initialResult : null);
+    const cached = cache.get(currentKey) ?? null;
     setState({key: currentKey, result: cached});
   }
 
   useEffect(() => {
     let cancelled = false;
 
-    if (handoffCache.has(currentKey)) {
-      const cached = handoffCache.get(currentKey)!;
+    if (cache.has(currentKey)) {
+      const cached = cache.get(currentKey)!;
       setState({key: currentKey, result: cached});
       return;
     }
@@ -66,7 +68,7 @@ export function PurposeStudioHandoffClient({
     const query = searchString ? `?${searchString}` : '';
     const fetchUrl = `${basePath}/availability${query}`;
 
-    let promise = inFlightPromises.get(currentKey);
+    let promise = inFlightRef.current.get(currentKey);
     if (!promise) {
       promise = fetch(fetchUrl, {cache: 'no-store'})
         .then(async res => {
@@ -74,32 +76,34 @@ export function PurposeStudioHandoffClient({
           return (await res.json()) as HandoffResult;
         })
         .finally(() => {
-          inFlightPromises.delete(currentKey);
+          inFlightRef.current.delete(currentKey);
         });
-      inFlightPromises.set(currentKey, promise);
+      inFlightRef.current.set(currentKey, promise);
     }
 
     promise
       .then(data => {
-        handoffCache.set(currentKey, data);
+        // Cache successful evaluation
+        cache.set(currentKey, data);
         if (cancelled) return;
         setState({key: currentKey, result: data});
       })
       .catch(() => {
+        // Do NOT cache network/server errors permanently.
+        // This allows subsequent selection navigation to retry and recover cleanly.
+        if (cancelled) return;
         const fallback: HandoffResult = {
           allowed: false,
           handoff: null,
           handoffReason: '판정 요청에 실패했습니다.',
         };
-        handoffCache.set(currentKey, fallback);
-        if (cancelled) return;
         setState({key: currentKey, result: fallback});
       });
 
     return () => {
       cancelled = true;
     };
-  }, [basePath, currentKey, searchString]);
+  }, [basePath, cache, currentKey, searchString]);
 
   const activeResult = state.key === currentKey ? state.result : null;
 

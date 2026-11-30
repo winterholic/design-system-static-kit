@@ -1,4 +1,5 @@
 import {getCachedPurposeStudioHandoffBaseline} from './purpose-handoff-display.server.mjs';
+import {cqHref} from './purpose-handoff.mjs';
 import {PurposeStudioHandoffClient} from './PurposeStudioHandoffClient';
 import type {PurposeFamily} from './types';
 import type {CQ, CQRegistry, HandoffService} from './purpose-handoff.mjs';
@@ -20,6 +21,7 @@ export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels}
   } : null;
 
   const basePath = `/components/purpose/${family.id.slice('purpose:'.length).replace('.', '/')}`;
+  const normalizedQuery = cqHref('', family, cq).replace(/^\?/, '');
 
   return (
     <PurposeStudioHandoffClient
@@ -27,6 +29,7 @@ export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels}
       visual={cq.visual}
       visualLabel={visualLabels[cq.visual] ?? cq.visual}
       basePath={basePath}
+      normalizedQuery={normalizedQuery}
       initialResult={initialResult}
     />
   );
