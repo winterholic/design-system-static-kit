@@ -7,8 +7,8 @@ import {fileURLToPath} from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const raw = join(root, 'tra03-raw');
 const sources = [
-  {name: 'baseline', sha: '343c1a795c120cc8ce21c460e8b61646e0815b0a'},
-  {name: 'current', sha: '76132af3941046cb20eb7d7b791dfe26927aa8ba'},
+  {name: 'main', sha: '1d33202445e1d5ed3247b9b2da67be3f67334367'},
+  {name: 'candidate', sha: '013f2fb0c17513b0f4f03af87d008a2bc28dd013'},
 ];
 const port = 4310;
 const baseUrl = `http://127.0.0.1:${port}`;
@@ -24,12 +24,54 @@ await writeFile(join(raw, 'environment.json'), JSON.stringify({
   node: process.version,
   chromium: chromium.executablePath(),
   browserCache: process.env.PLAYWRIGHT_BROWSERS_PATH ?? '~/.cache/ms-playwright',
-  cachePolicy: 'fresh BrowserContext per entry; CDP Network.setCacheDisabled(true); Next production server kept warm during repetitions',
+  cachePolicy: 'fresh BrowserContext per first-entry sample; CDP Network.setCacheDisabled(true); Next production server kept warm during repetitions',
   viewportRuns: [{width: 390, height: 844}, {width: 1280, height: 900}],
   unsupportedMetrics: {cls: 'not measured; outside TRA-03 transfer scope', lcp: 'not measured; outside TRA-03 transfer scope', inp: 'not measured; outside TRA-03 transfer scope', w5: 'not measured; owned by separate W5 work', studio: 'not repeated; prior Studio run reused'},
   sourceShas: sources,
+  ciSha: process.env.GITHUB_SHA ?? null,
+  ciRunId: process.env.GITHUB_RUN_ID ?? null,
   host: 'GitHub-hosted ubuntu-latest; isolated local Next.js production server; no Vercel URL or deploy',
 }, null, 2));
+
+function classifyRequest(request, rootPath) {
+  const url = new URL(request.url);
+  const type = (request.contentType ?? '').toLowerCase();
+  if (request.resourceType === 'document' && url.pathname === rootPath) return 'rootHtml';
+  if (type.includes('text/x-component') || url.searchParams.has('_rsc')) return 'rsc';
+  if (request.resourceType === 'document') return 'childDocuments';
+  if (request.resourceType === 'script' || type.includes('javascript')) return 'js';
+  if (request.resourceType === 'stylesheet' || type.includes('text/css')) return 'css';
+  if (url.pathname.includes('/catalog-chunks/')) return 'listChunks';
+  if (type.includes('image/svg+xml') || url.pathname.toLowerCase().endsWith('.svg')) return 'svg';
+  return 'other';
+}
+
+function transferSummary(requests, requestErrors, rootPath) {
+  const categories = ['rootHtml', 'childDocuments', 'rsc', 'js', 'css', 'listChunks', 'svg', 'other'];
+  const buckets = Object.fromEntries(categories.map(category => [category, {requests: 0, sizedRequests: 0, responseHeadersBytes: 0, responseBodyBytes: 0, transferBytes: 0}]));
+  for (const request of requests) {
+    const category = classifyRequest(request, rootPath);
+    request.category = category;
+    const bucket = buckets[category];
+    bucket.requests++;
+    if (Number.isFinite(request.transferBytes)) {
+      bucket.sizedRequests++;
+      bucket.responseHeadersBytes += request.responseHeadersBytes ?? 0;
+      bucket.responseBodyBytes += request.responseBodyBytes ?? 0;
+      bucket.transferBytes += request.transferBytes;
+    }
+  }
+  const all = Object.values(buckets).reduce((sum, bucket) => ({
+    requests: sum.requests + bucket.requests,
+    sizedRequests: sum.sizedRequests + bucket.sizedRequests,
+    responseHeadersBytes: sum.responseHeadersBytes + bucket.responseHeadersBytes,
+    responseBodyBytes: sum.responseBodyBytes + bucket.responseBodyBytes,
+    transferBytes: sum.transferBytes + bucket.transferBytes,
+  }), {requests: 0, sizedRequests: 0, responseHeadersBytes: 0, responseBodyBytes: 0, transferBytes: 0});
+  const cancelled = requestErrors.filter(error => /ERR_ABORTED|CANCELLED|CANCELED|ABORT/i.test(error));
+  const failed = requestErrors.filter(error => !/ERR_ABORTED|CANCELLED|CANCELED|ABORT/i.test(error));
+  return {categories: buckets, all, requestErrors, cancelledRequests: cancelled, otherFailedRequests: failed};
+}
 
 function run(command, args, {cwd = root, env = process.env, logPath} = {}) {
   return new Promise((resolvePromise) => {
@@ -115,6 +157,7 @@ async function captureEntry(page, label, path) {
     requests.push({
       url: response.url(), method: request.method(), resourceType: request.resourceType(),
       status: response.status(), contentType: response.headers()['content-type'] ?? null,
+      contentEncoding: response.headers()['content-encoding'] ?? 'identity-or-omitted',
       responseHeadersBytes: sizes?.responseHeadersSize ?? null,
       responseBodyBytes: sizes?.responseBodySize ?? null,
       transferBytes: sizes ? sizes.responseHeadersSize + sizes.responseBodySize : null,
@@ -150,7 +193,7 @@ async function captureEntry(page, label, path) {
   const entries = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => ({name: entry.name, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize, decodedBodySize: entry.decodedBodySize})).filter(entry => entry.name.startsWith(location.origin)));
   page.off('response', trackResponse);
   page.off('requestfailed', onRequestFailed);
-  return {label, path, pageInfo, api, resetCounters, coreCounters, requests, requestErrors: errors, performanceEntries: entries};
+  return {label, path, pageInfo, api, resetCounters, coreCounters, requests, requestErrors: errors, transfers: transferSummary(requests, errors, new URL(path, baseUrl).pathname), performanceEntries: entries};
 }
 
 async function newPage(browser, width, height) {
@@ -184,54 +227,7 @@ async function measureViewport(browser, source, width, height) {
     catch (error) { entries.push({label: `initial-${rep}`, error: error.stack}); }
     await context.close();
   }
-
-  const {context, page, trace} = await newPage(browser, width, height);
-  const interactions = [];
-  try {
-    const initial = await captureEntry(page, 'interaction-start', '/components');
-    interactions.push(initial);
-    trace.cursor = trace.requests.length;
-    trace.errors.length = 0;
-    const initialLabel = initial.pageInfo.cardLabels?.[0] ?? '';
-
-    const next = page.getByRole('button', {name: '다음', exact: true});
-    if (await next.count() && await next.isEnabled()) {
-      await next.click();
-      await page.waitForTimeout(900);
-      interactions.push(await captureSnapshot(page, 'page-next', null, trace));
-    } else interactions.push({label: 'page-next', unsupported: 'No enabled next-page control on the all-1 route.'});
-
-    const tabs = page.locator('[role="tab"]');
-    const count = await tabs.count();
-    let chosenTab = null;
-    for (let i = 0; i < count; i++) {
-      const tab = tabs.nth(i);
-      const selected = await tab.getAttribute('aria-selected');
-      const label = (await tab.innerText()).trim();
-      const itemCount = Number(label.match(/\d+/)?.[0] ?? 0);
-      if (selected !== 'true' && itemCount > 0) { chosenTab = {tab, label, itemCount}; break; }
-    }
-    if (chosenTab) {
-      await chosenTab.tab.click();
-      await page.waitForTimeout(900);
-      interactions.push(await captureSnapshot(page, 'category-tab', chosenTab.label, trace));
-    } else interactions.push({label: 'category-tab', unsupported: 'No non-empty unselected category tab was available.'});
-
-    const label = (await page.locator('[data-testid="components-list"] h3').first().textContent().catch(() => ''))?.trim() || initialLabel;
-    const query = label?.split(/\s+/).slice(0, 2).join(' ') ?? '';
-    if (query) {
-      const search = page.getByRole('searchbox', {name: '검색'});
-      await search.fill(query);
-      await page.getByRole('button', {name: '검색', exact: true}).click();
-      await page.waitForTimeout(900);
-      interactions.push(await captureSnapshot(page, 'search', query, trace));
-    } else interactions.push({label: 'search', unsupported: 'No card label available to build a deterministic search query.'});
-  } catch (error) {
-    interactions.push({label: 'interaction-error', error: error.stack});
-  } finally {
-    await context.close();
-  }
-  const result = {viewport: {width, height}, initial: entries, interactions};
+  const result = {viewport: {width, height}, initial: entries, interactions: [], note: 'Only first entry measured; page, tab, and search interactions intentionally omitted.'};
   await writeFile(join(raw, 'sources', `${source.name}-${width}x${height}.json`), JSON.stringify(result, null, 2));
   return result;
 }

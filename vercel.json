@@ -6,7 +6,8 @@
   "outputDirectory": "apps/web/.next",
   "git": {
     "deploymentEnabled": {
-      "ci/tra03-components-transfer-20261130": false
+      "ci/tra03-components-transfer-20261130": false,
+      "ci/tra03-components-transfer-20261130-components-cls": false
     }
   }
 }

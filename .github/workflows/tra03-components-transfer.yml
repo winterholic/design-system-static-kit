@@ -1,7 +1,7 @@
 name: TRA-03 Components transfer comparison
 on:
   push:
-    branches: [ci/tra03-components-transfer-20261130]
+    branches: [ci/tra03-components-transfer-20261130-components-cls]
     paths:
       - '.github/workflows/tra03-components-transfer.yml'
       - 'scripts/perf/tra03-components-runner.mjs'
@@ -26,7 +26,7 @@ jobs:
           printf '{"phase":"setup","status":"started"}\n' > tra03-raw/setup/status.json
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: npm
       - name: Install runner tooling
         run: |
