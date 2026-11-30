@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {performance} from 'node:perf_hooks';
-import {chromium} from '@playwright/test';
+import {chromium,expect} from '@playwright/test';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((all, value, index, values) => value.startsWith('--') ? [...all, [value.slice(2), values[index + 1]]] : all, []));
 const baseUrl = args.url;
@@ -21,20 +21,29 @@ const has = async locator => (await locator.count()) > 0;
 async function measure(browser, viewport, repetition, operation) {
   const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height}});
   const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  page.setDefaultNavigationTimeout(10000);
   const row = {operation,viewport:viewport.name,repetition,status:'failed',durationMs:null,details:{},error:null};
   try {
     if (operation === 'samePageRevisit') {
       const firstStart = performance.now();
       const firstResponse = await page.goto(`${baseUrl}/components`);
-      if (firstResponse?.status() === 404) throw new Unsupported('baseline does not serve /components');
-      await page.locator('[data-testid="components-list"]').waitFor({state:'visible'});
+      const list = page.locator('[data-testid="components-list"]');
+      if (firstResponse?.status() === 404 || !(await has(list))) throw new Unsupported(`/components lacks supported catalog UI (HTTP ${firstResponse?.status() ?? 'unknown'}, components-list=${await list.count()})`);
+      await list.waitFor({state:'visible'});
       row.details.firstVisit = {status:firstResponse?.status(),durationMs:+(performance.now()-firstStart).toFixed(2),finalUrl:new URL(page.url()).pathname};
       await page.goto(`${baseUrl}/materials`);
       const returnLink = page.locator('nav[aria-label="주요 메뉴"] a[href="/components"]');
       if (!(await has(returnLink))) throw new Unsupported('no visible UI link returns to /components from /materials');
+      if (!(await returnLink.isVisible())) {
+        const menu = page.getByRole('button',{name:/메뉴/});
+        if (!(await has(menu)) || !(await menu.isVisible())) throw new Unsupported('Components navigation is hidden and no visible menu toggle exists');
+        await menu.click();
+        await expect(returnLink).toBeVisible();
+      }
       row.durationMs = await elapsed(page, () => returnLink.click(), async () => {
         await page.waitForURL(url => url.pathname === '/components');
-        await page.locator('[data-testid="components-list"]').waitFor({state:'visible'});
+        await list.waitFor({state:'visible'});
       });
       row.details.pairedFirstAndRevisitInSameContext = true;
       row.details.finalUrl = new URL(page.url()).pathname;
@@ -49,7 +58,7 @@ async function measure(browser, viewport, repetition, operation) {
         if (!(await has(tab))) throw new Unsupported(`tab ${name} not present on button-control`);
         const durationMs = await elapsed(page, () => tab.click(), async () => {
           await tab.waitFor({state:'visible'});
-          await assertSelected(tab);
+          await expect(tab).toHaveAttribute('aria-selected','true');
           await page.getByRole('tabpanel').waitFor({state:'visible'});
         });
         row.details.transitions.push({tab:name,durationMs,selected:true});
@@ -72,11 +81,11 @@ async function measure(browser, viewport, repetition, operation) {
       assert.equal(row.details.resultHref,'/components/hero');
     } else if (operation === 'componentDetailNavigation') {
       row.details.hops = [];
-      for (const [id, label] of [['button-control','button-control'],['card-surface','card-surface'],['data-table','data-table']]) {
+      for (const [id, query] of [['hero','hero'],['data-table','data-table'],['select-control','select-control']]) {
         await page.goto(`${baseUrl}/components`);
         const search = page.getByRole('searchbox',{name:'검색'});
         if (!(await has(search))) throw new Unsupported('components catalog search UI not present');
-        await search.fill(id);
+        await search.fill(query);
         await page.getByRole('button',{name:'검색',exact:true}).click();
         await page.waitForURL(url => url.searchParams.get('q') === id);
         const link = page.locator(`a[href="/components/${id}"]`).first();
@@ -86,7 +95,7 @@ async function measure(browser, viewport, repetition, operation) {
           await page.getByRole('heading').first().waitFor({state:'visible'});
           await page.getByRole('tab',{name:'Overview',exact:true}).waitFor({state:'visible'});
         });
-        row.details.hops.push({id,label,durationMs,finalUrl:new URL(page.url()).pathname});
+        row.details.hops.push({id,query,durationMs,finalUrl:new URL(page.url()).pathname});
       }
       row.durationMs = +row.details.hops.reduce((sum,item)=>sum+item.durationMs,0).toFixed(2);
       assert.equal(row.details.hops.length,3);
@@ -103,11 +112,14 @@ async function measure(browser, viewport, repetition, operation) {
         const card = page.locator(`[data-testid="palette-list"] a[data-palette="${id}"]`).first();
         const durationMs = await elapsed(page, () => card.click(), async () => {
           await page.waitForURL(url => url.searchParams.get('palette') === id);
-          await page.getByTestId('token-preview').waitFor({state:'visible'});
+          const selectedLabel = page.getByText('선택 팔레트',{exact:true}).locator('xpath=..').locator('strong');
+          await selectedLabel.waitFor({state:'visible'});
         });
         const selected = new URL(page.url()).searchParams.get('palette');
         assert.equal(selected,id);
-        row.details.transitions.push({palette:id,durationMs,selected:true,tokenPreviewVisible:true});
+        const selectedLabel = await page.getByText('선택 팔레트',{exact:true}).locator('xpath=..').locator('strong').innerText();
+        assert.ok(selectedLabel.trim().length>0,'selected palette label is visible');
+        row.details.transitions.push({palette:id,durationMs,selected:true,selectedPaletteLabel:selectedLabel.trim()});
       }
       row.durationMs = +row.details.transitions.reduce((sum,item)=>sum+item.durationMs,0).toFixed(2);
       row.details.finalUrl = new URL(page.url()).pathname + new URL(page.url()).search;
