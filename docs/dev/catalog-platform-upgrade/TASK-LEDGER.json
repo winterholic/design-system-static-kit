@@ -4,10 +4,10 @@
   "summary": {
     "totalTasks": 53,
     "byStatus": {
-      "Verified": 31,
+      "Verified": 30,
       "Implemented": 9,
       "Pending": 11,
-      "In Progress": 1,
+      "In Progress": 2,
       "Completed": 1
     },
     "byTrack": {
@@ -6789,7 +6789,9 @@
       ],
       "completionCriteria": "현재 네 P_PAGE_PATTERN 거부의 이유와 키를 보존한다. Core가 허용하는 모의 매핑의 빌드가 성공하고 거부 캐시에 들어가지 않는다. 대표 미리보기 데이터·SVG와 보호 경로가 3d8e8798와 바이트 동일하며 신규 SVG가 없다. 변형 요청과 다른 목적은 동적 검증 fallback을 유지한다. 기존 Chromium 실행 46344150870의 동일 산물을 재사용하고 새 CI를 만들지 않는다.",
       "tests": [
-        "Node 22.23.5: node --test tests/platform-preview-parity.test.mjs (5/5 통과)",
+        "Node 22.23.5: node --test tests/platform-preview-parity.test.mjs on candidate base (5/5 통과; 네 Core 거부 결과·키, 중복 및 fallback 대조)",
+        "정확 복제 1a6c978650dc351d43e7912be823e4c840754601에서 product-detail-layout → dashboard-grid 매핑 후 Node 22 build-catalog-index + 전체 parity (5/5 통과; 교정 전 parity는 4/5 재현)",
+        "후보 fixture: Core 허용 매핑에서 preview 1개 재사용, W5 거부 3건만 기록; 별도 매핑에 대한 Core 동적 분기 및 custom/other-purpose fallback 확인",
         "Node 22.23.5: node scripts/build-catalog-index.mjs /private/tmp/dsk-w5-generated-final (1,918 previews; 현재 site와 바이트 동일)",
         "Node 22.23.5: node scripts/check-generated.mjs (REPRODUCIBLE: 5394 generated files match a fresh build byte for byte)",
         "임시 복사본에서 product-detail-layout을 Core 허용 dashboard-grid 패턴으로 바꾼 Node 22 빌드 성공; W5 거부 3건, 모의 매핑 거부 0건, 대표 키 미리보기 유지",
@@ -6797,8 +6799,8 @@
         "기존 GitHub Actions 46344150870 (success, SHA a171aa2fb65ea030e6db70e58f6b37aef87e9f4d); artifact 15343636589 SHA-256 b026e1ac0e58fa166d38164d99aca89fe18d1676f622dae9e1a96e4d5b0f4bce; 산물 동일로 Chromium 증거 재사용, 재실행 없음"
       ],
       "commit": "1481976be",
-      "status": "Verified",
-      "unresolvedIssues": "",
+      "status": "In Progress",
+      "unresolvedIssues": "후보 parity 교정 및 Core 허용 매핑 복제 시험 완료. 1a6c97865 기준 교차 검토 대기; 기존 Chromium 46344150870과 생성물 증거 재사용, 새 CI 없음.",
       "crossTrackFiles": [
         {
           "file": "scripts/build-catalog-index.mjs",

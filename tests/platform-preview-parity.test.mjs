@@ -36,48 +36,66 @@ test('요청이 하나라도 다르면 키가 달라 다른 요청의 그림이 
   assert.notEqual(previewKeyOf({kind: 'assemble', request, width: 390}), previewKeyOf({kind: 'assemble', request, width: 1280}));
 });
 
-test('Explore W5의 네 기본 레이아웃 거부는 정확한 Core 이유와 요청 키로 사전 생성한다', () => {
+test('Explore W5의 레이아웃 후보 사전 판정은 현재 Core 결과와 일치하고 fallback을 보존한다', () => {
   const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
   const state = readState(new URLSearchParams({purpose: 'work-dashboard'}));
-  const rejected = Object.entries(LAYOUT_PAGE_PATTERN)
-    .filter(([layout, pattern]) => pattern !== layout && !['dashboard-grid', 'settings-layout'].includes(layout));
+  const candidates = Object.entries(LAYOUT_PAGE_PATTERN)
+    .filter(([layout]) => !['dashboard-grid', 'settings-layout'].includes(layout));
+  const expectedRefusalKeys = [];
 
-  assert.deepEqual(rejected.map(([layout]) => layout), [
-    'documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout',
-  ]);
-  for (const [layout, pattern] of rejected) {
+  for (const [layout, pattern] of candidates) {
     const request = requestOf(withMaterialChoice(state, 'layout', `layout:${layout}`));
     assert.deepEqual(request, {purpose: 'work-dashboard', candidates: 1, pattern});
     const core = assembleDesign(request, {include: ['standalone']});
-    assert.equal(core.ok, false);
-    assert.ok(core.errors.some(error => error.code === 'P_PAGE_PATTERN'));
+    const reason = w5ExploreLayoutRefusal(core);
 
     const target = {kind: 'assemble', request, width: 390};
     const key = previewKeyOf(target);
     const refusals = manifest.skipped.filter(record => record.key === key);
-    assert.equal(refusals.length, 1, `${layout}: 정확한 거부 요청을 한 번 기록한다`);
-    assert.equal(refusals[0].kind, 'explore-layout-refusal');
-    assert.equal(refusals[0].id, layout);
-    assert.equal(refusals[0].reason, core.errors.map(error => error.message).join(' '));
-    assert.equal(manifest.items[key], undefined);
+    if (reason) {
+      expectedRefusalKeys.push(key);
+      assert.equal(core.ok, false);
+      assert.equal(refusals.length, 1, `${layout}: Core 거부 요청을 한 번 기록한다`);
+      assert.equal(refusals[0].kind, 'explore-layout-refusal');
+      assert.equal(refusals[0].id, layout);
+      assert.equal(refusals[0].reason, reason);
+      assert.equal(manifest.items[key], undefined);
+    } else {
+      assert.equal(refusals.length, 0, `${layout}: Core 허용 또는 다른 오류는 거부 캐시에 넣지 않는다`);
+    }
 
     const edited = {...request, content: {title: '내가 고친 대시보드'}};
-    assert.equal(manifest.skipped.some(record => record.key === previewKeyOf({...target, request: edited})), false);
+    const editedKey = previewKeyOf({...target, request: edited});
+    assert.equal(manifest.skipped.some(record => record.key === editedKey), false);
+    assert.equal(manifest.items[editedKey], undefined, '사용자 지정 요청은 동적 검증 경로에 남는다');
     const otherPurpose = {...request, purpose: 'saas-landing'};
-    assert.equal(manifest.skipped.some(record => record.key === previewKeyOf({...target, request: otherPurpose})), false);
+    const otherPurposeKey = previewKeyOf({...target, request: otherPurpose});
+    assert.equal(manifest.skipped.some(record => record.key === otherPurposeKey), false);
+    assert.equal(manifest.items[otherPurposeKey], undefined, '다른 목적은 동적 검증 경로에 남는다');
   }
+
+  const refusalRecords = manifest.skipped.filter(record => record.kind === 'explore-layout-refusal');
+  const refusalKeys = refusalRecords.map(record => record.key);
+  assert.deepEqual([...refusalKeys].sort(), [...expectedRefusalKeys].sort(), '기록된 거부 키는 Core의 P_PAGE_PATTERN 결과와 같다');
+  assert.equal(new Set(refusalKeys).size, refusalKeys.length, '거부 키 중복 없음');
+  for (const key of refusalKeys) assert.equal(manifest.items[key], undefined, `${key}: 미리보기와 거부가 중복되지 않는다`);
 });
 
 test('Core가 허용하는 미래 레이아웃 매핑은 식별자와 관계없이 사전 거부하지 않는다', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
   const futureMappedLayout = {
     id: 'future-admin-overview',
     pattern: LAYOUT_PAGE_PATTERN['dashboard-grid'],
   };
   const request = {purpose: 'work-dashboard', candidates: 1, pattern: futureMappedLayout.pattern};
   const core = assembleDesign(request, {include: ['standalone']});
+  const target = {kind: 'assemble', request, width: 390};
+  const key = previewKeyOf(target);
 
   assert.equal(core.ok, true);
   assert.equal(w5ExploreLayoutRefusal(core), null);
+  assert.ok(manifest.items[key], '대표 dashboard-grid 미리보기를 재사용한다');
+  assert.equal(manifest.skipped.some(record => record.key === key), false, '허용 매핑을 거부 캐시에 기록하지 않는다');
   assert.equal(w5ExploreLayoutRefusal({
     ok: false,
     errors: [{code: 'P_OTHER', message: '다른 오류는 거부 캐시 대상이 아니다'}],
