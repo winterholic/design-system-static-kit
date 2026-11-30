@@ -97,6 +97,36 @@ export function resolvePurposeStudioHandoffDisplay({family, cq, service, registr
 }
 
 /**
+ * Availability 요청은 RSC 서버와 같은 Node 이벤트 루프를 공유하므로 Core fallback은 별도 경계에 맡긴다.
+ * 기본 서명 일치 응답은 기존 동기 경로 그대로 반환한다.
+ */
+export async function resolvePurposeStudioHandoffDisplayAsync({family, cq, registry}) {
+  const baseline = getCachedPurposeStudioHandoffBaseline({family, cq, registry});
+  if (baseline.hit) {
+    return {
+      allowed: baseline.allowed,
+      handoff: baseline.handoff,
+      handoffReason: baseline.handoffReason,
+    };
+  }
+
+  const {evaluatePurposeHandoffInWorker} = await import('./purpose-handoff-worker-client.mjs');
+  const evaluated = await evaluatePurposeHandoffInWorker({family, cq: cq ?? readCQ({}, family, registry), registry});
+  return {
+    allowed: evaluated.allowed,
+    handoff: evaluated.handoff ? {
+      pagePurpose: {
+        id: evaluated.handoff.pagePurpose.id,
+        label: evaluated.handoff.pagePurpose.label,
+        context: evaluated.handoff.pagePurpose.context,
+      },
+      href: evaluated.handoff.href,
+    } : null,
+    handoffReason: evaluated.handoffReason,
+  };
+}
+
+/**
  * Route handler implementation for purpose handoff availability.
  *
  * @param {Request} request
@@ -109,7 +139,7 @@ export function resolvePurposeStudioHandoffDisplay({family, cq, service, registr
  *   registry?: import('./purpose-handoff.mjs').CQRegistry,
  * }} context
  */
-export function handlePurposeAvailabilityRequest(request, {group, name}, context) {
+function readPurposeAvailabilityInput(request, {group, name}, context) {
   if (context.platformReady && !context.platformReady()) {
     return new Response('플랫폼 준비가 되지 않았습니다.', {status: 503});
   }
@@ -148,13 +178,30 @@ export function handlePurposeAvailabilityRequest(request, {group, name}, context
 
   const cq = readCQ(search, fam, registry);
 
+  return {family: fam, cq, service: context.service, registry};
+}
+
+export function handlePurposeAvailabilityRequest(request, params, context) {
+  const input = readPurposeAvailabilityInput(request, params, context);
+  if (input instanceof Response) return input;
   const result = resolvePurposeStudioHandoffDisplay({
-    family: fam,
-    cq,
-    service: context.service,
-    registry,
+    family: input.family,
+    cq: input.cq,
+    service: input.service,
+    registry: input.registry,
   });
 
+  return Response.json(result, {
+    headers: {
+      'cache-control': 'private, no-store',
+    },
+  });
+}
+
+export async function handlePurposeAvailabilityRequestAsync(request, params, context) {
+  const input = readPurposeAvailabilityInput(request, params, context);
+  if (input instanceof Response) return input;
+  const result = await resolvePurposeStudioHandoffDisplayAsync(input);
   return Response.json(result, {
     headers: {
       'cache-control': 'private, no-store',

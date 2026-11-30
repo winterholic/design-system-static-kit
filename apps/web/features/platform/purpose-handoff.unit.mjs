@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
 import {evaluatePurposeStudioHandoff, readCQ, requestFor, contentOf} from './purpose-handoff.mjs';
@@ -173,6 +175,153 @@ test('selected pricing handoff preserves the live Core decision and href through
   const repeatMs = performance.now() - repeatStarted;
   assert.deepEqual(repeated, firstDesign.result, 'same-input Core re-call preserves its complete Envelope');
   console.log(`PURPOSE-RSC-CORE ${JSON.stringify({purpose: firstDesign.request.purpose, components: firstDesign.request.components.length, firstCallMs: +firstDesign.ms.toFixed(1), sameInputRecallMs: +repeatMs.toFixed(1), envelopeEqual: true})}`);
+});
+
+test('a second Pricing request is served while a cold Core handoff is still evaluating', async () => {
+  const {handlePurposeAvailabilityRequestAsync} = await import('./purpose-handoff-display.server.mjs');
+  assert.equal(typeof handlePurposeAvailabilityRequestAsync, 'function');
+
+  const family = families.find(f => f.id === 'purpose:card.pricing');
+  const cq = readCQ({visual: 'bold', device: '390'}, family, registry);
+  let availabilityFinished = false;
+  let availabilityStarted;
+  let pricingArrivedDuringEvaluation;
+  const started = new Promise(resolve => { availabilityStarted = resolve; });
+  const server = createServer(async (request, response) => {
+    if (request.url === '/pricing-rsc') {
+      pricingArrivedDuringEvaluation = !availabilityFinished;
+      response.writeHead(200, {'content-type': 'text/x-component'}).end('pricing-rsc');
+      return;
+    }
+    availabilityStarted();
+    try {
+      const result = await handlePurposeAvailabilityRequestAsync(
+        new Request(`http://localhost${request.url}`),
+        {group: 'card', name: 'pricing'},
+        {platformReady: () => true, service, registry},
+      );
+      response.writeHead(result.status, Object.fromEntries(result.headers.entries())).end(await result.text());
+    } finally {
+      availabilityFinished = true;
+    }
+  });
+
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const pendingAvailability = fetch(`${base}/availability?visual=${cq.visual}`);
+    await started;
+    const pricing = await fetch(`${base}/pricing-rsc`);
+    assert.equal(pricing.status, 200);
+    assert.equal(await pricing.text(), 'pricing-rsc');
+    assert.equal(pricingArrivedDuringEvaluation, true, 'the same server must accept Pricing before Core finishes');
+
+    const availability = await pendingAvailability;
+    assert.equal(availability.status, 200);
+    assert.equal(availability.headers.get('cache-control'), 'private, no-store');
+    const result = await availability.json();
+    const live = evaluatePurposeStudioHandoff({family, cq, service, registry});
+    assert.deepEqual(result, {
+      allowed: live.allowed,
+      handoff: live.handoff ? {
+        pagePurpose: {
+          id: live.handoff.pagePurpose.id,
+          label: live.handoff.pagePurpose.label,
+          context: live.handoff.pagePurpose.context,
+        },
+        href: live.handoff.href,
+      } : null,
+      handoffReason: live.handoffReason,
+    }, 'offloaded Core output must preserve the current deterministic decision');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('worker returns byte-stable Core evaluations for Pricing, KPI, and rejected choices; its bounded queue recovers', async () => {
+  const {evaluatePurposeHandoffInWorker} = await import('./purpose-handoff-worker-client.mjs');
+  const pricing = families.find(f => f.id === 'purpose:card.pricing');
+  const pricingCq = readCQ({visual: 'bold', device: '390'}, pricing, registry);
+  const kpi = families.find(f => f.id === 'purpose:card.kpi');
+  const kpiCq = readCQ({}, kpi, registry);
+  const rejectedCq = readCQ({visual: 'bold', p_state: 'selected'}, pricing, registry);
+
+  for (const [purpose, family, cq] of [
+    ['pricing', pricing, pricingCq],
+    ['kpi', kpi, kpiCq],
+    ['rejected-pricing', pricing, rejectedCq],
+  ]) {
+    const expected = evaluatePurposeStudioHandoff({family, cq, service, registry});
+    const actual = await evaluatePurposeHandoffInWorker({family, cq, registry});
+    const envelopeView = envelope => ({
+      ok: envelope?.ok,
+      errors: envelope?.errors,
+      value: envelope?.value ? {
+        html: envelope.value.html,
+        css: envelope.value.css,
+        standalone: envelope.value.standalone,
+        manifest: envelope.value.manifest,
+        blueprint: envelope.value.blueprint,
+        candidates: envelope.value.candidates?.map(candidate => ({
+          html: candidate.value.html,
+          css: candidate.value.css,
+          blueprint: candidate.value.blueprint,
+        })),
+      } : null,
+    });
+    const evaluationView = evaluation => ({
+      allowed: evaluation.allowed,
+      detailAccepted: evaluation.detailAccepted,
+      handoffReason: evaluation.handoffReason,
+      detailCore: envelopeView(evaluation.detailCore),
+      handoff: evaluation.handoff && {
+        href: evaluation.handoff.href,
+        pagePurpose: evaluation.handoff.pagePurpose,
+        request: evaluation.handoff.request,
+        result: envelopeView(evaluation.handoff.result),
+      },
+      handoffAttempts: evaluation.handoffAttempts.map(attempt => ({
+        pagePurpose: attempt.pagePurpose.id,
+        href: attempt.href,
+        request: attempt.request,
+        contentIssues: attempt.normalized.pcontentIssues,
+        result: envelopeView(attempt.result),
+      })),
+    });
+    assert.deepEqual(evaluationView(actual), evaluationView(expected), `${purpose} must preserve Core HTML, Blueprint, rejection diagnostics, and handoff decision`);
+    if (purpose === 'rejected-pricing') {
+      assert.equal(actual.allowed, false);
+      assert.equal(actual.handoffReason, expected.handoffReason);
+    }
+    const blueprint = actual.handoff?.result?.value?.candidates?.[0]?.value?.blueprint;
+    if (actual.allowed) {
+      assert.ok(blueprint, `${purpose} Core output must include its Blueprint`);
+    } else {
+      assert.ok(actual.handoffReason, `${purpose} must preserve the Core rejection reason`);
+    }
+    console.log(`PURPOSE-WORKER-CORE ${JSON.stringify({purpose, allowed: actual.allowed, blueprintSha256: blueprint ? createHash('sha256').update(JSON.stringify(blueprint)).digest('hex') : null, equal: true})}`);
+  }
+
+  await assert.rejects(
+    evaluatePurposeHandoffInWorker({family: null, cq: pricingCq, registry}),
+    /Cannot read properties of null/,
+    'a worker evaluation error must retain its reason',
+  );
+
+  const burst = await Promise.allSettled(Array.from({length: 6}, () =>
+    evaluatePurposeHandoffInWorker({family: pricing, cq: pricingCq, registry})));
+  assert.equal(burst.filter(result => result.status === 'fulfilled').length, 5, 'one active plus four queued evaluations fit');
+  assert.equal(burst.filter(result => result.status === 'rejected').length, 1, 'the queue rejects excess work');
+  const overflow = burst.find(result => result.status === 'rejected');
+  assert.match(overflow.reason.message, /대기열이 가득/);
+  const recovered = await evaluatePurposeHandoffInWorker({family: pricing, cq: pricingCq, registry});
+  const expectedRecovery = evaluatePurposeStudioHandoff({family: pricing, cq: pricingCq, service, registry});
+  assert.equal(recovered.allowed, expectedRecovery.allowed);
+  assert.equal(recovered.handoff.href, expectedRecovery.handoff.href);
+  assert.deepEqual(
+    recovered.handoff.result.value.candidates[0].value.blueprint,
+    expectedRecovery.handoff.result.value.candidates[0].value.blueprint,
+  );
 });
 
 test('purpose handoff preserves defaults and example content through the shared evaluation boundary', () => {
