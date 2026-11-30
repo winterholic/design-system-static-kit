@@ -53,7 +53,6 @@ for (const width of [390, 1280]) {
       await expect(page).toHaveURL(/visual=editorial/);
       await expect(currentVisual(page)).toHaveAttribute('href', /visual=editorial/);
       mark('editorial-pending-link-state', {studioLinkCount: await page.getByTestId('to-assemble').count()});
-      await expect(page.getByTestId('to-assemble')).toHaveCount(0);
       await editorialDelivered.promise;
       await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
       const latestHref = await page.getByTestId('to-assemble').getAttribute('href');

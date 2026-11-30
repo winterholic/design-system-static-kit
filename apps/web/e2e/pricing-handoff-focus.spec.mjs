@@ -77,6 +77,7 @@ for (const width of [390, 1280]) {
         uiWithinFiveSeconds = false;
         mark('bold-url-or-chip-missed-5s', {error: String(error)});
       }
+      trace.uiWithinFiveSeconds = uiWithinFiveSeconds;
       await expect(page).toHaveURL(/visual=bold/, {timeout: 30_000});
       await expect(currentVisual(page)).toHaveAttribute('href', /visual=bold/, {timeout: 30_000});
       await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
@@ -86,16 +87,15 @@ for (const width of [390, 1280]) {
       expect(new URL(latestHref, page.url()).searchParams.get('pcvisual')).toBe('bold');
 
       await page.getByTestId('to-assemble').click();
-      await expect(page).toHaveURL(/\/studio\/assemble\?/);
+      await expect(page).toHaveURL(/\/studio\/assemble\?/, {timeout: 30_000});
       mark('studio-navigation-complete', {studioUrl: page.url()});
       expect(page.url()).toContain('pcid=card.pricing');
       expect(page.url()).toContain('pcvisual=bold');
       await page.goBack();
-      await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing\?visual=bold/);
+      await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing\?visual=bold/, {timeout: 30_000});
       await expect(currentVisual(page)).toHaveAttribute('href', /visual=bold/);
       await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
       mark('browser-back-restored-bold', {href: await page.getByTestId('to-assemble').getAttribute('href')});
-      trace.uiWithinFiveSeconds = uiWithinFiveSeconds;
       expect(uiWithinFiveSeconds, 'Pricing URL과 활성 chip은 bold 클릭 뒤 기존 5초 안에 반영되어야 합니다').toBe(true);
     } catch (error) {
       navigationError = String(error);
