@@ -9,9 +9,25 @@ const EXPECTED_SHA = '76132af3941046cb20eb7d7b791dfe26927aa8ba';
 await mkdir(out, {recursive: true});
 
 const initProbe = () => {
-  const p = window.__rootCauseProbe = {startedAt: performance.now(), stages: [], shifts: [], events: [], imageLoads: []};
+  const p = window.__rootCauseProbe = {startedAt: performance.now(), stages: [], shifts: [], events: [], imageLoads: [], imageIntersections: []};
   p.stage = (name) => p.stages.push({name, timeMs: performance.now()});
   p.stage('document-start');
+  document.addEventListener('DOMContentLoaded', () => p.stage('domcontentloaded'), {once: true});
+  window.addEventListener('load', () => p.stage('load'), {once: true});
+  document.fonts?.ready?.then(() => p.stage('fonts-ready'));
+  const watchedImages = new WeakSet();
+  const watchImage = img => {
+    if (!(img instanceof HTMLImageElement) || watchedImages.has(img)) return;
+    watchedImages.add(img);
+    try {
+      new IntersectionObserver(entries => {
+        for (const entry of entries) p.imageIntersections.push({src: img.currentSrc || img.src, timeMs: performance.now(), isIntersecting: entry.isIntersecting, intersectionRatio: entry.intersectionRatio, rect: {x: entry.boundingClientRect.x, y: entry.boundingClientRect.y, width: entry.boundingClientRect.width, height: entry.boundingClientRect.height}});
+      }).observe(img);
+    } catch {}
+  };
+  const watchExistingImages = () => document.querySelectorAll('img').forEach(watchImage);
+  document.addEventListener('DOMContentLoaded', watchExistingImages, {once: true});
+  new MutationObserver(watchExistingImages).observe(document, {subtree: true, childList: true});
   try {
     new PerformanceObserver(list => {
       for (const entry of list.getEntries()) {
@@ -61,11 +77,14 @@ async function resetCounters(request) {
 }
 function parseRenderUrl(urlString) {
   const url = new URL(urlString);
+  if (url.pathname.startsWith('/previews/') && url.pathname.endsWith('.svg')) {
+    return {kind: 'fixed-svg-preview', asset: url.pathname.slice('/previews/'.length)};
+  }
   if (url.pathname !== '/platform/render') return null;
   const encoded = url.searchParams.get('r');
   let request = null;
   try { request = JSON.parse(Buffer.from(encoded || '', 'base64url').toString('utf8')); } catch {}
-  return {part: url.searchParams.get('part'), payload: request, pattern: request?.pattern || null};
+  return {kind: 'platform-render', part: url.searchParams.get('part'), payload: request, pattern: request?.pattern || null};
 }
 function makeNetworkRecorder(page) {
   let seq = 0;
@@ -94,8 +113,10 @@ async function imageState(page) {
   return page.locator('[data-testid="compare-result"] img').evaluateAll(images => images.map(img => {
     const rect = img.getBoundingClientRect();
     const style = getComputedStyle(img);
+    const inViewport = rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
     return {src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
       visible: !!(rect.width && rect.height && style.visibility !== 'hidden' && style.display !== 'none'),
+      inViewport,
       rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height}, loadTimeMs: window.__rootCauseProbe?.imageLoads.find(x => x.src === (img.currentSrc || img.src))?.timeMs ?? null};
   })).catch(() => []);
 }
@@ -107,7 +128,10 @@ async function browserMetrics(page) {
     const annotate = row => ({...row, stage: stages.filter(stage => stage.timeMs <= row.startTime).at(-1)?.name || 'before-first-checkpoint'});
     return {stages, layoutShifts: allShifts.map(annotate), clsAll: allShifts.reduce((sum, row) => sum + row.value, 0),
       clsWithoutRecentInput: allShifts.filter(row => !row.hadRecentInput).reduce((sum, row) => sum + row.value, 0),
-      eventTiming: (p.events || []).map(annotate), imageLoads: p.imageLoads || [], observerErrors: {layout: p.shiftObserverError || null, event: p.eventObserverError || null}};
+      eventTiming: (p.events || []).map(annotate), imageLoads: p.imageLoads || [], imageIntersections: p.imageIntersections || [],
+      navigation: (() => { const n = performance.getEntriesByType('navigation')[0]; return n ? {responseStart: n.responseStart, domContentLoadedEventEnd: n.domContentLoadedEventEnd, loadEventEnd: n.loadEventEnd} : null; })(),
+      documentFontsStatus: document.fonts?.status || null,
+      observerErrors: {layout: p.shiftObserverError || null, event: p.eventObserverError || null}};
   });
 }
 async function saveShot(page, name) {
@@ -147,13 +171,9 @@ for (const width of [390, 1280]) {
     const response = await page.goto(`${baseUrl}${row.route}`, {waitUntil: 'domcontentloaded', timeout: 60000});
     phaseRow.document = {status: response?.status() ?? null, elapsedMs: Date.now() - start, headers: response ? await response.allHeaders() : null};
     phaseRow.checkpoints = {domContentLoaded: await checkpoint(page, 'domcontentloaded')};
-    await page.waitForLoadState('load', {timeout: 30000}).catch(() => {});
-    phaseRow.checkpoints.load = await checkpoint(page, 'load');
-    await page.waitForLoadState('networkidle', {timeout: 30000}).catch(() => {});
-    phaseRow.checkpoints.networkIdle = await checkpoint(page, 'network-idle');
-    await page.getByTestId('compare-result').first().waitFor({state: 'visible', timeout: 30000}).catch(() => {});
-    phaseRow.visibleAtMs = await page.evaluate(() => performance.now());
-    phaseRow.imagesAtVisible = await imageState(page);
+    await page.waitForFunction(() => document.querySelectorAll('[data-testid="compare-result"] img').length === 2, {timeout: 30000}).catch(() => {});
+    phaseRow.beforePaintWaitMs = Date.now() - start;
+    phaseRow.imagesAtCount = await imageState(page);
     const paintStart = Date.now();
     await page.waitForFunction(() => {
       const imgs = [...document.querySelectorAll('[data-testid="compare-result"] img')];
@@ -162,9 +182,15 @@ for (const width of [390, 1280]) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))).catch(() => {});
     phaseRow.imagesPaintedAtMs = await page.evaluate(() => performance.now());
     phaseRow.paintWaitMs = Date.now() - paintStart;
+    phaseRow.paintWaitSinceNavigationMs = Date.now() - start;
     phaseRow.imagesAfterPaint = await imageState(page);
+    await page.waitForLoadState('load', {timeout: 30000}).catch(() => {});
+    phaseRow.checkpoints.load = await checkpoint(page, 'load');
+    await page.waitForLoadState('networkidle', {timeout: 30000}).catch(() => {});
+    phaseRow.checkpoints.networkIdle = await checkpoint(page, 'network-idle');
+    await page.waitForTimeout(20);
     phaseRow.renderRequests = renders.slice(phaseRow.requestStartIndex);
-    phaseRow.resourceTiming = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => new URL(entry.name).pathname === '/platform/render').map(entry => ({name: entry.name, startTime: entry.startTime, responseStart: entry.responseStart, responseEnd: entry.responseEnd, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize, decodedBodySize: entry.decodedBodySize, nextHopProtocol: entry.nextHopProtocol}))).catch(() => []);
+    phaseRow.resourceTiming = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => ['/platform/render'].includes(new URL(entry.name).pathname) || new URL(entry.name).pathname.startsWith('/previews/')).map(entry => ({name: entry.name, startTime: entry.startTime, responseStart: entry.responseStart, responseEnd: entry.responseEnd, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize, decodedBodySize: entry.decodedBodySize, nextHopProtocol: entry.nextHopProtocol}))).catch(() => []);
     phaseRow.metrics = await browserMetrics(page);
     phaseRow.afterCounters = await counters(page.request);
     phaseRow.compileCounterDelta = {before: before.counters?.total ?? null, after: phaseRow.afterCounters.counters?.total ?? null,
@@ -226,6 +252,9 @@ async function measureClickScenario({id, path, width, height, count, exactSelect
       row.navigated = page.url() !== `${baseUrl}${path}`;
       row.afterInteractionMetrics = await browserMetrics(page);
       row.interactionEventTiming = row.afterInteractionMetrics.eventTiming.filter(event => event.startTime >= clickStart - 50);
+      row.trustedInteractionEventTiming = row.interactionEventTiming.filter(event => event.interactionId > 0);
+      row.interactionDurationMaxMs = Math.max(0, ...row.trustedInteractionEventTiming.map(event => event.duration));
+      row.legacyLargestEventEntryMs = Math.max(0, ...row.afterInteractionMetrics.eventTiming.map(event => event.duration));
       row.afterCounters = await counters(page.request);
       row.compileCounterDelta = {before: before.counters?.total ?? null, after: row.afterCounters.counters?.total ?? null,
         delta: before.counters?.total != null && row.afterCounters.counters?.total != null ? row.afterCounters.counters.total - before.counters.total : null};
