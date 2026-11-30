@@ -183,7 +183,7 @@ jobs:
           }, null, 2) + '\n');
           NODE
           PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_BASE_URL=http://127.0.0.1:4312 PERF_OUT=perf-artifacts/components-cls node scripts/perf/components-cls.mjs | tee perf-artifacts/components-cls.log
-          cp test-results/components-results.json perf-artifacts/components-e2e-results.json
+          cp apps/web/test-results/components-results.json perf-artifacts/components-e2e-results.json
           python3 - <<'PY'
           import hashlib, json, pathlib
           root = pathlib.Path('perf-artifacts')
