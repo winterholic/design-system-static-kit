@@ -82,7 +82,14 @@ async function measure(browser, viewport, repetition, operation) {
     } else if (operation === 'componentDetailNavigation') {
       row.details.hops = [];
       await page.goto(`${baseUrl}/components`);
+      const search = page.getByRole('searchbox',{name:'검색'});
+      const searchable = await has(search);
       for (const [index,id] of ['hero','select-control','data-table'].entries()) {
+        if(searchable) {
+          await search.fill(id);
+          await page.getByRole('button',{name:'검색',exact:true}).click();
+          await page.waitForURL(url=>url.pathname==='/components'&&url.searchParams.get('q')===id);
+        }
         const link = page.locator(`a[href="/components/${id}"]`).first();
         try { await link.waitFor({state:'visible'}); }
         catch { throw new Unsupported(`/components catalog does not expose /components/${id}`); }
@@ -92,7 +99,7 @@ async function measure(browser, viewport, repetition, operation) {
         });
         row.details.hops.push({id,durationMs,finalUrl:new URL(page.url()).pathname});
         if(index<2) {
-          const catalogCrumb=page.locator('a[href="/components"]').first();
+          const catalogCrumb=page.locator('a[href="/components"]').last();
           if(!(await has(catalogCrumb))) throw new Unsupported(`detail /components/${id} has no catalog return link`);
           await catalogCrumb.click();
           await page.waitForURL(url=>url.pathname==='/components');
