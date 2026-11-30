@@ -76,6 +76,8 @@ export default {
     // 오프라인 갤러리와 디렉터리 URL은 리다이렉트 없이 정적 index.html을 낸다.
     return {
       beforeFiles: [
+        // The legacy render.html URL may include a trailing slash. Its ../src module then resolves under /combos/src; map that compatibility path to the existing /src tree.
+        {source: '/combos/src/:path*', destination: '/src/:path*'},
         {source: '/gallery', destination: '/gallery/index.html'},
         {source: '/gallery/', destination: '/gallery/index.html'},
       ],

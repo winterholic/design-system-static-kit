@@ -76,10 +76,20 @@ test.describe('컷오버 전 옛 /combos/ → 새 경로 307', () => {
     expect(uppercase.status()).toBe(404);
   });
 
-  test('render.html 끝 슬래시도 기존 정적 렌더 결과를 제공한다', async ({request}) => {
-    const res = await request.get('/combos/render.html/', {maxRedirects: 0});
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('text/html');
+  test('render.html 정규·끝 슬래시 URL에서 상대 모듈이 같은 바이트로 열린다', async ({request}) => {
+    for (const pagePath of ['/combos/render.html', '/combos/render.html/']) {
+      const res = await request.get(`${pagePath}?case=legacy`, {maxRedirects: 0});
+      expect(res.status(), pagePath).toBe(200);
+      expect(res.headers()['content-type'], pagePath).toContain('text/html');
+      const html = await res.text();
+      expect(html).toMatch(/<meta name="robots" content="noindex"/);
+      const specifier = html.match(/<script type="module" src="([^"]+\.mjs)"/)[1];
+      const moduleUrl = new URL(specifier, res.url());
+      moduleUrl.searchParams.set('case', 'legacy');
+      const module = await request.get(moduleUrl.toString(), {maxRedirects: 0});
+      expect(module.status(), `${pagePath} → ${moduleUrl.pathname}`).toBe(200);
+      expect(Buffer.compare(await module.body(), siteFile('src/combos/render.mjs')), pagePath).toBe(0);
+    }
   });
 });
 

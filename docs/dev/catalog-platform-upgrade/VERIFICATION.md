@@ -3030,7 +3030,28 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 2. **분리 시 주의점 및 계약 보존 원칙**:
    - REQUEST.md §13.2 ("운영에 불필요한 실험 자료는 별도 경로나 배포 대상으로 분리하되 기존 공개 URL 계약을 무단으로 제거하지 않는다")를 준수해야 한다.
    - `/examples/**`, `/v1/**`, `/gallery`, `/previews/**`, `/catalog-chunks/**`, `/fonts/**`는 외부 API 호환성 및 화면 렌더링(미리보기 iframe 0개 정책 준수)에 필수적이므로 반드시 운영 `public/`에 유지되어야 한다.
-   - 분리 구현 방안: `apps/web/scripts/sync-static.mjs`에 `INCLUDE_QA_ASSETS` 환경 변수 분기를 두어, 프로덕션 Vercel 빌드에서는 기본적으로 QA 자산을 제외하고, QA 전용 환경이나 로컬 테스트(`npm run test:lab`)에서만 포함하도록 설정하는 방안을 제안한다.
+   - 분리 구현 방안: 기본 배포의 복사 범위는 유지하고, 명시적인 QA 산출물 모드를 별도 정적 배포 대상으로 구성한다.
+
+#### 2026-11-30 격리 후보 검증
+
+작업 기준은 `origin/main`의 `76132af3941046cb20eb7d7b791dfe26927aa8ba`다. 변경은 전용 임시 worktree의 후보 브랜치에만 적용했다. 기존 공개 경로의 호출·의존은 다음처럼 분류했다.
+
+| 경로 | 사용자/코드 의존 및 계약 | 후보 처리 |
+|---|---|---|
+| `/test-lab/**` | 내부 QA 화면·케이스. `next.config.mjs` 응답 헤더와 robots 규칙이 noindex를 보장하고, 폴더 URL은 `index.html`로 제공 | artifact의 `/test-lab/**`; 헤더·폴더 URL 규칙 포함 |
+| `/src/**` | 상대 import closure에 필요한 176개 파일. 레거시 렌더러의 기준 모듈은 `/src/combos/render.mjs` | artifact의 `/src/**`; 기준 모듈부터 import 상대 경로 전수 순회 |
+| `/combos/render.html` | 레거시 HTML이 `../src/combos/render.mjs`를 import하며 query를 받는 공개 URL | 동일 경로와 381-byte HTML 보존 |
+| `/combos/render.html/` | 끝 슬래시에서 상대 import가 `/combos/src/combos/render.mjs`로 해석됨 | Next `beforeFiles` rewrite와 artifact route alias로 `/src/combos/render.mjs`에 연결 |
+| `/fonts/**` | QA 샘플·렌더링에 필요한 기존 서체 6개 | 기존 origin 경로에 복사 |
+| `examples/**`, `v1/**`, `gallery[/]`, `previews/**`, `catalog-chunks/**`, `catalog-index.json`, `search-index.json`, `docs/*.html` | 예시·공개 JSON API·오프라인 갤러리·미리보기·카탈로그·문서 호환 자산. `next.config.mjs`의 gallery/example rewrites 및 previews 영구 캐시 정책 포함 | QA artifact에 넣지 않음. 기본 Vercel `public/` 복사본과 경로를 그대로 유지 |
+
+후보 모드는 `apps/web/scripts/sync-static.mjs --mode qa-artifact --out apps/web/.qa/qa-static`으로 Build Output API 형식의 `.vercel/output/static` 및 `config.json`을 만든다. Vercel 원격 프로젝트나 배포 대상은 이번 범위에서 만들지 않았으므로 운영 적용·원격 HTTP는 미검증이다. 따라서 별도 대상이 구성·검증될 때까지 기존 Vercel 빌드의 기본 복사 동작은 바꾸지 않는다. 후보의 route/config 형식은 [Vercel Build Output API](https://vercel.com/docs/build-output-api)와 [configuration reference](https://vercel.com/docs/build-output-api/configuration)에 맞춘다.
+
+**실측:** Node `22.23.5`에서 기본 `public/`은 5,397 파일 / 271,161,970 bytes / SHA-256 `dbecbd898bba2efde61c3b0c0cf7058530b40a3003beba0bc51b9af18acedfb2`다. 후보 artifact 전체(`config.json` 포함)는 2,722 파일 / 162,951,050 bytes / SHA-256 `523ec9232d8741e36875c639a2ae0ab4a6206e32db40ff20cc941e55f86a551a`다. 차이는 **2,675 파일, 108,210,920 bytes 감소**이며 artifact는 기본 트리보다 39.9% 적다. 후보 artifact 내부는 `test-lab/` 2,538 / 155,951,795 bytes, `src/` 176 / 3,126,707 bytes, `combos/render.html` 1 / 381 bytes, `fonts/` 6 / 3,871,657 bytes다. 기준 공개 트리와 새 기본 복사 결과는 모두 5,397 / 271,161,970 bytes, SHA-256 `dbecbd898bba2efde61c3b0c0cf7058530b40a3003beba0bc51b9af18acedfb2`로 일치했다. 기존 §48.3 표의 5,392개·270,771,529 bytes 및 151.68 MiB는 이전 빌드의 파일 구성 측정이다. 이를 이번 후보의 실제 감축량으로 해석하지 않는다.
+
+**검증:** `node --test apps/web/scripts/sync-static.test.mjs`는 기본 복사 보존, QA artifact 범위, 잘못된 인자 무변경, `.qa` symlink 탈출 차단의 4개 회귀를 통과했다. `npm --workspace apps/web run build`는 Next 정적 페이지 962개를 생성했다. `npm --workspace apps/web exec -- playwright test e2e/compat.spec.mjs --reporter=line`은 44개 전부 통과했다. artifact의 로컬 HTTP 대체 harness에서는 `/test-lab`, `/src/combos/render.mjs`, `/combos/render.html`의 정규·끝 슬래시 경로, query, 대표 응답 바이트, noindex를 확인했고, HTML 상대 모듈 그래프 272개 요청을 정규·끝 슬래시 URL에서 모두 200으로 순회했다. 이 HTTP 결과는 로컬 route-config emulation이며 Vercel 원격 운영 검증이 아니다.
+
+**실패 경로 회귀 근거:** 새 E2E는 먼저 rewrite 없이 `/combos/render.html/`의 import 경로 `/combos/src/combos/render.mjs`가 404가 되는 것을 확인했다(RED). Next rewrite와 artifact route alias 추가 후 같은 검사가 모듈 200 및 `site/src/combos/render.mjs`와 동일한 바이트를 확인했다(GREEN). QA artifact 명령은 `apps/web/.qa/` 아래 출력만 허용하며, source 트리와 기본 public 디렉터리를 대체할 수 없다.
 
 ### 48.4 Vercel 실제 운영 배포 상태 및 후속 조치
 
