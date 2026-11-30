@@ -112,7 +112,7 @@ jobs:
           BASELINE_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba
           BASELINE_BUILD_ID="components-cls-red-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run build)
-          (cd baseline-product && GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
+          (cd baseline-product && exec env GITHUB_SHA="$BASELINE_SHA" DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
@@ -144,6 +144,7 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/components-results.json
+          WEB_PORT: '4311'
       - name: Measure first chunk CLS three times at both viewports
         shell: bash
         run: |
@@ -153,11 +154,11 @@ jobs:
           node --version > perf-artifacts/node-version.txt
           npm --version > perf-artifacts/npm-version.txt
           node -e 'console.log(JSON.stringify({buildId: process.env.STATIC_KIT_BUILD_ID, productSha: process.env.STATIC_KIT_BUILD_GIT_SHA, runner: process.env.RUNNER_NAME, runnerOs: process.env.RUNNER_OS, runnerArch: process.env.RUNNER_ARCH}, null, 2))' > perf-artifacts/runtime-identity.json
-          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > perf-artifacts/server.log 2>&1 &
+          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4312 > perf-artifacts/server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 120); do
-            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/api-version.json; then break; fi
+            if curl --silent --fail http://127.0.0.1:4312/api/version > perf-artifacts/api-version.json; then break; fi
             sleep 1
           done
           node --input-type=module <<'NODE'
@@ -179,7 +180,7 @@ jobs:
             deploymentTarget: 'isolated local Next.js production server on GitHub-hosted ubuntu-latest; Vercel disabled for this candidate branch',
           }, null, 2) + '\n');
           NODE
-          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_OUT=perf-artifacts/components-cls node scripts/perf/components-cls.mjs | tee perf-artifacts/components-cls.log
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_BASE_URL=http://127.0.0.1:4312 PERF_OUT=perf-artifacts/components-cls node scripts/perf/components-cls.mjs | tee perf-artifacts/components-cls.log
           cp test-results/components-results.json perf-artifacts/components-e2e-results.json
           python3 - <<'PY'
           import hashlib, json, pathlib
