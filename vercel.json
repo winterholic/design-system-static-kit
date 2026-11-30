@@ -3,5 +3,10 @@
   "framework": "nextjs",
   "installCommand": "npm ci",
   "buildCommand": "npm --workspace apps/web run build",
-  "outputDirectory": "apps/web/.next"
+  "outputDirectory": "apps/web/.next",
+  "git": {
+    "deploymentEnabled": {
+      "ci/perf-76132-root-cause-20261130": false
+    }
+  }
 }
