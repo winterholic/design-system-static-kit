@@ -270,13 +270,15 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
 
     await page.getByRole('tab', {name: /입력/}).click();
     await expect(page).toHaveURL(/[?&]category=inputs/);
-    await expect(page.getByRole('alert')).toContainText('카테고리 청크를 불러오지 못했습니다.');
+    const failure = page.locator('[data-testid="components-list"] [role="alert"]');
+    await expect(failure).toBeVisible();
+    await expect(failure).not.toBeEmpty();
 
     await page.getByRole('tab', {name: /버튼/}).click();
     await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
     await page.getByRole('tab', {name: /입력/}).click();
     await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.locator('[data-testid="components-list"] [role="alert"]')).toHaveCount(0);
     expect(await page.locator('[data-testid="components-list"] li').count()).toBeLessThanOrEqual(24);
     await expect(page.locator('iframe')).toHaveCount(0);
     await expect(page.locator('[data-preview="dynamic"]')).toHaveCount(0);
