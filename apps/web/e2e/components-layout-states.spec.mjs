@@ -47,6 +47,7 @@ for (const viewport of VIEWPORTS) {
         total: count?.getAttribute('data-total') ?? null,
         rows: panel?.querySelectorAll('li').length ?? null,
         error: panel?.querySelector('[role="alert"]')?.textContent?.trim() ?? null,
+        pager: panel?.querySelector('nav[aria-label="쪽 이동"]')?.textContent?.trim() ?? null,
         reserved: section?.getAttribute('data-first-page-pending') ?? null,
         minHeight: section ? getComputedStyle(section).minHeight : null,
         sectionRect: rect(section),
@@ -136,6 +137,10 @@ for (const viewport of VIEWPORTS) {
     expect(firstPage[0].countRect, 'the first-page result count keeps its initial geometry').toEqual(firstPage[1].countRect);
     expect(report.find(item => item.state === 'empty-search')?.rows).toBe(0);
     expect(report.find(item => item.state === 'chunk-error')?.error?.length).toBeGreaterThan(0);
+    const tabError = report.find(item => item.state === 'category-click-error');
+    expect(tabError?.status, 'a settled category error does not keep the prior count').toBe('0개 재료');
+    expect(tabError?.total, 'a settled category error clears the stale total').toBe('0');
+    expect(tabError?.pager, 'a settled category error clears stale pagination').toBeNull();
     expect(report.find(item => item.state === 'one-result-search')?.rows).toBe(1);
     expect(report.find(item => item.state === 'category-click-error')?.entryMode, 'tab clicks are reported separately from direct URL entry').toBe('tab-click');
   });

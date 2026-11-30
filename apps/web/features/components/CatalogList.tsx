@@ -56,6 +56,8 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
       if (reason.name === 'AbortError') return;
       setError(reason.message ?? '카탈로그를 불러오지 못했습니다.');
       setRows([]);
+      setTotal(0);
+      setPages(1);
       setLoading(false);
     });
     return () => controller.abort();
