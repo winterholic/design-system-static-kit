@@ -27,7 +27,7 @@ export function ContentForm({fields}: {fields: ContentField[]}) {
   const apply = () => set(Object.fromEntries(fields.map(f => [`c_${f.name}`, values[f.name] === f.value ? null : values[f.name]])));
   return (
     <form className={styles.form} onSubmit={e => { e.preventDefault(); apply(); }} aria-label="콘텐츠 수정">
-      {fields.map(f => <Input key={f.name} id={`c-${f.name}`} label={f.label} hint={f.hint} value={values[f.name]} onChange={e => setValues(v => ({...v, [f.name]: e.target.value}))} onBlur={apply} />)}
+      {fields.map(f => <Input key={f.name} id={`c-${f.name}`} label={f.label} hint={f.hint} value={values[f.name]} onChange={e => setValues(v => ({...v, [f.name]: e.target.value}))} />)}
       <div className={styles.formRow}><Button type="submit" size="sm">콘텐츠 적용</Button></div>
     </form>
   );
