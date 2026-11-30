@@ -73,7 +73,14 @@ for (const viewport of VIEWPORTS) {
     await expect(page.getByTestId('components-count')).toHaveText('0개 재료');
     report.push(await readState('direct-url', 'empty-search'));
 
-    await page.route('**/catalog-chunks/inputs-1.json', route => route.abort('failed'));
+    let failInputsOnce = true;
+    await page.route('**/catalog-chunks/inputs-1.json', route => {
+      if (failInputsOnce) {
+        failInputsOnce = false;
+        return route.abort('failed');
+      }
+      return route.continue();
+    });
     await page.goto('/components?category=inputs', {waitUntil: 'domcontentloaded'});
     await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('[data-testid="components-list"] [role="alert"]')).toBeVisible();
@@ -88,11 +95,25 @@ for (const viewport of VIEWPORTS) {
     await page.goto('/components', {waitUntil: 'domcontentloaded'});
     await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     const beforeTab = await readState('tab-click', 'before-category-click');
-    await page.route('**/catalog-chunks/inputs-1.json', route => route.abort('failed'));
+    await page.unroute('**/catalog-chunks/inputs-1.json');
+    let failTabOnce = true;
+    await page.route('**/catalog-chunks/inputs-1.json', route => {
+      if (failTabOnce) {
+        failTabOnce = false;
+        return route.abort('failed');
+      }
+      return route.continue();
+    });
     await page.getByRole('tab', {name: /입력/}).click();
     await expect(page).toHaveURL(/[?&]category=inputs/);
     await expect(page.locator('[data-testid="components-list"] [role="alert"]')).toBeVisible();
     report.push(beforeTab, await readState('tab-click', 'category-click-error'));
+    await page.getByRole('tab', {name: /버튼/}).click();
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
+    await page.getByRole('tab', {name: /입력/}).click();
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator('[data-testid="components-list"] [role="alert"]')).toHaveCount(0);
+    report.push(await readState('tab-click', 'category-retry-success'));
 
     await mkdir('test-results', {recursive: true});
     const path = `test-results/components-layout-states-${viewport.width}.json`;
