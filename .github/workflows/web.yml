@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
-      RED_SHA: b389232abb2770ea61f4a7e892a3e458803e5cc9
+      RED_BASE_SHA: dfc6d517269fa11b48766475dc4ff3823136437c
       PRODUCT_SHA: dfc6d517269fa11b48766475dc4ff3823136437c
     steps:
       - uses: actions/checkout@v4
@@ -109,12 +109,30 @@ jobs:
           git diff --check "$PRODUCT_SHA" "$GITHUB_SHA"
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Build and measure pre-correction RED on latest-main product
+      - name: Build and measure injected pre-correction RED on exact candidate source
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p perf-artifacts/red
-          git worktree add --detach "$RUNNER_TEMP/components-cls-red" "$RED_SHA"
+          git worktree add --detach "$RUNNER_TEMP/components-cls-red" "$RED_BASE_SHA"
+          python3 - "$RUNNER_TEMP/components-cls-red/apps/web/features/components/CatalogList.tsx" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          fixed = "loading && category === 'all' && !q && page === 1 ? 'true' : undefined"
+          reverted = "rows.length === 0 ? 'true' : undefined"
+          if source.count(fixed) != 1:
+              raise SystemExit('expected exactly one fixed first-page marker in the product source')
+          path.write_text(source.replace(fixed, reverted))
+          PY
+          git -C "$RUNNER_TEMP/components-cls-red" config user.name 'GitHub Actions'
+          git -C "$RUNNER_TEMP/components-cls-red" config user.email 'actions@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/components-cls-red" add apps/web/features/components/CatalogList.tsx
+          git -C "$RUNNER_TEMP/components-cls-red" commit -m 'test: inject the settled-state reservation regression'
+          RED_SHA="$(git -C "$RUNNER_TEMP/components-cls-red" rev-parse HEAD)"
+          echo "RED_SHA=$RED_SHA" >> "$GITHUB_ENV"
+          printf '%s\n' "$RED_SHA" > perf-artifacts/red/product-sha.txt
           (cd "$RUNNER_TEMP/components-cls-red" && npm ci)
           (cd "$RUNNER_TEMP/components-cls-red" && GITHUB_SHA="$RED_SHA" BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run build)
           (cd "$RUNNER_TEMP/components-cls-red" && GITHUB_SHA="$RED_SHA" BUILD_ID="layout-state-red-${GITHUB_RUN_ID}" STATIC_KIT_BUILD_GIT_SHA="$RED_SHA" DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4311 > "$GITHUB_WORKSPACE/perf-artifacts/red/server.log" 2>&1) &
@@ -139,13 +157,13 @@ jobs:
             echo 'RED regression unexpectedly passed' >&2
             exit 1
           fi
-          grep -Fq 'a settled category error does not keep the prior count' perf-artifacts/red/playwright.log
+          grep -Fq 'empty-search: settled state must release the first-page reservation' perf-artifacts/red/playwright.log
           cp "$RUNNER_TEMP/components-cls-red/apps/web/test-results/components-layout-states-390.json" perf-artifacts/red/ 2>/dev/null || true
           cp "$RUNNER_TEMP/components-cls-red/apps/web/test-results/components-layout-states-1280.json" perf-artifacts/red/ 2>/dev/null || true
           kill "$SERVER_PID" 2>/dev/null || true
           wait "$SERVER_PID" 2>/dev/null || true
           trap - EXIT
-          echo "EXPECTED RED: Playwright exit $RED_STATUS; empty/error states retained the viewport reservation"
+          echo "EXPECTED RED: Playwright exit $RED_STATUS; exact candidate source with rows.length===0 reservation regressed settled empty/error/small states"
       - name: Verify Node 22 web boundary, unit tests and typecheck
         run: |
           npm --workspace apps/web run test:boundary
