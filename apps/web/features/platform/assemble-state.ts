@@ -1,6 +1,6 @@
 // 조립 흐름의 상태 = 조립 요청의 짧은 표기. 주소(쿼리)와 요청(재료 id 접두)을 오간다. Materials·Components 의 "Studio에서 쓰기" 가 같은 표기를 쓴다.
-import type {AssembleRequest} from './types';
-import {PURPOSES} from './labels';
+import type {AssembleRequest, PurposeFamily} from './types';
+import {PURPOSES} from './labels.mjs';
 import {patternOfLayout} from './material-library.mjs';
 
 export type AssembleState = {
@@ -8,6 +8,9 @@ export type AssembleState = {
   mode: 'light' | 'dark' | null; step: Step;
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
+  /** Purpose detail selection passed through Studio to Core components[]. */
+  purposeComponent: string | null; pvisual: string | null;
+  pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>; pcontentIssues: string[];
   shell: string | null; width: string | null; density: string | null; device: 390 | 1280;
   /** 선택된 Core 레이아웃과 상태 패턴. URL에서 복원해 조립 요청에 그대로 전달한다. */
   layout: string | null; state: string | null;
@@ -24,15 +27,80 @@ export type Step = (typeof STEPS)[number];
 export const STEP_LABEL: Record<Step, string> = {purpose: '페이지 유형', direction: '디자인 방향', compare: '후보 비교', swap: '재료 교체', content: '콘텐츠', export: '내보내기'};
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const PURPOSE_CONTENT_VALUE_LIMIT = 2000;
+const PURPOSE_CONTENT_URL_LIMIT = 12000;
 const pick = (q: URLSearchParams, key: string) => { const v = q.get(key); return v && ID.test(v) ? v : null; };
+const readAxes = (q: URLSearchParams, prefix: string, axes: Record<string, string[]>) => Object.fromEntries(Object.entries(axes).flatMap(([axis, values]) => {
+  const v = q.get(`${prefix}${axis}`);
+  return v && values.includes(v) ? [[axis, v]] : [];
+}));
+export type PurposeHandoffRegistry = {families: PurposeFamily[]; visuals: string[]; palettes: string[]; sets: string[]; types: string[]};
 
-export function readState(q: URLSearchParams): AssembleState {
+export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry): AssembleState {
   const purpose = pick(q, 'purpose');
   const step = q.get('step') as Step | null;
   const mode = q.get('mode');
+  const purposeComponent = pick(q, 'pcid');
+  const purposeFamily = registry?.families.find(f => f.id === `purpose:${purposeComponent}`);
+  const structuredPurposeContent = q.get('pcv') === '1';
+  const requestedVisual = pick(q, 'pcvisual');
+  const pcontent: Record<string, unknown> = {};
+  const pcontentIssues: string[] = [];
+  const serializedIssues = q.get('pc_error');
+  if (serializedIssues) pcontentIssues.push(serializedIssues.slice(0, 500));
+  const keepContent = (field: string, value: unknown, maxStringLength = 200) => {
+    if (typeof value === 'string' && value.length > maxStringLength) {
+      pcontentIssues.push(`${field}: 문자열이 ${maxStringLength}자를 넘어 전달하지 않았습니다.`);
+      return;
+    }
+    pcontent[field] = value;
+  };
+  if (purposeFamily) for (const [field, spec] of Object.entries(purposeFamily.content)) {
+    const value = q.get(`pc_${field}`);
+    if (value === null) continue;
+    if (value.length > PURPOSE_CONTENT_VALUE_LIMIT) {
+      pcontentIssues.push(`${field}: URL 값이 ${PURPOSE_CONTENT_VALUE_LIMIT}자를 넘어 전달하지 않았습니다.`);
+      continue;
+    }
+    if (structuredPurposeContent) {
+      try {
+        const decoded: unknown = JSON.parse(value);
+        if (spec.type.startsWith('string[]')) {
+          if (Array.isArray(decoded) && decoded.length <= 20 && decoded.every(x => typeof x === 'string' && x.length <= 200)) keepContent(field, decoded, PURPOSE_CONTENT_VALUE_LIMIT);
+          else pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 배열은 최대 20개이며 각 문자열은 200자 이하여야 합니다.`);
+        } else keepContent(field, decoded);
+      } catch {
+        pcontentIssues.push(`${field}: 구조화 값이 올바른 JSON이 아니어서 전달하지 않았습니다.`);
+      }
+    } else if (spec.type === 'string') {
+      keepContent(field, value);
+    } else if (spec.type === 'string[]') {
+      // Legacy detail URLs wrote strings as plain query values and string arrays as JSON text.
+      try {
+        const decoded: unknown = JSON.parse(value);
+        if (Array.isArray(decoded) && decoded.length <= 20 && decoded.every(x => typeof x === 'string' && x.length <= 200)) keepContent(field, decoded, PURPOSE_CONTENT_VALUE_LIMIT);
+        else if (Array.isArray(decoded)) pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 배열은 최대 20개이며 각 문자열은 200자 이하여야 합니다.`);
+        else pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 값은 배열이어야 합니다.`);
+      } catch { pcontentIssues.push(`${field}: 등록 스키마 ${spec.type} 값이 올바른 JSON 배열이 아닙니다.`); }
+    } else {
+      // Older URLs stored primitive strings verbatim and other values as JSON.
+      const exampleValue = purposeFamily.example?.content?.[field];
+      const numericUnion = /(?:^|\s|\|)number(?:\b|\s|\()/i.test(spec.type);
+      if (typeof exampleValue === 'string' && !numericUnion) keepContent(field, value);
+      else {
+        try { keepContent(field, JSON.parse(value)); }
+        catch { keepContent(field, value); }
+      }
+    }
+  }
+  if (purposeFamily) for (const key of q.keys()) if (key.startsWith('pc_') && key !== 'pc_error' && !Object.hasOwn(purposeFamily.content, key.slice(3))) {
+    pcontentIssues.push(`${key.slice(3)}: ${purposeFamily.id}에 등록되지 않은 콘텐츠 필드입니다.`);
+  }
   return {
     purpose: PURPOSES.some(p => p.id === purpose) ? purpose : null,
-    style: pick(q, 'style'), palette: pick(q, 'palette'), set: pick(q, 'set'), type: pick(q, 'type'), family: pick(q, 'family'),
+    style: pick(q, 'style'), palette: registry ? (pick(q, 'palette') && registry.palettes.includes(`palette:${pick(q, 'palette')}`) ? pick(q, 'palette') : null) : pick(q, 'palette'),
+    set: registry ? (pick(q, 'set') && registry.sets.includes(`subtoken-set:${pick(q, 'set')}`) ? pick(q, 'set') : null) : pick(q, 'set'),
+    type: registry ? (pick(q, 'type') && registry.types.includes(`type-system:${pick(q, 'type')}`) ? pick(q, 'type') : null) : pick(q, 'type'), family: pick(q, 'family'),
     mode: mode === 'dark' || mode === 'light' ? mode : null,
     surface: pick(q, 'surface'), motion: pick(q, 'motion'), background: pick(q, 'background'), media: pick(q, 'media'),
     spat: /^(empty|loading|error|success)\.[a-z0-9-]{1,40}$/.test(q.get('spat') ?? '') ? q.get('spat') : null,
@@ -42,6 +110,10 @@ export function readState(q: URLSearchParams): AssembleState {
     content: Object.fromEntries(CONTENT_FIELDS.flatMap(([f]) => { const v = q.get(`c_${f}`); return v && v.length <= 200 ? [[f, v]] : []; })),
     pending: PURPOSES.some(p => p.id === q.get('pending')) ? q.get('pending') : null,
     component: pick(q, 'component'), cvisual: pick(q, 'cvisual'), ctitle: (q.get('ctitle') ?? '').slice(0, 40) || null,
+    purposeComponent: purposeFamily ? purposeComponent : null,
+    pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
+    pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
+    pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent, pcontentIssues,
     step: step && (STEPS as readonly string[]).includes(step) ? step : 'purpose',
   };
 }
@@ -49,10 +121,34 @@ export function readState(q: URLSearchParams): AssembleState {
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
+  if (state.purposeComponent) q.set('pcid', state.purposeComponent);
+  if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
+  for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
+  for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, v);
+  const contentErrors: string[] = [...(state.pcontentIssues ?? [])];
+  for (const [field, v] of Object.entries(state.pcontent ?? {})) {
+    let encoded: string;
+    try {
+      const json = JSON.stringify(v);
+      if (json === undefined) throw new TypeError('value is not JSON serializable');
+      encoded = json;
+    }
+    catch { contentErrors.push(`${field}: URL로 직렬화할 수 없는 값입니다.`); continue; }
+    if (encoded.length <= PURPOSE_CONTENT_VALUE_LIMIT) q.set(`pc_${field}`, encoded);
+    else contentErrors.push(`${field}: URL 값이 ${PURPOSE_CONTENT_VALUE_LIMIT}자를 넘어 전달하지 않았습니다.`);
+  }
+  if (Object.keys(state.pcontent ?? {}).length) q.set('pcv', '1');
+  if (contentErrors.length) q.set('pc_error', contentErrors.join(' '));
   if (state.step && state.step !== 'purpose') q.set('step', state.step);
   const s = q.toString();
+  if (s.length > PURPOSE_CONTENT_URL_LIMIT) {
+    const bounded = new URLSearchParams();
+    for (const [key, value] of q) if (!key.startsWith('pc_') && key !== 'pc_error') bounded.set(key, value);
+    bounded.set('pc_error', `목적 재료 콘텐츠가 URL 길이 제한 ${PURPOSE_CONTENT_URL_LIMIT}자를 넘어 전달되지 않았습니다.`);
+    return '/studio/assemble?' + bounded.toString();
+  }
   return '/studio/assemble' + (s ? `?${s}` : '');
 }
 
@@ -74,9 +170,37 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
     ...(state.spat ? {states: {[state.spat.split('.')[0]]: `state-pattern:${state.spat.slice(state.spat.indexOf('.') + 1)}`}} : {}),
     ...(state.state ? {states: {[state.state.split('-')[0]]: `state-pattern:${state.state}`}} : {}),
     ...(state.shell ? {shell: state.shell} : {}), ...(state.width ? {width: state.width} : {}), ...(state.density ? {density: state.density} : {}),
-    ...(state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
+    ...(state.purposeComponent ? {components: [1, 2, 3].map(n => ({purpose: `purpose:${state.purposeComponent}`, id: `purpose-${n}`, ...(state.pvisual ? {family: `family:${state.pvisual}`} : {}), ...(Object.keys(state.pvariant).length ? {variant: state.pvariant} : {}), ...(Object.keys(state.pprops).length ? {props: state.pprops} : {}), content: state.pcontent}))} : state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
     ...(content && Object.keys(content).length ? {content} : {}),
   };
+}
+
+/** Invalid purpose content must stop Studio before any preview or export can assemble a partial request. */
+export function purposeContentReady(state: AssembleState): boolean {
+  return state.pcontentIssues.length === 0;
+}
+
+/** Return to the matching purpose detail editor with valid selections intact so rejected URL fields can be fixed there. */
+export function purposeDetailHref(state: AssembleState, purposeFamily?: PurposeFamily): string | null {
+  if (!state.purposeComponent) return null;
+  const [group, name] = state.purposeComponent.split('.');
+  if (!group || !name) return '/components';
+  const q = new URLSearchParams();
+  if (state.pvisual) q.set('visual', state.pvisual);
+  for (const [axis, value] of Object.entries(state.pvariant)) q.set(`v_${axis}`, value);
+  for (const [axis, value] of Object.entries(state.pprops)) q.set(`p_${axis}`, value);
+  for (const [field, value] of Object.entries(state.pcontent)) {
+    const type = purposeFamily?.content[field]?.type;
+    if (type === 'string') q.set(`c_${field}`, typeof value === 'string' ? value : JSON.stringify(value));
+    else if (type?.startsWith('string[]')) q.set(`c_${field}`, JSON.stringify(value));
+    else q.set(`c_${field}`, JSON.stringify(value));
+  }
+  if (state.palette) q.set('palette', state.palette);
+  if (state.set) q.set('set', state.set);
+  if (state.type) q.set('type', state.type);
+  if (state.mode) q.set('mode', state.mode);
+  const query = q.toString();
+  return `/components/purpose/${group}/${name}${query ? `?${query}` : ''}`;
 }
 
 /** Apply the same single query-field update as SwapSelect's URL navigation before building a probe request. */

@@ -3,8 +3,8 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
-import {STEPS, STEP_LABEL, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
-import {assembleDesign, material, materials, platformReady, probeDesign, recommend} from '@/features/platform/platform.server';
+import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
+import {assembleDesign, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -49,28 +49,45 @@ function repair(state: AssembleState): {state: AssembleState; dropped: {what: st
 export default async function AssemblePage({searchParams}: Props) {
   const sp = await searchParams;
   const q = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (Array.isArray(v) ? v.map(x => [k, x]) : v === undefined ? [] : [[k, v]])) as [string, string][]);
-  const state = readState(q);
   if (!platformReady()) return <PageShell eyebrow="Studio" title="조립"><Unavailable what="조립 흐름" /></PageShell>;
+  const purposeList = purposeFamilies();
+  const registry = purposeList.ok ? {
+    families: purposeList.value.items, visuals: purposeList.value.visuals.map(v => `family:${v.id}`),
+    palettes: materials('palette').map(m => m.id), sets: materials('subtoken-set').map(m => m.id), types: materials('type-system').map(m => m.id),
+  } : undefined;
+  const state = readState(q, registry);
   const purpose = purposeOf(state.purpose);
   const step: Step = purpose ? state.step : 'purpose';
   const s = {...state, step};
   const here = (patch: Partial<AssembleState>) => writeState({...s, pending: null, ...patch});
   const req = requestOf(s);
   const edited = Object.keys(s.content).length > 0;
+  const purposeContentIsReady = purposeContentReady(s);
+  const detailHref = purposeDetailHref(s, purposeList.ok ? purposeList.value.items.find(f => f.id === `purpose:${s.purposeComponent}`) : undefined);
 
   return (
     <PageShell eyebrow="Studio · 조립" title="디자인을 조립해 코드로 받기" lead="페이지 유형을 고르면 디자인 방향과 후보를 비교하고, 재료를 바꿔 가며 실행 가능한 코드까지 만듭니다. 모든 화면은 Core 가 방금 조립한 결과입니다.">
       <StepBar state={s} />
       <div className={styles.toolbar}>
         <BackButton />
-        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}` : '페이지 유형을 골라 주세요'}</span>
+        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
       </div>
-      {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
-      {step === 'direction' && purpose && <DirectionStep state={s} here={here} />}
-      {step === 'compare' && purpose && req && <CompareStep state={s} here={here} />}
-      {step === 'swap' && purpose && req && <SwapStep state={s} here={here} />}
-      {step === 'content' && purpose && req && <ContentStep state={s} />}
-      {step === 'export' && purpose && req && <ExportStep state={s} />}
+      {!purposeContentIsReady ? (
+        <section className="note" role="alert" data-testid="purpose-content-issues">
+          <h2 className="section-title">목적 재료 입력을 확인해 주세요</h2>
+          <p>URL에서 일부 콘텐츠를 읽지 못해 미리보기와 내보내기를 막았습니다. {s.pcontentIssues.join(' ')}</p>
+          {detailHref ? <p><Link href={detailHref} prefetch={false} className={styles.chipLink} data-testid="repair-purpose-content">{purpose?.label ?? '목적 재료'} 상세에서 선택과 콘텐츠 수정</Link></p> : null}
+        </section>
+      ) : (
+        <>
+          {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
+          {step === 'direction' && purpose && <DirectionStep state={s} here={here} />}
+          {step === 'compare' && purpose && req && <CompareStep state={s} here={here} />}
+          {step === 'swap' && purpose && req && <SwapStep state={s} here={here} />}
+          {step === 'content' && purpose && req && <ContentStep state={s} />}
+          {step === 'export' && purpose && req && <ExportStep state={s} />}
+        </>
+      )}
     </PageShell>
   );
 }

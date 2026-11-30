@@ -44,6 +44,7 @@ import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs';
 import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
+import {VISUALS, evaluatePurposeStudioHandoff} from '../apps/web/features/platform/purpose-handoff.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = 'docs/dev/catalog-platform-upgrade';
@@ -609,8 +610,10 @@ const catalogRows = (kind, extra = {}) => {
   return out;
 };
 
-/** 목적 패밀리 상세가 시각 패밀리로 바꿔 보여 주는 값. 라우트 파일의 VISUALS 상수에서 읽는다. */
-const VISUALS = (read('apps/web/features/platform/component-view.server.ts').match(/export const VISUALS = \[([^\]]+)\]/)?.[1] ?? '').split(',').map(x => x.replace(/['"\s]/g, '')).filter(Boolean);
+/** 목적 패밀리 상세와 생성기가 함께 쓰는 시각 패밀리 ID 원본. */
+if (!VISUALS.length || VISUALS.some(id => typeof id !== 'string' || !id)) {
+  throw new Error('purpose-family 시각 패밀리 ID가 비어 있거나 잘못됐습니다.');
+}
 
 // 웹 Explore가 보여 주는 대표 디자인(apps/web/features/explore/designs.server.ts curatedDesigns와 같은 규칙)에서 실제로 쓰는 테마·팔레트를 얻는다.
 function exploreDesigns() {
@@ -676,9 +679,22 @@ function buildSurfaces() {
       break;
     }
   }
-  // Studio 조립 화면(/studio/assemble): 목적 패밀리 상세에서 넘어오는 기반 컴포넌트는 카드 계열(children에 card-surface)뿐이다.
-  const handoffFamilies = purposeIds.filter(id => { const f = platformEnv.registry.get(id); return f.children?.some(c => c.endsWith('card-surface')); });
-  const handoffOk = handoffFamilies.filter(id => ok(service.assembleDesign({purpose: 'saas-landing', candidates: 1, components: [1, 2, 3].map(n => ({base: 'base-component:card-surface', family: 'family:soft', content: {id: `c${n}`, title: `${id} ${n}`, body: '내용'}}))}, {include: ['html']})));
+  // Studio 조립 화면(/studio/assemble): 목적 패밀리 상세가 사용하는 기본 전달 판정과 동일한 공용 검증 경로
+  const purposeRegistry = {
+    families: purposeIds.map(id => platformEnv.registry.get(id)),
+    visuals: platformList('family'),
+    palettes: platformList('palette'),
+    sets: platformList('subtoken-set'),
+    types: platformList('type-system'),
+  };
+  const handoffOk = purposeIds.filter(id => {
+    const fam = platformEnv.registry.get(id);
+    return evaluatePurposeStudioHandoff({
+      family: fam,
+      service,
+      registry: purposeRegistry,
+    }).allowed;
+  });
   // 방향 단계(DirectionStep)는 목적마다 추천 순서 앞쪽 6개 스타일 맥락만 보여 준다.
   const directionStyles = new Set();
   for (const purpose of Object.keys(PURPOSES)) {
@@ -727,7 +743,7 @@ function buildSurfaces() {
     {id: 'web:/studio/assemble#state-patterns', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['spat', 'state-pattern'], ids: () => platformList('state-pattern').filter(probeOk)},
     {id: 'web:/materials/styles#studio-link', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx'], needs: ['Studio에서 쓰기', 'probe.ok', 'writeState'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media'].flatMap(platformList).filter(probeOk)},
     {id: 'web:/components/purpose/[group]/[name]#visual-families', role: 'catalog', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx', 'apps/web/features/platform/component-view.server.ts'], needs: ['VISUALS', 'visualOk'], ids: () => (VISUALS.map(v => `family:${v}`))},
-    {id: 'web:/studio/assemble#component-handoff', role: 'studio', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ["endsWith('card-surface')", 'component: shortId(baseId)'], ids: () => [...handoffOk, 'base-component:card-surface']},
+    {id: 'web:/studio/assemble#component-handoff', role: 'studio', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['purposeComponent', 'pcontentIssues'], ids: () => [...handoffOk, 'base-component:card-surface']},
   ];
   return defs.map(d => ({...d, proven: proveSurface(d.id, d.files, d.needs)})).map(d => ({...d, set: new Set(d.proven ? d.ids() : [])}));
 }

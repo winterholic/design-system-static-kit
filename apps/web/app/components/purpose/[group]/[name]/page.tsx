@@ -4,10 +4,10 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
-import {adjust, contextOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
+import {contextOf, contentOf, cqHref, evaluatePurposeStudioHandoff, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
-import {writeState} from '@/features/platform/assemble-state';
+import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {shortId} from '@/features/platform/labels';
 import styles from '@/features/platform/platform.module.css';
 
@@ -25,15 +25,15 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const fam = list.value.items.find(f => f.id === `purpose:${group}.${name}`);
   if (!fam) notFound();
   const base = `/components/purpose/${group}/${name}`;
-  const asked = readCQ(await Promise.resolve(sp), fam);
-  const {cq, notes} = adjust(fam, asked);
+  const palettes = materials('palette'), sets = materials('subtoken-set'), types = materials('type-system');
+  const cq = readCQ(sp, fam, {visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)});
+  const notes: string[] = [];
   const here = (patch = {}) => cqHref(base, fam, cq, patch);
 
   // 선택지 판정: 값 하나씩 바꿔 서비스에 시험 렌더하고, 거부되면 비활성과 이유를 보인다(조합이 금지된 값도 여기서 걸린다).
   const visualOk = Object.fromEntries(VISUALS.map(v => [v, probe(fam, cq, {visual: v})]));
   const variantOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, variant: {...c.variant, [axis]: value}}));
   const propOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
-  const palettes = materials('palette'), sets = materials('subtoken-set'), types = materials('type-system');
   const setFit = recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []});
   const setBlocked = new Map((setFit.ok ? setFit.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]));
   const typeProbe = (id: string) => probe(fam, cq, {type: shortId(id)});
@@ -45,14 +45,21 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       <Link href={href} replace scroll={false} aria-current={current ? 'true' : undefined} aria-disabled={!p.ok || undefined} title={p.ok ? undefined : p.reason} data-reason={p.ok ? undefined : p.reason} style={p.ok ? undefined : {opacity: 0.45, pointerEvents: 'none'}} tabIndex={p.ok ? undefined : -1}>{label}{p.ok ? '' : ' (쓸 수 없음)'}</Link>
     </li>
   );
-  const stringFields = Object.entries(fam.content).filter(([, s]) => s.type === 'string' || s.type === 'string[]').map(([field, s]) => {
-    const v = cq.content[field] ?? (s.type === 'string[]' ? ((fam.example.content[field] as string[]) ?? []).join(' | ') : String(fam.example.content[field] ?? ''));
-    return {name: field, label: `${field}${s.required ? ' (필수)' : ''}`, value: v, hint: s.type === 'string[]' ? '항목을 | 로 구분합니다' : undefined};
+  const stringFields = Object.entries(fam.content).filter(([, s]) => s.type === 'string' || s.type.startsWith('string[]')).map(([field, s]) => {
+    const fallback = fam.example.content[field];
+    const value = cq.content[field] ?? fallback;
+    const v = Array.isArray(value) ? value.join(' | ') : typeof value === 'string' ? value : String(value ?? '');
+    return {name: field, label: `${field}${s.required ? ' (필수)' : ''}`, value: v, hint: s.type.startsWith('string[]') ? '항목을 | 로 구분합니다' : undefined};
   });
-  // 페이지 조립 진입: 기반 컴포넌트와 시각 패밀리를 슬롯에 3개 놓는 요청이 서비스에서 받아들여질 때만 연다.
-  const baseId = fam.children.find(c => c.endsWith('card-surface')) ?? null;
-  const handoff = baseId ? assembleDesign({purpose: 'saas-landing', candidates: 1, components: [1, 2, 3].map(n => ({base: baseId, family: `family:${cq.visual}`, content: {id: `c${n}`, title: `${fam.label} ${n}`, body: '내용'}}))}) : null;
-  const handoffHref = baseId ? writeState({purpose: 'saas-landing', component: shortId(baseId), cvisual: cq.visual, ctitle: fam.label, palette: cq.palette, set: cq.set, type: cq.type, mode: cq.mode, step: 'compare'}) : null;
+  const nonTextFields = Object.entries(fam.content).filter(([, s]) => s.type !== 'string' && !s.type.startsWith('string[]'));
+  // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
+  const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
+  const {handoff, handoffReason} = evaluatePurposeStudioHandoff({
+    family: fam,
+    cq,
+    service: {assembleComponents, assembleDesign},
+    registry,
+  });
 
   return (
     <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
@@ -78,7 +85,9 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
             <QuerySelect id="q-type" label="타이포 시스템" param="type" value={cq.type ?? ''} placeholder="맥락 기본" options={types.map(t => { const p = typeProbe(t.id); return {value: shortId(t.id), label: t.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})}; })} />
             <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => chip(m === 'dark' ? '다크' : '라이트', here({mode: m}), cq.mode === m, {ok: true}))}</ul>
           </section>
-          <section aria-labelledby="c-content"><h2 id="c-content" className={styles.ctlTitle}>콘텐츠</h2><ContentForm key={JSON.stringify(cq.content)} fields={stringFields} /></section>
+          <section aria-labelledby="c-content"><h2 id="c-content" className={styles.ctlTitle}>콘텐츠</h2><ContentForm key={JSON.stringify(cq.content)} fields={stringFields} />
+            {nonTextFields.length ? <p className={styles.meta} data-testid="non-text-content-fields">{nonTextFields.map(([field, spec]) => `${field} (${spec.type})`).join(', ')} 필드는 이 텍스트 입력에서 수정하지 않습니다. 전달된 JSON 값이나 등록 예시 값을 그대로 사용합니다.</p> : null}
+          </section>
         </div>
 
         <div className={styles.stage}>
@@ -116,10 +125,9 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       ) : null}
 
       <h2 className="section-title">이 컴포넌트로 페이지 조립</h2>
-      {handoffHref && handoff?.ok
-        ? <p><Link href={handoffHref} className={styles.chipLink} data-testid="to-assemble">Studio에서 페이지로 조립하기</Link> <span className={styles.meta}>선택한 시각 패밀리({VISUAL_LABEL[cq.visual] ?? cq.visual})의 카드 3개로 SaaS 랜딩을 조립합니다.</span></p>
-        : <p className="note" data-testid="assemble-pending">{handoff && !handoff.ok ? handoff.errors.map(e => e.message).join(' ') : '이 목적 패밀리를 페이지 슬롯에 놓는 조립은 조립 서비스가 목적 패밀리를 읽게 되면 연결됩니다(서비스 대기).'}</p>}
-      <p className={styles.meta}>선택한 목적 패밀리({fam.id})를 페이지 슬롯에 놓는 조립은 서비스 대기이며, 지금은 기반 컴포넌트(카드)와 시각 패밀리만 넘깁니다.</p>
+      {handoff
+        ? <p><Link href={handoff.href} className={styles.chipLink} data-testid="to-assemble">Studio에서 페이지로 조립하기</Link> <span className={styles.meta}>{handoff.pagePurpose.label}에 {fam.id} · {VISUAL_LABEL[cq.visual] ?? cq.visual} 선택을 전달합니다.</span></p>
+        : <p className="note" data-testid="assemble-pending">{handoffReason ?? '이 목적 패밀리와 맞는 페이지 유형을 찾지 못했습니다.'} 선택한 변형·속성·콘텐츠는 바꾸지 않았습니다.</p>}
       <p className={styles.meta}>맥락 {contextOf(fam)} 기준으로 판정했습니다.</p>
     </PageShell>
   );

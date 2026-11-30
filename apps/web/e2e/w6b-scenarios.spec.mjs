@@ -48,6 +48,19 @@ const expectSameBytes = async (request, src, expected) => {
 const designOf = req => { const r = service.assembleDesign(req, {include: ['html', 'css', 'tokens', 'manifest', 'blueprint', 'script', 'standalone']}); if (!r.ok) throw new Error(r.errors[0].message); return r.value.candidates[0].value; };
 const componentsOf = req => { const r = service.assembleComponents(req); if (!r.ok) throw new Error(r.errors[0].message); return r.value; };
 const urlState = page => Object.fromEntries(new URL(page.url()).searchParams);
+const expectHandoffContent = async (page, fields) => {
+  await expect.poll(async () => {
+    const href = await page.getByTestId('to-assemble').getAttribute('href');
+    if (!href) return null;
+    const params = new URL(href, page.url()).searchParams;
+    return Object.fromEntries(Object.keys(fields).map(field => [field, params.get(`pc_${field}`)]));
+  }).toEqual(fields);
+};
+const chooseQueryOption = async (page, id, value, param) => {
+  await page.locator(`#${id}`).click();
+  await page.locator(`[data-select-popup="${id}"] [role="option"][data-value="${value}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`${param}=${value}`));
+};
 
 for (const width of [390, 1280]) {
   test.describe(`${width}px`, () => {
@@ -218,48 +231,145 @@ for (const width of [390, 1280]) {
       const selected = states.getByRole('link', {name: /selected/});
       await expect(selected).toHaveAttribute('aria-disabled', 'true');
       await expect(selected).toHaveAttribute('data-reason', /상호작용 중첩|카드 전체를 선택/);
-      // 금지 조합이 주소로 들어오면 자동으로 조정하고 그 사실을 알린다
+      // Core가 거부한 조합은 이유를 보여 주고 주소의 세부 선택을 유지한다
       await page.goto('/components/purpose/card/pricing?p_state=selected&visual=bold');
-      await expect(page.getByTestId('auto-adjusted')).toContainText(/자동으로 조정/);
-      await expect(page.locator('ul[data-axis="p_state"]').getByRole('link', {name: /default/})).toHaveAttribute('aria-current', 'true');
+      await expect(page).toHaveURL(/p_state=selected/);
+      await expect(page.locator('ul[data-axis="p_state"]').getByRole('link', {name: /selected/})).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator('ul[data-axis="p_state"]').getByRole('link', {name: /selected/})).toHaveAttribute('data-reason', /상호작용 중첩|카드 전체를 선택/);
+      await expect(page.getByTestId('assemble-pending')).toContainText(/선택한 변형·속성·콘텐츠는 바꾸지 않았습니다/);
 
-      // 콘텐츠를 바꾸면 같은 요청이 다시 조립된다
-      await page.getByLabel(/^plan/).fill('엔터프라이즈 플랜');
-      await page.getByRole('button', {name: '콘텐츠 적용'}).click();
-      await expect(page).toHaveURL(/c_plan=/);
+      // Pricing 지원 조합: 실제 상세 컨트롤 클릭으로 시각·변형·속성·재료·콘텐츠를 선택한다
+      await page.goto('/components/purpose/card/pricing');
+      await page.locator('[data-testid="controls"] a[href*="visual=bold"]').first().click();
+      await expect(page).toHaveURL(/visual=bold/);
+      await page.locator('[data-testid="controls"] a[href*="v_emphasis=featured"]').first().click();
+      await expect(page).toHaveURL(/v_emphasis=featured/);
+      await page.locator('[data-testid="controls"] a[href*="p_size=large"]').first().click();
+      await expect(page).toHaveURL(/p_size=large/);
+      await chooseQueryOption(page, 'q-palette', 'acid-green', 'palette');
+      await chooseQueryOption(page, 'q-set', 'accent-dominant', 'set');
+      await chooseQueryOption(page, 'q-type', 'doc-exp-mixed-serif', 'type');
+      await page.locator('[data-testid="controls"] a[href*="mode=dark"]').click();
+      await expect(page).toHaveURL(/mode=dark/);
+
+      // 사용자 문구 적용 전 독립 상세 export 는 같은 상세 Core 응답 바이트를 낸다.
+      await expect(page.getByTestId('main-preview')).toBeVisible();
       const mainSrc = await srcOf(page.getByTestId('main-preview'));
       const mainReq = JSON.parse(Buffer.from(new URL(mainSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       const main = componentsOf(mainReq);
-      expect(main.html).toContain('엔터프라이즈 플랜');
       await expectSameBytes(request, mainSrc, main.standalone);
+      const dl = page.getByRole('list', {name: '내려받기'});
+      await expectSameBytes(request, await dl.getByRole('listitem').filter({hasText: 'CSS'}).locator('a').getAttribute('href'), main.css);
+      await expectSameBytes(request, await dl.getByRole('link', {name: 'HTML 조각'}).getAttribute('href'), main.html);
+      await expectSameBytes(request, await dl.getByRole('link', {name: '완성 HTML 문서'}).getAttribute('href'), main.standalone);
+      await expectSameBytes(request, await dl.getByRole('link', {name: 'manifest(JSON)'}).getAttribute('href'), JSON.stringify(main.manifest, null, 2) + '\n');
+      await expect(page.getByTestId('code-html')).toContainText('data-family="bold"');
 
       // 데스크톱·모바일 미리보기 전환은 주소가 가진다
       await page.getByRole('link', {name: '모바일 390'}).click();
       await expect(page).toHaveURL(/device=390/);
       await expect(page.getByTestId('main-preview').locator('iframe')).toHaveAttribute('title', /390px/);
 
-      // 코드 내려받기가 서비스 결과와 같다
-      const dl = page.getByRole('list', {name: '내려받기'});
-      await expectSameBytes(request, await dl.getByRole('link', {name: 'CSS'}).getAttribute('href'), main.css);
-      await expectSameBytes(request, await dl.getByRole('link', {name: 'HTML 조각'}).getAttribute('href'), main.html);
-      await expectSameBytes(request, await dl.getByRole('link', {name: '완성 HTML 문서'}).getAttribute('href'), main.standalone);
-      await expectSameBytes(request, await dl.getByRole('link', {name: 'manifest(JSON)'}).getAttribute('href'), JSON.stringify(main.manifest, null, 2) + '\n');
-      await expect(page.getByTestId('code-html')).toContainText('data-family="bold"');
+      for (const [field, value] of [['plan', '엔터프라이즈'], ['price', '₩129,000'], ['period', '월'], ['description', '기업용 보안 및 지원'], ['features', 'SSO | 감사 로그'], ['ctaLabel', '문의하기']]) {
+        await page.getByLabel(new RegExp(`^${field}`)).fill(value);
+      }
+      await page.getByRole('button', {name: '콘텐츠 적용'}).click();
+      await expect(page.getByTestId('main-preview')).toBeVisible();
+      await expectHandoffContent(page, {plan: '엔터프라이즈', features: '["SSO","감사 로그"]'});
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();
       await expect(page).toHaveURL(/\/studio\/assemble\?/);
       const handed = urlState(page);
-      expect(handed).toMatchObject({component: 'card-surface', cvisual: 'bold', purpose: 'saas-landing'});
+      expect(handed).toMatchObject({pcid: 'card.pricing', pcvisual: 'bold', pcv_emphasis: 'featured', pcp_size: 'large', pcp_state: 'default', palette: 'acid-green', set: 'accent-dominant', type: 'doc-exp-mixed-serif', mode: 'dark', purpose: 'saas-landing'});
       const preview = page.getByTestId('candidates').locator('li').first();
       const src = await srcOf(preview);
       const req = JSON.parse(Buffer.from(new URL(src, 'http://x').searchParams.get('r'), 'base64url').toString());
       expect(req.components).toHaveLength(3);
-      const page1 = service.assembleDesign({...req, candidates: 4}, {include: ['standalone']});
-      expect(page1.ok).toBe(true);
-      const html = page1.value.candidates[0].value.standalone;
+      expect(req.components.map(x => x.purpose)).toEqual(Array(3).fill('purpose:card.pricing'));
+      expect(req.components[0]).toMatchObject({family: 'family:bold', variant: {emphasis: 'featured'}, props: {size: 'large', state: 'default'}, content: {plan: '엔터프라이즈', features: ['SSO', '감사 로그']}});
+      expect(req).toMatchObject({palette: 'palette:acid-green', subtokenSet: 'subtoken-set:accent-dominant', typeSystem: 'type-system:doc-exp-mixed-serif', mode: 'dark'});
+      const page1 = service.assembleDesign(req, {include: ['blueprint', 'standalone', 'html', 'css']});
+      expect(page1.ok, JSON.stringify(page1.errors)).toBe(true);
+      const candidate = page1.value.candidates[0];
+      const html = candidate.value.standalone;
       expect(html).toContain('data-family="bold"');
+      expect(html).toContain('data-purpose="card.pricing"');
+      expect(html).toContain('data-emphasis="featured"');
+      expect(html).toContain('엔터프라이즈');
       await expectSameBytes(request, src, html);
+      const blueprint = service.compileBlueprint(candidate.value.blueprint, {include: ['html', 'css']});
+      expect(blueprint.ok, JSON.stringify(blueprint.errors)).toBe(true);
+      expect(blueprint.value.html).toBe(candidate.value.standalone);
+      expect(blueprint.value.css).toBe(candidate.value.css);
+
+      const exportUrl = new URL(page.url());
+      exportUrl.searchParams.set('step', 'export');
+      await page.goto(exportUrl.pathname + exportUrl.search);
+      const exported = designOf(req);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="html"]').getAttribute('href'), exported.html);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="css"]').getAttribute('href'), exported.css);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), exported.standalone);
+
+      // KPI도 지원 조합을 클릭해 업무 대시보드 슬롯으로 보낸다
+      await page.goto('/components/purpose/card/kpi');
+      await page.locator('[data-testid="controls"] a[href*="visual=bold"]').first().click();
+      await expect(page).toHaveURL(/visual=bold/);
+      await page.locator('[data-testid="controls"] a[href*="v_trend=spark"]').first().click();
+      await expect(page).toHaveURL(/v_trend=spark/);
+      await chooseQueryOption(page, 'q-palette', 'acid-green', 'palette');
+      await chooseQueryOption(page, 'q-set', 'analytics', 'set');
+      await chooseQueryOption(page, 'q-type', 'doc-finance-report', 'type');
+      await page.locator('[data-testid="controls"] a[href*="mode=dark"]').click();
+      await expect(page).toHaveURL(/mode=dark/);
+      await page.getByLabel(/^label/).fill('활성 사용자');
+      await page.getByLabel(/^value/).fill('12,400');
+      await page.getByLabel(/^delta/).fill('+8%');
+      await page.getByRole('button', {name: '콘텐츠 적용'}).click();
+      await expect(page.getByTestId('main-preview')).toBeVisible();
+      await expectHandoffContent(page, {label: '활성 사용자', value: '12,400', delta: '+8%'});
+      await page.getByTestId('to-assemble').click();
+      await expect(page).toHaveURL(/\/studio\/assemble\?/);
+      const kpiState = urlState(page);
+      expect(kpiState).toMatchObject({purpose: 'work-dashboard', pcid: 'card.kpi', pcvisual: 'bold', pcv_layout: 'stacked', pcv_trend: 'spark', palette: 'acid-green', set: 'analytics', type: 'doc-finance-report', mode: 'dark'});
+      const kpiSrc = await srcOf(page.getByTestId('candidates').locator('li').first());
+      const kpiReq = JSON.parse(Buffer.from(new URL(kpiSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
+      expect(kpiReq.components).toHaveLength(3);
+      expect(kpiReq.components.map(x => x.purpose)).toEqual(Array(3).fill('purpose:card.kpi'));
+      expect(kpiReq.components[0]).toMatchObject({family: 'family:bold', variant: {layout: 'stacked', trend: 'spark'}, props: {size: 'medium', behavior: 'static', state: 'default'}, content: {label: '활성 사용자', value: '12,400', delta: '+8%'}});
+      expect(kpiReq).toMatchObject({palette: 'palette:acid-green', subtokenSet: 'subtoken-set:analytics', typeSystem: 'type-system:doc-finance-report', mode: 'dark'});
+      const kpiValue = designOf(kpiReq);
+      expect(kpiValue.html).toContain('data-purpose="card.kpi"');
+      expect(kpiValue.html).toContain('data-layout="stacked"');
+      expect(kpiValue.html).toContain('활성 사용자');
+      await expectSameBytes(request, kpiSrc, kpiValue.standalone);
+      const kpiBlueprint = service.compileBlueprint(kpiValue.blueprint, {include: ['html', 'css']});
+      expect(kpiBlueprint.ok, JSON.stringify(kpiBlueprint.errors)).toBe(true);
+      expect(kpiBlueprint.value.html).toBe(kpiValue.standalone);
+      const kpiExportUrl = new URL(page.url());
+      kpiExportUrl.searchParams.set('step', 'export');
+      await page.goto(kpiExportUrl.pathname + kpiExportUrl.search);
+      await expectSameBytes(request, await page.getByTestId('downloads').locator('a[data-part="standalone"]').getAttribute('href'), kpiValue.standalone);
+
+      // 예전 base-only Studio URL은 purpose component로 승격되지 않는다.
+      await page.goto('/studio/assemble?purpose=saas-landing&component=card-surface&cvisual=bold&ctitle=Legacy&step=compare');
+      const legacySrc = await srcOf(page.getByTestId('candidates').locator('li').first());
+      const legacyReq = JSON.parse(Buffer.from(new URL(legacySrc, 'http://x').searchParams.get('r'), 'base64url').toString());
+      expect(legacyReq.components).toHaveLength(3);
+      expect(legacyReq.components.every(x => x.base === 'base-component:card-surface' && !x.purpose)).toBe(true);
+      await expectSameBytes(request, legacySrc, designOf(legacyReq).standalone);
+
+      // Core가 거부한 KPI 조합은 상세에서 값을 그대로 보이고 이유를 전달한다
+      await page.goto('/components/purpose/card/kpi?visual=soft&v_layout=inline&v_trend=spark&c_label=사용자&c_value=4');
+      await expect(page).toHaveURL(/visual=soft.*v_layout=inline.*v_trend=spark/);
+      await expect(page.locator('[data-testid="controls"] ul[data-axis="v_trend"] a[href*="v_trend=spark"]')).toHaveAttribute('aria-current', 'true');
+      await expect(page.getByTestId('assemble-pending')).toContainText(/P_PURPOSE_COMBO/);
+      await expect(page.getByTestId('to-assemble')).toHaveCount(0);
+
+      // 아이콘 버튼은 실제 페이지 슬롯이 받지 않으므로 Core 거절 근거를 보여 준다
+      await page.goto('/components/purpose/button/icon');
+      await expect(page.getByTestId('assemble-pending')).toContainText(/P_PAGE_SLOT/);
+      await expect(page.getByTestId('to-assemble')).toHaveCount(0);
     });
 
     test('시나리오 C: 대시보드 목적 → 방향 → 후보(이유·막힘) → 재료 교체 → 콘텐츠 → 내보내기, 덮어쓰기 전 영향', async ({page, request}) => {

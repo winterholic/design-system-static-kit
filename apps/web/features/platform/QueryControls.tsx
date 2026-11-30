@@ -2,6 +2,7 @@
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {useState} from 'react';
 import {Button, Input, Select, type SelectOption} from '@/ui';
+import {contentFormPatch} from './component-view-state';
 import styles from './platform.module.css';
 
 /** 주소 쿼리를 바꾸는 컨트롤. 상태는 주소가 가지므로 새로고침·뒤로 가기·공유에서 같은 화면이 열린다(replace 라서 history 항목이 늘지 않는다). */
@@ -24,10 +25,10 @@ export type ContentField = {name: string; label: string; value: string; hint?: s
 export function ContentForm({fields}: {fields: ContentField[]}) {
   const set = useSetParams();
   const [values, setValues] = useState(() => Object.fromEntries(fields.map(f => [f.name, f.value])));
-  const apply = () => set(Object.fromEntries(fields.map(f => [`c_${f.name}`, values[f.name] === f.value ? null : values[f.name]])));
+  const apply = () => set(contentFormPatch(fields, values));
   return (
     <form className={styles.form} onSubmit={e => { e.preventDefault(); apply(); }} aria-label="콘텐츠 수정">
-      {fields.map(f => <Input key={f.name} id={`c-${f.name}`} label={f.label} hint={f.hint} value={values[f.name]} onChange={e => setValues(v => ({...v, [f.name]: e.target.value}))} onBlur={apply} />)}
+      {fields.map(f => <Input key={f.name} id={`c-${f.name}`} label={f.label} hint={f.hint} value={values[f.name]} onChange={e => setValues(v => ({...v, [f.name]: e.target.value}))} />)}
       <div className={styles.formRow}><Button type="submit" size="sm">콘텐츠 적용</Button></div>
     </form>
   );

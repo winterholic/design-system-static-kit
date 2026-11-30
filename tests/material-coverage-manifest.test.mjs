@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {VISUALS} from '../apps/web/features/platform/purpose-handoff.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -425,6 +426,28 @@ test('manifest accepts valid status and evidence distributions without hardcoded
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.ok(manifest.materials.every(m => Array.isArray(m.qualityVerdict?.invalidEvidenceRefs)));
   assert.ok(manifest.requirements.every(r => ALLOWED_STATUSES.has(r.status)));
+});
+
+test('purpose-family probes stay connected to all shared visual family IDs', () => {
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const purposes = manifest.materials.filter(material => material.kind === 'purpose-family');
+  const visualFamilies = manifest.materials.filter(material => material.kind === 'family');
+  const expectedVisualIds = VISUALS.map(visual => `family:${visual}`).sort();
+
+  assert.equal(purposes.length, 125, 'all purpose-family records must be checked');
+  assert.deepEqual(visualFamilies.map(material => material.id).sort(), expectedVisualIds);
+  for (const material of visualFamilies) {
+    assert.ok(material.catalogSurfaces.includes('web:/components/purpose/[group]/[name]#visual-families'), `${material.id} must appear in the purpose detail visual catalog`);
+  }
+  for (const material of purposes) {
+    const probe = material.evidence?.probe;
+    assert.equal(probe?.ran, true, `${material.id} probe must run`);
+    assert.equal(probe?.ok, true, `${material.id} probe must render`);
+    assert.ok(expectedVisualIds.includes(probe?.visual), `${material.id} probe must name a shared visual family ID`);
+    assert.match(material.evidence?.outputHash ?? '', /^[0-9a-f]{16}$/, `${material.id} must retain its output hash`);
+    assert.equal(material.blueprintExpressible, true, `${material.id} must remain Blueprint expressible`);
+    assert.equal(material.exportReflected, true, `${material.id} must remain export reflected`);
+  }
 });
 
 test('isolated negative input: validates object shapes in the version, variant/state, and quality information groups', () => {

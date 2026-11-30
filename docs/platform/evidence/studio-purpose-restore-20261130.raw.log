@@ -1,0 +1,258 @@
+
+> @winterholic/static-kit-web@0.1.0 test:unit
+> node --experimental-strip-types --experimental-loader ./features/studio/node-ts-loader.mjs --test features/studio/*.unit.mjs features/components/*.unit.mjs features/platform/*.unit.mjs
+
+(node:34528) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declares all 17 catalog categories, including All (0.6875ms)
+✔ classifies a newly registered material from its manifest requirement without a hand-maintained item list (0.320208ms)
+✔ search covers the full material index while an unfiltered category view uses only assigned categories (0.117292ms)
+✔ URL query preserves category, search, and page and paginates at 24 cards (0.167792ms)
+✔ chart presets land in the charts category through their §9.1 requirement, and §9.2 layout patterns do not (0.136417ms)
+✔ search results always show a classification: the category when there is one, otherwise the material kind (0.123209ms)
+(node:34529) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Code 탭 파일은 같은 선택의 Core Blueprint 내보내기 바이트와 일치한다 (146.6245ms)
+(node:34530) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 탭은 상세 레지스트리 재료가 있을 때만 표시하고 순서를 고정한다 (0.81075ms)
+✔ 변형 비교는 요청한 창만 DOM용 데이터로 돌려준다 (0.142708ms)
+✔ 상세 URL은 컴포넌트·탭·Playground 선택을 왕복한다 (0.157208ms)
+✔ Code source는 exporter 바이트를 그대로 반환한다 (0.071667ms)
+✔ 동적 컴파일 캐시는 계약 버전을 키에 넣고 최대 크기를 지킨다 (0.111666ms)
+(node:34531) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 쪽 하나는 24개 이하이고 전체 92개를 쪽으로 모두 만난다 (0.819583ms)
+✔ 범위를 벗어난 쪽은 마지막 쪽으로 읽는다 (0.107542ms)
+✔ 검색은 첫 쪽에 없는 카드까지 전체 목록에서 찾는다 (0.245041ms)
+✔ 분류 필터는 kind:group 으로 같은 이름의 다른 종류를 구분한다 (3.460792ms)
+✔ 쿼리 읽기·쓰기: 알 수 없는 분류와 잘못된 쪽은 기본값, 기본값은 쓰지 않는다 (0.192ms)
+✔ 분류 구간 묶기는 이어지는 같은 분류만 한 구간으로 묶는다 (0.091875ms)
+(node:34531) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/components/list-query.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34532) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 81 chart and layout materials resolve to detail routes with type-specific visible tabs and axes (44.096583ms)
+✔ each material kind previews the exact HTML bytes returned by Code export (236.002209ms)
+✔ chart input validation and layout assembly rejection produce no preview HTML (0.20675ms)
+✔ layout density options mark values the layout rejects as incompatible with the Core reason before selection (545.977375ms)
+✔ exposed tabs carry real data: empty accessibility and self-referencing composition tabs are hidden, layout slots are slots (0.244917ms)
+✔ chart presets expose the density axis only when Core renders more than one density for them (28.90725ms)
+(node:34533) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ purpose detail content keeps schema-backed strings, enum strings, numbers, booleans and structured arrays through the Studio URL and Core output (7429.110125ms)
+✔ Studio option probes apply the same URL field patch and preserve every other selection in the Core request (2.255292ms)
+✔ base-only Studio URLs keep the original component request path (0.112209ms)
+✔ purpose-family handoff URL retains the registered purpose component choices in the Core request (0.34375ms)
+✔ purpose handoff uses Core purpose outputs and Blueprint round-trip for KPI and enterprise pricing (4115.143708ms)
+✔ Core-rejected purpose choices remain visible in handoff state and invalid URL values are bounded (4.070083ms)
+✔ purpose content serialization reports malformed, unknown, and oversized values instead of silently dropping them (0.720625ms)
+✔ malformed purpose URL blocks assembly at every Studio step and returns to the matching detail editor (25.154958ms)
+✔ Studio option patches cover separate state axes without collapsing their sibling request data (0.141167ms)
+✔ hairline and brutalist replacement probes match public Core results in both directions (186.620667ms)
+✔ layout change preserves Core material compatibility and matches probe request in both directions (535.722083ms)
+✔ palette patch keeps the exact full request: existing style-surface conflict rejects and normal brutalist request assembles (66.510125ms)
+✔ palette fast-path scope: every registered palette assembles for both default Studio purposes without a subtoken set (11560.642458ms)
+✔ palette recommendations never miss a Core-rejected palette for any Core-accepted subtoken set (60487.582958ms)
+(node:34533) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/platform/assemble-state.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34534) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ visible palette page clamps to 24 records and keeps a stable selected page (1.0325ms)
+✔ workbench links retain palette, set, mode, tab, filters and page through legacy entries (0.168625ms)
+✔ direct URL and refresh restore all workbench filters and pagination (0.109709ms)
+✔ seed input accepts the Core limit and preserves an extra value for a count error (0.183167ms)
+✔ material query values accept both legacy short IDs and prefixed Core IDs (0.044375ms)
+✔ palette contexts come from Core preferred subtoken-set metadata, with registry contexts as fallback (0.097042ms)
+✔ an explicit tab overrides the default tab of every legacy entry (0.038208ms)
+✔ design token names preserve Core aliases as separate keys (0.054625ms)
+(node:34535) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ recovery URL preserves a valid false notification boolean through the actual detail parser (191.185166ms)
+✔ recovery URL keeps structured content and distinguishes editable text fields (119.839833ms)
+✔ malformed Studio field is isolated while valid values stay available at the repair destination (0.749541ms)
+(node:34535) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/platform/assemble-state.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34536) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ typography compare restores only valid unique systems and never selects more than four (0.829083ms)
+✔ typography catalog URL patches preserve unrelated comparison and filter state (0.145291ms)
+✔ typography catalog pages are clamped and initial catalog batches stay at 24 or fewer (0.059167ms)
+✔ legacy preset links redirect to the mapped specimen and keep the other query values (0.090292ms)
+(node:34537) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 수정하지 않은 템플릿 문서는 URL 시작 인자가 바로 바꾼다 (333.396208ms)
+✔ Materials가 요청한 2.6.0 재료 시작 상태도 작업 중인 문서를 덮지 않고 기존 확인을 거친다 (6.963541ms)
+✔ 수정한 문서는 URL 시작 인자를 적용하지 않고 확인을 요구한다 (1.695833ms)
+✔ 가져온 문서(출처 없음)는 URL 시작 인자를 적용하지 않고 확인을 요구한다 (2.634334ms)
+✔ 이어받은 스타일 선택이 있는 문서는 URL 시작 인자를 적용하지 않고 확인을 요구한다 (1.231417ms)
+✔ 저장 문서가 없으면 URL 시작 인자를 확인 없이 연다 (0.796833ms)
+✔ 주소 시작 인자와 확인 대화상자는 같은 규칙을 쓴다: 대화상자가 필요한 문서는 needsConfirm도 참이다 (22.115333ms)
+✔ 저장된 작업이 없으면 공유 링크의 작업을 그대로 연다(다른 브라우저) (1.696334ms)
+✔ 저장된 작업이 손댄 문서면 링크가 덮어쓰기 전에 묻는다 (10.152459ms)
+✔ 같은 작업을 가리키는 링크나 새로고침은 저장된 기록과 선택을 그대로 쓴다 (2.702042ms)
+✔ 버려도 되는 문서는 링크가 바로 바꾸고 옛 기록은 비운다 (7.813917ms)
+✔ 읽을 수 없는 링크는 작업을 건드리지 않고 이유를 알린다 (2.052666ms)
+✔ 공유 링크 확인에서 열기를 고르면 작업이 바뀌고 실행 취소로 돌아온다 (4.940709ms)
+(node:34537) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/boot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34538) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonicalJson sorts keys recursively and is deterministic (0.558083ms)
+✔ sha256Hex equals node:crypto SHA-256 across padding boundaries and unicode (2.381458ms)
+✔ computeCacheKey follows CONTRACTS §5.2 exactly (SHA-256 of the colon-joined parts, first 32 hex) (0.322125ms)
+✔ computeCacheKey changes with every §5.2 input and ignores object key order (0.454959ms)
+✔ LRUCache enforces its size limit by evicting the least recently used entry (0.526667ms)
+(node:34538) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/compiler.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ debounce: ten edits within the window compile once, with the real Core, and match a direct compile (522.074167ms)
+✔ cache: identical normalized input is served without compiling, and a different input compiles (15.529125ms)
+✔ in-flight dedupe: the same key requested while compiling shares one compile (130.460625ms)
+✔ stale responses: a slow older compile never overwrites a newer result (real schedule path) (166.189584ms)
+✔ cancel drops both the pending debounce and an already running compile (174.588417ms)
+✔ a thrown compile becomes a diagnostic and is not cached (1.863709ms)
+✔ preview and HTML export share one cache entry and export bytes equal an uncached compile (17.233541ms)
+✔ 엔진 버전은 공개 진입점의 PLATFORM_CONTRACT_VERSION/CONTRACT_VERSION이고, 둘 중 하나가 바뀌면 캐시 키가 바뀐다 (CONTRACTS §5.2) (0.456709ms)
+✔ exploration reuse is sound: whenever the key is equal, the Core verdicts are equal (real Core sweep) (9824.086917ms)
+✔ design choices (palette/axis/mode/theme/layout verdicts): equal key means equal verdicts (real Core sweep) (13012.712ms)
+(node:34539) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 2.6.0 미만 문서가 재료를 고르거나 업그레이드할 때만 영향 요약이 필요하다 (332.369291ms)
+✔ 역할 타이포 선택의 영향: 버전이 올라가고 색 토큰이 바뀌지만 글과 구조는 유지된다 (53.613958ms)
+✔ 거부될 변경은 영향 요약을 만들지 않는다 (14.032708ms)
+(node:34539) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/impact.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34540) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ failed Core operation preserves document and selected node atomically (326.048291ms)
+✔ theme edit preserves authored content and undo restores the previous document (13.167417ms)
+✔ preview-only color scheme changes leave document mode unchanged (0.844792ms)
+✔ failed recovery cleanup leaves corrupt data quarantined and reports the failure (0.144917ms)
+✔ undo and redo walk the same document history and a new edit drops the redo stack (5.535541ms)
+✔ template replacement is undoable and restores origin, modified flag and document together (11.359375ms)
+✔ preview settings are independent of document edits, undo and redo (9.007666ms)
+✔ needsConfirm: 수정하지 않은 템플릿 문서는 확인 없이 바꾸고, 수정하면 확인을 받는다 (1.59225ms)
+✔ needsConfirm: 가져온 문서는 수정하기 전에도 사용자의 작업이라 확인을 받는다(템플릿 바꾸기·초기화·다시 가져오기·URL 시작) (8.687084ms)
+✔ needsConfirm: 실행 취소·다시 실행이 가져온 작업을 되살리면 다시 확인 대상이 된다 (9.109083ms)
+✔ needsConfirm: 직접 고른 스타일 축이 있으면 확인 대상이다 (6.14875ms)
+✔ needsConfirm: 미리보기 설정과 선택 이동은 판정을 바꾸지 않는다 (1.725291ms)
+✔ needsConfirm: 시작 화면(문서 없음)은 확인이 필요 없다 (0.077042ms)
+✔ start from Materials applies axes and the 2.6.0 color palette atomically, and a banned axis rejects the whole request (3.749166ms)
+✔ Studio can explicitly start a 2.6.0 document or assemble a Design Profile through Core (83.801ms)
+✔ Components start inserts the registered 2.6.0 node with the selected material axes (84.264292ms)
+✔ Components map registered data-table boolean axes to the Core yes/no node fields (12.215208ms)
+✔ Components reject a forbidden selected variant combination with Core diagnostics (2.778333ms)
+✔ applying a 2.6.0 material upgrades the document without replacing its authored work and is undoable (30.6695ms)
+✔ an incompatible 2.6.0 material is rejected with Core diagnostics and leaves the document unchanged (2.642625ms)
+✔ applying Materials after JSON import keeps the imported document protected through undo and redo (9.438083ms)
+✔ 2.6.0 documents always carry the internal color palette: start, upgrade and clearing the color material never leave the Coolors palette in charge (11.652209ms)
+(node:34540) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/model.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34541) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 버려도 되는 문서는 수정하지 않았고 템플릿에서 만들었고 직접 고른 축이 없는 문서뿐이다 (0.372042ms)
+✔ 자동 저장은 자기가 읽었거나 쓴 기록, 또는 버려도 되는 기록만 덮어쓴다 (0.148625ms)
+(node:34541) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/protect.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34542) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34542) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/share.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 작업을 주소 토큰으로 압축했다가 같은 값으로 풀어낸다 (27.107708ms)
+✔ 주소 해시에서 d 값만 꺼내고 다른 인자는 무시한다 (0.326541ms)
+✔ 손상되거나 알 수 없는 토큰은 이유와 함께 거부한다 (16.958ms)
+✔ 너무 큰 문서는 주소에 담지 않고 이유를 알린다 (8.736916ms)
+✔ 압축 해제 결과가 상한을 넘으면 거부한다(작은 토큰이 크게 풀리는 경우) (39.223167ms)
+(node:34543) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ saved Studio documents are versioned and round-trip through the dedicated key (25.933708ms)
+✔ legacy key is read without deleting its original value (0.968916ms)
+✔ clearSaved reports failure when the browser refuses to clear a corrupt save (0.1085ms)
+✔ storage read preserves malformed saved text for recovery export (0.056167ms)
+✔ peekSaved summarises the stored record so autosave can see another tab's work before overwriting it (0.22025ms)
+✔ 실행 취소 기록은 문서와 함께 저장되고 같은 기준 문서 참조로 복원된다 (1.246916ms)
+✔ 실행 취소 기록은 단계 수와 크기 상한 안에서 최근 단계부터 남는다 (1.683792ms)
+✔ 저장 공간이 모자라 기록이 안 들어가면 문서만이라도 저장한다 (0.132834ms)
+✔ 읽을 수 없는 기록 칸이 있으면 그보다 오래된 칸은 버리고 최근 칸만 남긴다 (0.400417ms)
+(node:34543) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/storage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34544) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./features/studio/node-ts-loader.mjs", pathToFileURL("./")); register("./features/studio/node-ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Studio consumes the shared start query and preserves every requested design choice (0.92475ms)
+✔ Materials hands axes and the internal color palette to Studio through the same start query (0.167791ms)
+✔ Materials color and role type links explicitly request 2.6.0 document materials (0.101209ms)
+✔ Components shares a registered node and selected variant axes through the Studio start query (0.103458ms)
+✔ Studio view state has a stable URL contract and rejects malformed layout input (0.08ms)
+(node:34544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/dsk-purpose-preserve-20261130/apps/web/features/studio/url.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/dsk-purpose-preserve-20261130/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 127
+ℹ suites 0
+ℹ pass 127
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85106.980292
+
+> @winterholic/static-kit-web@0.1.0 test:boundary
+> node --test boundary.check.mjs
+
+✔ apps/web 소스를 찾았다 (0.486333ms)
+✔ 루트 패키지는 지정한 진입점만 import 한다 (530.568208ms)
+✔ 검사 범위가 앱 전체 소스와 CSS를 포함한다 (0.891209ms)
+✔ 상대 경로, 디렉터리 별칭, type import와 dynamic import를 같은 경계로 검사한다 (2.035667ms)
+✔ CSS의 @import와 url() 의존성을 Core 경계에 맞춰 검사한다 (1.158125ms)
+✔ Next server-only 표식과 단일 읽기 전용 QA 데이터만 외부 경계 예외다 (0.520833ms)
+✔ src/ 를 상대 경로나 패키지 내부 경로로 직접 가리키지 않는다 (481.46725ms)
+✔ 루트 package.json exports 는 허용 진입점과 일치한다 (0.316334ms)
+✔ Core 를 부르는 코드에 React·Next 가 새어 들어가지 않는다(패키지 쪽 import 방향) (559.603292ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2153.57075
+
+> @winterholic/static-kit-web@0.1.0 typecheck
+> tsc --noEmit
