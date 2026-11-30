@@ -63,7 +63,7 @@ jobs:
           BASELINE_SHA: ${{ inputs.baseline_sha || '343c1a795c120cc8ce21c460e8b61646e0815b0a' }}
         run: |
           cd baseline
-          DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
+          env -u GITHUB_SHA DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
           mkdir -p ../evidence/metadata
           cp apps/web/.next/BUILD_ID ../evidence/metadata/baseline-build-id.txt
           (DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --port 4173 > ../evidence/metadata/baseline-server.log 2>&1 & echo $! > ../evidence/metadata/baseline-server.pid)
@@ -80,7 +80,7 @@ jobs:
           CURRENT_SHA: ${{ inputs.current_sha || '88c06fd7ce760b6d343c5a22ae0edf808badb3f3' }}
         run: |
           cd current
-          DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
+          env -u GITHUB_SHA DSK_PERF_METRICS=1 DSK_STUDIO_PROBE=1 npm --workspace apps/web run build
           mkdir -p ../evidence/metadata
           cp apps/web/.next/BUILD_ID ../evidence/metadata/current-build-id.txt
           (DSK_PERF_METRICS=1 npm --workspace apps/web run start -- --port 4174 > ../evidence/metadata/current-server.log 2>&1 & echo $! > ../evidence/metadata/current-server.pid)
