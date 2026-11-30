@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache} from './detail-model.mjs';
+import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache, isCurrentRenderVerdict, renderDocumentVerdict, renderRequestIdentity, renderResponseVerdict} from './detail-model.mjs';
 
 const view = overrides => ({
   type: 'button', material: {states: {values: ['default', 'disabled']}, variants: {size: ['sm', 'md'], appearance: ['solid', 'outline']}, defaults: {size: 'md', appearance: 'solid'}, tokens: ['color.action'], blueprint: {node: 'button'}},
@@ -39,4 +39,45 @@ test('동적 컴파일 캐시는 계약 버전을 키에 넣고 최대 크기를
   assert.equal(cache.size, 2);
   assert.equal(cache.has('a'), false);
   assert.notEqual(cache.key('same'), createCompileCache(2, {platform: 'p2', contract: 'c1'}).key('same'));
+});
+
+test('실제 성공 HTML 컴파일 문서만 Playground Studio 허용한다', () => {
+  const src = '/components/select-control/render?mode=multiple&search=local';
+  const compiled = '<!doctype html><html><head><meta name="generator" content="Static Kit platform 0.9.0"></head><body><button data-component="component:select-control">선택</button></body></html>';
+  assert.equal(renderDocumentVerdict(src, 200, 'text/html; charset=utf-8', compiled).ok, true);
+});
+
+test('204 text/html 빈 응답은 Playground Studio를 허용하지 않는다', () => {
+  const src = '/components/select-control/render?mode=multiple&search=local';
+  assert.equal(renderDocumentVerdict(src, 204, 'text/html; charset=utf-8', '').ok, false, '204 has no compiled document');
+});
+
+test('200 text/html 빈 응답은 Playground Studio를 허용하지 않는다', () => {
+  const src = '/components/select-control/render?mode=multiple&search=local';
+  assert.equal(renderDocumentVerdict(src, 200, 'text/html; charset=utf-8', '').ok, false, 'empty 200 has no compiled document');
+});
+
+test('200 text/html 공백 응답은 Playground Studio를 허용하지 않는다', () => {
+  const src = '/components/select-control/render?mode=multiple&search=local';
+  assert.equal(renderDocumentVerdict(src, 200, 'text/html; charset=utf-8', ' \n\t ').ok, false, 'whitespace 200 has no compiled document');
+});
+
+test('Playground verdict는 최종 URL, 응답 identity와 컴파일 문서를 모두 확인한다', () => {
+  const requestUrl = '/components/select-control/render?mode=multiple&search=local&maxMenuHeight=192';
+  const base = 'https://kit.example.test';
+  const finalUrl = new URL(requestUrl, base).href;
+  const identity = renderRequestIdentity(requestUrl, base);
+  const body = '<!doctype html><html lang="ko"><head><meta name="generator" content="Static Kit platform 0.9.0"></head><body><button data-component="component:select-control">선택</button></body></html>';
+  const verify = (overrides = {}) => renderResponseVerdict({requestUrl, responseUrl: finalUrl, status: 200, contentType: 'text/html; charset=utf-8', body, identity, base, ...overrides});
+  assert.equal(verify().ok, true);
+  const oldSuccess = {src: requestUrl, ok: true, reason: null};
+  assert.equal(isCurrentRenderVerdict(oldSuccess, requestUrl), true);
+  assert.equal(isCurrentRenderVerdict(oldSuccess, requestUrl.replace('search=local', 'search=remote')), false, '이전 선택의 성공은 새 선택을 허용하지 않음');
+  assert.equal(verify({responseUrl: new URL(requestUrl.replace('search=local', 'search=remote'), base).href}).ok, false, '다른 선택으로 redirect는 거부');
+  assert.equal(verify({responseUrl: new URL(requestUrl.replace('/render?', '/other?'), base).href}).ok, false, '다른 경로로 redirect는 거부');
+  assert.equal(verify({identity: renderRequestIdentity('/components/select-control/render?mode=multiple&search=remote&maxMenuHeight=192', base)}).ok, false, '다른 요청 identity는 거부');
+  assert.equal(verify({body: '<!doctype html><html><head><title>404</title></head><body>Not Found</body></html>'}).ok, false, '일반 에러 문서는 거부');
+  assert.equal(verify({status: 500, body: '<!doctype html><html><head><title>error</title></head><body>Internal Server Error</body></html>'}).ok, false, 'HTML 500은 거부');
+  assert.equal(verify({status: 404, contentType: 'text/plain', body: 'Not Found'}).ok, false, '404는 거부');
+  assert.equal(verify({contentType: 'application/json'}).ok, false, '잘못된 MIME은 거부');
 });

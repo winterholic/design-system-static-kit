@@ -1,4 +1,5 @@
 import {componentView, renderComponent} from '@/features/components/spec.server';
+import {renderRequestIdentity} from '@/features/components/detail-model.mjs';
 import {playgroundAxes} from '@/features/components/detail-model.mjs';
 import {variantKey} from '@/lib/api/variant-keys.mjs';
 
@@ -59,5 +60,9 @@ export async function GET(req: Request, {params}: {params: Promise<{componentId:
   }
   const rendered = renderComponent(componentId, selection);
   if (!rendered.ok) return unknownVariant(rendered.reason);
-  return new Response(rendered.html, {headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store'}});
+  return new Response(rendered.html, {headers: {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'private, no-store',
+    'x-static-kit-render-identity': renderRequestIdentity(req.url),
+  }});
 }
