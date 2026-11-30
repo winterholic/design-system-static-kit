@@ -63,7 +63,10 @@ jobs:
           BUILD_ID="linux-callsite-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           for width in 390 1280; do
             export BUILD_ID
-            DSK_PERF_METRICS=1 DSK_PROBE_CALLSITE=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4310 > "perf-artifacts/server-${width}.log" 2>&1 &
+            (
+              cd apps/web
+              exec env DSK_PERF_METRICS=1 DSK_PROBE_CALLSITE=1 STATIC_KIT_BUILD_ID="$BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$SOURCE_SHA" node ../../node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4310 > "../../perf-artifacts/server-${width}.log" 2>&1
+            ) &
             SERVER_PID=$!
             trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
             ready=0
