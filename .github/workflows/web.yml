@@ -139,7 +139,7 @@ jobs:
             echo 'RED regression unexpectedly passed' >&2
             exit 1
           fi
-          rg -q 'a settled category error does not keep the prior count' perf-artifacts/red/playwright.log
+          grep -Fq 'a settled category error does not keep the prior count' perf-artifacts/red/playwright.log
           cp "$RUNNER_TEMP/components-cls-red/apps/web/test-results/components-layout-states-390.json" perf-artifacts/red/ 2>/dev/null || true
           cp "$RUNNER_TEMP/components-cls-red/apps/web/test-results/components-layout-states-1280.json" perf-artifacts/red/ 2>/dev/null || true
           kill "$SERVER_PID" 2>/dev/null || true
