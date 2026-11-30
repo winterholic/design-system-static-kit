@@ -13,7 +13,7 @@ const views = [
   {id: 'color-wellness-calm', path: '/materials/color?palette=static-kit&set=wellness-calm&mode=light&tab=sets&page=1'},
   {id: 'typography-erp', path: '/materials/typography?preset=erp'},
   {id: 'data-table-playground', path: '/components/data-table?tab=playground'},
-  {id: 'bottom-navigation-purpose-sticky', path: '/components/purpose/navigation/bottom?tab=playground&variant.position=sticky', targeted: true},
+  {id: 'bottom-navigation-purpose-sticky', path: '/components/purpose/navigation/bottom?v_position=sticky&device=390', targeted: true},
   {id: 'studio', path: '/studio'},
 ];
 const targets = [
@@ -116,7 +116,7 @@ async function pageMetrics(page, width) {
       const r = rect(el); return {selector: selectorFor(el), text: (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 140), width: r.width, height: r.height, rect: r,
         below44: r.width < 44 || r.height < 44, visuallyHidden: Boolean(el.closest('.visually-hidden,[aria-hidden="true"]'))};
     }).filter(x => x.below44 && !x.visuallyHidden);
-    const swatches = [...document.querySelectorAll('.swatch,[data-swatch],[data-color]')].filter(visible).map(el => ({selector: selectorFor(el), rect: rect(el), background: getComputedStyle(el).backgroundColor,
+    const swatches = [...document.querySelectorAll('span[class*="seedChip"],span[class*="stepChip"],span[class*="stripChip"],span[class*="swatch"],i[class*="swatch"],[data-swatch],[data-color]')].filter(visible).map(el => ({selector: selectorFor(el), rect: rect(el), background: getComputedStyle(el).backgroundColor,
       backgroundImage: getComputedStyle(el).backgroundImage, purpose: 'color sample fill; no text contrast pair'}));
     const nonTextVisuals = [...document.querySelectorAll('img,svg,canvas,video,iframe')].filter(visible).map(el => ({selector: selectorFor(el), kind: el.localName, rect: rect(el), source: el.getAttribute('src') || el.getAttribute('data-src') || null,
       role: el.getAttribute('role'), ariaLabel: el.getAttribute('aria-label')}));
@@ -146,8 +146,9 @@ async function captureTarget(browser, target) {
       response = await page.goto(new URL(view.path, target.base).href, {waitUntil: 'domcontentloaded', timeout: 60000});
       await page.locator('main').first().waitFor({state: 'visible', timeout: 15000});
       if (view.id === 'data-table-playground') {
-        const frame = page.frameLocator('iframe[title="data-table 컴파일 미리보기"]');
-        await frame.getByRole('table').first().waitFor({state: 'visible', timeout: 15000}).catch(error => { failure = `preview table wait: ${error}`; });
+        await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some(frame => {
+          try { return Boolean(frame.contentDocument?.querySelector('table')); } catch { return false; }
+        }), {timeout: 15000}).catch(error => { failure = `any preview table wait: ${error}`; });
       } else if (view.targeted) {
         await page.locator('iframe').first().waitFor({state: 'visible', timeout: 15000}).catch(() => {});
         await page.waitForTimeout(300);
@@ -250,6 +251,8 @@ try {
   const evidence = {identity, results};
   await writeFile(join(OUT, 'raw-results.json'), JSON.stringify(evidence, null, 2));
   const candidate = results.find(x => x.id === 'candidate');
+  const prior = results.find(x => x.id === 'baseline');
+  const baselinePools = prior.pages.flatMap(p => [p.metrics, ...(p.embeddedFrames ?? []).map(f => f.metrics)].filter(Boolean).map(metrics => ({page:p,metrics})));
   const counts = {screenshots: candidate.pages.filter(x => x.screenshot).length,
     pairedSampleScreenshots: candidate.pages.filter(x => x.screenshot && !x.targeted).length,
     targetedNavigationScreenshots: candidate.pages.filter(x => x.screenshot && x.targeted).length,
@@ -269,17 +272,18 @@ try {
   const holds = pools.flatMap(({page:p,metrics}) => metrics.contrast.filter(x => x.status === 'hold').map(x => ({...x,path:p.path,width:p.width})));
   const small = pools.flatMap(({page:p,metrics}) => metrics.smallControls.map(x => ({...x,path:p.path,width:p.width})));
   const tables = pools.flatMap(({page:p,metrics}) => metrics.tables.map(x => ({...x,path:p.path,width:p.width})));
+  const baselineTables = baselinePools.flatMap(({page:p,metrics}) => metrics.tables.map(x => ({...x,path:p.path,width:p.width})));
+  const candidatePageOverflows = candidate.pages.filter(p => p.metrics && p.metrics.page.scrollWidth > p.metrics.page.clientWidth + 1);
+  const baselinePageOverflows = prior.pages.filter(p => p.metrics && p.metrics.page.scrollWidth > p.metrics.page.clientWidth + 1);
   const bottoms = pools.flatMap(({page:p,metrics}) => metrics.fixedBottom.map(x => ({...x,path:p.path,width:p.width})));
   const bottomNavs = pools.flatMap(({page:p,metrics}) => metrics.bottomNavSamples.map(x => ({...x,path:p.path,width:p.width})));
   const swatches = pools.flatMap(({page:p,metrics}) => metrics.swatches.map(x => ({...x,path:p.path,width:p.width})));
   const candidateContrast = new Map(pools.flatMap(({page:p,metrics}) => metrics.contrast.map(x => [`${p.path}|${p.width}|${x.selector}`, {...x,path:p.path,width:p.width}])));
-  const baselinePools = results.find(x => x.id === 'baseline').pages.flatMap(p => [p.metrics, ...(p.embeddedFrames ?? []).map(f => f.metrics)].filter(Boolean).map(metrics => ({page:p,metrics})));
   const baselineContrast = new Map(baselinePools.flatMap(({page:p,metrics}) => metrics.contrast.map(x => [`${p.path}|${p.width}|${x.selector}`, {...x,path:p.path,width:p.width}])));
   const pairedContrast = [...candidateContrast.entries()].flatMap(([key,now]) => {
     const before = baselineContrast.get(key);
     return before?.ratio != null && now.ratio != null ? [{path:now.path,width:now.width,selector:now.selector,before:before.ratio,after:now.ratio,change:now.ratio-before.ratio,foregroundBefore:before.foreground,foregroundAfter:now.foreground,backgroundBefore:before.background,backgroundAfter:now.background}] : [];
   });
-  const prior = results.find(x => x.id === 'baseline');
   const md = [
     '# Linux Chromium layout review', '',
     `Run ${identity.runId}; workflow ${identity.workflowCommit}.`,
@@ -305,8 +309,11 @@ try {
     }),
     ...candidate.studioMotion.map(x => `- Studio interaction (${x.reducedMotion}): status=${x.status}, action=${x.interaction ?? 'not run'}, selected=${x.selected ?? 'n/a'}, control=${x.targetFound ? x.before?.text || 'present' : 'missing'}, transition=${x.before?.transitionDuration ?? 'n/a'}, animation=${x.before?.animationName ?? 'n/a'}, measured effect=${x.measurableMotion ?? 'not measured'}.`), '',
     '## Suspected layout issues', '',
-    `- Tables measured: ${tables.length}; likely clipped: ${tables.filter(x => x.likelyClipped).length}; horizontally scrollable: ${tables.filter(x => x.horizontallyScrollable).length}.`,
-    ...tables.filter(x => x.clippedOrScrollable).map(x => `- TABLE ${x.path} @${x.width}px selector=${x.selector}: table ${x.clientWidth}/${x.scrollWidth}px, parent ${x.parentClientWidth}/${x.parentScrollWidth}px, extends parent=${x.extendsParent}, clip=${JSON.stringify(x.clippingAncestor)}, scroll=${JSON.stringify(x.scrollAncestor)}.`),
+    `- Candidate tables measured: ${tables.length}; likely clipped: ${tables.filter(x => x.likelyClipped).length}; horizontally scrollable: ${tables.filter(x => x.horizontallyScrollable).length}. Baseline tables measured: ${baselineTables.length}; likely clipped: ${baselineTables.filter(x => x.likelyClipped).length}; horizontally scrollable: ${baselineTables.filter(x => x.horizontallyScrollable).length}.`,
+    ...[...baselineTables.map(x => ({...x, revision:'baseline'})), ...tables.map(x => ({...x, revision:'candidate'}))].filter(x => x.clippedOrScrollable).map(x => `- TABLE ${x.revision} ${x.path} @${x.width}px selector=${x.selector}: table ${x.clientWidth}/${x.scrollWidth}px, parent ${x.parentClientWidth}/${x.parentScrollWidth}px, extends parent=${x.extendsParent}, clip=${JSON.stringify(x.clippingAncestor)}, scroll=${JSON.stringify(x.scrollAncestor)}.`),
+    `- Page horizontal overflow: candidate ${candidatePageOverflows.length} observations, baseline ${baselinePageOverflows.length}.`,
+    ...candidatePageOverflows.map(p => { const frame = p.metrics.nonTextVisuals.find(x => x.kind === 'iframe'); return `- PAGE-OVERFLOW candidate ${p.path} @${p.width}px: document ${p.metrics.page.scrollWidth}/${p.metrics.page.clientWidth}px; iframe box=${frame ? `${frame.selector} ${frame.rect.x}–${frame.rect.right}px (${frame.rect.width}px)` : 'not found'}; embedded viewport/content overflow is a cause candidate, not proven from this geometry alone.`; }),
+    ...baselinePageOverflows.map(p => `- PAGE-OVERFLOW baseline ${p.path} @${p.width}px: document ${p.metrics.page.scrollWidth}/${p.metrics.page.clientWidth}px.`),
     `- Visible controls with either CSS box axis under 44px: ${small.length} element-width observations. This is a geometry list, not a touch-device test.`,
     ...small.slice(0,40).map(x => `- SMALL ${x.path} @${x.width}px selector=${x.selector}: ${x.width}px × ${x.height}px “${x.text}”.`),
     `- Rendered bottom-nav targets: ${bottomNavs.length}; sticky-requested ${bottomNavs.filter(x => x.stickyRequested).length}.`,
@@ -315,7 +322,7 @@ try {
     ...bottoms.filter(x => x.coversMainAtCenter).map(x => `- OVERLAP ${x.path} @${x.width}px selector=${x.selector}: ${JSON.stringify(x.rect)}; element at center ${x.elementAtCenter}.`), '',
     '## Scope and reading limits', '',
     '- Six-page × six-width captures are this run’s declared reproducible sample, with a separate bottom-navigation reproduction route at six widths. The prior worker report did not expose the exact route/state list in its shared result; this matrix is not claimed identical to the prior 36 screenshots.',
-    '- A baseline route that returned a non-200 status is reported as unavailable rather than treated as a before/after pair. Full-page screenshots and raw JSON are included in the artifact.',
+    '- A baseline route that returned a non-200 status is reported as unavailable rather than treated as a before/after pair. The candidate Data Table Playground preview uses a responsive renderer URL; the baseline exposes legacy tables. Full-page screenshots and raw JSON are included in the artifact.',
     '- Small-control, table, fixed-bottom, contrast, and motion observations identify reproduction targets and computed geometry; they do not certify full WCAG conformance or physical touch behavior.',
   ];
   await writeFile(join(OUT, 'report.md'), md.join('\n'));
