@@ -3172,16 +3172,16 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 ### 53.1 범위와 원본
 
 - 소스 revision은 baseline `343c1a795c120cc8ce21c460e8b61646e0815b0a`와 current `76132af3941046cb20eb7d7b791dfe26927aa8ba`다. 같은 GitHub Linux x64 환경에서 Node `v22.23.5`, Chromium `156.0.8078.4`, Next production server warm 상태로 각 revision·390×844 및 1280×900·첫 방문을 3회씩 측정했다. 매 회 새 BrowserContext를 쓰고 브라우저 캐시는 비활성화했다. LCP·INP·CLS는 이 비교 범위가 아니다.
-- [Linux 측정 run 46347083779](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779), [원시 ZIP artifact 15345515188](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779/artifacts/15345515188). 원시 ZIP SHA-256은 `e4b3673cbea6d4dda43c8dcadffbef96e0f2dead08d64a16d24355677f080b08`이며, 내부 4개 `sources/{baseline,current}-{390x844,1280x900}.json`의 `transferBytes`는 기존 기획 추출본 `/private/tmp/dsk-tra03-proof.WrCHUf/raw/sources/*.json`과 각 파일 SHA-256까지 일치했다.
-- run 메타데이터와 현재 checkout에서 run을 다시 실행하지 않았다. 현재 문서용으로 `node --test tests/platform-pregenerate.test.mjs tests/platform-preview-parity.test.mjs`를 별도 실행했고 11/11 통과했다. 이 로컬 명령 환경은 Node `v26.9.0`이라 Node 22 CI와 같지는 않다.
+- [Linux 측정 run 46347083779](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779), [원시 ZIP artifact 15345515188](https://github.com/winterholic/design-system-static-kit/actions/runs/46347083779/artifacts/15345515188). 원시 ZIP SHA-256은 `e4b3673cbea6d4dda43c8dcadffbef96e0f2dead08d64a16d24355677f080b08`이며, 압축을 풀어 `sources/{baseline,current}-{390x844,1280x900}.json` 네 파일의 `transferBytes`와 SHA-256을 대조했다.
+- 기준선에는 `/api/version`과 이번 비교에 사용한 페이지 이동·카테고리·검색 컨트롤이 없었다. 기준선은 체크아웃 SHA와 Next 빌드 ID로 식별했다. 현행 `/api/version`의 SHA는 체크아웃과 일치했다.
 
 ### 53.2 현재 구현과 기능 증거
 
 - `apps/web/features/components/CatalogList.tsx`에서 검색어가 없으면 현재 `category`와 `page`로 `/catalog-chunks/${category}-${requestedPage}.json`만 요청한다. 페이지 크기는 24다. 검색어가 있으면 카테고리 청크 대신 `/search-index.json` 전체를 가져와 `filterCatalogMaterials()`로 필터링한다. 따라서 현재 상태는 페이지·카테고리 선택 청크 로딩과 전체 검색 색인의 조합이다.
-- 첫 방문 카드 수는 baseline 96개에서 current 24개로 바뀌었다. Core 계측은 390px 첫 방문 `assembleComponents` 2→0회, 1280px 7→0회였다. 현재 페이지 이동·카테고리 선택·검색 요청도 목록 응답과 청크/검색 파일이 HTTP 200이었다. 페이지 이동 과정에서 모바일 RSC 요청 1건은 후속 탐색으로 `net::ERR_ABORTED` 취소되었으며 HTTP 오류 응답으로 세지 않는다.
+- 첫 방문 카드 수는 baseline 96개에서 current 24개로 바뀌었다. Core 계측은 390px 첫 방문 `assembleComponents` 2→0회, 1280px 7→0회였다. 현행 페이지 이동·카테고리 선택·검색에 필요한 청크와 검색 색인은 두 폭 모두 HTTP 200이었다. 모바일 페이지 이동 과정에서 RSC 요청 1건이 `net::ERR_ABORTED`로 취소됐다. 해당 화면에는 다음 페이지 카드 24개가 표시됐다.
 - 현재 실측 파일 전송은 `/catalog-chunks/all-1.json` 2,251B, 페이지 이동의 `all-2.json` 2,420B, 버튼 카테고리의 `buttons-1.json` 6,446B, 검색 시 `/search-index.json` 76,918B다. 각 청크/색인 요청은 HTTP 200이었다. RSC 전송은 별도이며 위 파일 크기에 합산하지 않았다.
-- `node --test tests/platform-pregenerate.test.mjs tests/platform-preview-parity.test.mjs` 결과 11/11 통과: 생성 미리보기 바이트가 서비스/Core 출력과 같고, 13개 공개 플랫폼 registry 종류가 인덱스 생성 범위에 들어가며 권리 기록 없는 미등록 재료가 들어가지 않는 것을 시험한다. 이 판정은 인접 재료 종류가 웹 라우트에 노출되는지를 판정하지 않는다.
-- [기존 Web run 46271476867](https://github.com/winterholic/design-system-static-kit/actions/runs/46271476867)의 결과 기록은 `catalog-lists` 13/13, `previews-parity` 4/4다. Web 전체 run은 별도의 320px 시험 실패가 있어 전체 성공으로 표시하지 않는다. 이 run과 Linux 비교 run은 다시 발행하지 않았다.
+- 현행 소스에서 Node `v26.9.0`으로 `node --test tests/platform-pregenerate.test.mjs tests/platform-preview-parity.test.mjs`를 실행해 11/11을 확인했다. 생성 미리보기 바이트를 서비스/Core 출력과 대조했으며 공개 플랫폼 레지스트리 13개 종류의 인덱스 정합성과 공개 팔레트 권리 표기를 확인했다. 이 판정은 인접 재료 종류가 웹 라우트에 노출되는지를 판정하지 않는다.
+- 현행 SHA의 Web 원본 `general-results.json`에서 `catalog-lists` 13/13, `previews-parity` 4/4를 확인했다. 전체 Web 실행은 별도 320px 시험 1건에서 실패했다. [Web run 46271476867](https://github.com/winterholic/design-system-static-kit/actions/runs/46271476867), [원시 artifact 15314743741](https://github.com/winterholic/design-system-static-kit/actions/runs/46271476867/artifacts/15314743741)
 
 ### 53.3 초기 전송량 (요청 `transferBytes`, 3회 평균)
 
@@ -3193,14 +3193,16 @@ Static Kit §13.1(REQUEST.md §13.1) 및 BLK-006 해소를 위해 `apps/web/app/
 | 390px | JavaScript | 148,714B | 156,285B | +7,571B |
 | 390px | CSS | 11,360B | 10,962B | −398B |
 | 390px | SVG 미리보기 | 0B | 54,694B | +54,694B |
-| 390px | fetch/RSC 등 | 8,793B | 11,717B | +2,924B |
+| 390px | RSC | 8,793B | 9,466B | +673B |
+| 390px | 카탈로그 청크 | 0B | 2,251B | +2,251B |
 | 1280px | 전체 | 310,163B | 340,596B | +30,433B |
 | 1280px | 루트 HTML | 22,764B | 5,680B | −17,084B |
 | 1280px | iframe 하위 문서 | 45,880B | 0B | −45,880B |
 | 1280px | JavaScript | 185,328B | 182,143B | −3,185B |
 | 1280px | CSS | 11,360B | 18,154B | +6,794B |
 | 1280px | SVG 미리보기 | 0B | 109,658B | +109,658B |
-| 1280px | fetch/RSC 등 | 44,831B | 24,961B | −19,870B |
+| 1280px | RSC | 44,831B | 22,710B | −22,121B |
+| 1280px | 카탈로그 청크 | 0B | 2,251B | +2,251B |
 
 전송 총량은 양 폭 모두 증가했다. 루트 HTML과 iframe 문서 감소분을 SVG 미리보기 전송 증가분이 넘는다. 이 결과는 동일 Linux 조건의 첫 방문 Components 비교이며 전체 사이트·스크롤·재방문 성능으로 일반화하지 않는다. 압축 CDN 또는 Vercel 값도 추정하지 않았다.
 
