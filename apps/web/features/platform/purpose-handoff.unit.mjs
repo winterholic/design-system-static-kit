@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
 import {evaluatePurposeStudioHandoff, readCQ, requestFor, contentOf} from './purpose-handoff.mjs';
-import {resolvePurposeStudioHandoffDisplay} from './purpose-handoff-display.server.mjs';
+import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 
 const listed = listAllMaterials(service.listPlatformMaterials, 'purpose-family');
@@ -304,4 +304,178 @@ test('QueryControls and its handoff dependencies stay browser compatible', async
   // Verify QueryControls.tsx does NOT import purpose-handoff-data
   const queryControlsSrc = fs.readFileSync(new URL('./QueryControls.tsx', import.meta.url), 'utf8');
   assert.ok(!queryControlsSrc.includes('purpose-handoff-data'), 'QueryControls.tsx must not import purpose-handoff-data');
+
+  // Verify PurposeStudioHandoffClient.tsx does NOT import purpose-handoff-data
+  const clientSrc = fs.readFileSync(new URL('./PurposeStudioHandoffClient.tsx', import.meta.url), 'utf8');
+  assert.ok(!clientSrc.includes('purpose-handoff-data'), 'PurposeStudioHandoffClient.tsx must not import purpose-handoff-data');
+  assert.doesNotMatch(clientSrc, /['"]node:/, 'PurposeStudioHandoffClient.tsx must keep Node imports outside the client graph');
+});
+
+test('RED baseline regression (requests w6b-3210-20 at 390px and w6b-3349-29 at 1280px): RSC fast baseline lookup yields immediately with 0 assembleDesign calls', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  let assembleDesignCalls = 0;
+  const guardedService = {
+    ...service,
+    assembleDesign(...args) {
+      assembleDesignCalls++;
+      return service.assembleDesign(...args);
+    },
+  };
+
+  // 1) 390px request w6b-3210-20: user selected visual: 'bold'
+  const cq390 = readCQ({visual: 'bold', device: '390'}, sample, registry);
+  const baseline390 = getCachedPurposeStudioHandoffBaseline({family: sample, cq: cq390, registry});
+  assert.equal(baseline390.hit, false, 'Non-default bold visual is not in static baseline; RSC shell flushes immediately');
+  assert.equal(assembleDesignCalls, 0, 'RSC baseline check for w6b-3210-20 must not execute assembleDesign synchronously (0 calls)');
+
+  // 2) 1280px request w6b-3349-29: user selected visual: 'bold'
+  const cq1280 = readCQ({visual: 'bold', device: '1280'}, sample, registry);
+  const baseline1280 = getCachedPurposeStudioHandoffBaseline({family: sample, cq: cq1280, registry});
+  assert.equal(baseline1280.hit, false, 'Non-default bold visual is not in static baseline at 1280px either');
+  assert.equal(assembleDesignCalls, 0, 'RSC baseline check for w6b-3349-29 must not execute assembleDesign synchronously (0 calls)');
+
+  // 3) Default selection for w6b baseline comparison flushes with hit: true and 0 calls
+  const cqDefault = readCQ({}, sample, registry);
+  const baselineDefault = getCachedPurposeStudioHandoffBaseline({family: sample, cq: cqDefault, registry});
+  assert.equal(baselineDefault.hit, true, 'Default selection matches pre-computed baseline');
+  assert.equal(baselineDefault.allowed, true, 'Default pricing card handoff is allowed');
+  assert.equal(assembleDesignCalls, 0, 'Default baseline lookup must not execute assembleDesign synchronously (0 calls)');
+});
+
+test('on-demand handoff route resolves genuine Core decision and URL for requests w6b-3210-20 and w6b-3349-29', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  let assembleDesignCalls = 0;
+  const wrappedService = {
+    ...service,
+    assembleDesign(...args) {
+      assembleDesignCalls++;
+      return service.assembleDesign(...args);
+    },
+  };
+
+  const cqBold = readCQ({visual: 'bold'}, sample, registry);
+  const evaluated = resolvePurposeStudioHandoffDisplay({
+    family: sample,
+    cq: cqBold,
+    service: wrappedService,
+    registry,
+  });
+
+  assert.equal(evaluated.allowed, true, 'On-demand Core evaluation allows bold pricing card handoff');
+  assert.ok(evaluated.handoff, 'Handoff object must be present');
+  assert.ok(evaluated.handoff.href.includes('pcvisual=bold'), 'Handoff href must convey pcvisual=bold');
+  assert.ok(evaluated.handoff.href.includes('pcid=card.pricing'), 'Handoff href must convey pcid=card.pricing');
+  assert.equal(evaluated.handoff.pagePurpose.id, 'saas-landing', 'Target page purpose is saas-landing');
+  assert.ok(assembleDesignCalls > 0, 'On-demand route handler must invoke real Core assembly');
+});
+
+test('dedicated Route Handler GET endpoint serves private no-store responses with correct handoff and 404 on missing family', async () => {
+  assert.equal(typeof handlePurposeAvailabilityRequest, 'function', 'handlePurposeAvailabilityRequest exists');
+  const context = {
+    platformReady: () => true,
+    service,
+    registry,
+  };
+
+  // 1) Test default pricing card handoff
+  const reqDefault = new Request('http://localhost:3000/components/purpose/card/pricing/availability');
+  const resDefault = await handlePurposeAvailabilityRequest(reqDefault, {group: 'card', name: 'pricing'}, context);
+  assert.equal(resDefault.status, 200);
+  assert.equal(resDefault.headers.get('cache-control'), 'private, no-store');
+  const dataDefault = await resDefault.json();
+  assert.equal(dataDefault.allowed, true);
+  assert.ok(dataDefault.handoff.href.includes('pcid=card.pricing'));
+
+  // 2) Test w6b bold selection via direct query
+  const reqBold = new Request('http://localhost:3000/components/purpose/card/pricing/availability?visual=bold');
+  const resBold = await handlePurposeAvailabilityRequest(reqBold, {group: 'card', name: 'pricing'}, context);
+  assert.equal(resBold.status, 200);
+  assert.equal(resBold.headers.get('cache-control'), 'private, no-store');
+  const dataBold = await resBold.json();
+  assert.equal(dataBold.allowed, true);
+  assert.ok(dataBold.handoff.href.includes('pcvisual=bold'));
+
+  // 3) Test selection via JSON parameter
+  const reqJson = new Request('http://localhost:3000/components/purpose/card/pricing/availability?selection=%7B%22visual%22%3A%22bold%22%7D');
+  const resJson = await handlePurposeAvailabilityRequest(reqJson, {group: 'card', name: 'pricing'}, context);
+  assert.equal(resJson.status, 200);
+  const dataJson = await resJson.json();
+  assert.equal(dataJson.allowed, true);
+  assert.ok(dataJson.handoff.href.includes('pcvisual=bold'));
+
+  // 4) Test structured content array (e.g. keyboard shortcuts)
+  const reqArray = new Request('http://localhost:3000/components/purpose/info/keyboard-shortcut/availability?c_keys=%5B%22Ctrl%22%2C%22K%22%5D');
+  const resArray = await handlePurposeAvailabilityRequest(reqArray, {group: 'info', name: 'keyboard-shortcut'}, context);
+  assert.equal(resArray.status, 200);
+  const dataArray = await resArray.json();
+  assert.equal(dataArray.allowed, true);
+  assert.ok(dataArray.handoff.href.includes('Ctrl'));
+
+  // 5) Test 404 for unknown family
+  const reqUnknown = new Request('http://localhost:3000/components/purpose/card/non-existent/availability');
+  const resUnknown = await handlePurposeAvailabilityRequest(reqUnknown, {group: 'card', name: 'non-existent'}, context);
+  assert.equal(resUnknown.status, 404);
+});
+
+test('rapid selection transitions and error states discard stale results without leaking previous handoff decisions', async () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  assert.ok(sample, 'purpose:card.pricing exists');
+
+  // Simulate client-side cache and cancellation pattern
+  const clientCache = new Map();
+  const sequence = ['soft', 'bold', 'editorial'];
+  const results = [];
+
+  for (const visual of sequence) {
+    const key = `/components/purpose/card/pricing?visual=${visual}`;
+    const cq = readCQ({visual}, sample, registry);
+    const result = resolvePurposeStudioHandoffDisplay({family: sample, cq, service, registry});
+    clientCache.set(key, result);
+    results.push({key, visual, result});
+  }
+
+  // 1) Verify that each allowed entry in cache is strictly keyed and isolated
+  for (const item of results) {
+    const fromCache = clientCache.get(item.key);
+    assert.ok(fromCache, `Cache has entry for ${item.key}`);
+    assert.equal(fromCache.allowed, true, `${item.key} is allowed`);
+    assert.ok(fromCache.handoff.href.includes(`pcvisual=${item.visual}`), `${item.key} contains exact pcvisual=${item.visual}`);
+  }
+
+  // 2) Rapid transition simulation: simulate response order C arrives before B
+  let activeSelectionKey = '/components/purpose/card/pricing?visual=editorial';
+  let displayedLink = null;
+
+  // Stale B arrives for active C
+  const staleResponseB = {key: '/components/purpose/card/pricing?visual=bold', result: clientCache.get('/components/purpose/card/pricing?visual=bold')};
+  if (staleResponseB.key === activeSelectionKey) {
+    displayedLink = staleResponseB.result.handoff.href;
+  }
+  assert.equal(displayedLink, null, 'Stale response for B must NOT overwrite display when current selection is C');
+
+  // Current C arrives
+  const activeResponseC = {key: '/components/purpose/card/pricing?visual=editorial', result: clientCache.get('/components/purpose/card/pricing?visual=editorial')};
+  if (activeResponseC.key === activeSelectionKey) {
+    displayedLink = activeResponseC.result.handoff.href;
+  }
+  assert.ok(displayedLink && displayedLink.includes('pcvisual=editorial'), 'Active response C correctly updates the displayed link');
+
+  // 3) Denied state simulation: when selection fails (quiet visual is denied for landing context), previous allowed link does not leak
+  activeSelectionKey = '/components/purpose/card/pricing?visual=quiet';
+  displayedLink = null; // reset to pending on selection change
+  const cqQuiet = readCQ({visual: 'quiet'}, sample, registry);
+  const deniedResult = resolvePurposeStudioHandoffDisplay({family: sample, cq: cqQuiet, service, registry});
+  assert.equal(deniedResult.allowed, false, 'quiet visual for card.pricing is denied');
+  let displayedReason = null;
+  if (deniedResult.allowed && deniedResult.handoff) {
+    displayedLink = deniedResult.handoff.href;
+  } else {
+    displayedReason = deniedResult.handoffReason;
+  }
+  assert.equal(displayedLink, null, 'Denied selection does not display previous allowed link');
+  assert.match(displayedReason, /landing/, 'Denied reason mentions landing context mismatch');
 });

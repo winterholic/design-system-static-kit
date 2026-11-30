@@ -1,20 +1,33 @@
-import Link from 'next/link';
-import {resolvePurposeStudioHandoffDisplayAfterYield} from './purpose-handoff-display.server.mjs';
+import {getCachedPurposeStudioHandoffBaseline} from './purpose-handoff-display.server.mjs';
+import {PurposeStudioHandoffClient} from './PurposeStudioHandoffClient';
 import type {PurposeFamily} from './types';
 import type {CQ, CQRegistry, HandoffService} from './purpose-handoff.mjs';
-import styles from './platform.module.css';
 
 type Props = {
   family: PurposeFamily;
   cq: CQ;
-  service: HandoffService;
+  service?: HandoffService;
   registry: CQRegistry;
   visualLabels: Record<string, string>;
 };
 
-export async function PurposeStudioHandoffDisplay({family, cq, service, registry, visualLabels}: Props) {
-  const {handoff, handoffReason} = await resolvePurposeStudioHandoffDisplayAfterYield({family, cq, service, registry});
-  return handoff
-    ? <p><Link href={handoff.href} className={styles.chipLink} data-testid="to-assemble">Studio에서 페이지로 조립하기</Link> <span className={styles.meta}>{handoff.pagePurpose.label}에 {family.id} · {visualLabels[cq.visual] ?? cq.visual} 선택을 전달합니다.</span></p>
-    : <p className="note" data-testid="assemble-pending">{handoffReason ?? '이 목적 패밀리와 맞는 페이지 유형을 찾지 못했습니다.'} 선택한 변형·속성·콘텐츠는 바꾸지 않았습니다.</p>;
+export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels}: Props) {
+  const cached = getCachedPurposeStudioHandoffBaseline({family, cq, registry});
+  const initialResult = cached.hit ? {
+    allowed: cached.allowed,
+    handoff: cached.handoff,
+    handoffReason: cached.handoffReason,
+  } : null;
+
+  const basePath = `/components/purpose/${family.id.slice('purpose:'.length).replace('.', '/')}`;
+
+  return (
+    <PurposeStudioHandoffClient
+      familyId={family.id}
+      visual={cq.visual}
+      visualLabel={visualLabels[cq.visual] ?? cq.visual}
+      basePath={basePath}
+      initialResult={initialResult}
+    />
+  );
 }
