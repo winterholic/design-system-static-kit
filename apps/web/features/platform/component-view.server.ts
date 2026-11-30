@@ -5,7 +5,6 @@ import {evaluatePurposeStudioHandoff} from './purpose-handoff.mjs';
 
 export {contentOf, contextOf, cqHref, readCQ, requestFor, VISUALS, type CQ} from './component-view-state';
 export {evaluatePurposeStudioHandoff};
-export {resolvePurposeStudioHandoffDisplay} from './purpose-handoff-display.server.mjs';
 import {requestFor, VISUALS, type CQ} from './component-view-state';
 
 export type Probe = {ok: true} | {ok: false; reason: string};

@@ -1,5 +1,10 @@
-import {PLATFORM_CONTRACT_VERSION, CONTRACT_VERSION, catalogSnapshot} from '@winterholic/design-system-static-kit/service';
-import {computeFamilySignature, evaluatePurposeStudioHandoff, isDefaultCQ, readCQ} from './purpose-handoff.mjs';
+import {PLATFORM_CONTRACT_VERSION, CONTRACT_VERSION, validateBlueprint} from '@winterholic/design-system-static-kit/service';
+import {canonicalJson} from '../studio/compiler.ts';
+import {evaluatePurposeStudioHandoff, readCQ, requestFor} from './purpose-handoff.mjs';
+import {computeFamilySignature} from './purpose-handoff-signature.server.mjs';
+
+const engineVersion = [PLATFORM_CONTRACT_VERSION, CONTRACT_VERSION].join('/');
+const {catalogVersion} = validateBlueprint({});
 
 let baselineModule = null;
 try {
@@ -26,32 +31,22 @@ try {
  * }}
  */
 export function resolvePurposeStudioHandoffDisplay({family, cq, service, registry}) {
-  const currentCq = cq ?? readCQ({}, family, registry);
+  const defaultCq = readCQ({}, family, registry);
+  const currentCq = cq ?? defaultCq;
+  const cached = baselineModule?.HANDOFF_BASELINE?.[family.id];
 
-  if (baselineModule && isDefaultCQ(family, currentCq)) {
-    const expectedEngine = `${PLATFORM_CONTRACT_VERSION}/${CONTRACT_VERSION}`;
-    const expectedCatalog = catalogSnapshot().version;
-    const baselineVersion = baselineModule.HANDOFF_BASELINE_VERSION;
-    const baselineCatalog = baselineModule.HANDOFF_CATALOG_VERSION;
-
-    if (baselineVersion === expectedEngine && baselineCatalog === expectedCatalog) {
-      const cached = baselineModule.HANDOFF_BASELINE?.[family.id];
-      const expectedMaterialVersion = family.supportedVersions?.materialVersion ?? family.version ?? '1.0.0';
-
-      if (cached && cached.materialVersion === expectedMaterialVersion) {
-        const currentSig = computeFamilySignature(family);
-        if (cached.signature === currentSig) {
-          return {
-            allowed: cached.allowed,
-            handoff: cached.allowed ? {
-              pagePurpose: cached.pagePurpose,
-              href: cached.href,
-            } : null,
-            handoffReason: cached.handoffReason,
-          };
-        }
-      }
-    }
+  if (cached
+    && baselineModule.HANDOFF_BASELINE_VERSION === engineVersion
+    && baselineModule.HANDOFF_CATALOG_VERSION === catalogVersion
+    && cached.materialVersion === (family.supportedVersions?.materialVersion ?? family.version ?? '1.0.0')
+    && cached.signature === computeFamilySignature(family)
+    && (currentCq === defaultCq
+      || canonicalJson(requestFor(family, currentCq)) === canonicalJson(requestFor(family, defaultCq)))) {
+    return {
+      allowed: cached.allowed,
+      handoff: cached.allowed ? {pagePurpose: cached.pagePurpose, href: cached.href} : null,
+      handoffReason: cached.handoffReason,
+    };
   }
 
   // Fallback: 실제 Core evaluator 실행

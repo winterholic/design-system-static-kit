@@ -1,4 +1,3 @@
-import {createHash} from 'node:crypto';
 import {PURPOSES, shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
 
@@ -114,73 +113,9 @@ export function cqHref(base, family, cq, patch = {}) {
   return serialized ? `${base}?${serialized}` : base;
 }
 
-/** @param {PurposeFamily} family @param {CQ} [cq] */
-export function isDefaultCQ(family, cq) {
-  if (!cq) return true;
-  if (cq.visual && cq.visual !== 'soft') return false;
-  if (cq.palette !== null && cq.palette !== undefined) return false;
-  if (cq.set !== null && cq.set !== undefined) return false;
-  if (cq.type !== null && cq.type !== undefined) return false;
-  if (cq.mode && cq.mode !== 'light') return false;
-  for (const [axis, values] of Object.entries(family.variants ?? {})) {
-    const expected = family.defaults?.[axis] ?? family.example?.variant?.[axis] ?? values[0];
-    if (cq.variant?.[axis] !== expected) return false;
-  }
-  for (const [axis, values] of Object.entries(family.props ?? {})) {
-    const expected = family.defaults?.[axis] ?? family.example?.props?.[axis] ?? values[0];
-    if (cq.props?.[axis] !== expected) return false;
-  }
-  if (cq.content && Object.keys(cq.content).length > 0) {
-    const example = family.example?.content ?? {};
-    for (const [k, v] of Object.entries(cq.content)) {
-      if (v === undefined) continue;
-      const exVal = example[k];
-      if (typeof v === 'object' && v !== null) {
-        if (JSON.stringify(v) !== JSON.stringify(exVal)) return false;
-      } else if (v !== exVal) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-/** 객체 키를 재귀적으로 정렬한 결정론적 JSON 문자열을 생성한다. */
-export function canonicalJson(obj) {
-  if (obj === null || typeof obj !== 'object') {
-    return JSON.stringify(obj);
-  }
-  if (Array.isArray(obj)) {
-    return '[' + obj.map(canonicalJson).join(',') + ']';
-  }
-  const keys = Object.keys(obj).sort();
-  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(obj[k])).join(',') + '}';
-}
-
 /**
- * 목적 패밀리의 기본 판단 입력(메타데이터, 기본값, 축, 예시 내용)의 결정론적 서명을 만든다.
- * @param {PurposeFamily} family
- * @returns {string}
- */
-export function computeFamilySignature(family) {
-  const norm = {
-    id: family.id,
-    contexts: family.contexts ?? [],
-    defaults: family.defaults ?? {},
-    variants: family.variants ?? {},
-    props: family.props ?? {},
-    example: {
-      variant: family.example?.variant ?? {},
-      props: family.example?.props ?? {},
-      content: family.example?.content ?? {},
-    },
-  };
-  return createHash('sha256').update(canonicalJson(norm)).digest('hex').slice(0, 32);
-}
-
-/**
- * 목적 패밀리 상세의 Studio 전달 판정. 항상 실제 Core Envelope, HTML·CSS·Blueprint·진단을 생성한다.
- * @param {{family: PurposeFamily, cq?: CQ, service: HandoffService, registry: CQRegistry, bypassCache?: boolean}} input
+ * 목적 패밀리의 Studio 전달 판정. Core 요청과 결과, 모든 후보의 진단을 보존한다.
+ * @param {{family: PurposeFamily, cq?: CQ, service: HandoffService, registry: CQRegistry}} input
  */
 export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   const currentCq = cq ?? readCQ({}, family, registry);
@@ -197,8 +132,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
 
   const matchingPurposes = PURPOSES.filter(purpose => family.contexts?.includes('any') || family.contexts?.includes(purpose.context));
   const pagePurposes = matchingPurposes.length ? matchingPurposes : PURPOSES;
-  const handoffAttempts = [];
-  for (const pagePurpose of pagePurposes) {
+  const handoffAttempts = pagePurposes.map(pagePurpose => {
     const state = {
       purpose: pagePurpose.id, step: 'compare', palette: currentCq.palette, set: currentCq.set,
       type: currentCq.type, mode: currentCq.mode, purposeComponent: shortId(family.id),
@@ -210,16 +144,12 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
     const normalized = readState(query, registry);
     const request = requestOf(normalized, 1);
     const result = request ? service.assembleDesign(request) : null;
-    const attempt = {pagePurpose, href, request, normalized, result};
-    handoffAttempts.push(attempt);
-    if (result?.ok && normalized.pcontentIssues.length === 0) {
-      break;
-    }
-  }
+    return {pagePurpose, href, request, normalized, result};
+  });
 
   const handoff = handoffAttempts.find(attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0);
-  const handoffFailure = handoff ? null : handoffAttempts.find(attempt => !attempt.result?.ok)?.result;
-  const handoffReason = handoff ? null : (handoffAttempts.find(attempt => attempt.normalized.pcontentIssues.length)?.normalized.pcontentIssues.join(' ')
-    ?? (handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(error => `${error.code}: ${error.message}`))].join(' ') : null));
+  const handoffFailure = handoffAttempts.find(attempt => !attempt.result?.ok)?.result;
+  const handoffReason = handoffAttempts.find(attempt => attempt.normalized.pcontentIssues.length)?.normalized.pcontentIssues.join(' ')
+    ?? (handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(error => `${error.code}: ${error.message}`))].join(' ') : null);
   return {allowed: Boolean(handoff), detailAccepted: true, detailCore, handoff: handoff ?? null, handoffFailure: handoffFailure ?? null, handoffReason, handoffAttempts};
 }

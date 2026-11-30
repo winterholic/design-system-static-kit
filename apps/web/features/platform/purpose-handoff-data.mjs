@@ -5,7 +5,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.close": {
     "id": "purpose:button.close",
     "materialVersion": "1.0.0",
-    "signature": "2430eceb7a54f94b0ef5f0ea043be61b",
+    "signature": "08d9395868fe88fdf12b433e81507d1c",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -14,7 +14,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.copy": {
     "id": "purpose:button.copy",
     "materialVersion": "1.0.0",
-    "signature": "7793098867238d960b712a0967b0b1af",
+    "signature": "4733bab2f4e13151c8b681bb5727128f",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -23,7 +23,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.destructive": {
     "id": "purpose:button.destructive",
     "materialVersion": "1.0.0",
-    "signature": "96d19a6e4c4398da6fc892ae9604356d",
+    "signature": "d2d5c399fbbc319a0619e29cac603548",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -32,7 +32,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.emphasis": {
     "id": "purpose:button.emphasis",
     "materialVersion": "1.0.0",
-    "signature": "e5c7887e75c430c7fee5efc7010878ee",
+    "signature": "d948fa7d79ec6a096dcca22bc58caf27",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -41,7 +41,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.fab": {
     "id": "purpose:button.fab",
     "materialVersion": "1.0.0",
-    "signature": "529627d4063f74a5f7785f0858123383",
+    "signature": "98686b10674303aa48865ead754303b1",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -50,7 +50,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.icon": {
     "id": "purpose:button.icon",
     "materialVersion": "1.0.0",
-    "signature": "d7ef62e633f2c1f2f4ec951bf369ad65",
+    "signature": "cbd8417639924649efaf899bb1a36d1c",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -59,7 +59,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.loading": {
     "id": "purpose:button.loading",
     "materialVersion": "1.0.0",
-    "signature": "4c556663d1e66566147da7f1fe57544f",
+    "signature": "55bcf9e9c91e527892e1272c56b100c7",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -68,7 +68,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.menu": {
     "id": "purpose:button.menu",
     "materialVersion": "1.0.0",
-    "signature": "c66288e7501b4448381d3c3e99c616d7",
+    "signature": "f537275d9927b15708f57fc2f0350f62",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -77,7 +77,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.primary": {
     "id": "purpose:button.primary",
     "materialVersion": "1.0.0",
-    "signature": "df0b1e461872d5df35f44b68c544f4e1",
+    "signature": "18afc8c5c196abf3f83385d1bd2757ff",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -86,7 +86,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.secondary": {
     "id": "purpose:button.secondary",
     "materialVersion": "1.0.0",
-    "signature": "f8f437753e79fe48bf95841f8a575182",
+    "signature": "045a8f41bb62fbd583f54845b83ada16",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -95,7 +95,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.split": {
     "id": "purpose:button.split",
     "materialVersion": "1.0.0",
-    "signature": "5159cd07fd68de1e2df1831fa759d756",
+    "signature": "b64c18c1bbdcc156cf05c30647a5eeb6",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -104,7 +104,7 @@ export const HANDOFF_BASELINE = {
   "purpose:button.toggle": {
     "id": "purpose:button.toggle",
     "materialVersion": "1.0.0",
-    "signature": "02218e07e735d48e380ed6b320439c82",
+    "signature": "ac02399107348d28afcfced15c125746",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -113,7 +113,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.activity": {
     "id": "purpose:card.activity",
     "materialVersion": "1.0.0",
-    "signature": "1c32dfb73aac0cef0b28cfc10fee4133",
+    "signature": "b2053eb11f45a467a476acb18c6dcb1b",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -126,7 +126,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.article": {
     "id": "purpose:card.article",
     "materialVersion": "1.0.0",
-    "signature": "ab03fcc82a6eb927278a16aa74222586",
+    "signature": "e97806682c152df434b8294b80555c1a",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -134,12 +134,12 @@ export const HANDOFF_BASELINE = {
       "context": "dashboard"
     },
     "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=card.article&pcvisual=soft&pcv_layout=stacked&pcp_size=medium&pcp_behavior=link&pcp_state=default&pc_eyebrow=%22%EB%94%94%EC%9E%90%EC%9D%B8+%EC%8B%9C%EC%8A%A4%ED%85%9C%22&pc_title=%22%EC%9E%AC%EB%A3%8C%EC%99%80+%ED%8C%A8%EB%B0%80%EB%A6%AC%EB%A5%BC+%EB%B6%84%EB%A6%AC%ED%95%98%EB%A9%B4+%EB%AC%B4%EC%97%87%EC%9D%B4+%EB%8B%AC%EB%9D%BC%EC%A7%80%EB%82%98%22&pc_excerpt=%22%EA%B0%99%EC%9D%80+%EB%B2%84%ED%8A%BC+%EA%B5%AC%ED%98%84+%EC%9C%84%EC%97%90+%EC%8B%9C%EA%B0%81+%EC%96%B8%EC%96%B4%EB%A7%8C+%EB%B0%94%EA%BF%94+%EC%9E%85%ED%9E%88%EB%8A%94+%EB%B0%A9%EC%8B%9D%EC%9D%84+%EB%91%90+%EB%8B%AC+%EB%8F%99%EC%95%88+%EC%9A%B4%EC%98%81%ED%95%9C+%EA%B8%B0%EB%A1%9D%EC%9E%85%EB%8B%88%EB%8B%A4.%22&pc_author=%22%EB%AF%BC%EC%A7%80%22&pc_date=%222026-11-22%22&pc_readTime=%226%EB%B6%84%22&pc_mediaIcon=%22book%22&pc_href=%22%23article%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_COMPONENT: purpose:card.article는 landing 페이지용이 아닙니다(어울리는 페이지 유형: listing, content)"
   },
   "purpose:card.comparison": {
     "id": "purpose:card.comparison",
     "materialVersion": "1.0.0",
-    "signature": "a92e1ee1d433550e8303b8f85a6d6c3f",
+    "signature": "c20f26c686dd02deddbcd3d7a606a9ed",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -152,7 +152,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.dashboard-widget": {
     "id": "purpose:card.dashboard-widget",
     "materialVersion": "1.0.0",
-    "signature": "678d3bb7dc6e1b0c630057fa191a0ad5",
+    "signature": "f34950f051a1b0b4babd7547e1ee5cba",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -165,7 +165,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.feature": {
     "id": "purpose:card.feature",
     "materialVersion": "1.0.0",
-    "signature": "dbfdb7f39430966a0af12506e2206d23",
+    "signature": "aa8eef22b627335f26c06451ab0d793a",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -178,7 +178,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.financial-asset": {
     "id": "purpose:card.financial-asset",
     "materialVersion": "1.0.0",
-    "signature": "68c43bde2d4c29c7ddff17d4221ab5a3",
+    "signature": "fc6c3007161b9bce1d1cb8133bb11208",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -191,7 +191,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.gallery": {
     "id": "purpose:card.gallery",
     "materialVersion": "1.0.0",
-    "signature": "9ead294ca0567699696c9e8ba6feae66",
+    "signature": "aad50db38a036992606e6d3db33c6cdd",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -199,12 +199,12 @@ export const HANDOFF_BASELINE = {
       "context": "dashboard"
     },
     "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=card.gallery&pcvisual=soft&pcv_layout=grid&pcv_tiles=view&pcp_size=medium&pcp_behavior=static&pcp_state=default&pc_title=%22%EC%A0%9C%EC%A3%BC+%EC%97%AC%ED%96%89%22&pc_count=%2224%EC%9E%A5%22&pc_items=%5B%7B%22label%22%3A%22%ED%95%B4%EB%B3%80%22%2C%22icon%22%3A%22droplet%22%7D%2C%7B%22label%22%3A%22%EC%B9%B4%ED%8E%98%22%2C%22icon%22%3A%22coffee%22%7D%2C%7B%22label%22%3A%22%EC%88%B2%EA%B8%B8%22%2C%22icon%22%3A%22leaf%22%7D%2C%7B%22label%22%3A%22%EC%88%99%EC%86%8C%22%2C%22icon%22%3A%22bed%22%7D%2C%7B%22label%22%3A%22%EC%8B%9D%EB%8B%B9%22%2C%22icon%22%3A%22utensils%22%7D%2C%7B%22label%22%3A%22%EB%85%B8%EC%9D%84%22%2C%22icon%22%3A%22sun%22%7D%5D&pc_href=%22%23jeju%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_COMPONENT: purpose:card.gallery는 landing 페이지용이 아닙니다(어울리는 페이지 유형: listing, content)"
   },
   "purpose:card.integration": {
     "id": "purpose:card.integration",
     "materialVersion": "1.0.0",
-    "signature": "2369b787550fce853e50212e1f29664f",
+    "signature": "5cd4efaa336c3ab3947b77a262464fd1",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -217,7 +217,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.kpi": {
     "id": "purpose:card.kpi",
     "materialVersion": "1.0.0",
-    "signature": "30c7d63f7067e3e6172c34317425d28a",
+    "signature": "ef6640c8cee8c630759da0050318719f",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -230,7 +230,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.notification": {
     "id": "purpose:card.notification",
     "materialVersion": "1.0.0",
-    "signature": "b2226c7a64adb56d21dfc0f27fa34013",
+    "signature": "91067d8babeb77e5b0e1839cca82fcf5",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -243,7 +243,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.pricing": {
     "id": "purpose:card.pricing",
     "materialVersion": "1.0.0",
-    "signature": "ac1f187daf79f827753de7a49b078887",
+    "signature": "a77a21a80b1790b8e1188a5d3292539f",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -256,7 +256,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.product": {
     "id": "purpose:card.product",
     "materialVersion": "1.0.0",
-    "signature": "9081657c4752a8f77b4915b8db2ccfe9",
+    "signature": "88c63dd327a6c5b8346e68f7a55a58fd",
     "allowed": true,
     "pagePurpose": {
       "id": "commerce",
@@ -269,7 +269,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.profile": {
     "id": "purpose:card.profile",
     "materialVersion": "1.0.0",
-    "signature": "73d536d6ac89efa6d0f28df9474705bd",
+    "signature": "1d2f71a87214cdd2e8d8ed62425a52c3",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -282,7 +282,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.review": {
     "id": "purpose:card.review",
     "materialVersion": "1.0.0",
-    "signature": "3a077e4804facd0461d0f664a6a1b82f",
+    "signature": "8b14c736b070092b1cddf7d6af595a44",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -295,7 +295,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.selection": {
     "id": "purpose:card.selection",
     "materialVersion": "1.0.0",
-    "signature": "261a6a78a52e1f03326a9906a575c1af",
+    "signature": "6e24db4ee915805167afc7337512bbce",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -304,7 +304,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.status": {
     "id": "purpose:card.status",
     "materialVersion": "1.0.0",
-    "signature": "3b177886f6db9cf9e33e62e985907a1b",
+    "signature": "611b82f957270f26536cd118d77964ce",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -317,7 +317,7 @@ export const HANDOFF_BASELINE = {
   "purpose:feedback.callout": {
     "id": "purpose:feedback.callout",
     "materialVersion": "1.0.0",
-    "signature": "c6d66487ff134e58c11619f17d7d98ec",
+    "signature": "39bfd0bd4d62329ff2cf9df7e7e79ce0",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -325,12 +325,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.callout&pcvisual=soft&pc_label=%22%EC%B0%B8%EA%B3%A0%22&pc_description=%22%ED%95%84%EC%9A%94%ED%95%9C+%EB%B0%B0%EA%B2%BD%EC%9D%84+%EC%95%88%EB%82%B4%ED%95%A9%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.circular-progress": {
     "id": "purpose:feedback.circular-progress",
     "materialVersion": "1.0.0",
-    "signature": "ea4e2cb2c1bf313388ec20beed92900c",
+    "signature": "cb0abac1a4706643ffac29a62234c872",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -338,12 +338,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.circular-progress&pcvisual=soft&pc_label=%22%EC%97%85%EB%A1%9C%EB%93%9C%22&pc_value=40&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.confirm": {
     "id": "purpose:feedback.confirm",
     "materialVersion": "1.0.0",
-    "signature": "ec391076e4ef1bcd77129368bbd84fc6",
+    "signature": "54876ca1a12e36c155e41e02c2d568a3",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -351,12 +351,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.confirm&pcvisual=soft&pcv_tone=neutral&pcv_form=dialog&pcv_display=preview&pcp_size=medium&pc_title=%22%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EB%A5%BC+%EC%82%AD%EC%A0%9C%ED%95%A0%EA%B9%8C%EC%9A%94%3F%22&pc_description=%22%EC%82%AD%EC%A0%9C%ED%95%98%EB%A9%B4+%ED%8C%8C%EC%9D%BC+142%EA%B0%9C%EC%99%80+%EB%B3%80%EA%B2%BD+%EC%9D%B4%EB%A0%A5%EC%9D%B4+%EC%98%81%EA%B5%AC%ED%9E%88+%EC%82%AC%EB%9D%BC%EC%A7%91%EB%8B%88%EB%8B%A4.%22&pc_confirmLabel=%22%EC%82%AD%EC%A0%9C%22&pc_cancelLabel=%22%EC%B7%A8%EC%86%8C%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 modal-dialog을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.error": {
     "id": "purpose:feedback.error",
     "materialVersion": "1.0.0",
-    "signature": "9ecf70c66d1625c020db6ed1d60800f3",
+    "signature": "0649a1848758ace3e1d436990a28ae8f",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -364,12 +364,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.error&pcvisual=soft&pcv_form=banner&pcv_retry=button&pcp_size=medium&pc_title=%22%EC%A0%80%EC%9E%A5%ED%95%98%EC%A7%80+%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pc_message=%22%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC+%EC%97%B0%EA%B2%B0%EC%9D%B4+%EB%81%8A%EA%B2%A8+%EB%B3%80%EA%B2%BD+%EB%82%B4%EC%9A%A9%EC%9D%84+%EB%B3%B4%EB%82%B4%EC%A7%80+%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.+%EC%97%B0%EA%B2%B0%EC%9D%84+%ED%99%95%EC%9D%B8%ED%95%9C+%EB%92%A4+%EB%8B%A4%EC%8B%9C+%EC%8B%9C%EB%8F%84%ED%95%98%EC%84%B8%EC%9A%94.%22&pc_retryLabel=%22%EB%8B%A4%EC%8B%9C+%EC%8B%9C%EB%8F%84%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.loading-overlay": {
     "id": "purpose:feedback.loading-overlay",
     "materialVersion": "1.0.0",
-    "signature": "aae8617fded74c8636b05b51a09c3455",
+    "signature": "d8d5c36a8ce882728751c6f855582bcc",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -377,12 +377,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.loading-overlay&pcvisual=soft&pc_label=%22%EC%A0%80%EC%9E%A5+%EC%A4%91%22&pc_description=%22%EC%9E%A0%EC%8B%9C+%EA%B8%B0%EB%8B%A4%EB%A0%A4+%EC%A3%BC%EC%84%B8%EC%9A%94.%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.progress": {
     "id": "purpose:feedback.progress",
     "materialVersion": "1.0.0",
-    "signature": "935d9b7b2de0c908ca674dd06520213e",
+    "signature": "73ee014770d102be7b95579a7352df88",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -390,12 +390,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.progress&pcvisual=soft&pcv_kind=determinate&pcv_cancel=button&pcp_size=medium&pc_title=%22%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C+%EC%A4%91%22&pc_message=%2212%EA%B0%9C+%EC%A4%91+7%EA%B0%9C+%EC%99%84%EB%A3%8C%22&pc_value=58&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.result": {
     "id": "purpose:feedback.result",
     "materialVersion": "1.0.0",
-    "signature": "4ce8fe3751a6d8bbfce39a8b84d22b3a",
+    "signature": "a182e4f854da0dbc4152f0aaf30f6126",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -404,7 +404,7 @@ export const HANDOFF_BASELINE = {
   "purpose:feedback.status-indicator": {
     "id": "purpose:feedback.status-indicator",
     "materialVersion": "1.0.0",
-    "signature": "9ef5d4e15b757fe9caa3613dc1abc6dc",
+    "signature": "6c104c7c951216e68cc688cb6a6e8cc4",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -412,12 +412,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.status-indicator&pcvisual=soft&pc_label=%22%EB%8F%99%EA%B8%B0%ED%99%94+%EC%99%84%EB%A3%8C%22&pc_tone=%22success%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:feedback.warning": {
     "id": "purpose:feedback.warning",
     "materialVersion": "1.0.0",
-    "signature": "e3f2d2431a39d6572253b82679959cfa",
+    "signature": "7640419a6c0af81223dd38f16f8e1b52",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -425,12 +425,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.warning&pcvisual=soft&pcv_form=inline&pcv_ack=button&pcp_size=medium&pc_title=%22%EC%A0%80%EC%9E%A5+%EA%B3%B5%EA%B0%84%EC%9D%B4+%EA%B1%B0%EC%9D%98+%EC%B0%BC%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pc_message=%22%EB%82%A8%EC%9D%80+%EC%9A%A9%EB%9F%89%EC%9D%B4+5%25%EC%9E%85%EB%8B%88%EB%8B%A4.+%EC%83%88+%ED%8C%8C%EC%9D%BC%EC%9D%84+%EC%98%AC%EB%A6%AC%EA%B8%B0+%EC%A0%84%EC%97%90+%EC%A0%95%EB%A6%AC%ED%95%98%EA%B1%B0%EB%82%98+%EC%9A%A9%EB%9F%89%EC%9D%84+%EB%8A%98%EB%A0%A4+%EC%A3%BC%EC%84%B8%EC%9A%94.%22&pc_ackLabel=%22%EC%95%8C%EA%B2%A0%EC%96%B4%EC%9A%94%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:form.auth": {
     "id": "purpose:form.auth",
     "materialVersion": "1.0.0",
-    "signature": "30136bc189b2f40cca34fa94d79296f3",
+    "signature": "9b8a0390f90826dec998f6efbf52a2dc",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -439,7 +439,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.checkbox": {
     "id": "purpose:form.checkbox",
     "materialVersion": "1.0.0",
-    "signature": "b660647555a6a0bb9a8ce14b4d458399",
+    "signature": "c06235e4a6db2479c59b6660f5601c9e",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -448,7 +448,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.checkbox-group": {
     "id": "purpose:form.checkbox-group",
     "materialVersion": "1.0.0",
-    "signature": "dec9b49d2ee54f73e887ac611b0f617c",
+    "signature": "bd6ae8447404a3f6b6fdd17bb156c279",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -457,7 +457,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.color": {
     "id": "purpose:form.color",
     "materialVersion": "1.0.0",
-    "signature": "3517992ef286f160e257213fd2ba5671",
+    "signature": "def1e3fa5cde61544ad0c5f235ad416a",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -466,7 +466,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.currency": {
     "id": "purpose:form.currency",
     "materialVersion": "1.0.0",
-    "signature": "0336a23473ea4b37410d7e99d9fc77c1",
+    "signature": "f684c79fe3b25c7e33d04200b4b4741e",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -475,7 +475,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.date": {
     "id": "purpose:form.date",
     "materialVersion": "1.0.0",
-    "signature": "6ee9d9b8bee43051d23e0d302bc3800f",
+    "signature": "0fd4af58532a246fa49d1d27fd171c41",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -484,7 +484,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.date-range": {
     "id": "purpose:form.date-range",
     "materialVersion": "1.0.0",
-    "signature": "c15e8e273129b433c01d48d392ba97b5",
+    "signature": "fbccb6807f4e8bf9c95ab3825b54a146",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -493,7 +493,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.datetime": {
     "id": "purpose:form.datetime",
     "materialVersion": "1.0.0",
-    "signature": "92b522f781f8cd0275f2e171350458e0",
+    "signature": "9c29c04de43745e2052e2a316c0af782",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -502,7 +502,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.file": {
     "id": "purpose:form.file",
     "materialVersion": "1.0.0",
-    "signature": "1426a18bc07f55b985c595faf990655d",
+    "signature": "82b3b1b2797bd0f9732e3e369a182ea4",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -511,7 +511,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.filter": {
     "id": "purpose:form.filter",
     "materialVersion": "1.0.0",
-    "signature": "3cb64dccc09469a0c8b88251733ea8e1",
+    "signature": "9e86a568ec15203f6d764c9321cb9c5e",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -520,7 +520,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.group": {
     "id": "purpose:form.group",
     "materialVersion": "1.0.0",
-    "signature": "cabca0f55a6b6da78a7938f4816b26e4",
+    "signature": "d74e17758c7df41673c9677f7b01fc4f",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -529,7 +529,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.grouped-select": {
     "id": "purpose:form.grouped-select",
     "materialVersion": "1.0.0",
-    "signature": "a9e06e05653b54ab66e47f1593d40f8b",
+    "signature": "0f874d9ae16245bb4e77e20740de466c",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -538,7 +538,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.input-kind": {
     "id": "purpose:form.input-kind",
     "materialVersion": "1.0.0",
-    "signature": "cd50c3dec8f0a7ce5b0c3fe8fe2fce3d",
+    "signature": "b86f6575ca1d4720d1fa9663f4206592",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -547,7 +547,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.month": {
     "id": "purpose:form.month",
     "materialVersion": "1.0.0",
-    "signature": "5a4168ec3bfc71971590eb9937db812c",
+    "signature": "84e88db5e7be2bf65e8d0379535e94d5",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -556,7 +556,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.otp": {
     "id": "purpose:form.otp",
     "materialVersion": "1.0.0",
-    "signature": "16319dfca867918776cb23547e3c8212",
+    "signature": "a798b23c811370f9a0b6f72c9a8eef22",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -565,7 +565,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.radio": {
     "id": "purpose:form.radio",
     "materialVersion": "1.0.0",
-    "signature": "6d3df5f475ae65e97efa4012e74d1b14",
+    "signature": "d1b009f630be8b1893d4fccab3143c28",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -574,7 +574,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.radio-card": {
     "id": "purpose:form.radio-card",
     "materialVersion": "1.0.0",
-    "signature": "8be960699b059598017604bb2cc2f95c",
+    "signature": "2c99dc29ced2bdabeb2d0920436d487b",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -583,7 +583,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.radio-group": {
     "id": "purpose:form.radio-group",
     "materialVersion": "1.0.0",
-    "signature": "96b6cb35fe500ae536b36b2f70856e68",
+    "signature": "376da561e92f07a89c1b1a19c98acf34",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -592,7 +592,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.range-slider": {
     "id": "purpose:form.range-slider",
     "materialVersion": "1.0.0",
-    "signature": "6ae0b2a4ffbacf7835c3f54bf9b7bace",
+    "signature": "88e864db9d7d9cb87a5bda35c9058f1d",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -601,7 +601,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.rating": {
     "id": "purpose:form.rating",
     "materialVersion": "1.0.0",
-    "signature": "cbcb34adc46bde51df3da339d566fe7c",
+    "signature": "0ec50db21cb7a4aeef01f7c7e3d631e8",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -610,7 +610,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.schedule": {
     "id": "purpose:form.schedule",
     "materialVersion": "1.0.0",
-    "signature": "e433ab01b7c9117ad895fa3e82f69000",
+    "signature": "5fe49edd2e37aef8c40bad4699125dad",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -619,7 +619,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.search": {
     "id": "purpose:form.search",
     "materialVersion": "1.0.0",
-    "signature": "f208442bdd81e35ae8c4e8a214b96add",
+    "signature": "a2277f9ab1cb89b39c52fb965a2f9789",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -628,7 +628,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.settings": {
     "id": "purpose:form.settings",
     "materialVersion": "1.0.0",
-    "signature": "272ecec5b11f3f1bee2b0ea89fafbacc",
+    "signature": "36810ef8f610c82b4a54c8a266580aae",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -637,7 +637,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.slider": {
     "id": "purpose:form.slider",
     "materialVersion": "1.0.0",
-    "signature": "16fcc5791b686b5d8e5d15d697cbafbe",
+    "signature": "7866f16f6b22bb946baad41b3baeac10",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -646,7 +646,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.switch": {
     "id": "purpose:form.switch",
     "materialVersion": "1.0.0",
-    "signature": "7ae252af0aa11e30643bcd3ed0c16088",
+    "signature": "71a3dc3306a136616361b02505f33cee",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -655,7 +655,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.tags": {
     "id": "purpose:form.tags",
     "materialVersion": "1.0.0",
-    "signature": "93f7aaef6a0372d79261fc430263be60",
+    "signature": "de25a8d3263ccd579b00c67e2fb68641",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -664,7 +664,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.time": {
     "id": "purpose:form.time",
     "materialVersion": "1.0.0",
-    "signature": "ec7a78a738e0670e5650550029f29be9",
+    "signature": "34c0c32d02cdda85b00a89b411473c1e",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -673,7 +673,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.upload": {
     "id": "purpose:form.upload",
     "materialVersion": "1.0.0",
-    "signature": "f16a797ea89d93d54a0f4b6a550ed48a",
+    "signature": "aa705bc90bcde0c790e7897ecb54f6ba",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -682,7 +682,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.week": {
     "id": "purpose:form.week",
     "materialVersion": "1.0.0",
-    "signature": "be28a2a6b7397be3fe691b02482636ac",
+    "signature": "b5ea643a844a8f82c176d4e28c30eb20",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -691,7 +691,7 @@ export const HANDOFF_BASELINE = {
   "purpose:info.accordion": {
     "id": "purpose:info.accordion",
     "materialVersion": "1.0.0",
-    "signature": "7d3178a9ebff75250245bbe6c7be954b",
+    "signature": "8122f3100341f4bd47dd57b196db2704",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -699,12 +699,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.accordion&pcvisual=soft&pcv_layout=stack&pcp_density=comfortable&pc_title=%22%EC%9E%90%EC%A3%BC+%EB%AC%BB%EB%8A%94+%EC%A7%88%EB%AC%B8%22&pc_items=%5B%7B%22title%22%3A%22%EC%9D%B4%EC%9A%A9+%EC%9A%94%EA%B8%88%EC%9D%80+%EC%96%BC%EB%A7%88%EC%9D%B8%EA%B0%80%EC%9A%94%3F%22%2C%22content%22%3A%22%EA%B8%B0%EB%B3%B8+%EA%B8%B0%EB%8A%A5%EC%9D%80+%EB%AC%B4%EB%A3%8C%EB%A1%9C+%EC%A0%9C%EA%B3%B5%EB%90%A9%EB%8B%88%EB%8B%A4.%22%2C%22open%22%3Atrue%7D%2C%7B%22title%22%3A%22%EC%A7%80%EC%9B%90%ED%95%98%EB%8A%94+%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EB%8A%94+%EB%AC%B4%EC%97%87%EC%9D%B8%EA%B0%80%EC%9A%94%3F%22%2C%22content%22%3A%22%EB%AA%A8%EB%93%A0+%EC%B5%9C%EC%8B%A0+%EB%AA%A8%EB%8D%98+%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EB%A5%BC+%EC%A7%80%EC%9B%90%ED%95%A9%EB%8B%88%EB%8B%A4.%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.avatar": {
     "id": "purpose:info.avatar",
     "materialVersion": "1.0.0",
-    "signature": "5136d0a1be822a486404975c5bdfb1d4",
+    "signature": "42bc5a531f3239179e1155cfea2f1917",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -712,12 +712,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.avatar&pcvisual=soft&pcv_shape=circle&pcp_size=medium&pc_name=%22%ED%99%8D%EA%B8%B8%EB%8F%99%22&pc_initials=%22%ED%99%8D%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.avatar-group": {
     "id": "purpose:info.avatar-group",
     "materialVersion": "1.0.0",
-    "signature": "2703d35a4ffaa341c9854145a5f40441",
+    "signature": "a48bbfd253dea4669c191273580568e7",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -725,12 +725,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.avatar-group&pcvisual=soft&pcv_spacing=tight&pcp_size=medium&pc_items=%5B%7B%22name%22%3A%22%EA%B9%80%EC%B2%A0%EC%88%98%22%2C%22initials%22%3A%22%EA%B9%80%22%7D%2C%7B%22name%22%3A%22%EC%9D%B4%EC%98%81%ED%9D%AC%22%2C%22initials%22%3A%22%EC%9D%B4%22%7D%2C%7B%22name%22%3A%22%EB%B0%95%EB%AF%BC%EC%88%98%22%2C%22initials%22%3A%22%EB%B0%95%22%7D%5D&pc_max=2&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.collapsible": {
     "id": "purpose:info.collapsible",
     "materialVersion": "1.0.0",
-    "signature": "4747005c27dde602d4d350804583d471",
+    "signature": "ab27c1285282523e12d705b08f1e7642",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -739,7 +739,7 @@ export const HANDOFF_BASELINE = {
   "purpose:info.counter": {
     "id": "purpose:info.counter",
     "materialVersion": "1.0.0",
-    "signature": "81b770d519015a9c5bb9523ed0600183",
+    "signature": "f145c6badbb673de296bb1bf734b3c3c",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -747,12 +747,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.counter&pcvisual=soft&pcv_variant=pill&pcp_size=medium&pcp_tone=neutral&pc_count=5&pc_label=%22%EC%9D%BD%EC%A7%80+%EC%95%8A%EC%9D%80+%EC%95%8C%EB%A6%BC+5%EA%B0%9C%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:info.keyboard-shortcut": {
     "id": "purpose:info.keyboard-shortcut",
     "materialVersion": "1.0.0",
-    "signature": "fc12b56eef5e235be8448d81470b7c7c",
+    "signature": "e99d4c0c22687ddf21a5b19d379b455f",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -760,12 +760,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.keyboard-shortcut&pcvisual=soft&pcv_style=outline&pcp_size=medium&pc_keys=%5B%22Ctrl%22%2C%22K%22%5D&pc_label=%22%EA%B2%80%EC%83%89+%EC%97%B4%EA%B8%B0%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.metadata-row": {
     "id": "purpose:info.metadata-row",
     "materialVersion": "1.0.0",
-    "signature": "bb34ef60175a8d5447c3b68b9b9ba5f9",
+    "signature": "21cae77e683a6ad8f9d74ae693130128",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -773,12 +773,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.metadata-row&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pc_items=%5B%7B%22label%22%3A%22%EC%9E%91%EC%84%B1%EC%9E%90%22%2C%22value%22%3A%22%EA%B4%80%EB%A6%AC%EC%9E%90%22%7D%2C%7B%22label%22%3A%22%EC%88%98%EC%A0%95%EC%9D%BC%22%2C%22value%22%3A%222026-11-28%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.notification-indicator": {
     "id": "purpose:info.notification-indicator",
     "materialVersion": "1.0.0",
-    "signature": "7298452c3b352abb11586ad229ae8be0",
+    "signature": "fa96bef4fdb3c853ee4902900e3a0996",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -786,12 +786,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.notification-indicator&pcvisual=soft&pcv_style=dot&pcp_tone=danger&pc_label=%22%EC%83%88+%EC%95%8C%EB%A6%BC%EC%9D%B4+%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:info.stat-comparison": {
     "id": "purpose:info.stat-comparison",
     "materialVersion": "1.0.0",
-    "signature": "4954e4f5b14796c79d84674a7945b987",
+    "signature": "aebcb2d8f3a8513b143773e2fd389314",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -799,12 +799,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.stat-comparison&pcvisual=soft&pcv_layout=horizontal&pcp_size=medium&pc_label=%22%EC%9B%94%EA%B0%84+%ED%99%9C%EC%84%B1+%EC%82%AC%EC%9A%A9%EC%9E%90%22&pc_value=%22124%2C500%22&pc_comparison=%22%2B12.4%25+%EC%A7%80%EB%82%9C+%EB%8B%AC+%EB%8C%80%EB%B9%84%22&pc_trend=%22up%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:info.status-badge": {
     "id": "purpose:info.status-badge",
     "materialVersion": "1.0.0",
-    "signature": "a1bf9ba5e8ba497103c8540d2fbf658f",
+    "signature": "2572f6cfd95983cc0cd96bc3002dae9c",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -812,12 +812,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.status-badge&pcvisual=soft&pcv_tone=neutral&pcp_size=medium&pc_label=%22%EC%A0%95%EC%83%81+%EC%9E%91%EB%8F%99%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
   },
   "purpose:media.audio-player": {
     "id": "purpose:media.audio-player",
     "materialVersion": "1.0.0",
-    "signature": "22b4a5d20dbc36d38c60900b4575734c",
+    "signature": "1f71b863a60eccda19938990ef5c7683",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -825,12 +825,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.audio-player&pcvisual=soft&pcv_layout=full&pcp_size=medium&pc_title=%22%EC%97%90%ED%94%BC%EC%86%8C%EB%93%9C+1%3A+%EB%94%94%EC%9E%90%EC%9D%B8+%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%98+%EB%AF%B8%EB%9E%98%22&pc_artist=%22%EC%8A%A4%ED%83%9C%ED%8B%B1+%ED%82%B7+%ED%8C%9F%EC%BA%90%EC%8A%A4%ED%8A%B8%22&pc_duration=%2224%3A15%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:media.carousel": {
     "id": "purpose:media.carousel",
     "materialVersion": "1.0.0",
-    "signature": "1bbba88c08eaf1692cfad983e743700d",
+    "signature": "9374b7a808a8ce8192f51cbd63474d9d",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -838,12 +838,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.carousel&pcvisual=soft&pcv_layout=single&pcp_size=medium&pc_label=%22%EC%A3%BC%EC%9A%94+%EC%A0%9C%ED%92%88+%EC%86%8C%EA%B0%9C%22&pc_items=%5B%7B%22title%22%3A%22%EC%A0%9C%ED%92%88+1%22%2C%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523eee%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22%2C%22alt%22%3A%22%EC%B2%AB+%EB%B2%88%EC%A7%B8+%EC%A0%9C%ED%92%88%22%7D%2C%7B%22title%22%3A%22%EC%A0%9C%ED%92%88+2%22%2C%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523ccc%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22%2C%22alt%22%3A%22%EB%91%90+%EB%B2%88%EC%A7%B8+%EC%A0%9C%ED%92%88%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:media.figure-caption": {
     "id": "purpose:media.figure-caption",
     "materialVersion": "1.0.0",
-    "signature": "9ecb275bbeee0ac4a44387424d549e03",
+    "signature": "7808f9ceb84b271085f26253344e6e79",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -851,12 +851,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.figure-caption&pcvisual=soft&pcv_placement=bottom&pcp_align=start&pc_src=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523ddd%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22&pc_alt=%22%EB%8F%84%ED%91%9C+%EC%98%88%EC%8B%9C%22&pc_caption=%22%EA%B7%B8%EB%A6%BC+1.+%ED%94%8C%EB%9E%AB%ED%8F%BC+%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98+%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8%22&pc_credit=%22%EC%B6%9C%EC%B2%98%3A+%EC%9E%90%EC%B2%B4+%EC%A0%9C%EC%9E%91%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:media.file-preview": {
     "id": "purpose:media.file-preview",
     "materialVersion": "1.0.0",
-    "signature": "4bafeb37c4f8ed0e5bb8abe1d074347c",
+    "signature": "455fea2de1a26b474b8428e8f9826c33",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -864,12 +864,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.file-preview&pcvisual=soft&pcv_layout=row&pcp_size=medium&pc_fileName=%222026_%EB%94%94%EC%9E%90%EC%9D%B8_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf%22&pc_fileSize=%224.2+MB%22&pc_fileType=%22pdf%22&pc_downloadUrl=%22%23download%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:media.image-comparison": {
     "id": "purpose:media.image-comparison",
     "materialVersion": "1.0.0",
-    "signature": "970579b59819e8f1a57b1a8d64a16e77",
+    "signature": "64a0517f13e66216be1d027a11907c14",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -877,12 +877,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.image-comparison&pcvisual=soft&pcv_orientation=horizontal&pcp_size=medium&pc_beforeSrc=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520340%2522%253E%253Crect%2520fill%3D%2522%2523aaa%2522%2520width%3D%2522600%2522%2520height%3D%2522340%2522%2F%253E%253C%2Fsvg%253E%22&pc_afterSrc=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520340%2522%253E%253Crect%2520fill%3D%2522%2523444%2522%2520width%3D%2522600%2522%2520height%3D%2522340%2522%2F%253E%253C%2Fsvg%253E%22&pc_beforeLabel=%22%EC%88%98%EC%A0%95+%EC%A0%84%22&pc_afterLabel=%22%EC%88%98%EC%A0%95+%ED%9B%84%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:media.responsive-image": {
     "id": "purpose:media.responsive-image",
     "materialVersion": "1.0.0",
-    "signature": "ab693cc252888d4b2064092b87197276",
+    "signature": "081e3ee568836652b26264afe22b9f15",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -890,12 +890,12 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.responsive-image&pcvisual=soft&pcv_aspectRatio=16%3A9&pcp_fit=cover&pc_src=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520640%2520360%2522%253E%253Crect%2520fill%3D%2522%2523ddd%2522%2520width%3D%2522640%2522%2520height%3D%2522360%2522%2F%253E%253C%2Fsvg%253E%22&pc_alt=%22%EC%83%98%ED%94%8C+%ED%92%8D%EA%B2%BD+%EC%82%AC%EC%A7%84%22&pc_caption=%22%EB%A9%8B%EC%A7%84+%ED%92%8D%EA%B2%BD%22&pcv=1&step=compare",
-    "handoffReason": null
+    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.action-sheet": {
     "id": "purpose:mobile.action-sheet",
     "materialVersion": "1.0.0",
-    "signature": "8dc1306705ab3064e5bd68c6376e6c4e",
+    "signature": "9f4aa60d8275b5a6ecd9b88a6110047a",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -904,7 +904,7 @@ export const HANDOFF_BASELINE = {
   "purpose:mobile.filter-panel": {
     "id": "purpose:mobile.filter-panel",
     "materialVersion": "1.0.0",
-    "signature": "9f48145cee27b266a28176c83507c763",
+    "signature": "ed3903775018a0b46ce3f6401ae32141",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -913,7 +913,7 @@ export const HANDOFF_BASELINE = {
   "purpose:mobile.full-screen-dialog": {
     "id": "purpose:mobile.full-screen-dialog",
     "materialVersion": "1.0.0",
-    "signature": "094d782121030a2c2edaf5caf39d90b6",
+    "signature": "dd4db20c3f0e0b38fc377be3fef14377",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -922,7 +922,7 @@ export const HANDOFF_BASELINE = {
   "purpose:mobile.list-cell": {
     "id": "purpose:mobile.list-cell",
     "materialVersion": "1.0.0",
-    "signature": "f35a1787c294060db6e90ee06dc9c5ea",
+    "signature": "3b05a2dddc5b9bb01bf14c409e0a3754",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -931,7 +931,7 @@ export const HANDOFF_BASELINE = {
   "purpose:mobile.safe-area": {
     "id": "purpose:mobile.safe-area",
     "materialVersion": "1.0.0",
-    "signature": "6cffe1626460c1971a61a84b60fe6a4e",
+    "signature": "8fdcfbaf9fc9dfa117fda9d255b993a5",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -940,7 +940,7 @@ export const HANDOFF_BASELINE = {
   "purpose:mobile.sticky-action": {
     "id": "purpose:mobile.sticky-action",
     "materialVersion": "1.0.0",
-    "signature": "025b42686ddfb595cf890e389976b1da",
+    "signature": "b3fbba398efb69ecaa38f92e43c7ee94",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -949,7 +949,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.bottom": {
     "id": "purpose:navigation.bottom",
     "materialVersion": "1.0.0",
-    "signature": "15c62548ab6eb435bf14bfb4e3e187b5",
+    "signature": "311b5b81fe157d7b0bbc6edae592dd5f",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -958,7 +958,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.collapsible-sidebar": {
     "id": "purpose:navigation.collapsible-sidebar",
     "materialVersion": "1.0.0",
-    "signature": "33798710d94fd1470afb2cabbb9cf364",
+    "signature": "5b8ee525f5795900e46b2673141afef2",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -967,7 +967,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.command-menu": {
     "id": "purpose:navigation.command-menu",
     "materialVersion": "1.0.0",
-    "signature": "18c847a0ea807c99405e3c92571725e2",
+    "signature": "c3484f1da9fd8d2d3dd69191f771f524",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -976,7 +976,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.context-menu": {
     "id": "purpose:navigation.context-menu",
     "materialVersion": "1.0.0",
-    "signature": "5c70b156232feb544e3532c1ed97ea19",
+    "signature": "f6aea9e41bd40fbb1fe90072fc75c2da",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -985,7 +985,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.drawer": {
     "id": "purpose:navigation.drawer",
     "materialVersion": "1.0.0",
-    "signature": "e3f3074e05d596e6c3249a222d76de2e",
+    "signature": "41a31f8038640f8798c4985e2e384943",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -994,7 +994,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.sidebar": {
     "id": "purpose:navigation.sidebar",
     "materialVersion": "1.0.0",
-    "signature": "a81765fb92d55a88575e885a69dff9a2",
+    "signature": "1a437b071388680d5fcc2f2ca20c9ec3",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1003,7 +1003,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.tabs": {
     "id": "purpose:navigation.tabs",
     "materialVersion": "1.0.0",
-    "signature": "115596c97ba9d44a45a01149c64a391e",
+    "signature": "b3e63d954a3a819f51ef674f6710e553",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1012,7 +1012,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.topbar": {
     "id": "purpose:navigation.topbar",
     "materialVersion": "1.0.0",
-    "signature": "199c58b43b5269ad058da66949a5d580",
+    "signature": "3dcca1dc890460a0c2c05acf51f3897f",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1021,7 +1021,7 @@ export const HANDOFF_BASELINE = {
   "purpose:overlay.contextual-help": {
     "id": "purpose:overlay.contextual-help",
     "materialVersion": "1.0.0",
-    "signature": "72ec67832e5445049f66d05714f5cb43",
+    "signature": "c0407aeae18f88e1b5e58c0af05ee354",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1030,7 +1030,7 @@ export const HANDOFF_BASELINE = {
   "purpose:overlay.drawer": {
     "id": "purpose:overlay.drawer",
     "materialVersion": "1.0.0",
-    "signature": "a64cc7373f03c04fd46bb8372d672fd3",
+    "signature": "4127baa892bc4f16319452050977bc73",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1039,7 +1039,7 @@ export const HANDOFF_BASELINE = {
   "purpose:overlay.dropdown-menu": {
     "id": "purpose:overlay.dropdown-menu",
     "materialVersion": "1.0.0",
-    "signature": "882000da1fe5b4ef731541f016861ea4",
+    "signature": "a0f9c41f01e9e35d9b2a2650d867a7ab",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1048,7 +1048,7 @@ export const HANDOFF_BASELINE = {
   "purpose:overlay.popover": {
     "id": "purpose:overlay.popover",
     "materialVersion": "1.0.0",
-    "signature": "148e01deb0921daac54e7d168dc583b1",
+    "signature": "3ba2ca48325a7701d795a882ad0fa1c2",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1057,7 +1057,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.analytic": {
     "id": "purpose:table.analytic",
     "materialVersion": "1.0.0",
-    "signature": "3ed4dadf8877783006e28c904a6068a3",
+    "signature": "f226989e8c406913688296ca4499b900",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1066,7 +1066,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.business": {
     "id": "purpose:table.business",
     "materialVersion": "1.0.0",
-    "signature": "64c30642f40115a7e47c538c3009b4ba",
+    "signature": "c5919b340684590f6c5a0fd3b946baf4",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1075,7 +1075,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.dense": {
     "id": "purpose:table.dense",
     "materialVersion": "1.0.0",
-    "signature": "624dd51933e92efe2067c752eb502fd9",
+    "signature": "3faa62e3ab010c42d3e294f051756209",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1084,7 +1084,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.diff": {
     "id": "purpose:table.diff",
     "materialVersion": "1.0.0",
-    "signature": "27b0352b1ce0562eeb539f41cf8ff454",
+    "signature": "feddaea4a8a6a8c675b84181e7e602e6",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1097,7 +1097,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.expandable": {
     "id": "purpose:table.expandable",
     "materialVersion": "1.0.0",
-    "signature": "83dd25dca917f35b3800770afee36f6f",
+    "signature": "4765eb34a2a8b943cdab1f29f5d5e72e",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1106,7 +1106,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.filterable": {
     "id": "purpose:table.filterable",
     "materialVersion": "1.0.0",
-    "signature": "ab75604ef9863073a4161a543e7265ac",
+    "signature": "735fa0f208f672410e2024e3c4ddc865",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1115,7 +1115,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.grouped": {
     "id": "purpose:table.grouped",
     "materialVersion": "1.0.0",
-    "signature": "69007a880758d4a2e99d79786982f44a",
+    "signature": "2798ca564b559f5fd15b210430bd6433",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1124,7 +1124,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.inspector": {
     "id": "purpose:table.inspector",
     "materialVersion": "1.0.0",
-    "signature": "594cddd34bc0348b32928c8f8edc01dc",
+    "signature": "16f06ce1adb5cf5bc92de1f25d8914e6",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1137,7 +1137,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.log-viewer": {
     "id": "purpose:table.log-viewer",
     "materialVersion": "1.0.0",
-    "signature": "7445bcfd97d107e1d62f3bfa6e46f14b",
+    "signature": "504bed74178c4c46f86c33c2a9c707a0",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1146,7 +1146,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.tree": {
     "id": "purpose:table.tree",
     "materialVersion": "1.0.0",
-    "signature": "6a99aebee1d883c9161796e2c0479bd8",
+    "signature": "35c8c290fdd2aaf057b29fbd4114d86d",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1159,7 +1159,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.approval-panel": {
     "id": "purpose:work.approval-panel",
     "materialVersion": "1.0.0",
-    "signature": "42ef5ee4e6c4b27800f76595a1cfada9",
+    "signature": "a121867f248476e95957261685dcee7c",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1172,7 +1172,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.audit-log": {
     "id": "purpose:work.audit-log",
     "materialVersion": "1.0.0",
-    "signature": "73406cbc355d7b7cc2abef7c445eb4d6",
+    "signature": "c73e6c390bf0f5492ca3f419819d3825",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1181,7 +1181,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.bulk-action-toolbar": {
     "id": "purpose:work.bulk-action-toolbar",
     "materialVersion": "1.0.0",
-    "signature": "e6f4fe6af61c9ffd1d09bfe1a609871a",
+    "signature": "ad0016aad97a764d64fb6a1dc96ec10d",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1190,7 +1190,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.comment-thread": {
     "id": "purpose:work.comment-thread",
     "materialVersion": "1.0.0",
-    "signature": "85af14d935ffd66259d6641c26c10905",
+    "signature": "d190a17ab413aa5212487720ab5ebe21",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1203,7 +1203,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.dashboard-kpi-grid": {
     "id": "purpose:work.dashboard-kpi-grid",
     "materialVersion": "1.0.0",
-    "signature": "7005cf8fa14226cf95d0af3851bf9f2c",
+    "signature": "9cc80005bbed67a87e53be2d0ac2a026",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1216,7 +1216,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.data-summary": {
     "id": "purpose:work.data-summary",
     "materialVersion": "1.0.0",
-    "signature": "58db6b551aa1b1b77ad7cd062bafecaf",
+    "signature": "6370ac71422f414001aaaa913b998bf5",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1229,7 +1229,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.filter-toolbar": {
     "id": "purpose:work.filter-toolbar",
     "materialVersion": "1.0.0",
-    "signature": "1eb2e6e824139db1c3993c3e765635fb",
+    "signature": "c143b5a20007f17b4fa233348eaf0d88",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1238,7 +1238,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.permission-matrix": {
     "id": "purpose:work.permission-matrix",
     "materialVersion": "1.0.0",
-    "signature": "3097364c1312367dd8df31f2e3ea9212",
+    "signature": "9ca3ae60656ce064146acdc09367a8ae",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1251,7 +1251,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.search-result-list": {
     "id": "purpose:work.search-result-list",
     "materialVersion": "1.0.0",
-    "signature": "7585986716d0cde44f8b75e0459ad022",
+    "signature": "c6fca04cceb41d9163924b53288d328a",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1260,7 +1260,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.search-toolbar": {
     "id": "purpose:work.search-toolbar",
     "materialVersion": "1.0.0",
-    "signature": "d89408438f1b3ec585568ff8fa56cdd4",
+    "signature": "0c5bb129659e5f9ba62586cbb69d0027",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1269,7 +1269,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.settings-form": {
     "id": "purpose:work.settings-form",
     "materialVersion": "1.0.0",
-    "signature": "3ecef82e6349ab650cc047267f25ea76",
+    "signature": "1505a9d894632004b077b258b7c58cc1",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1278,7 +1278,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.status-management": {
     "id": "purpose:work.status-management",
     "materialVersion": "1.0.0",
-    "signature": "d8a69854f751e912b9ae1768d5d40ad5",
+    "signature": "a8d9396762275870801222ac216c6692",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1287,7 +1287,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.task-list": {
     "id": "purpose:work.task-list",
     "materialVersion": "1.0.0",
-    "signature": "6c21e5a61c5c3c1bb75df1ac92c8e364",
+    "signature": "b395b404ae6e95d656f3da1f1add8f63",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1300,7 +1300,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.user-management-table": {
     "id": "purpose:work.user-management-table",
     "materialVersion": "1.0.0",
-    "signature": "951ae559eddd443c3a3f08d659a92120",
+    "signature": "03c5b2a7bf1cc5caf6a50cf27768a810",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1313,7 +1313,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.workflow-steps": {
     "id": "purpose:work.workflow-steps",
     "materialVersion": "1.0.0",
-    "signature": "e4b088ef4cce81a85fcc97b797545bfb",
+    "signature": "3bbd43b53da582e2077841de63926b4d",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",

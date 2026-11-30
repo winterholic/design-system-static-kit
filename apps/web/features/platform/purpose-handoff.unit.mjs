@@ -119,6 +119,21 @@ test('stale example on same materialVersion falls back to live Core and reflects
   assert.equal(actualPlan, 'Current registry example', `Expected current registry example plan, got '${actualPlan}'`);
 });
 
+test('changed Studio content schema invalidates the default display entry at the same material version', () => {
+  const sample = families.find(f => f.id === 'purpose:card.pricing');
+  const {plan, ...content} = sample.content;
+  assert.ok(plan, 'fixture has a registered plan field');
+  const family = {...sample, content};
+  const input = {family, service, registry: {...registry, families: families.map(f => f.id === family.id ? family : f)}};
+  const live = evaluatePurposeStudioHandoff(input);
+  const displayed = resolvePurposeStudioHandoffDisplay(input);
+
+  assert.equal(live.allowed, false);
+  assert.match(live.handoffReason, /plan:/);
+  assert.equal(displayed.allowed, live.allowed);
+  assert.equal(displayed.handoffReason, live.handoffReason);
+});
+
 test('purpose handoff preserves defaults and example content through the shared evaluation boundary', () => {
   const sample = families.find(f => f.id === 'purpose:card.kpi');
   assert.ok(sample, 'purpose:card.kpi exists');
@@ -199,8 +214,13 @@ test('modified user query or non-default combination falls back to executing liv
 });
 
 test('all 125 default families maintain exact value equivalence between cached display verification and live Core execution', () => {
+  const cachedService = {
+    assembleComponents() { assert.fail('default display must reuse the verification data'); },
+    assembleDesign() { assert.fail('default display must reuse the verification data'); },
+  };
   for (const family of families) {
-    const cached = resolvePurposeStudioHandoffDisplay({family, service, registry});
+    const cq = readCQ({}, family, registry);
+    const cached = resolvePurposeStudioHandoffDisplay({family, cq, service: cachedService, registry});
     const live = evaluatePurposeStudioHandoff({family, service, registry});
 
     assert.equal(cached.allowed, live.allowed, `${family.id} allowed status matches`);
@@ -209,6 +229,8 @@ test('all 125 default families maintain exact value equivalence between cached d
     if (live.allowed) {
       assert.ok(cached.handoff, `${family.id} cached handoff exists`);
       assert.equal(cached.handoff.pagePurpose.id, live.handoff.pagePurpose.id, `${family.id} pagePurpose matches`);
+      assert.equal(cached.handoff.pagePurpose.label, live.handoff.pagePurpose.label, `${family.id} pagePurpose label matches`);
+      assert.equal(cached.handoff.pagePurpose.context, live.handoff.pagePurpose.context, `${family.id} pagePurpose context matches`);
       assert.equal(cached.handoff.href, live.handoff.href, `${family.id} href matches`);
     } else {
       assert.equal(cached.handoff, null, `${family.id} denied cached handoff is null`);
@@ -216,13 +238,13 @@ test('all 125 default families maintain exact value equivalence between cached d
   }
 });
 
-test('client QueryControls import graph does not import generated purpose-handoff-data.mjs', async () => {
+test('QueryControls and its handoff dependencies stay browser compatible', async () => {
   const fs = await import('node:fs');
-  const path = await import('node:path');
 
   // Verify purpose-handoff.mjs does NOT import purpose-handoff-data.mjs
   const purposeHandoffSrc = fs.readFileSync(new URL('./purpose-handoff.mjs', import.meta.url), 'utf8');
   assert.ok(!purposeHandoffSrc.includes('purpose-handoff-data'), 'purpose-handoff.mjs must not import purpose-handoff-data');
+  assert.doesNotMatch(purposeHandoffSrc, /['"]node:/, 'shared handoff module must keep Node imports outside the client graph');
 
   // Verify component-view-state.ts does NOT import purpose-handoff-data
   const componentViewStateSrc = fs.readFileSync(new URL('./component-view-state.ts', import.meta.url), 'utf8');
@@ -231,12 +253,4 @@ test('client QueryControls import graph does not import generated purpose-handof
   // Verify QueryControls.tsx does NOT import purpose-handoff-data
   const queryControlsSrc = fs.readFileSync(new URL('./QueryControls.tsx', import.meta.url), 'utf8');
   assert.ok(!queryControlsSrc.includes('purpose-handoff-data'), 'QueryControls.tsx must not import purpose-handoff-data');
-});
-
-test('evaluator and display helper load cleanly even if generated baseline file is absent', async () => {
-  const fs = await import('node:fs');
-
-  // Verify that purpose-handoff.mjs has zero static imports to purpose-handoff-data.mjs
-  const evalSrc = fs.readFileSync(new URL('./purpose-handoff.mjs', import.meta.url), 'utf8');
-  assert.ok(!evalSrc.includes('purpose-handoff-data.mjs'), 'evaluator must not reference generated data file');
 });
