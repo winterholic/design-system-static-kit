@@ -308,10 +308,10 @@ test('worker returns byte-stable Core evaluations for Pricing, KPI, and rejected
     'a worker evaluation error must retain its reason',
   );
 
-  const burst = await Promise.allSettled(Array.from({length: 6}, () =>
+  const burst = await Promise.allSettled(Array.from({length: 18}, () =>
     evaluatePurposeHandoffInWorker({family: pricing, cq: pricingCq, registry})));
-  assert.equal(burst.filter(result => result.status === 'fulfilled').length, 5, 'one active plus four queued evaluations fit');
-  assert.equal(burst.filter(result => result.status === 'rejected').length, 1, 'the queue rejects excess work');
+  assert.equal(burst.filter(result => result.status === 'fulfilled').length, 17, 'one active plus sixteen queued evaluations fit');
+  assert.equal(burst.filter(result => result.status === 'rejected').length, 1, 'the finite queue rejects excess work');
   const overflow = burst.find(result => result.status === 'rejected');
   assert.match(overflow.reason.message, /대기열이 가득/);
   const recovered = await evaluatePurposeHandoffInWorker({family: pricing, cq: pricingCq, registry});
