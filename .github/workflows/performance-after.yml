@@ -119,12 +119,14 @@ jobs:
             ['currentVercelAlias', current.environments.vercel ?? null],
           ];
           const metricKeys = ['ttfb','serverFirstByteMs','lcp','cls','inpApprox','requestCount','htmlTransfer','rscTransfer','jsTransfer','cssTransfer','totalTransfer','totalDecoded','domNodes','activeIframes','iframeLoadsAtLoad','compileCount','compileCountAfterInteraction','compileCountAfterSweep','sweepMaxConcurrentIframes','sweepIframeLoads','sweepIframeLoadsDownAndUp','tabSwitchDuration','interactionOkRuns','scrollDuration'];
+          const viewportIdOf = x => x.viewportId ?? x.viewport?.id ?? null;
           const metricTable = [];
           const pages = base.environments.local.pages;
           for (const p of pages) {
-            const row = {pageId:p.pageId, path:p.path, viewport:p.viewport.id, runsCount:p.runs.length, metrics:{}};
-            const counterpart = (env, pageId, viewportId) => env?.pages?.find(x => x.pageId === pageId && x.viewport.id === viewportId)?.median ?? null;
-            const values = Object.fromEntries(envs.map(([name, env]) => [name, counterpart(env, p.pageId, p.viewport.id)]));
+            const viewportId = viewportIdOf(p);
+            const row = {pageId:p.pageId, path:p.path, viewport:viewportId, runsCount:p.runs.length, metrics:{}};
+            const counterpart = (env, pageId, viewport) => env?.pages?.find(x => x.pageId === pageId && viewportIdOf(x) === viewport)?.median ?? null;
+            const values = Object.fromEntries(envs.map(([name, env]) => [name, counterpart(env, p.pageId, viewportId)]));
             for (const key of metricKeys) {
               const m = Object.fromEntries(Object.entries(values).map(([name, v]) => [name, v?.[key] ?? null]));
               const baseVal = m.remeasuredBaselineLinux;
