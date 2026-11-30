@@ -18,6 +18,12 @@ jobs:
         with:
           ref: 76132af3941046cb20eb7d7b791dfe26927aa8ba
 
+      - name: Checkout diagnostic harness from workflow commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: perf-diagnostics
+
       - name: Set up Node 22.23.5
         uses: actions/setup-node@v4
         with:
@@ -93,6 +99,8 @@ jobs:
             deploymentTarget: 'one isolated local Next.js production server on GitHub-hosted ubuntu-latest; not Vercel',
           }, null, 2) + '\n');
           NODE
+          # The measured checkout is intentionally pinned and does not contain this diagnostic-only file.
+          cp perf-diagnostics/scripts/perf/root-cause.mjs scripts/perf/root-cause.mjs
           PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_OUT=perf-artifacts/root-cause node scripts/perf/root-cause.mjs 2>&1 | tee perf-artifacts/root-cause.log
 
       - name: Write artifact checksums
