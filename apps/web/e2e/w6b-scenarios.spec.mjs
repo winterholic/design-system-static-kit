@@ -243,19 +243,15 @@ for (const width of [390, 1280]) {
       await chooseQueryOption(page, 'q-type', 'doc-exp-mixed-serif', 'type');
       await page.locator('[data-testid="controls"] a[href*="mode=dark"]').click();
       await expect(page).toHaveURL(/mode=dark/);
-      for (const [field, value] of [['plan', '엔터프라이즈'], ['price', '₩129,000'], ['period', '월'], ['description', '기업용 보안 및 지원'], ['features', 'SSO | 감사 로그'], ['ctaLabel', '문의하기']]) {
-        await page.getByLabel(new RegExp(`^${field}`)).fill(value);
-      }
-      await page.getByRole('button', {name: '콘텐츠 적용'}).click();
+
+      // 사용자 문구 적용 전 독립 상세 export 는 같은 상세 Core 응답 바이트를 낸다.
       await expect(page.getByTestId('main-preview')).toBeVisible();
       const mainSrc = await srcOf(page.getByTestId('main-preview'));
       const mainReq = JSON.parse(Buffer.from(new URL(mainSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       const main = componentsOf(mainReq);
       await expectSameBytes(request, mainSrc, main.standalone);
-
-      // 목적형 상세의 독립 export 는 같은 상세 Core 응답 바이트를 계속 낸다.
       const dl = page.getByRole('list', {name: '내려받기'});
-      await expectSameBytes(request, await dl.getByRole('link', {name: 'CSS'}).getAttribute('href'), main.css);
+      await expectSameBytes(request, await dl.getByRole('listitem').filter({hasText: 'CSS'}).locator('a').getAttribute('href'), main.css);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'HTML 조각'}).getAttribute('href'), main.html);
       await expectSameBytes(request, await dl.getByRole('link', {name: '완성 HTML 문서'}).getAttribute('href'), main.standalone);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'manifest(JSON)'}).getAttribute('href'), JSON.stringify(main.manifest, null, 2) + '\n');
@@ -265,6 +261,12 @@ for (const width of [390, 1280]) {
       await page.getByRole('link', {name: '모바일 390'}).click();
       await expect(page).toHaveURL(/device=390/);
       await expect(page.getByTestId('main-preview').locator('iframe')).toHaveAttribute('title', /390px/);
+
+      for (const [field, value] of [['plan', '엔터프라이즈'], ['price', '₩129,000'], ['period', '월'], ['description', '기업용 보안 및 지원'], ['features', 'SSO | 감사 로그'], ['ctaLabel', '문의하기']]) {
+        await page.getByLabel(new RegExp(`^${field}`)).fill(value);
+      }
+      await page.getByRole('button', {name: '콘텐츠 적용'}).click();
+      await expect(page.getByTestId('main-preview')).toBeVisible();
 
       // 이 컴포넌트로 페이지 조립
       await page.getByTestId('to-assemble').click();
