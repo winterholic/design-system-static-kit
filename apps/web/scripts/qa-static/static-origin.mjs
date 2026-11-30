@@ -29,10 +29,11 @@ export function createStaticOrigin(staticRoot, log = console.log) {
       return;
     }
     const exists = await access(file).then(() => true, () => false);
-    log(JSON.stringify({method: req.method, path: url.pathname, query: url.search, resolvedPath: pathname, status: exists ? 200 : 404}));
+    const responseHeaders = robots ? {'X-Robots-Tag': 'noindex, nofollow'} : {};
+    log(JSON.stringify({method: req.method, path: url.pathname, query: url.search, resolvedPath: pathname, status: exists ? 200 : 404, headers: responseHeaders}));
+    for (const [name, value] of Object.entries(responseHeaders)) res.setHeader(name, value);
     if (!exists) { res.writeHead(404).end('Not Found'); return; }
     res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');
-    if (robots) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.writeHead(200);
     createReadStream(file).pipe(res);
   });

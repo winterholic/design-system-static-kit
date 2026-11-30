@@ -21,8 +21,9 @@ async function record(name, pathname, expectedStatus, {noindex = false, compareW
   if (compareWithOrigin) {
     origin = await get(process.env.QA_STATIC_ORIGIN, pathname);
     if (actual.status !== origin.status || actual.sha256 !== origin.sha256) throw new Error(`${name}: Next proxy differs from static origin for ${pathname}`);
+    if (noindex && !/noindex/i.test(origin.headers['x-robots-tag'] ?? '')) throw new Error(`${name}: static origin ${pathname} missing X-Robots-Tag noindex`);
   }
-  observations.push({name, url: pathname, status: actual.status, bytes: actual.bytes, sha256: actual.sha256, noindex: actual.headers['x-robots-tag'] ?? null, origin: origin && {status: origin.status, bytes: origin.bytes, sha256: origin.sha256}});
+  observations.push({name, url: pathname, status: actual.status, bytes: actual.bytes, sha256: actual.sha256, noindex: actual.headers['x-robots-tag'] ?? null, origin: origin && {status: origin.status, bytes: origin.bytes, sha256: origin.sha256, noindex: origin.headers['x-robots-tag'] ?? null}});
   return actual;
 }
 async function firstFile(dir, extensions) {
@@ -56,7 +57,7 @@ try {
   const directModule = await get(app, '/src/combos/render.mjs');
   if (relativeModule.sha256 !== directModule.sha256) throw new Error('renderer relative module alias differs from direct /src module');
   await record('query and upstream path', '/test-lab/cases/c-815?qa_probe=1&keep=two', 200, {noindex: true});
-  await record('missing path', '/test-lab/no-such-qa-path-20261130', 404);
+  await record('missing path', '/test-lab/no-such-qa-path-20261130', 404, {noindex: true});
 
   for (const [label, dir, extensions] of [
     ['font', join(process.cwd(), 'apps/web/public/fonts'), ['.woff', '.woff2']],
@@ -73,18 +74,21 @@ try {
   }
 
   const raw = await readFile(originLog, 'utf8');
-  const upstream = raw.split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const upstreamEvents = raw.split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const upstreamRequests = upstreamEvents.filter(event => event.method);
   for (const [path, query, resolvedPath] of [
     ['/test-lab/cases/c-815', '?qa_probe=1&keep=two', '/test-lab/cases/c-815/index.html'],
     ['/combos/render.html/', '', '/combos/render.html'],
     ['/combos/src/combos/render.mjs', '', '/src/combos/render.mjs'],
   ]) {
-    if (!upstream.some(row => row.path === path && row.query === query && row.resolvedPath === resolvedPath)) throw new Error(`static origin did not log expected upstream path/query ${path}${query}`);
+    if (!upstreamRequests.some(row => row.path === path && row.query === query && row.resolvedPath === resolvedPath)) throw new Error(`static origin did not log expected upstream path/query ${path}${query}`);
   }
-  const result = {status: 'passed', productSha: process.env.QA_PRODUCT_SHA, workflowSha: process.env.GITHUB_SHA, node: process.version, overlaySha256: process.env.QA_OVERLAY_SHA256, observations, upstreamRequests: upstream};
+  const miss = observations.find(row => row.name === 'missing path');
+  if (miss?.status !== 404 || miss.noindex !== 'noindex, nofollow' || miss.origin?.status !== 404 || miss.origin.noindex !== 'noindex, nofollow') throw new Error('miss-path 404/noindex contract differs between Next and static origin');
+  const result = {status: 'passed', productSha: process.env.QA_PRODUCT_SHA, workflowSha: process.env.GITHUB_SHA, node: process.version, overlaySha256: process.env.QA_OVERLAY_SHA256, observations, staticOriginLogEventCount: upstreamEvents.length, staticOriginHttpRequestCount: upstreamRequests.length, upstreamRequests};
   await (await import('node:fs/promises')).writeFile(output, `${JSON.stringify(result, null, 2)}\n`);
   console.log(`QA_RESULT_JSON ${output}`);
-  console.log(`HTTP checks ${observations.length}; upstream requests ${upstream.length}`);
+  console.log(`HTTP observations ${observations.length}; static-origin log events ${upstreamEvents.length} (includes listen event); HTTP request events ${upstreamRequests.length}`);
 } catch (error) {
   const result = {status: 'failed', stage: 'http-probe', productSha: process.env.QA_PRODUCT_SHA, workflowSha: process.env.GITHUB_SHA, node: process.version, overlaySha256: process.env.QA_OVERLAY_SHA256, error: String(error), observations};
   await (await import('node:fs/promises')).writeFile(output, `${JSON.stringify(result, null, 2)}\n`).catch(() => {});

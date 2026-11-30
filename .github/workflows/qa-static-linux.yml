@@ -52,6 +52,7 @@ jobs:
           stage sync-static-tests node --test apps/web/scripts/sync-static.test.mjs
           stage static-origin-tests node --test apps/web/scripts/qa-static/static-origin.test.mjs
           stage qa-artifact node apps/web/scripts/sync-static.mjs --mode qa-artifact --out apps/web/.qa/qa-static
+          stage qa-route-header-order node -e 'const c=require("./apps/web/.qa/qa-static/.vercel/output/config.json");const r=c.routes[0];if(r.src!=="^/test-lab(?:/.*)?$"||r.headers?.["X-Robots-Tag"]!=="noindex, nofollow"||r.continue!==true)throw Error("/test-lab noindex continue route is not first");console.log("routes[0]: /test-lab X-Robots-Tag noindex, nofollow; continue=true")'
           mkdir -p "$EVIDENCE"
           STATIC_ROOT="$GITHUB_WORKSPACE/apps/web/.qa/qa-static/.vercel/output/static" STATIC_PORT=4100 node apps/web/scripts/qa-static/static-origin.mjs >"$STATIC_LOG" 2>&1 &
           STATIC_PID=$!
