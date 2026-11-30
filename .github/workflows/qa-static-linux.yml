@@ -1,0 +1,96 @@
+name: QA Static Origin Compatibility (Linux)
+on:
+  push:
+    branches: [ci/qa-static-linux-20261130]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qa-static:
+    if: github.ref == 'refs/heads/ci/qa-static-linux-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Build and probe separate origins (logs survive first failure)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          EVIDENCE="$RUNNER_TEMP/qa-static-evidence"
+          mkdir -p "$EVIDENCE"
+          RAW="$EVIDENCE/run.log"
+          STATIC_LOG="$EVIDENCE/static-origin.log"
+          STATIC_PID=""
+          NEXT_PID=""
+          ORIGINAL_CONFIG="apps/web/next.config.mjs"
+          BASE_CONFIG="apps/web/next.config.qa-base.mjs"
+          RESTORE_CONFIG=0
+          finish() {
+            rc=$?
+            if [ "$RESTORE_CONFIG" = 1 ] && [ -f "$BASE_CONFIG" ]; then mv "$BASE_CONFIG" "$ORIGINAL_CONFIG"; fi
+            if [ -n "$NEXT_PID" ]; then kill "$NEXT_PID" 2>/dev/null || true; fi
+            if [ -n "$STATIC_PID" ]; then kill "$STATIC_PID" 2>/dev/null || true; fi
+            echo "EXIT_CODE=$rc" | tee -a "$RAW"
+            exit "$rc"
+          }
+          trap finish EXIT
+          stage() { echo "STAGE=$1" | tee -a "$RAW"; shift; printf 'COMMAND=' | tee -a "$RAW"; printf '%q ' "$@" | tee -a "$RAW"; echo | tee -a "$RAW"; "$@" 2>&1 | tee -a "$RAW"; }
+          echo "LINUX=$(uname -a)" | tee -a "$RAW"
+          echo "PRODUCT_SHA=8dc72dc3387c3553865caea0ccad720dbfffec7a WORKFLOW_SHA=$GITHUB_SHA" | tee -a "$RAW"
+          node --version | tee -a "$RAW"
+          sha256sum apps/web/scripts/qa-static/next.config.overlay.mjs | tee "$EVIDENCE/overlay.sha256"
+          export QA_PRODUCT_SHA=8dc72dc3387c3553865caea0ccad720dbfffec7a
+          export QA_OVERLAY_SHA256="$(cut -d ' ' -f1 "$EVIDENCE/overlay.sha256")"
+          stage npm-ci npm ci
+          stage sync-static-tests node --test apps/web/scripts/sync-static.test.mjs
+          stage static-origin-tests node --test apps/web/scripts/qa-static/static-origin.test.mjs
+          stage qa-artifact node apps/web/scripts/sync-static.mjs --mode qa-artifact --out apps/web/.qa/qa-static
+          mkdir -p "$EVIDENCE"
+          STATIC_ROOT="$GITHUB_WORKSPACE/apps/web/.qa/qa-static/.vercel/output/static" STATIC_PORT=4100 node apps/web/scripts/qa-static/static-origin.mjs >"$STATIC_LOG" 2>&1 &
+          STATIC_PID=$!
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:4100/test-lab >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4100/test-lab >/dev/null
+          export QA_STATIC_ORIGIN=http://127.0.0.1:4100
+          cp "$ORIGINAL_CONFIG" "$BASE_CONFIG"
+          cp apps/web/scripts/qa-static/next.config.overlay.mjs "$ORIGINAL_CONFIG"
+          RESTORE_CONFIG=1
+          printf "export {default} from './scripts/qa-static/next.config.overlay.mjs';\n" > "$ORIGINAL_CONFIG"
+          stage next-production-build env NEXT_PUBLIC_GIT_SHA=8dc72dc3387c3553865caea0ccad720dbfffec7a QA_STATIC_ORIGIN=http://127.0.0.1:4100 npm --workspace apps/web run build
+          QA_STATIC_ORIGIN=http://127.0.0.1:4100 npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 3000 >"$EVIDENCE/next-start.log" 2>&1 &
+          NEXT_PID=$!
+          for i in $(seq 1 90); do if curl -fsS http://127.0.0.1:3000/api/version >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/api/version | tee "$EVIDENCE/next-version.json"
+          STATIC_ORIGIN_LOG="$STATIC_LOG" QA_STATIC_ORIGIN=http://127.0.0.1:4100 NEXT_ORIGIN=http://127.0.0.1:3000 QA_RESULT_JSON="$EVIDENCE/qa-static-results.json" node apps/web/scripts/qa-static/probe.mjs 2>&1 | tee -a "$RAW"
+          cp "$RAW" "$EVIDENCE/raw.log"
+          cat > "$EVIDENCE/REPRODUCE.md" <<'EOF'
+          # Reproduce this Linux QA run
+
+          Workflow revision and product candidate are recorded in `run.log` and `qa-static-results.json`.
+          On Ubuntu with Node 22.23.5, check out product SHA `8dc72dc3387c3553865caea0ccad720dbfffec7a`, then run:
+
+          ```sh
+          npm ci
+          node --test apps/web/scripts/sync-static.test.mjs
+          node --test apps/web/scripts/qa-static/static-origin.test.mjs
+          node apps/web/scripts/sync-static.mjs --mode qa-artifact --out apps/web/.qa/qa-static
+          ```
+
+          Start `static-origin.mjs` on port 4100 with `STATIC_ROOT=apps/web/.qa/qa-static/.vercel/output/static`; use the workflow's ephemeral Next config wrapper (`scripts/qa-static/next.config.overlay.mjs`) with `QA_STATIC_ORIGIN=http://127.0.0.1:4100`, run `NEXT_PUBLIC_GIT_SHA=<product SHA> npm --workspace apps/web run build`, then `npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 3000`, and execute `node apps/web/scripts/qa-static/probe.mjs` with the same environment variables shown in this workflow.
+
+          The separate HTTP origin substitutes for Vercel Build Output API route interpretation. It does not verify a real Vercel deployment or production project settings.
+          EOF
+      - name: Upload only verification evidence (never the public static tree)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-static-linux-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/qa-static-evidence/
+          if-no-files-found: warn
+          retention-days: 30
