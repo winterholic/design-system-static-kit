@@ -11,6 +11,56 @@ const LISTS = [
 
 const counters = async request => (await (await request.get('/api/dev/perf-counters')).json());
 
+test('Components first chunk loading keeps the real footer and result count stable', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.addInitScript(() => {
+    window.__componentsLayoutShifts = [];
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) window.__componentsLayoutShifts.push({
+          value: entry.value,
+          sources: (entry.sources ?? []).map(source => ({
+            tagName: source.node?.tagName ?? null,
+            text: source.node?.textContent?.trim().replace(/\\s+/g, ' ').slice(0, 100) ?? null,
+            previousRect: source.previousRect ? {x: source.previousRect.x, y: source.previousRect.y, width: source.previousRect.width, height: source.previousRect.height} : null,
+            currentRect: source.currentRect ? {x: source.currentRect.x, y: source.currentRect.y, width: source.currentRect.width, height: source.currentRect.height} : null,
+          })),
+        });
+      }
+    }).observe({type: 'layout-shift', buffered: true});
+  });
+  await page.route('**/catalog-chunks/all-1.json', async route => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.goto('/components', {waitUntil: 'domcontentloaded'});
+  await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'true');
+  const initial = await page.evaluate(() => {
+    const footer = document.querySelector('footer');
+    const count = document.querySelector('[data-testid="components-count"]');
+    return {footerTop: footer?.getBoundingClientRect().top ?? null, countWidth: count?.getBoundingClientRect().width ?? null};
+  });
+  await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
+  const settled = await page.evaluate(() => {
+    const footer = document.querySelector('footer');
+    const count = document.querySelector('[data-testid="components-count"]');
+    const sources = window.__componentsLayoutShifts.flatMap(entry => entry.sources);
+    return {
+      footerTop: footer?.getBoundingClientRect().top ?? null,
+      countWidth: count?.getBoundingClientRect().width ?? null,
+      cls: window.__componentsLayoutShifts.reduce((sum, entry) => sum + entry.value, 0),
+      footerMoved: sources.some(source => source.tagName === 'FOOTER'),
+      resultCountMoved: sources.some(source => source.text?.includes('개 재료')),
+    };
+  });
+  expect(initial.footerTop, 'the real footer starts below the viewport while the first chunk is pending').toBeGreaterThanOrEqual(800);
+  expect(settled.footerTop, 'the real footer stays below the viewport after the first chunk').toBeGreaterThanOrEqual(800);
+  expect(settled.footerMoved, 'the real footer does not contribute to a layout shift').toBe(false);
+  expect(settled.resultCountMoved, 'the live result count does not contribute to a layout shift').toBe(false);
+  expect(initial.countWidth, 'loading and settled result count reserve the same width').toBe(settled.countWidth);
+  expect(settled.cls, 'first chunk loading CLS stays within §3.6').toBeLessThanOrEqual(0.1);
+});
+
 async function fetchPagedItems(request, initialPath) {
   const items = [];
   let path = initialPath;
@@ -196,6 +246,44 @@ test('Components 전체 검색, 카테고리, 페이지 URL이 직접 접근과 
   await expect(page.locator('[data-testid="components-list"] li')).toHaveCount(24);
   await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
 });
+
+for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) {
+  test(`Components ${viewport.width}px: empty search and failed chunk recover on category retry`, async ({page, request}) => {
+    await page.setViewportSize(viewport);
+    let failInputsOnce = true;
+    await page.route('**/catalog-chunks/inputs-1.json', route => {
+      if (failInputsOnce) {
+        failInputsOnce = false;
+        return route.abort('failed');
+      }
+      return route.continue();
+    });
+    await page.goto('/components');
+    await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
+
+    await page.getByRole('searchbox', {name: '검색'}).fill('catalog-empty-20261130-no-match');
+    await page.getByRole('button', {name: '검색', exact: true}).click();
+    await expect(page).toHaveURL(/[?&]q=catalog-empty-20261130-no-match/);
+    await expect(page.getByText('검색 결과가 없습니다.')).toBeVisible();
+    await expect(page.getByTestId('components-count')).toHaveText('0개 재료');
+    await expect(page.locator('[data-testid="components-list"] li')).toHaveCount(0);
+
+    await page.getByRole('tab', {name: /입력/}).click();
+    await expect(page).toHaveURL(/[?&]category=inputs/);
+    await expect(page.getByRole('alert')).toContainText('카테고리 청크를 불러오지 못했습니다.');
+
+    await page.getByRole('tab', {name: /버튼/}).click();
+    await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
+    await page.getByRole('tab', {name: /입력/}).click();
+    await expect(page.locator('[data-testid="components-list"]')).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(await page.locator('[data-testid="components-list"] li').count()).toBeLessThanOrEqual(24);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.locator('[data-preview="dynamic"]')).toHaveCount(0);
+    const perf = await counters(request);
+    expect(perf.counters).toMatchObject({compileBlueprint: 0, assembleDesign: 0, assembleComponents: 0, total: 0});
+  });
+}
 
 test('Components 시각 패밀리 전환은 사전 생성된 정적 렌더를 바꾼다', async ({page}) => {
   await page.goto('/components?category=navigation');

@@ -12,12 +12,12 @@ on:
         description: 'Web E2E 실행 범위'
         type: choice
         default: all
-        options: [all, layout, general]
+        options: [all, layout, general, components-cls]
 permissions:
   contents: read
 jobs:
   web:
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'general'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -51,7 +51,7 @@ jobs:
           retention-days: 14
   web-layout:
     name: Layout Quality
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all' || inputs.job == 'layout'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -73,3 +73,131 @@ jobs:
           name: web-layout-evidence
           path: apps/web/test-results/
           retention-days: 14
+  components-cls:
+    name: Components CLS Candidate
+    if: github.event_name == 'workflow_dispatch' && inputs.job == 'components-cls'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 76132af3941046cb20eb7d7b791dfe26927aa8ba
+          path: baseline-product
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: baseline-product
+      - run: npm --workspace apps/web run test:boundary
+      - run: npm --workspace apps/web run test:unit
+      - run: npm --workspace apps/web run typecheck
+      - name: Build one isolated candidate product
+        run: npm --workspace apps/web run build
+        env:
+          DSK_PERF_METRICS: '1'
+          STATIC_KIT_BUILD_ID: components-cls-${{ github.run_id }}-${{ github.run_attempt }}
+          STATIC_KIT_BUILD_GIT_SHA: ${{ github.sha }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+      - name: Capture pinned Linux baseline RED with the same first-chunk probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p perf-artifacts/red
+          BASELINE_SHA=76132af3941046cb20eb7d7b791dfe26927aa8ba
+          BASELINE_BUILD_ID="components-cls-red-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          (cd baseline-product && DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run build)
+          (cd baseline-product && DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="$BASELINE_BUILD_ID" STATIC_KIT_BUILD_GIT_SHA="$BASELINE_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > ../perf-artifacts/red/server.log 2>&1) &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/red/api-version.json; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile, writeFile} from 'node:fs/promises';
+          const api = JSON.parse(await readFile('perf-artifacts/red/api-version.json', 'utf8'));
+          assert.equal(api.gitCommitSha, '76132af3941046cb20eb7d7b791dfe26927aa8ba');
+          await writeFile('perf-artifacts/red/runtime-identity.json', JSON.stringify({
+            measuredProductSha: api.gitCommitSha,
+            buildId: api.buildId,
+            node: process.version,
+            machine: process.platform,
+            runner: process.env.RUNNER_NAME,
+            runnerOs: process.env.RUNNER_OS,
+            runnerArch: process.env.RUNNER_ARCH,
+            deploymentTarget: 'isolated local Next.js production server on GitHub-hosted ubuntu-latest; not Vercel',
+          }, null, 2) + '\n');
+          NODE
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_EXPECT=red PERF_PRODUCT_SHA="$BASELINE_SHA" PERF_VIEWPORTS=1280 PERF_RUNS=3 PERF_OUT=perf-artifacts/red/components-cls node scripts/perf/components-cls.mjs | tee perf-artifacts/red/components-cls.log
+          kill "$SERVER_PID" 2>/dev/null || true
+          wait "$SERVER_PID" 2>/dev/null || true
+          trap - EXIT
+      - name: Verify Components catalog behavior at mobile and desktop sizes
+        run: npm --workspace apps/web run test:e2e -- e2e/catalog-lists.spec.mjs --grep Components --output=test-results/components --reporter=list,json
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/components-results.json
+      - name: Measure first chunk CLS three times at both viewports
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p perf-artifacts/components-cls
+          printf '%s\n' "$GITHUB_SHA" > perf-artifacts/product-sha.txt
+          node --version > perf-artifacts/node-version.txt
+          npm --version > perf-artifacts/npm-version.txt
+          node -e 'console.log(JSON.stringify({buildId: process.env.STATIC_KIT_BUILD_ID, productSha: process.env.STATIC_KIT_BUILD_GIT_SHA, runner: process.env.RUNNER_NAME, runnerOs: process.env.RUNNER_OS, runnerArch: process.env.RUNNER_ARCH}, null, 2))' > perf-artifacts/runtime-identity.json
+          DSK_PERF_METRICS=1 STATIC_KIT_BUILD_ID="components-cls-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" STATIC_KIT_BUILD_GIT_SHA="$GITHUB_SHA" npm --workspace apps/web run start -- --hostname 127.0.0.1 --port 4310 > perf-artifacts/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:4310/api/version > perf-artifacts/api-version.json; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile, writeFile} from 'node:fs/promises';
+          const expectedSha = process.env.GITHUB_SHA;
+          const api = JSON.parse(await readFile('perf-artifacts/api-version.json', 'utf8'));
+          assert.equal(api.gitCommitSha, expectedSha, 'API must report the exact candidate product SHA');
+          assert.equal(api.buildId, `components-cls-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`);
+          await writeFile('perf-artifacts/runtime-identity.json', JSON.stringify({
+            measuredProductSha: expectedSha,
+            buildId: api.buildId,
+            node: process.version,
+            apiVersion: api,
+            machine: process.platform,
+            runner: process.env.RUNNER_NAME,
+            runnerOs: process.env.RUNNER_OS,
+            runnerArch: process.env.RUNNER_ARCH,
+            deploymentTarget: 'isolated local Next.js production server on GitHub-hosted ubuntu-latest; Vercel disabled for this candidate branch',
+          }, null, 2) + '\n');
+          NODE
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright-browsers" PERF_OUT=perf-artifacts/components-cls node scripts/perf/components-cls.mjs | tee perf-artifacts/components-cls.log
+          cp test-results/components-results.json perf-artifacts/components-e2e-results.json
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path('perf-artifacts')
+          rows = []
+          for path in sorted(root.rglob('*')):
+              if path.is_file() and path.name not in {'file-checksums.json', 'components-cls-results.zip', 'components-cls-results.zip.sha256'}:
+                  data = path.read_bytes()
+                  rows.append({'path': str(path.relative_to(root)), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+          (root / 'file-checksums.json').write_text(json.dumps({'files': rows}, indent=2) + '\n')
+          PY
+          zip -qr /tmp/components-cls-results.zip perf-artifacts
+          mv /tmp/components-cls-results.zip perf-artifacts/components-cls-results.zip
+          (cd perf-artifacts && shasum -a 256 components-cls-results.zip > components-cls-results.zip.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: components-cls-linux-${{ github.run_id }}
+          path: perf-artifacts/
+          if-no-files-found: error
+          retention-days: 30

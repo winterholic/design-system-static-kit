@@ -1,0 +1,187 @@
+{
+  "status": "RED",
+  "method": "Existing GitHub Linux root-cause instrumentation; buffered layout-shift PerformanceObserver with actual source rectangles.",
+  "workflowRunId": 46337311623,
+  "artifactId": 15341275161,
+  "artifactSha256": "d83f0250ecc9e52879756b1c91029d5276b1feab2c0da8a9232fe18e60be8aae",
+  "rootCauseJsonSha256": "a8a1a70750a95199ef3402a18a4819c6be4c369973b95c4bdf2b1576fcab6af0",
+  "product": {
+    "apiSha": "76132af3941046cb20eb7d7b791dfe26927aa8ba",
+    "buildId": "linux-rootcause-46337311623-1",
+    "catalogVersion": "2.4.0"
+  },
+  "runtime": {
+    "node": "v22.23.5",
+    "chromium": "156.0.8078.4",
+    "runner": "GitHub Actions 1000007618",
+    "os": "Linux",
+    "arch": "X64"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "clsWithoutRecentInput": 0.138140625,
+      "layoutShifts": [
+        {
+          "startTime": 159,
+          "value": 0.138140625,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "selector": "footer.cxig8q_footer",
+              "tagName": "FOOTER",
+              "text": "Static Kit · 디자인을 탐색하고, 재료를 조합해, 코드로 가져가는 곳DocsGitHub",
+              "previousRect": {
+                "x": 0,
+                "y": 691,
+                "width": 1280,
+                "height": 109
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            {
+              "selector": "p",
+              "tagName": "P",
+              "text": "756개 재료",
+              "previousRect": {
+                "x": 1079.546875,
+                "y": 456.578125,
+                "width": 88.453125,
+                "height": 22.390625
+              },
+              "currentRect": {
+                "x": 1094.828125,
+                "y": 456.578125,
+                "width": 73.171875,
+                "height": 22.390625
+              }
+            }
+          ],
+          "stage": "load"
+        }
+      ],
+      "initialRows": null
+    },
+    {
+      "run": 2,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "clsWithoutRecentInput": 0.138140625,
+      "layoutShifts": [
+        {
+          "startTime": 159,
+          "value": 0.138140625,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "selector": "footer.cxig8q_footer",
+              "tagName": "FOOTER",
+              "text": "Static Kit · 디자인을 탐색하고, 재료를 조합해, 코드로 가져가는 곳DocsGitHub",
+              "previousRect": {
+                "x": 0,
+                "y": 691,
+                "width": 1280,
+                "height": 109
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            {
+              "selector": "p",
+              "tagName": "P",
+              "text": "756개 재료",
+              "previousRect": {
+                "x": 1079.546875,
+                "y": 456.578125,
+                "width": 88.453125,
+                "height": 22.390625
+              },
+              "currentRect": {
+                "x": 1094.828125,
+                "y": 456.578125,
+                "width": 73.171875,
+                "height": 22.390625
+              }
+            }
+          ],
+          "stage": "load"
+        }
+      ],
+      "initialRows": null
+    },
+    {
+      "run": 3,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "clsWithoutRecentInput": 0.138140625,
+      "layoutShifts": [
+        {
+          "startTime": 133,
+          "value": 0.138140625,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "selector": "footer.cxig8q_footer",
+              "tagName": "FOOTER",
+              "text": "Static Kit · 디자인을 탐색하고, 재료를 조합해, 코드로 가져가는 곳DocsGitHub",
+              "previousRect": {
+                "x": 0,
+                "y": 691,
+                "width": 1280,
+                "height": 109
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            {
+              "selector": "p",
+              "tagName": "P",
+              "text": "756개 재료",
+              "previousRect": {
+                "x": 1079.546875,
+                "y": 456.578125,
+                "width": 88.453125,
+                "height": 22.390625
+              },
+              "currentRect": {
+                "x": 1094.828125,
+                "y": 456.578125,
+                "width": 73.171875,
+                "height": 22.390625
+              }
+            }
+          ],
+          "stage": "load"
+        }
+      ],
+      "initialRows": null
+    }
+  ],
+  "interpretation": {
+    "clsTarget": 0.1,
+    "footer": "The actual footer source moved from y=691, h=109 to a zero-sized current rect after the first chunk rendered.",
+    "resultCount": "The actual “756개 재료” paragraph changed width from 88.453125px to 73.171875px.",
+    "hadRecentInput": false
+  }
+}
