@@ -1,0 +1,106 @@
+name: Performance interaction follow-up (diagnostics only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_sha:
+        description: Baseline revision to check for supported interactions
+        required: true
+        default: 343c1a795c120cc8ce21c460e8b61646e0815b0a
+      current_sha:
+        description: Current production revision
+        required: true
+        default: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+      vercel_url:
+        description: Public production alias
+        required: true
+        default: https://design-system-static-kit.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout diagnostic harness
+        uses: actions/checkout@v4
+        with:
+          ref: diagnostics/performance-after-20261201
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline_sha }}
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.current_sha }}
+          path: current
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install app and Linux Chromium
+        run: |
+          cd baseline && npm ci
+          cd ../current && npm ci
+          npx playwright install --with-deps chromium
+          mkdir -p scripts/perf
+          cp ../harness/scripts/perf/measure-interaction-followup.mjs scripts/perf/
+      - name: Capture Vercel version before measurement
+        env:
+          VERCEL_URL: ${{ inputs.vercel_url }}
+        run: |
+          mkdir -p evidence/raw evidence/metadata
+          curl -fsS -D evidence/metadata/vercel-version-before.headers "$VERCEL_URL/api/version" -o evidence/metadata/vercel-version-before.json
+          node -e "const v=require('./evidence/metadata/vercel-version-before.json'); console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}))"
+      - name: Build and measure baseline and current Linux production builds
+        env:
+          BASELINE_SHA: ${{ inputs.baseline_sha }}
+          CURRENT_SHA: ${{ inputs.current_sha }}
+        run: |
+          cd baseline
+          env -u GITHUB_SHA npm --workspace apps/web run build
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/baseline-build-id.txt
+          (npm --workspace apps/web run start -- --port 4173 > ../evidence/metadata/baseline-server.log 2>&1 & echo $! > ../evidence/metadata/baseline-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/components >/dev/null && break; sleep 2; done
+          cd ..
+          node current/scripts/perf/measure-interaction-followup.mjs --url http://127.0.0.1:4173 --env baseline-linux-prod --sha "$BASELINE_SHA" --buildId "$(cat evidence/metadata/baseline-build-id.txt)" --out evidence/raw/baseline-linux-interactions.json
+          kill "$(cat evidence/metadata/baseline-server.pid)" || true
+          cd current
+          env -u GITHUB_SHA npm --workspace apps/web run build
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/current-build-id.txt
+          (npm --workspace apps/web run start -- --port 4174 > ../evidence/metadata/current-server.log 2>&1 & echo $! > ../evidence/metadata/current-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4174/components >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:4174/api/version > ../evidence/metadata/current-local-version.json
+          node -e "const fs=require('fs');const v=require('../evidence/metadata/current-local-version.json');const id=fs.readFileSync('../evidence/metadata/current-build-id.txt','utf8').trim();if(v.gitCommitSha!==process.env.CURRENT_SHA||v.buildId!==id)throw Error('Linux current identity mismatch');console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}))"
+          cd ..
+          node current/scripts/perf/measure-interaction-followup.mjs --url http://127.0.0.1:4174 --env current-linux-prod --sha "$CURRENT_SHA" --buildId "$(cat evidence/metadata/current-build-id.txt)" --out evidence/raw/current-linux-interactions.json
+      - name: Measure public Vercel interactions and capture version after
+        env:
+          VERCEL_URL: ${{ inputs.vercel_url }}
+          CURRENT_SHA: ${{ inputs.current_sha }}
+        run: |
+          node current/scripts/perf/measure-interaction-followup.mjs --url "$VERCEL_URL" --env public-vercel-alias --sha "$CURRENT_SHA" --buildId vercel-version-endpoint-per-run --out evidence/raw/current-vercel-interactions.json
+          curl -fsS -D evidence/metadata/vercel-version-after.headers "$VERCEL_URL/api/version" -o evidence/metadata/vercel-version-after.json
+          node -e "for(const f of ['before','after']){const v=require('./evidence/metadata/vercel-version-'+f+'.json');console.log(f+': '+v.gitCommitSha+' build='+v.buildId)}"
+      - name: Build raw-summary and hashes
+        env:
+          GH_RUN_ID: ${{ github.run_id }}
+          GH_RUN_ATTEMPT: ${{ github.run_attempt }}
+          BASELINE_SHA: ${{ inputs.baseline_sha }}
+          CURRENT_SHA: ${{ inputs.current_sha }}
+        run: |
+          node harness/scripts/perf/interaction-followup-summary.mjs
+          (cd evidence && zip -qr ../PERFORMANCE-INTERACTION-FOLLOWUP-evidence.zip .)
+          shasum -a 256 PERFORMANCE-INTERACTION-FOLLOWUP-evidence.zip > evidence-zip.sha256
+          cat evidence-zip.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-interaction-followup
+          path: |
+            evidence/
+            PERFORMANCE-INTERACTION-FOLLOWUP-evidence.zip
+            evidence-zip.sha256
+          retention-days: 30

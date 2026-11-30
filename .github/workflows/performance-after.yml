@@ -1,8 +1,6 @@
 name: Performance After (isolated diagnostics)
 
 on:
-  push:
-    branches: [diagnostics/performance-after-20261201]
   workflow_dispatch:
     inputs:
       baseline_sha:
