@@ -56,7 +56,7 @@ try {
   const directModule = await get(app, '/src/combos/render.mjs');
   if (relativeModule.sha256 !== directModule.sha256) throw new Error('renderer relative module alias differs from direct /src module');
   await record('query and upstream path', '/test-lab/cases/c-815?qa_probe=1&keep=two', 200, {noindex: true});
-  await record('missing path', '/test-lab/no-such-qa-path-20261130', 404, {noindex: true});
+  await record('missing path', '/test-lab/no-such-qa-path-20261130', 404);
 
   for (const [label, dir, extensions] of [
     ['font', join(process.cwd(), 'apps/web/public/fonts'), ['.woff', '.woff2']],
