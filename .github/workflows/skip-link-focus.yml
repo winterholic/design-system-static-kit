@@ -1,5 +1,7 @@
 name: Skip link focus regression
 on:
+  push:
+    branches: [candidate/skip-link-focus-20261201]
   workflow_dispatch:
     inputs:
       purpose:
