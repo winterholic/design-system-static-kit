@@ -6,6 +6,7 @@ import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {listAllMaterials} from './material-library.mjs';
+import {w6bCiEvent} from './w6b-ci-diagnostic.server';
 
 // 조립 플랫폼 서비스 함수는 Core 서비스 진입점에서 이름으로 찾는다.
 // 웹은 src/platform 을 직접 import 하지 않는다(boundary.check.mjs). 함수가 없을 때 대신 만들어 내는 값도 없다.
@@ -31,7 +32,11 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   const hit = previewCache.get(key) as Envelope<AssembleValue> | undefined;
   if (hit) return hit;
   recordCompile('assembleDesign');
+  const startedAt = process.hrtime.bigint();
+  const selection = {purpose: request.purpose, context: request.context, mode: request.mode, palette: request.palette, subtokenSet: request.subtokenSet, typeSystem: request.typeSystem, components: request.components?.map(c => ({purpose: c.purpose, family: c.family, variant: c.variant, props: c.props, content: c.content}))};
+  w6bCiEvent('core-assembleDesign-start', {selection});
   const result = call<AssembleValue>('assembleDesign', request, {include: WEB_INCLUDE});
+  w6bCiEvent('core-assembleDesign-end', {durationMs: Math.round(Number(process.hrtime.bigint() - startedAt) / 1e4) / 100, ok: result.ok, selection});
   if (result.ok) previewCache.set(key, result);
   else probeCache.set(key, {ok: false, reason: result.errors.map(error => error.message).join(' ')});
   return result;
