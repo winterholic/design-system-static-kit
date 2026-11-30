@@ -1,7 +1,8 @@
 import {Worker} from 'node:worker_threads';
 import {recordCompile} from '../perf/counter.server.ts';
 
-const MAX_QUEUED = 4;
+// A purpose detail render can fan out a burst of supported-choice checks; keep it bounded while absorbing that burst.
+const MAX_QUEUED = 16;
 const CORE_TIMEOUT_MS = 30_000;
 /** @type {Worker | null} */
 let worker = null;
