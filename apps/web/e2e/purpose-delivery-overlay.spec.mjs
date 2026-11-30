@@ -9,7 +9,8 @@ const payloadOf = async locator => {
   const src = await media.getAttribute('src');
   const url = new URL(src, 'http://x');
   const request = JSON.parse(Buffer.from(url.searchParams.get('r'), 'base64url').toString());
-  return {src: src.startsWith('/') ? src : `${url.pathname}${url.search}`, request};
+  for (const key of ['part', 'w', 'h']) url.searchParams.delete(key);
+  return {src: `${url.pathname}${url.search}`, request};
 };
 const designOf = request => {
   const result = service.assembleDesign(request, {include: ['blueprint', 'standalone', 'html', 'css', 'manifest']});
