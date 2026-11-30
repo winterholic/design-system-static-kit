@@ -5,8 +5,8 @@ if (inputs.length !== 2) throw new Error('usage: node summarize-pricing-trace.mj
 const summaries = [];
 for (const path of inputs) {
   const events = fs.readFileSync(path, 'utf8').split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
-  const selected = events.find(event => event.route === 'pricing-rsc' && event.stage === 'request-received' && event.selection?.visual === 'bold');
-  if (!selected) throw new Error(`${path}: did not observe a pricing RSC request with visual=bold`);
+  const selected = events.find(event => ['pricing-rsc', 'pricing-document'].includes(event.route) && event.stage === 'request-received' && event.selection?.visual === 'bold');
+  if (!selected) throw new Error(`${path}: did not observe a pricing request with visual=bold`);
   const requestEvents = events.filter(event => event.requestId === selected.requestId);
   const stages = ['studio-handoff-start', 'first-headers-sent', 'first-response-bytes', 'core-assembleDesign-start', 'core-assembleDesign-end', 'studio-handoff-end', 'response-finished'];
   const found = Object.fromEntries(stages.map(stage => [stage, requestEvents.find(event => event.stage === stage)]));

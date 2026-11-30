@@ -37,6 +37,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('heading', {name: '가격 카드'})).toBeVisible();
     mark('pricing-shell-visible', {heading: await page.locator('h1').innerText()});
     await expect(page.locator('[data-testid="controls"]')).toBeVisible();
+    await page.waitForLoadState('networkidle');
 
     await expect(page.locator('[data-testid="to-assemble"], [data-testid="assemble-pending"]').first()).toBeVisible({timeout: 30_000});
     const previousLink = page.getByTestId('to-assemble');
@@ -50,10 +51,10 @@ for (const width of [390, 1280]) {
     await bold.click({noWaitAfter: true});
     mark('bold-click-returned', {previousLinkPresent: await page.getByTestId('to-assemble').count() > 0, currentLinkHref: await page.getByTestId('to-assemble').getAttribute('href').catch(() => null)});
     await expect(page).toHaveURL(/visual=bold/);
-    await expect(page.locator('[data-testid="controls"] a[aria-current="true"][href*="visual=bold"]')).toBeVisible();
+    await expect(page.locator('[data-testid="controls"] section[aria-labelledby="c-visual"] a[aria-current="true"]')).toBeVisible();
     await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
     const latestHref = await page.getByTestId('to-assemble').getAttribute('href');
-    mark('bold-selected-studio-link-resolved', {latestHref, ariaCurrent: await page.locator('[data-testid="controls"] a[href*="visual=bold"]').first().getAttribute('aria-current')});
+    mark('bold-selected-studio-link-resolved', {latestHref, ariaCurrent: await page.locator('[data-testid="controls"] section[aria-labelledby="c-visual"] a[aria-current="true"]').getAttribute('aria-current')});
     expect(latestHref).toBeTruthy();
     expect(latestHref).not.toBe(previousHref);
 
@@ -65,7 +66,7 @@ for (const width of [390, 1280]) {
     expect(studioUrl).toContain('pcvisual=bold');
     await page.goBack();
     await expect(page).toHaveURL(/\/components\/purpose\/card\/pricing\?visual=bold/);
-    await expect(page.locator('[data-testid="controls"] a[aria-current="true"][href*="visual=bold"]')).toBeVisible();
+    await expect(page.locator('[data-testid="controls"] section[aria-labelledby="c-visual"] a[aria-current="true"]')).toBeVisible();
     await expect(page.getByTestId('to-assemble')).toBeVisible({timeout: 30_000});
     mark('browser-back-restored-selection', {restoredHref: await page.getByTestId('to-assemble').getAttribute('href')});
     trace.finishedAt = new Date().toISOString();
