@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Select the existing full comparison or the isolated interaction follow-up
+        description: Select the existing comparison or an isolated interaction follow-up
         type: choice
         required: true
         default: full
-        options: [full, interactions]
+        options: [full, interactions, legacy-materials]
       baseline_sha:
         description: Existing performance baseline revision
         required: true
@@ -263,4 +263,50 @@ jobs:
             evidence/
             PERFORMANCE-INTERACTION-FOLLOWUP-evidence.zip
             evidence-zip.sha256
+          retention-days: 30
+
+  legacy-materials-followup:
+    if: inputs.mode == 'legacy-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout diagnostic harness
+        uses: actions/checkout@v4
+        with:
+          ref: diagnostics/performance-after-20261201
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline_sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install baseline dependencies and Linux Chromium
+        run: |
+          cd baseline
+          npm ci
+          npx playwright install --with-deps chromium
+          mkdir -p scripts/perf
+          cp ../harness/scripts/perf/measure-legacy-materials.mjs scripts/perf/
+      - name: Build exact baseline and measure legacy palette and typography paths
+        env:
+          BASELINE_SHA: ${{ inputs.baseline_sha }}
+        run: |
+          cd baseline
+          env -u GITHUB_SHA npm --workspace apps/web run build
+          mkdir -p ../evidence/metadata ../evidence/raw
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/baseline-build-id.txt
+          (npm --workspace apps/web run start -- --port 4173 > ../evidence/metadata/baseline-server.log 2>&1 & echo $! > ../evidence/metadata/baseline-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/materials/palettes >/dev/null && break; sleep 2; done
+          node scripts/perf/measure-legacy-materials.mjs --url http://127.0.0.1:4173 --sha "$BASELINE_SHA" --buildId "$(cat ../evidence/metadata/baseline-build-id.txt)" --out ../evidence/raw/baseline-legacy-materials.json
+          kill "$(cat ../evidence/metadata/baseline-server.pid)" || true
+          cd ..
+          cp baseline/apps/web/.next/BUILD_ID evidence/metadata/baseline-build-id.txt
+          node -e "const d=require('./evidence/raw/baseline-legacy-materials.json'); console.log(JSON.stringify({identity:d.identity,rows:d.rows.map(({operation,viewport,repetition,status,durationMs,error,details})=>({operation,viewport,repetition,status,durationMs,error,details}))},null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-legacy-materials-followup
+          path: evidence/
           retention-days: 30
