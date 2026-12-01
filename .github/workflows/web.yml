@@ -87,7 +87,7 @@ jobs:
       - run: npm ci
       - run: npm --workspace apps/web run build
       - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- e2e/component-detail-tabs.spec.mjs --grep 'Playground 데이터 표|Playground 너비 선택' --output=test-results/component-detail --reporter=list,json
+      - run: npm --workspace apps/web run test:e2e -- e2e/component-detail-tabs.spec.mjs --grep 'Playground 데이터 표|Playground 너비와 선택|탭과 Playground 선택|탭은 방향키|부품 변형 축 이름' --output=test-results/component-detail --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/component-detail-results.json
       - uses: actions/upload-artifact@v4

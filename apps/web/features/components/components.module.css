@@ -23,7 +23,7 @@
 .variants { margin-bottom: var(--space-3); }
 .variantGroups { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
 .variantField { display: grid; gap: var(--space-1); min-width: 140px; color: var(--color-muted); font-size: var(--text-sm); }
-.variantField select { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.variantField select { min-width: 0; max-width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font: inherit; }
 .variantField select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .openStudio { margin: var(--space-3) 0; }
 .viewports { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }

@@ -158,7 +158,7 @@ test('Playground 데이터 표는 320px 문서를 넘치지 않고 표 영역 �
   }
 });
 
-test('Playground 너비 선택과 인접 상세의 키보드·선택·Studio 링크는 좁은 화면에서 유지된다', async ({page}, testInfo) => {
+test('Playground 너비와 선택·Studio 링크는 좁은 화면에서 유지된다', async ({page}, testInfo) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({width, height: 900});
     await page.goto('/components/data-table?tab=playground');
@@ -173,12 +173,6 @@ test('Playground 너비 선택과 인접 상세의 키보드·선택·Studio 링
 
   await page.setViewportSize({width: 320, height: 900});
   await page.goto('/components/data-table?tab=playground');
-  const overview = page.getByRole('tab', {name: 'Overview'});
-  await overview.focus();
-  for (let index = 0; index < 4; index += 1) await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', {name: 'Playground'})).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('tab', {name: 'Playground'})).toHaveAttribute('aria-selected', 'true');
   await page.getByLabel('밀도').selectOption('compact');
   await expect(page).toHaveURL(/density=compact/);
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveAttribute('href', /componentAxes=density%3Acompact/);
