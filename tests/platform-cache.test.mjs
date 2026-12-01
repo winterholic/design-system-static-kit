@@ -99,7 +99,9 @@ test('purpose worker 상태는 CPU별 최대 4개이며 대기열은 16개로 �
   assert.match(src, /const MAX_QUEUED = 16/);
   assert.match(src, /const MAX_WORKERS = 4/);
   assert.match(src, /workerCapacityFor\(availableParallelism\(\)\)/);
-  assert.match(src, /workers\.size < WORKER_CAPACITY/);
+  assert.match(src, /workerCapacity = WORKER_CAPACITY/);
+  assert.match(src, /export const evaluatePurposeHandoffInWorker = createPurposeHandoffWorkerPool\(\)/);
+  assert.match(src, /workers\.size < workerCapacity/);
   assert.match(src, /if \(queue\.length >= MAX_QUEUED\)/);
   assert.match(src, /workers\.delete\(instance\)/);
   assert.match(src, /active\.delete\(instance\)/);

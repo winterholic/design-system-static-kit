@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {availableParallelism} from 'node:os';
 
 test('worker queue accepts exactly its active and waiting capacity, rejects only overflow, drains, and recovers', async () => {
   const {createPurposeHandoffWorkerPool, workerCapacityFor} = await import('./purpose-handoff-worker-client.mjs');
