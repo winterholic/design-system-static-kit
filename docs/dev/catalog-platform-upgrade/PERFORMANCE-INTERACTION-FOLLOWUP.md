@@ -7,7 +7,7 @@
 - Current Linux production build: SHA `88c06fd7ce760b6d343c5a22ae0edf808badb3f3`, Build ID `78b7579f66b8f5ecfd37f9fc1a9ff1c1`.
 - Public Vercel alias: SHA `88c06fd7ce760b6d343c5a22ae0edf808badb3f3`, Build ID `3c7eea1e2b512fc95777116adbc95ad7`. `/api/version` before, during, and after remained on this SHA and Build ID.
 - Runner: GitHub Actions `ubuntu-latest`; Node `v22.23.5`; Playwright Chromium `156.0.8078.4`.
-- Every environment has 36 raw rows: six interactions × two viewports (`390x844`, `1280x800`) × three repetitions. The current Linux build and Vercel each have 36/36 successful scenarios and zero failures. Baseline has 12/36 supported scenarios, all successful; its other 24 rows are explicit unsupported results, not dropped samples.
+- Every environment has 36 raw rows: six interactions × two viewports (`390x844`, `1280x800`) × three repetitions. The current Linux build and Vercel each have 36/36 successful scenarios and zero failures. The original baseline probe recorded 12 successes and 24 selector-based unsupported results. The supplemental run below covers the two legacy materials paths.
 - A targeted legacy-only run was added after reviewing the baseline source: [46544888575](https://github.com/winterholic/design-system-static-kit/actions/runs/46544888575), workflow revision `1914735e5bed183ad5fc1c42913d65f5588219d9`.
 - It rebuilt baseline SHA `343c1a795c120cc8ce21c460e8b61646e0815b0a` on `ubuntu-latest`. Build ID was `ZcOG9DYlYrL-SG7em39oh`; the runner used Node `v22.23.5` and Playwright Chromium `156.0.8078.4`. The run measured only the legacy palette and typography paths, with 6/6 successful rows for each.
 - The reported scenario median is over six scenario totals (both viewports × three repetitions). For multi-step scenarios, each click/transition latency is also recorded in `details` in the raw JSON. Vercel is a separate deployment/environment sample and is not pooled with local build results.
@@ -26,7 +26,7 @@ A dash or unsupported row is not proof that a different legacy interaction is ab
 | Six consecutive palette selections | — | 1,700.4 | 2,434.05 | 0/6, 6/6, 6/6 |
 | Typography comparison content switch | — | 233.85 | 286.9 | 0/6, 6/6, 6/6 |
 
-The comparison by viewport is in `evidence/performance-interaction-followup/final-run-46540668151/evidence/PERFORMANCE-INTERACTION-FOLLOWUP.summary.json`. Baseline versus current Linux medians were: revisit `72.3→72.0 ms` (390px), `94.6→84.1 ms` (1280px); detail navigation `498.8→255.6 ms` (390px), `780.6→265.5 ms` (1280px). The other four baseline deltas are not applicable because those interactions are absent from the baseline UI.
+The comparison by viewport is in `evidence/performance-interaction-followup/final-run-46540668151/evidence/PERFORMANCE-INTERACTION-FOLLOWUP.summary.json`. Baseline versus current Linux medians were: revisit `72.3→72.0 ms` (390px), `94.6→84.1 ms` (1280px); detail navigation `498.8→255.6 ms` (390px), `780.6→265.5 ms` (1280px). The baseline probe could not match the current tab and search controls. The legacy palette and typography paths below have different action sequences, so they have separate timings.
 
 ## Baseline support checks
 
@@ -35,7 +35,7 @@ The comparison by viewport is in `evidence/performance-interaction-followup/fina
 - **Rapid tabs:** unsupported in the baseline detail page: `/components/button-control` does not expose the `Tokens` tab used by the current component-detail tabs. Raw rows preserve this selector check.
 - **Search:** unsupported in the baseline catalog: `/components` has no Components searchbox. The baseline source at `343c1a795` renders grouped component cards without a search form.
 - **Palette legacy path:** supported. At `/materials/palettes`, the baseline exposes a list named `팔레트 목록` with nine linked cards. The browser selected `클레이 어스` → `더스크 바이올렛` and followed its href to `/materials/palettes/dusk-violet`. It observed the active `팔레트` navigation link and six rendered subtoken comparison sets. All six repetitions succeeded across both viewports. The earlier `palette-list` probe looked for the current workbench selector, so it misclassified this legacy route as unsupported.
-- **Typography legacy path:** supported. `/materials/typography` rendered `TypeCompare`, its `샘플` group, and system chips. The browser selected `대시보드 샘플` and added `테크 서체 × ERP 역할`. It observed the active sample/system links and four comparison rows. Result iframes rendered for `work-console` and `tech-erp`; `doc-essay` and `mkt-launch` showed context-incompatibility messages. All six repetitions succeeded across both viewports. The earlier `비교할 콘텐츠` probe expected a current-only scenario control and did not test these baseline controls.
+- **Typography legacy path:** supported. `/materials/typography` rendered `TypeCompare`, its `샘플` group, and system chips. The browser selected `대시보드 샘플` and added `테크 서체 × ERP 역할`. It observed the active sample/system links and four comparison rows. The result rows contained iframe elements for `work-console` and `tech-erp`. The probe recorded their URLs and titles. `doc-essay` and `mkt-launch` showed context-incompatibility messages. All six repetitions succeeded across both viewports. The earlier `비교할 콘텐츠` probe expected a current-only scenario control and did not test these baseline controls.
 - **Original selector-mismatch classification:** the 24 unsupported rows in run `46540668151` remain unchanged as historical raw output. For palette and typography, those rows record that the old harness did not find its current-specific selectors. They do not establish that the legacy features were unavailable; the targeted run rendered both controls and results.
 
 ## Legacy paths and current actions
@@ -45,7 +45,7 @@ These actions have different definitions, so their timings are reported separate
 | Path | Action measured | Baseline Linux 390×844 | Baseline Linux 1280×800 | Success |
 |---|---|---:|---:|---:|
 | Legacy palette list → detail | Open a different palette card and verify its detail comparison | 185.3 ms | 219.8 ms | 6/6 |
-| Legacy typography sample + system | Change to dashboard sample, then add `tech-erp`; verify active controls and rendered comparison | 396.1 ms | 328.7 ms | 6/6 |
+| Legacy typography sample + system | Change to dashboard sample, then add `tech-erp`. Verify the active controls and comparison rows. | 396.1 ms | 328.7 ms | 6/6 |
 
 The current UI actions from the unchanged run `46540668151` remain separate:
 

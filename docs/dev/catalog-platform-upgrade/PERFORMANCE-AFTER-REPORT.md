@@ -25,7 +25,7 @@
 
 모든 48회 초기 요청은 현재 Linux와 Vercel에서 HTTP 200이었다. 16개 행 중 `/components` 데스크톱 1280px CLS가 두 표본 모두 0.138로 기존 `<=0.1` 예산을 넘었다. 나머지 15행은 예산 이내다. 현재 Linux의 Core 초기/상호작용/스크롤 후 카운터는 0이며, Vercel 서버 측 Core 카운터는 해당 endpoint에서 제공되지 않는다.
 
-## 상호작용 측정 범위
+## 최초 계측의 상호작용 범위 (46530205427)
 
 | 시나리오 | 측정 결과 | 범위 한계 |
 |---|---|---|
@@ -43,7 +43,7 @@
 - `evidence/performance-after-2026-12-01/`에 기준선 원본, 두 raw 결과, 빌드/버전 identity와 서버 로그, run manifest 및 GitHub artifact 사본을 보존했다.
 - 성공 Actions artifact ID `15431153619`; GitHub 업로드 ZIP SHA-256 `0b8a4cc055f73fe654a5182a0c4f1ff808a236a9e2810a1568fd87fc4fb6ca14`. ZIP 무결성 검사를 통과했다. artifact 안의 비교 증거 ZIP SHA-256은 `6ff588fb79609457e1c4cce7c3313787b666efc69b97f10e208df645ff2283bd`다.
 - 앞선 run 46523660827은 CI `GITHUB_SHA`가 측정 빌드에 주입되어 identity 검사에서 중단했다. run 46525096558은 계측은 성공했으나 baseline 구형 `viewportId` schema로 조립이 중단됐다. 이 run에서 두 문제를 바로잡은 진단 workflow가 전체 성공했고, 이번 후보는 성공 run artifact에서 생성했다.
-- 최종 main SHA가 기준 `88c06fd7`와 달라지면 영향받는 페이지·환경을 같은 Linux 8×2×3 조건으로 다시 측정한다. 별도 상호작용 보강은 same-page revisit, rapid tabs, search, multi-detail 이동, 일반 Palette 전환, typography 비교다. 현행 결과의 CLS 초과도 후속 수정 후 재측정한다.
+- 최종 main SHA가 기준 `88c06fd7`와 달라지면 영향받는 페이지·환경을 같은 Linux 8×2×3 조건으로 다시 측정한다. 상호작용 여섯 항목의 보강 결과는 다음 절에 있다. 현행 결과의 CLS 초과는 교정 후 재측정한다.
 
 ## 2026-12-01 사용자 조작 후속 측정
 
