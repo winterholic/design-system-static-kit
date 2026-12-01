@@ -135,10 +135,23 @@ test('Playground 데이터 표는 320px 문서를 넘치지 않고 표 영역 �
     });
     return {
       document: {clientWidth: width, scrollWidth: document.documentElement.scrollWidth},
+      controls,
       controlsBeyondViewport: controls.filter(control => control.x < 0 || control.right > width),
     };
   });
-  expect(geometry).toEqual({document: {clientWidth: 320, scrollWidth: 320}, controlsBeyondViewport: []});
+  const iframeGeometry = await frame.locator('html').evaluate(element => {
+    const scroll = element.querySelector('.kit-table-scroll');
+    const table = scroll?.querySelector('table');
+    return {
+      viewportWidth: window.innerWidth,
+      document: {clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth},
+      scrollRegion: scroll ? {clientWidth: scroll.clientWidth, scrollWidth: scroll.scrollWidth, overflowX: getComputedStyle(scroll).overflowX} : null,
+      table: table ? {clientWidth: table.clientWidth, scrollWidth: table.scrollWidth, columns: [...table.querySelectorAll('thead th')].map(cell => cell.textContent)} : null,
+    };
+  });
+  await testInfo.attach('data-table-playground-320-geometry.json', {body: JSON.stringify({outer: geometry, iframe: iframeGeometry}, null, 2), contentType: 'application/json'});
+  expect(geometry.document).toEqual({clientWidth: 320, scrollWidth: 320});
+  expect(geometry.controlsBeyondViewport).toEqual([]);
 
   const tableScroll = frame.locator('.kit-table-scroll');
   const tableGeometry = await tableScroll.evaluate(element => ({
@@ -168,6 +181,12 @@ test('Playground 너비와 선택·Studio 링크는 좁은 화면에서 유지�
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
     }));
+    const iframeGeometry = await page.frameLocator('iframe[title="data-table 컴파일 미리보기"]').locator('html').evaluate(element => ({
+      viewportWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    await testInfo.attach(`data-table-playground-${width}-geometry.json`, {body: JSON.stringify({outer: geometry, iframe: iframeGeometry}, null, 2), contentType: 'application/json'});
     expect(geometry.scrollWidth, `document width at ${width}px`).toBeLessThanOrEqual(geometry.clientWidth);
   }
 
@@ -175,6 +194,8 @@ test('Playground 너비와 선택·Studio 링크는 좁은 화면에서 유지�
   await page.goto('/components/data-table?tab=playground');
   await page.getByLabel('밀도').selectOption('compact');
   await expect(page).toHaveURL(/density=compact/);
+  await page.getByLabel('density (부품 변형)').selectOption('compact');
+  await expect(page).toHaveURL(/variant\.density=compact/);
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveAttribute('href', /componentAxes=density%3Acompact/);
 });
 
