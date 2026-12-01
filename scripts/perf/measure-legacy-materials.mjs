@@ -79,7 +79,7 @@ async function measure(browser, viewport, repetition, operation) {
       });
       const systems = compare.locator('ul[aria-label="비교할 시스템"] a');
       const allSystemLinks = await systems.evaluateAll(nodes => nodes.map(n => ({text: n.innerText.trim(), href: n.getAttribute('href'), current: n.getAttribute('aria-current')})));
-      const selectedIndex = allSystemLinks.findIndex(link => new URL(link.href, location.href).searchParams.get('with')?.split(',').includes('tech-erp'));
+      const selectedIndex = allSystemLinks.findIndex(link => new URL(link.href, args.url).searchParams.get('with')?.split(',').includes('tech-erp'));
       if (selectedIndex < 0) throw new Unsupported('TypeCompare does not expose dashboard-compatible tech-erp selection');
       const unselected = allSystemLinks[selectedIndex];
       const targetSystemUrl = new URL(unselected.href, args.url);
