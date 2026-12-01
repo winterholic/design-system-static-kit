@@ -1,6 +1,7 @@
 // Read-only HTTP/socket observation for the W6B diagnostic run.
 // It never reads query strings or bodies, and it does not install rejection handlers.
 const fs = require('node:fs');
+const {errorMonitor} = require('node:events');
 const http = require('node:http');
 const https = require('node:https');
 
@@ -38,7 +39,7 @@ http.Server.prototype.emit = function(event, ...args) {
     record('server-connection', {sid, localPort: socket.localPort, remotePort: socket.remotePort});
     socket.on('end', () => record('server-socket-end-fin', {sid, remotePort: socket.remotePort, ...lastRequest.get(socket)}));
     socket.on('close', hadError => record('server-socket-close', {sid, hadError, bytesRead: socket.bytesRead, bytesWritten: socket.bytesWritten, ...lastRequest.get(socket)}));
-    socket.on('error', error => record('server-socket-error', {sid, code: error.code, ...lastRequest.get(socket)}));
+    socket.on(errorMonitor, error => record('server-socket-error', {sid, code: error.code, ...lastRequest.get(socket)}));
   }
   if (event === 'request' && args[0] && args[1]) {
     const [request, response] = args;
@@ -57,7 +58,7 @@ http.Server.prototype.emit = function(event, ...args) {
     record('server-request', fields);
     response.on('finish', () => record('server-response-finish', {...fields, status: response.statusCode, writableFinished: response.writableFinished}));
     response.on('close', () => record('server-response-close', {...fields, status: response.statusCode, writableFinished: response.writableFinished, destroyed: response.destroyed}));
-    response.on('error', error => record('server-response-error', {...fields, status: response.statusCode, code: error.code}));
+    response.on(errorMonitor, error => record('server-response-error', {...fields, status: response.statusCode, code: error.code}));
   }
   return originalEmit.call(this, event, ...args);
 };
@@ -80,12 +81,12 @@ function observeRequest(original, protocol) {
         clientObserved.add(socket);
         socket.on('end', () => record('client-socket-end-fin', {...fields, localPort: socket.localPort, remotePort: socket.remotePort}));
         socket.on('close', hadError => record('client-socket-close', {...fields, hadError, localPort: socket.localPort, remotePort: socket.remotePort}));
-        socket.on('error', error => record('client-socket-error', {...fields, code: error.code, localPort: socket.localPort, remotePort: socket.remotePort}));
+        socket.on(errorMonitor, error => record('client-socket-error', {...fields, code: error.code, localPort: socket.localPort, remotePort: socket.remotePort}));
       }
     });
     request.on('finish', () => record('client-request-finish', fields));
     request.on('response', response => record('client-response', {...fields, status: response.statusCode}));
-    request.on('error', error => record('client-request-error', {...fields, code: error.code, reusedSocket: request.reusedSocket}));
+    request.on(errorMonitor, error => record('client-request-error', {...fields, code: error.code, reusedSocket: request.reusedSocket}));
     request.on('close', () => record('client-request-close', {...fields, aborted: request.aborted, reusedSocket: request.reusedSocket}));
     return request;
   };

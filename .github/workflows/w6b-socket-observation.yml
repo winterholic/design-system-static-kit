@@ -39,9 +39,7 @@ jobs:
       - name: Web boundary checks
         working-directory: product
         run: npm --workspace apps/web run test:boundary
-      - name: Web unit checks
-        working-directory: product
-        run: npm --workspace apps/web run test:unit
+      # The separate standard Web job checks units. This job collects browser socket evidence.
       - name: Build Web
         working-directory: product
         run: npm --workspace apps/web run build
