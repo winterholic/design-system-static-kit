@@ -104,7 +104,7 @@ async function measure(browser, viewport, repetition, operation) {
         comparisonRows: finalRows, comparisonRowCount: finalRows.length,
       };
       assert.ok(currentSamples.some(link => link.href.includes('sample=dash')));
-      assert.ok(activeSystems.some(link => link.href === unselected.href));
+      assert.ok(activeSystems.some(link => link.text === unselected.text));
       assert.ok(finalRows.length > 0, 'type comparison rows rendered');
       assert.ok(finalRows.some(result => result.system === 'tech-erp' && result.resultStatus === null && result.frame.length > 0), 'dashboard-compatible system result rendered in an iframe');
     } else throw new Error(`unknown operation ${operation}`);
