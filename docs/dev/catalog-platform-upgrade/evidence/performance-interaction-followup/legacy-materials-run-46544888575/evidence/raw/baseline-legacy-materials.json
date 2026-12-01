@@ -1,0 +1,716 @@
+{
+  "schemaVersion": "1.0.0",
+  "measuredAt": "2026-12-01T00:25:53.826Z",
+  "identity": {
+    "environment": "baseline-linux-prod",
+    "productSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+    "buildId": "ZcOG9DYlYrL-SG7em39oh",
+    "node": "v22.23.5",
+    "playwright": "^1.64.1",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "baseUrl": "http://127.0.0.1:4173"
+  },
+  "methodology": {
+    "viewports": [
+      "390x844",
+      "1280x800"
+    ],
+    "repetitions": 3,
+    "operations": [
+      "legacyPaletteListToDetail",
+      "legacyTypographySampleAndSystemSelection"
+    ]
+  },
+  "rows": [
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 524.6,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 185.3,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 177.4,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 2034.8,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 696.3
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 1338.5
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 396.1,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 125.8
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 270.3
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 331.9,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 109
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 222.9
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 232.4,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 219.8,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyPaletteListToDetail",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 212.6,
+      "details": {
+        "listRole": "팔레트 목록",
+        "listCount": 9,
+        "sourceCardHref": "/materials/palettes/clay-earth",
+        "sourceLabel": "클레이 어스",
+        "targetCardHref": "/materials/palettes/dusk-violet",
+        "targetLabel": "더스크 바이올렛",
+        "activeLinks": [
+          {
+            "text": "팔레트",
+            "href": "/materials/palettes",
+            "current": "page"
+          }
+        ],
+        "finalUrl": "/materials/palettes/dusk-violet",
+        "comparison": {
+          "setCount": 6,
+          "setLabels": [
+            "강조색이 선명한 커머스",
+            "따뜻한 에디토리얼",
+            "고대비",
+            "어두운 배경의 프리미엄",
+            "표준 분배(차분한 제품 UI)",
+            "틴트 분배"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 424.1,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 269
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 155.1
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 289.9,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 147.6
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 142.3
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "legacyTypographySampleAndSystemSelection",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 328.7,
+      "details": {
+        "transitions": [
+          {
+            "kind": "sample",
+            "label": "대시보드 샘플",
+            "durationMs": 189.2
+          },
+          {
+            "kind": "system",
+            "label": "테크 서체 × ERP 역할",
+            "durationMs": 139.5
+          }
+        ],
+        "activeSampleLinks": [
+          {
+            "text": "대시보드 샘플",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "activeSystemLinks": [
+          {
+            "text": "에세이",
+            "href": "/materials/typography?with=work-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "제품 출시",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Ctech-erp&sample=dash#compare"
+          },
+          {
+            "text": "테크 서체 × ERP 역할",
+            "href": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch&sample=dash#compare"
+          },
+          {
+            "text": "운영 콘솔",
+            "href": "/materials/typography?with=doc-essay%2Cmkt-launch%2Ctech-erp&sample=dash#compare"
+          }
+        ],
+        "finalUrl": "/materials/typography?with=doc-essay%2Cwork-console%2Cmkt-launch%2Ctech-erp&sample=dash#compare",
+        "comparisonRows": [
+          {
+            "system": "doc-essay",
+            "resultStatus": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)",
+            "frame": []
+          },
+          {
+            "system": "work-console",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06d29yay1jb25zb2xlIiwibW9kZSI6ImxpZ2h0IiwiY2FuZGlkYXRlcyI6MX0",
+                "title": "운영 콘솔 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          },
+          {
+            "system": "mkt-launch",
+            "resultStatus": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)",
+            "frame": []
+          },
+          {
+            "system": "tech-erp",
+            "resultStatus": null,
+            "frame": [
+              {
+                "src": "/platform/render?r=eyJwdXJwb3NlIjoid29yay1kYXNoYm9hcmQiLCJjb250ZW50Ijp7Im5hbWUiOiJTdGF0aWMgS2l0IiwidGl0bGUiOiLsmrTsmIEg7ZiE7ZmpIE9wZXJhdGlvbnMiLCJrcGlzIjpbeyJsYWJlbCI6Iu2ZnOyEsSDsgqzsmqnsnpAgQWN0aXZlIiwidmFsdWUiOiIxMiw4NDAiLCJ0cmVuZCI6InVwIiwiZGVsdGEiOiIrMy4yJSJ9LHsibGFiZWwiOiLsi6Dqt5wg6rCA7J6FIFNpZ251cHMiLCJ2YWx1ZSI6IjEsMjg0IiwidHJlbmQiOiJ1cCIsImRlbHRhIjoiKzguMSUifSx7ImxhYmVsIjoi7KCE7ZmY7JyoIENvbnZlcnNpb24iLCJ2YWx1ZSI6IjQuNiUiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0wLjQlIn0seyJsYWJlbCI6Iu2Pieq3oCDsnZHri7UgTGF0ZW5jeSIsInZhbHVlIjoiMTgybXMiLCJ0cmVuZCI6ImRvd24iLCJkZWx0YSI6Ii0xMm1zIn1dLCJ0YWJsZSI6eyJ0aXRsZSI6Iuy1nOq3vCDso7zrrLggT3JkZXJzIiwiY29sdW1ucyI6WyLso7zrrLgg67KI7Zi4Iiwi6rOg6rCdIEN1c3RvbWVyIiwi6riI7JWhIEFtb3VudCIsIuyDge2DnCBTdGF0dXMiXSwicm93cyI6W1siIzEwNDIxIiwi6rmA7ISc7JewIFNlb3llb24iLCLigqkxMjgsMDAwIiwi6rKw7KCcIOyZhOujjCJdLFsiIzEwNDIwIiwiRGFuaWVsIFBhcmsiLCLigqk1NCw5MDAiLCLrsLDshqEg7KSRIl0sWyIjMTA0MTkiLCLsnbTrj4TsnKQgRG95dW4iLCLigqkyMTIsNTAwIiwi7KSA67mEIOykkSJdLFsiIzEwNDE4IiwiTWluYSBDaG9pIiwi4oKpMzksMDAwIiwi6rKw7KCcIOyZhOujjCJdXX19LCJ0eXBlU3lzdGVtIjoidHlwZS1zeXN0ZW06dGVjaC1lcnAiLCJtb2RlIjoibGlnaHQiLCJjYW5kaWRhdGVzIjoxfQ",
+                "title": "테크 서체 × ERP 역할 대시보드 샘플 데스크톱 1280"
+              }
+            ]
+          }
+        ],
+        "comparisonRowCount": 4
+      },
+      "error": null
+    }
+  ]
+}

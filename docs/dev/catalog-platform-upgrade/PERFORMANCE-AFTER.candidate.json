@@ -3401,24 +3401,42 @@
       }
     },
     "paletteChanges": {
-      "status": "measured-current-baseline-unsupported",
-      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; six consecutive palette selections with URL and selected-palette result assertion; baseline palette-list UI absent",
+      "status": "measured-separately-not-comparable",
+      "source": "Current: docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; six workbench palette selections. Legacy: docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/legacy-materials-run-46544888575/evidence/raw/baseline-legacy-materials.json; one palette-list card to a different detail route with six comparison sets. Different action counts and UI paths; do not calculate a delta.",
       "coverage": {
-        "baselineSuccess": 0,
-        "baselineUnsupported": 6,
+        "baselineOriginalSelectorUnsupported": 6,
+        "baselineLegacyPathSuccess": 6,
         "currentLinuxSuccess": 6,
         "currentVercelSuccess": 6
-      }
+      },
+      "legacyPathMedianMsByViewport": {
+        "390x844": 185.3,
+        "1280x800": 219.8
+      },
+      "currentScenarioMedianMsByViewport": {
+        "linux": {"390x844": 1583.9, "1280x800": 1741.5},
+        "vercel": {"390x844": 2515.5, "1280x800": 2418.0}
+      },
+      "directlyComparable": false
     },
     "typographyComparison": {
-      "status": "measured-current-baseline-unsupported",
-      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; compare four systems and switch content sample; baseline comparison controls absent",
+      "status": "measured-separately-not-comparable",
+      "source": "Current: docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; one scenario/content switch over four systems. Legacy: docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/legacy-materials-run-46544888575/evidence/raw/baseline-legacy-materials.json; change sample, then add a type system and verify comparison rows/iframes. Different transitions; do not calculate a delta.",
       "coverage": {
-        "baselineSuccess": 0,
-        "baselineUnsupported": 6,
+        "baselineOriginalSelectorUnsupported": 6,
+        "baselineLegacyPathSuccess": 6,
         "currentLinuxSuccess": 6,
         "currentVercelSuccess": 6
-      }
+      },
+      "legacyPathMedianMsByViewport": {
+        "390x844": 396.1,
+        "1280x800": 328.7
+      },
+      "currentScenarioMedianMsByViewport": {
+        "linux": {"390x844": 181.6, "1280x800": 240.0},
+        "vercel": {"390x844": 148.0, "1280x800": 425.8}
+      },
+      "directlyComparable": false
     },
     "studioContinuousEdit": {
       "status": "measured-if-hook-present",

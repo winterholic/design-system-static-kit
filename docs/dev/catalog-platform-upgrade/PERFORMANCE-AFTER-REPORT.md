@@ -50,7 +50,7 @@
 기존 상호작용 표의 미측정 범위를 여섯 개 시나리오로 보강했다. 상세한 측정 조건·성공 수·지연·baseline 미지원 근거는 [PERFORMANCE-INTERACTION-FOLLOWUP.md](PERFORMANCE-INTERACTION-FOLLOWUP.md)에 기록했다.
 
 - 동일 페이지 재방문과 여러 컴포넌트 상세 이동은 baseline·현재 Linux·Vercel에서 각 390/1280px × 3회 모두 성공했다. 재방문은 같은 BrowserContext의 첫 방문과 짝지었다.
-- 빠른 탭 전환, 검색, 연속 팔레트 선택, 타이포 비교는 현재 Linux와 Vercel에서 각 6/6 성공했다. baseline UI에 해당 컨트롤이 없는 네 시나리오는 미지원으로 기록했다. 기존 코드에서 baseline `/components`는 검색 form이 없는 카드 목록이고, 당시 컴포넌트 상세에는 `Tokens` 탭이 없다. Palette library와 Typography 비교 컨트롤도 당시 UI에는 없다.
+- 빠른 탭 전환, 검색, 연속 팔레트 선택, 타이포 비교는 현재 Linux와 Vercel에서 각 6/6 성공했다. 기존 baseline raw의 네 unsupported 결과 중 검색과 빠른 탭은 당시 현행 selector에 대응하는 컨트롤을 찾지 못했다. 팔레트와 타이포는 [46544888575 legacy-only run](https://github.com/winterholic/design-system-static-kit/actions/runs/46544888575)에서 별도 조작을 확인했다. baseline `/materials/palettes`는 9개 카드의 목록→상세 이동과 6개 세트 비교를 지원했고, `/materials/typography`는 샘플·시스템 선택 및 비교 결과를 렌더했다. 기존 selector 기반 unsupported 분류는 UI 기능 부재의 증거가 아니다. 두 레거시 조작은 현행의 연속 팔레트 선택·scenario 변경과 정의가 달라 직접 수치 비교하지 않는다. 세부 raw와 분리 수치는 [PERFORMANCE-INTERACTION-FOLLOWUP.md](PERFORMANCE-INTERACTION-FOLLOWUP.md)에 갱신했다.
 - final Actions run `46540668151`의 current Linux/Vercel 72개 조작은 모두 성공했고 실패는 0건이다. calibration run들의 셀렉터/대기 오류는 별도 ZIP으로 보존하고 최종 수치에 섞지 않았다.
 - 원시 JSON·요약·Build ID·Vercel before/after·로그 및 GitHub artifact 다운로드본: `evidence/performance-interaction-followup/final-run-46540668151/`.
 - 이 후속 실행은 초기 로드·반복 스크롤·Studio 연속 편집을 다시 측정하지 않았다. 이 세 범위와 CLS 후속은 기존 표 및 다음 측정 대상으로 유지한다.

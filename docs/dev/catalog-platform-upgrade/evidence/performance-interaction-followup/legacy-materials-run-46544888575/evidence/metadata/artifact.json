@@ -1,0 +1,23 @@
+{
+  "runId": 46544888575,
+  "runUrl": "https://github.com/winterholic/design-system-static-kit/actions/runs/46544888575",
+  "runHeadSha": "1914735e5bed183ad5fc1c42913d65f5588219d9",
+  "job": "legacy-materials-followup",
+  "conclusion": "success",
+  "productSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+  "buildId": "ZcOG9DYlYrL-SG7em39oh",
+  "artifact": {
+    "id": 15437389875,
+    "name": "performance-legacy-materials-followup",
+    "digest": "sha256:8d655cafe68a6a203675dd09c46ef8f0231f0e6a195f4011690e70f890b4cef9"
+  },
+  "rawJsonSha256": "3bc8db96604006bd6bba4944f6a1118238aa3a02ca0964be0643fa6051def342",
+  "environment": {
+    "runner": "GitHub Actions ubuntu-latest",
+    "node": "v22.23.5",
+    "playwright": "^1.64.1",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "viewports": ["390x844", "1280x800"],
+    "repetitions": 3
+  }
+}
