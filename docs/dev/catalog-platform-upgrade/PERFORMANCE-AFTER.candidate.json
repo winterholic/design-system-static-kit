@@ -3359,32 +3359,66 @@
       "source": "runs[].requestCount/transfer/ttfb/lcp/cls in raw files"
     },
     "samePageRevisit": {
-      "status": "unmeasured",
-      "reason": "measure.mjs creates a fresh BrowserContext for each run; it does not record a revisit latency"
+      "status": "measured",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/baseline-linux-interactions.json and current-linux-interactions.json and current-vercel-interactions.json; each first visit and revisit paired in one BrowserContext",
+      "coverage": {
+        "baseline": 6,
+        "currentLinux": 6,
+        "currentVercel": 6
+      }
     },
     "fastTabSwitching": {
-      "status": "partially-measured",
-      "source": "one generic visible tab/control click per page, interactionOkRuns and tabSwitchDuration; not rapid repeated tab alternation"
+      "status": "measured-current-baseline-unsupported",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; six alternating Tokens/Composition tab changes; baseline /components/button-control has no Tokens tab",
+      "coverage": {
+        "baselineSuccess": 0,
+        "baselineUnsupported": 6,
+        "currentLinuxSuccess": 6,
+        "currentVercelSuccess": 6
+      }
     },
     "search": {
-      "status": "unmeasured",
-      "reason": "no explicit search operation/assertion in measure.mjs"
+      "status": "measured-current-baseline-unsupported",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; /components search for hero and visible result assertion; baseline /components has no Components searchbox",
+      "coverage": {
+        "baselineSuccess": 0,
+        "baselineUnsupported": 6,
+        "currentLinuxSuccess": 6,
+        "currentVercelSuccess": 6
+      }
     },
     "repeatedScroll": {
       "status": "measured",
       "source": "one midpoint round-trip plus down/up full sweep; scrollDuration and sweep fields"
     },
     "componentDetailNavigation": {
-      "status": "partially-measured",
-      "source": "generic first visible interaction plus components-detail route initial request; not a controlled multi-detail sequence"
+      "status": "measured-all-environments",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; three actual UI hops through hero, select-control, data-table; baseline cards/breadcrumb and current search/results paths",
+      "coverage": {
+        "baseline": 6,
+        "currentLinux": 6,
+        "currentVercel": 6
+      }
     },
     "paletteChanges": {
-      "status": "partially-measured",
-      "source": "Studio palette edit probe on dashboard-overview; regular palette catalog rapid switching is not isolated"
+      "status": "measured-current-baseline-unsupported",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; six consecutive palette selections with URL and selected-palette result assertion; baseline palette-list UI absent",
+      "coverage": {
+        "baselineSuccess": 0,
+        "baselineUnsupported": 6,
+        "currentLinuxSuccess": 6,
+        "currentVercelSuccess": 6
+      }
     },
     "typographyComparison": {
-      "status": "unmeasured",
-      "reason": "typography route initial-load only; no comparison action"
+      "status": "measured-current-baseline-unsupported",
+      "source": "docs/dev/catalog-platform-upgrade/evidence/performance-interaction-followup/final-run-46540668151/evidence/raw/; compare four systems and switch content sample; baseline comparison controls absent",
+      "coverage": {
+        "baselineSuccess": 0,
+        "baselineUnsupported": 6,
+        "currentLinuxSuccess": 6,
+        "currentVercelSuccess": 6
+      }
     },
     "studioContinuousEdit": {
       "status": "measured-if-hook-present",
@@ -3404,5 +3438,34 @@
     "metadata/PERFORMANCE-BASELINE.source.json": "5d2e0855abf6ac3833a5506f8a7097c9be2892e9b3165f198c6f0e95d26b7975",
     "metadata/vercel-version-before.json": "ef260bce3d3ef4c0fa2ab90697aec9489528092ff165b716aa556b587246aacb",
     "metadata/vercel-version-after.json": "ef260bce3d3ef4c0fa2ab90697aec9489528092ff165b716aa556b587246aacb"
+  },
+  "interactionFollowup": {
+    "runId": "46540668151",
+    "attempt": "1",
+    "workflowRevision": "fc491a78688b2455a5cb7af57e39049198c93e62",
+    "baselineSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+    "baselineBuildId": "IX4jZW7aqpcHy6Po7hqvZ",
+    "currentSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "currentLinuxBuildId": "78b7579f66b8f5ecfd37f9fc1a9ff1c1",
+    "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+    "artifactId": "15435314571",
+    "artifactDigest": "sha256:f40e3d10a4945c8938adeb1f26f0fd7a9fbc3ca39e5791c866e8b1351df0f6f8",
+    "report": "PERFORMANCE-INTERACTION-FOLLOWUP.md",
+    "evidence": "evidence/performance-interaction-followup/final-run-46540668151/",
+    "node": "v22.23.5",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "viewports": [
+      "390x844",
+      "1280x800"
+    ],
+    "repetitions": 3,
+    "currentLinuxAndVercelFailures": 0,
+    "calibrationRunsExcluded": [
+      "46535643591",
+      "46538634909",
+      "46539545931",
+      "46539809097"
+    ]
   }
 }

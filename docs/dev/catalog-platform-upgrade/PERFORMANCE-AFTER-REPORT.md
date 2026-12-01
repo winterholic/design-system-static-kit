@@ -44,3 +44,13 @@
 - 성공 Actions artifact ID `15431153619`; GitHub 업로드 ZIP SHA-256 `0b8a4cc055f73fe654a5182a0c4f1ff808a236a9e2810a1568fd87fc4fb6ca14`. ZIP 무결성 검사를 통과했다. artifact 안의 비교 증거 ZIP SHA-256은 `6ff588fb79609457e1c4cce7c3313787b666efc69b97f10e208df645ff2283bd`다.
 - 앞선 run 46523660827은 CI `GITHUB_SHA`가 측정 빌드에 주입되어 identity 검사에서 중단했다. run 46525096558은 계측은 성공했으나 baseline 구형 `viewportId` schema로 조립이 중단됐다. 이 run에서 두 문제를 바로잡은 진단 workflow가 전체 성공했고, 이번 후보는 성공 run artifact에서 생성했다.
 - 최종 main SHA가 기준 `88c06fd7`와 달라지면 영향받는 페이지·환경을 같은 Linux 8×2×3 조건으로 다시 측정한다. 별도 상호작용 보강은 same-page revisit, rapid tabs, search, multi-detail 이동, 일반 Palette 전환, typography 비교다. 현행 결과의 CLS 초과도 후속 수정 후 재측정한다.
+
+## 2026-12-01 사용자 조작 후속 측정
+
+기존 상호작용 표의 미측정 범위를 여섯 개 시나리오로 보강했다. 상세한 측정 조건·성공 수·지연·baseline 미지원 근거는 [PERFORMANCE-INTERACTION-FOLLOWUP.md](PERFORMANCE-INTERACTION-FOLLOWUP.md)에 기록했다.
+
+- 동일 페이지 재방문과 여러 컴포넌트 상세 이동은 baseline·현재 Linux·Vercel에서 각 390/1280px × 3회 모두 성공했다. 재방문은 같은 BrowserContext의 첫 방문과 짝지었다.
+- 빠른 탭 전환, 검색, 연속 팔레트 선택, 타이포 비교는 현재 Linux와 Vercel에서 각 6/6 성공했다. baseline UI에 해당 컨트롤이 없는 네 시나리오는 미지원으로 기록했다. 기존 코드에서 baseline `/components`는 검색 form이 없는 카드 목록이고, 당시 컴포넌트 상세에는 `Tokens` 탭이 없다. Palette library와 Typography 비교 컨트롤도 당시 UI에는 없다.
+- final Actions run `46540668151`의 current Linux/Vercel 72개 조작은 모두 성공했고 실패는 0건이다. calibration run들의 셀렉터/대기 오류는 별도 ZIP으로 보존하고 최종 수치에 섞지 않았다.
+- 원시 JSON·요약·Build ID·Vercel before/after·로그 및 GitHub artifact 다운로드본: `evidence/performance-interaction-followup/final-run-46540668151/`.
+- 이 후속 실행은 초기 로드·반복 스크롤·Studio 연속 편집을 다시 측정하지 않았다. 이 세 범위와 CLS 후속은 기존 표 및 다음 측정 대상으로 유지한다.

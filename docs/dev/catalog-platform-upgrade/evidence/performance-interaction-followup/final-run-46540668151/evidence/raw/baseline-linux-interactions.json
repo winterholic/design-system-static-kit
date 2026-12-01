@@ -1,0 +1,533 @@
+{
+  "schemaVersion": "1.0.0",
+  "measuredAt": "2026-11-30T23:56:22.522Z",
+  "identity": {
+    "environment": "baseline-linux-prod",
+    "productSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+    "buildId": "IX4jZW7aqpcHy6Po7hqvZ",
+    "node": "v22.23.5",
+    "playwright": "^1.64.1",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "baseUrl": "http://127.0.0.1:4173",
+    "versionEndpoint": {
+      "status": 404,
+      "body": null
+    }
+  },
+  "methodology": {
+    "viewports": [
+      "390x844",
+      "1280x800"
+    ],
+    "repetitions": 3,
+    "operations": [
+      "samePageRevisit",
+      "fastTabSwitching",
+      "search",
+      "componentDetailNavigation",
+      "paletteChanges",
+      "typographyComparison"
+    ],
+    "pairedRevisit": true
+  },
+  "rows": [
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 72.3,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 225.31,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 89.4,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 201.15,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 67.6,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 207.52,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 498.8,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 265.8,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 135.5,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 97.5,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 512.3,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 259.4,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 153.1,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 99.8,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 470.7,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 253.4,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 97.9,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 119.4,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 110.8,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 207.32,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 93.4,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 184.76,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 94.6,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 212.85,
+          "finalUrl": "/components",
+          "heading": "컴포넌트"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {
+        "transitions": []
+      },
+      "error": "Error: tab Tokens not present on button-control"
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: components search UI not present"
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 840.4,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 396.6,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 153.2,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 290.6,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 780.6,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 383.4,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 157.5,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 239.7,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 742.5,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 402.1,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 140.8,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 199.6,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: palette library cards not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "unsupported",
+      "durationMs": null,
+      "details": {},
+      "error": "Error: typography comparison content controls not present"
+    }
+  ]
+}

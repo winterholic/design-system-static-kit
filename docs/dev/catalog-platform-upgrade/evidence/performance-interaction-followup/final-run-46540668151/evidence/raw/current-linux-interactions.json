@@ -1,0 +1,1052 @@
+{
+  "schemaVersion": "1.0.0",
+  "measuredAt": "2026-11-30T23:58:00.356Z",
+  "identity": {
+    "environment": "current-linux-prod",
+    "productSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "buildId": "78b7579f66b8f5ecfd37f9fc1a9ff1c1",
+    "node": "v22.23.5",
+    "playwright": "^1.64.1",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "baseUrl": "http://127.0.0.1:4174",
+    "versionEndpoint": {
+      "status": 200,
+      "body": {
+        "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "catalogVersion": "2.4.0",
+        "platformContractVersion": "0.9.0",
+        "contractVersion": "1.3.0",
+        "engineVersion": "0.9.0/1.3.0",
+        "compilerVersion": "0.9.0/1.3.0",
+        "buildId": "78b7579f66b8f5ecfd37f9fc1a9ff1c1"
+      }
+    }
+  },
+  "methodology": {
+    "viewports": [
+      "390x844",
+      "1280x800"
+    ],
+    "repetitions": 3,
+    "operations": [
+      "samePageRevisit",
+      "fastTabSwitching",
+      "search",
+      "componentDetailNavigation",
+      "paletteChanges",
+      "typographyComparison"
+    ],
+    "pairedRevisit": true
+  },
+  "rows": [
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 488.5,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 254.34,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 71,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 193.14,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 72,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 187.16,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 385.8,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 60.6,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 71.3,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 63.6,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 63.5,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 62.6,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 64.2,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 403,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 79.3,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 64.9,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 63.8,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 63.9,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 68.3,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 62.8,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 381.2,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 63.3,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 61,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 61.6,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 65.7,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 65.4,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 64.2,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 56.7,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 69.1,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 61.3,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 301.1,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 129.2,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 93.6,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 78.3,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 255.6,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 109.4,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 75.4,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 70.8,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 238.3,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 105.9,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 71.4,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 61,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 1743.8,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 355,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 292.8,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 279.4,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 240.4,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 287.1,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 289.1,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 1583.9,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 313.3,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 258.4,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 263.4,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 225.8,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 268.2,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 254.8,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 1569.7,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 298.6,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 253.5,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 258.5,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 230.3,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 267.5,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 261.3,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 11662.8,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 181.6,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "390x844",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 180,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 92.3,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 169.27,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 84.1,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 169.28,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "samePageRevisit",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 74.9,
+      "details": {
+        "firstVisit": {
+          "status": 200,
+          "durationMs": 188.76,
+          "finalUrl": "/components",
+          "heading": "컴포넌트 카탈로그"
+        },
+        "pairedFirstAndRevisitInSameContext": true,
+        "finalUrl": "/components"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 417.2,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 94.3,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 69,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 59.7,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 68.1,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 61.4,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 64.7,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 389.9,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 79.2,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 52.6,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 66.6,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 63.4,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 63.8,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 64.3,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "fastTabSwitching",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 398.4,
+      "details": {
+        "transitions": [
+          {
+            "tab": "Tokens",
+            "durationMs": 79.9,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 62.8,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 63.4,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 66.9,
+            "selected": true
+          },
+          {
+            "tab": "Tokens",
+            "durationMs": 59.8,
+            "selected": true
+          },
+          {
+            "tab": "Composition",
+            "durationMs": 65.6,
+            "selected": true
+          }
+        ],
+        "finalUrl": "/components/button-control?tab=composition&palette=palette%3Astatic-kit&subtokenSet=subtoken-set%3Astandard&visualFamily=family%3Asoft&typeSystem=type-system%3Amkt-launch&density=comfortable&mode=light&exampleText=%EC%A0%80%EC%9E%A5"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 67.2,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 74.4,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "search",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 71.5,
+      "details": {
+        "finalUrl": "/components?q=hero",
+        "resultHref": "/components/hero"
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 266.5,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 102.3,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 87.3,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 76.9,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 245.8,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 99.2,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 74,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 72.6,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "componentDetailNavigation",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 265.5,
+      "details": {
+        "hops": [
+          {
+            "id": "hero",
+            "durationMs": 109.8,
+            "finalUrl": "/components/hero"
+          },
+          {
+            "id": "select-control",
+            "durationMs": 80.2,
+            "finalUrl": "/components/select-control"
+          },
+          {
+            "id": "data-table",
+            "durationMs": 75.5,
+            "finalUrl": "/components/data-table"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 1659.3,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 321.5,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 272.4,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 277.3,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 244.5,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 270.4,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 273.2,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 1741.5,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 358.4,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 297,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 272.3,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 251.8,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 272.8,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 289.2,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "paletteChanges",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 1950.6,
+      "details": {
+        "transitions": [
+          {
+            "palette": "acid-green",
+            "durationMs": 348.3,
+            "selected": true,
+            "selectedPaletteLabel": "애시드 그린"
+          },
+          {
+            "palette": "aegean-sea",
+            "durationMs": 291.3,
+            "selected": true,
+            "selectedPaletteLabel": "에게안 씨"
+          },
+          {
+            "palette": "agave-vital",
+            "durationMs": 296.4,
+            "selected": true,
+            "selectedPaletteLabel": "아가베 바이탈"
+          },
+          {
+            "palette": "alabaster-pure",
+            "durationMs": 274.4,
+            "selected": true,
+            "selectedPaletteLabel": "알라바스터 퓨어"
+          },
+          {
+            "palette": "alpine-breeze",
+            "durationMs": 378.9,
+            "selected": true,
+            "selectedPaletteLabel": "알파인 브리즈"
+          },
+          {
+            "palette": "amazon-deep",
+            "durationMs": 361.3,
+            "selected": true,
+            "selectedPaletteLabel": "아마존 딥"
+          }
+        ],
+        "finalUrl": "/materials/color?palette=amazon-deep&mode=light&tab=sets&page=1"
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 1,
+      "status": "success",
+      "durationMs": 271.1,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 2,
+      "status": "success",
+      "durationMs": 227.7,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    },
+    {
+      "operation": "typographyComparison",
+      "viewport": "1280x800",
+      "repetition": 3,
+      "status": "success",
+      "durationMs": 240,
+      "details": {
+        "selectedContentLabel": "ERP 대시보드",
+        "finalUrl": "/materials/typography?scenario=erp&with=work-insight%2Cdoc-essay%2Ctech-erp%2Cmkt-launch",
+        "comparisonSystems": [
+          "work-insight",
+          "doc-essay",
+          "tech-erp",
+          "mkt-launch"
+        ],
+        "resultRows": 4
+      },
+      "error": null
+    }
+  ]
+}

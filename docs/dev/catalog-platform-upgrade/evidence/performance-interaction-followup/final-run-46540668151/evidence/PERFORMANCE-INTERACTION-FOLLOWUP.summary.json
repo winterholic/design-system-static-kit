@@ -1,0 +1,513 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": {
+    "id": "46540668151",
+    "attempt": "1",
+    "baselineSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+    "currentSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "node": "v22.23.5",
+    "runner": "GitHub Actions ubuntu-latest"
+  },
+  "vercel": {
+    "before": {
+      "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "catalogVersion": "2.4.0",
+      "platformContractVersion": "0.9.0",
+      "contractVersion": "1.3.0",
+      "engineVersion": "0.9.0/1.3.0",
+      "compilerVersion": "0.9.0/1.3.0",
+      "buildId": "3c7eea1e2b512fc95777116adbc95ad7"
+    },
+    "after": {
+      "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+      "catalogVersion": "2.4.0",
+      "platformContractVersion": "0.9.0",
+      "contractVersion": "1.3.0",
+      "engineVersion": "0.9.0/1.3.0",
+      "compilerVersion": "0.9.0/1.3.0",
+      "buildId": "3c7eea1e2b512fc95777116adbc95ad7"
+    },
+    "sampleSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+    "sampleBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+    "aliasUnchangedDuringRun": true,
+    "identityVerified": true
+  },
+  "coverage": {
+    "baseline": {
+      "identity": {
+        "environment": "baseline-linux-prod",
+        "productSha": "343c1a795c120cc8ce21c460e8b61646e0815b0a",
+        "buildId": "IX4jZW7aqpcHy6Po7hqvZ",
+        "node": "v22.23.5",
+        "playwright": "^1.64.1",
+        "browser": "Playwright Chromium 156.0.8078.4",
+        "baseUrl": "http://127.0.0.1:4173",
+        "versionEndpoint": {
+          "status": 404,
+          "body": null
+        }
+      },
+      "results": {
+        "samePageRevisit": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 91.4,
+          "allDurationsMs": [
+            67.6,
+            72.3,
+            89.4,
+            93.4,
+            94.6,
+            110.8
+          ]
+        },
+        "fastTabSwitching": {
+          "attempts": 6,
+          "successes": 0,
+          "failures": 0,
+          "unsupported": 6,
+          "medianSuccessDurationMs": null,
+          "allDurationsMs": []
+        },
+        "search": {
+          "attempts": 6,
+          "successes": 0,
+          "failures": 0,
+          "unsupported": 6,
+          "medianSuccessDurationMs": null,
+          "allDurationsMs": []
+        },
+        "componentDetailNavigation": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 627.4,
+          "allDurationsMs": [
+            470.7,
+            498.8,
+            512.3,
+            742.5,
+            780.6,
+            840.4
+          ]
+        },
+        "paletteChanges": {
+          "attempts": 6,
+          "successes": 0,
+          "failures": 0,
+          "unsupported": 6,
+          "medianSuccessDurationMs": null,
+          "allDurationsMs": []
+        },
+        "typographyComparison": {
+          "attempts": 6,
+          "successes": 0,
+          "failures": 0,
+          "unsupported": 6,
+          "medianSuccessDurationMs": null,
+          "allDurationsMs": []
+        }
+      }
+    },
+    "current": {
+      "identity": {
+        "environment": "current-linux-prod",
+        "productSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "buildId": "78b7579f66b8f5ecfd37f9fc1a9ff1c1",
+        "node": "v22.23.5",
+        "playwright": "^1.64.1",
+        "browser": "Playwright Chromium 156.0.8078.4",
+        "baseUrl": "http://127.0.0.1:4174",
+        "versionEndpoint": {
+          "status": 200,
+          "body": {
+            "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+            "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+            "catalogVersion": "2.4.0",
+            "platformContractVersion": "0.9.0",
+            "contractVersion": "1.3.0",
+            "engineVersion": "0.9.0/1.3.0",
+            "compilerVersion": "0.9.0/1.3.0",
+            "buildId": "78b7579f66b8f5ecfd37f9fc1a9ff1c1"
+          }
+        }
+      },
+      "results": {
+        "samePageRevisit": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 79.5,
+          "allDurationsMs": [
+            71,
+            72,
+            74.9,
+            84.1,
+            92.3,
+            488.5
+          ]
+        },
+        "fastTabSwitching": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 394.15,
+          "allDurationsMs": [
+            381.2,
+            385.8,
+            389.9,
+            398.4,
+            403,
+            417.2
+          ]
+        },
+        "search": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 68.15,
+          "allDurationsMs": [
+            56.7,
+            61.3,
+            67.2,
+            69.1,
+            71.5,
+            74.4
+          ]
+        },
+        "componentDetailNavigation": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 260.55,
+          "allDurationsMs": [
+            238.3,
+            245.8,
+            255.6,
+            265.5,
+            266.5,
+            301.1
+          ]
+        },
+        "paletteChanges": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 1700.4,
+          "allDurationsMs": [
+            1569.7,
+            1583.9,
+            1659.3,
+            1741.5,
+            1743.8,
+            1950.6
+          ]
+        },
+        "typographyComparison": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 233.85,
+          "allDurationsMs": [
+            180,
+            181.6,
+            227.7,
+            240,
+            271.1,
+            11662.8
+          ]
+        }
+      }
+    },
+    "vercel": {
+      "identity": {
+        "environment": "public-vercel-alias",
+        "productSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "buildId": "vercel-version-endpoint-per-run",
+        "node": "v22.23.5",
+        "playwright": "^1.64.1",
+        "browser": "Playwright Chromium 156.0.8078.4",
+        "baseUrl": "https://design-system-static-kit.vercel.app",
+        "versionEndpoint": {
+          "status": 200,
+          "body": {
+            "gitCommitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+            "commitSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+            "catalogVersion": "2.4.0",
+            "platformContractVersion": "0.9.0",
+            "contractVersion": "1.3.0",
+            "engineVersion": "0.9.0/1.3.0",
+            "compilerVersion": "0.9.0/1.3.0",
+            "buildId": "3c7eea1e2b512fc95777116adbc95ad7"
+          }
+        }
+      },
+      "results": {
+        "samePageRevisit": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 114.4,
+          "allDurationsMs": [
+            85.5,
+            102.3,
+            102.6,
+            126.2,
+            133.6,
+            237.7
+          ]
+        },
+        "fastTabSwitching": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 734.05,
+          "allDurationsMs": [
+            618.5,
+            678.5,
+            707.3,
+            760.8,
+            2976.6,
+            2997.3
+          ]
+        },
+        "search": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 104.95,
+          "allDurationsMs": [
+            97.2,
+            100.6,
+            102,
+            107.9,
+            205.8,
+            281.5
+          ]
+        },
+        "componentDetailNavigation": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 335.75,
+          "allDurationsMs": [
+            326.4,
+            334.1,
+            335.3,
+            336.2,
+            353.3,
+            414.5
+          ]
+        },
+        "paletteChanges": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 2434.05,
+          "allDurationsMs": [
+            2185.3,
+            2310.9,
+            2418,
+            2450.1,
+            2515.5,
+            3211
+          ]
+        },
+        "typographyComparison": {
+          "attempts": 6,
+          "successes": 6,
+          "failures": 0,
+          "unsupported": 0,
+          "medianSuccessDurationMs": 286.9,
+          "allDurationsMs": [
+            103.1,
+            129.9,
+            148,
+            425.8,
+            5375,
+            5462.2
+          ]
+        }
+      }
+    }
+  },
+  "comparison": {
+    "sameLinuxBuilds": [
+      {
+        "operation": "samePageRevisit",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": 72.3,
+        "currentLinuxMedianMs": 72,
+        "deltaCurrentVsBaselineMs": -0.3,
+        "vercelAliasMedianMs": 133.6,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": 61.3,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "samePageRevisit",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": 94.6,
+        "currentLinuxMedianMs": 84.1,
+        "deltaCurrentVsBaselineMs": -10.5,
+        "vercelAliasMedianMs": 102.6,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": 8,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "fastTabSwitching",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 385.8,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 2976.6,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "fastTabSwitching",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 398.4,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 707.3,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "search",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 61.3,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 107.9,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "search",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 71.5,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 100.6,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "componentDetailNavigation",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": 498.8,
+        "currentLinuxMedianMs": 255.6,
+        "deltaCurrentVsBaselineMs": -243.2,
+        "vercelAliasMedianMs": 335.3,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": -163.5,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "componentDetailNavigation",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": 780.6,
+        "currentLinuxMedianMs": 265.5,
+        "deltaCurrentVsBaselineMs": -515.1,
+        "vercelAliasMedianMs": 336.2,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": -444.4,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "paletteChanges",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 1583.9,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 2515.5,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "paletteChanges",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 1741.5,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 2418,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "typographyComparison",
+        "viewport": "390x844",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 181.6,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 148,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      },
+      {
+        "operation": "typographyComparison",
+        "viewport": "1280x800",
+        "baselineLinuxMedianMs": null,
+        "currentLinuxMedianMs": 240,
+        "deltaCurrentVsBaselineMs": null,
+        "vercelAliasMedianMs": 425.8,
+        "vercelSha": "88c06fd7ce760b6d343c5a22ae0edf808badb3f3",
+        "vercelBuildId": "3c7eea1e2b512fc95777116adbc95ad7",
+        "deltaVercelVsBaselineLinuxMs": null,
+        "caveat": "Vercel is measured from the same Actions Linux runner but remains a separate deployment/environment sample."
+      }
+    ],
+    "vercelComparisonsKeepEnvironmentSeparate": true
+  },
+  "previousReportUpdate": {
+    "source": "docs/dev/catalog-platform-upgrade/PERFORMANCE-AFTER-REPORT.md",
+    "description": "This follow-up adds measured interaction evidence for same-context revisit, rapid tabs, components search, multi-detail navigation, palette switching and typography comparison. Initial load, repeated scroll, and Studio continuous edit are outside this run and retain their previous coverage status."
+  },
+  "rawFiles": [
+    "evidence/raw/baseline-linux-interactions.json",
+    "evidence/raw/current-linux-interactions.json",
+    "evidence/raw/current-vercel-interactions.json"
+  ],
+  "hashes": {
+    "evidence/raw/baseline-linux-interactions.json": "7491f90ab3ee7b6bcfddd99d0329b8f7f65fd87db11b57a54e534745fb34f596",
+    "evidence/raw/current-linux-interactions.json": "895d2575162e66abbab406cdc34826417a15eca7606923f58e5bdc698dc4e89f",
+    "evidence/raw/current-vercel-interactions.json": "360a3082653a3178782570e0446b7354feabddd4d26698c8bb6c476f06d25921"
+  }
+}
