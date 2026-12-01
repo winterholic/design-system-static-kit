@@ -40,9 +40,11 @@ async function measure(browser, viewport, repetition, operation) {
       const cards = list.getByRole('link');
       const count = await cards.count();
       if (count < 2) throw new Unsupported(`palette list rendered only ${count} card(s); cannot choose a different palette`);
+      const listRole = await list.getAttribute('aria-label');
       const source = await cards.nth(0).getAttribute('href');
       const target = await cards.nth(1).getAttribute('href');
       if (!source || !target || source === target) throw new Error(`invalid palette card hrefs: ${source}, ${target}`);
+      const sourceLabel = (await cards.nth(0).innerText()).trim().split('\n')[0];
       const targetLabel = (await cards.nth(1).innerText()).trim().split('\n')[0];
       row.durationMs = await elapsed(page, () => cards.nth(1).click(), async () => {
         await page.waitForURL(url => url.pathname === target);
@@ -53,8 +55,7 @@ async function measure(browser, viewport, repetition, operation) {
       const activeLinks = await active.evaluateAll(nodes => nodes.map(n => ({text: n.innerText.trim(), href: n.getAttribute('href'), current: n.getAttribute('aria-current')})));
       const resultGrid = page.locator('[data-testid="set-grid"]');
       row.details = {
-        listRole: await list.getAttribute('aria-label'), listCount: count,
-        sourceCardHref: source, targetCardHref: target, targetLabel,
+        listRole, listCount: count, sourceCardHref: source, sourceLabel, targetCardHref: target, targetLabel,
         activeLinks, finalUrl: new URL(page.url()).pathname + new URL(page.url()).search,
         comparison: {setCount: await resultGrid.locator(':scope > li').count(), setLabels: await resultGrid.locator(':scope > li h3').allInnerTexts()},
       };
@@ -78,19 +79,23 @@ async function measure(browser, viewport, repetition, operation) {
       });
       const systems = compare.locator('ul[aria-label="비교할 시스템"] a');
       const allSystemLinks = await systems.evaluateAll(nodes => nodes.map(n => ({text: n.innerText.trim(), href: n.getAttribute('href'), current: n.getAttribute('aria-current')})));
-      const unselectedIndex = allSystemLinks.findIndex(link => link.current !== 'true');
-      if (unselectedIndex < 0) throw new Unsupported('TypeCompare has no unselected system link to add');
-      const unselected = allSystemLinks[unselectedIndex];
+      const selectedIndex = allSystemLinks.findIndex(link => new URL(link.href, location.href).searchParams.get('with')?.split(',').includes('tech-erp'));
+      if (selectedIndex < 0) throw new Unsupported('TypeCompare does not expose dashboard-compatible tech-erp selection');
+      const unselected = allSystemLinks[selectedIndex];
       const targetSystemUrl = new URL(unselected.href, args.url);
       const targetSystems = targetSystemUrl.searchParams.get('with')?.split(',') ?? [];
-      const systemLink = systems.nth(unselectedIndex);
+      const systemLink = systems.nth(selectedIndex);
       const systemMs = await elapsed(page, () => systemLink.click(), async () => {
         await expect(systemLink).toHaveAttribute('aria-current', 'true');
         await page.waitForURL(url => url.searchParams.get('with') === targetSystems.join(',') && url.searchParams.get('sample') === 'dash');
       });
-      const finalRows = await compare.getByTestId('type-grid').locator(':scope > li').evaluateAll(nodes => nodes.map(n => ({system: n.dataset.system, resultStatus: n.querySelector('[role="status"]')?.innerText.trim() ?? null, images: [...n.querySelectorAll('img')].map(img => ({src: img.getAttribute('src'), alt: img.getAttribute('alt'), complete: img.complete, naturalWidth: img.naturalWidth}))})));
+      const selectedResult = compare.getByTestId('type-grid').locator(`li[data-system="tech-erp"]`);
+      await selectedResult.scrollIntoViewIfNeeded();
+      const resultFrame = selectedResult.locator('iframe');
+      await resultFrame.waitFor({state: 'attached'});
+      const finalRows = await compare.getByTestId('type-grid').locator(':scope > li').evaluateAll(nodes => nodes.map(n => ({system: n.dataset.system, resultStatus: n.querySelector('[role="status"]')?.innerText.trim() ?? null, frame: [...n.querySelectorAll('iframe')].map(frame => ({src: frame.getAttribute('src'), title: frame.getAttribute('title')}))})));
       const currentSamples = await sampleGroup.locator('a[aria-current="true"]').evaluateAll(nodes => nodes.map(n => ({text: n.innerText.trim(), href: n.getAttribute('href')})));
-      const activeSystems = await systems.locator('[aria-current="true"]').evaluateAll(nodes => nodes.map(n => ({text: n.innerText.trim(), href: n.getAttribute('href')})));
+      const activeSystems = await systems.evaluateAll(nodes => nodes.filter(n => n.getAttribute('aria-current') === 'true').map(n => ({text: n.innerText.trim(), href: n.getAttribute('href')})));
       row.durationMs = +(sampleMs + systemMs).toFixed(2);
       row.details = {
         transitions: [{kind: 'sample', label: '대시보드 샘플', durationMs: sampleMs}, {kind: 'system', label: unselected.text, durationMs: systemMs}],
@@ -99,8 +104,9 @@ async function measure(browser, viewport, repetition, operation) {
         comparisonRows: finalRows, comparisonRowCount: finalRows.length,
       };
       assert.ok(currentSamples.some(link => link.href.includes('sample=dash')));
-      assert.ok(activeSystems.some(link => link.text === unselected.text));
+      assert.ok(activeSystems.some(link => link.href === unselected.href));
       assert.ok(finalRows.length > 0, 'type comparison rows rendered');
+      assert.ok(finalRows.some(result => result.system === 'tech-erp' && result.resultStatus === null && result.frame.length > 0), 'dashboard-compatible system result rendered in an iframe');
     } else throw new Error(`unknown operation ${operation}`);
     row.status = 'success';
   } catch (error) {
