@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   measure:
-    if: inputs.mode != 'interactions'
+    if: inputs.mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
