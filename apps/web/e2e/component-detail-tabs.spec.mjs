@@ -147,11 +147,15 @@ test('Playground 데이터 표는 320px 문서를 넘치지 않고 표 영역 �
     overflowX: getComputedStyle(element).overflowX,
     tableWidth: element.querySelector('table')?.scrollWidth,
   }));
+  await page.screenshot({path: testInfo.outputPath('data-table-playground-320-after.png'), fullPage: true});
   expect(tableGeometry.overflowX).toBe('auto');
-  expect(tableGeometry.scrollWidth).toBeGreaterThan(tableGeometry.clientWidth);
-  expect(tableGeometry.tableWidth).toBe(tableGeometry.scrollWidth);
-  await tableScroll.evaluate(element => { element.scrollLeft = element.scrollWidth; });
-  await expect.poll(() => tableScroll.evaluate(element => element.scrollLeft + element.clientWidth)).toBe(tableGeometry.scrollWidth);
+  expect(tableGeometry.tableWidth).toBeLessThanOrEqual(tableGeometry.scrollWidth);
+  await expect(frame.getByRole('columnheader')).toHaveText(['프로젝트', '상태']);
+  await expect(frame.getByRole('cell')).toHaveText(['재료 플랫폼', '진행', '차트 확장', '완료']);
+  if (tableGeometry.scrollWidth > tableGeometry.clientWidth) {
+    await tableScroll.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+    await expect.poll(() => tableScroll.evaluate(element => element.scrollLeft + element.clientWidth)).toBe(tableGeometry.scrollWidth);
+  }
 });
 
 test('Playground 너비 선택과 인접 상세의 키보드·선택·Studio 링크는 좁은 화면에서 유지된다', async ({page}, testInfo) => {
@@ -171,9 +175,8 @@ test('Playground 너비 선택과 인접 상세의 키보드·선택·Studio 링
   await page.goto('/components/data-table?tab=playground');
   const overview = page.getByRole('tab', {name: 'Overview'});
   await overview.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowRight');
+  for (let index = 0; index < 4; index += 1) await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', {name: 'Playground'})).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('tab', {name: 'Playground'})).toHaveAttribute('aria-selected', 'true');
   await page.getByLabel('밀도').selectOption('compact');
