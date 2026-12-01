@@ -1,0 +1,85 @@
+name: W6B socket observation (diagnostic overlay)
+on:
+  push:
+    branches: [ci/w6b-standard-web-socket-observation-20261201]
+    paths: ['.github/workflows/w6b-socket-observation.yml', 'ci/w6b-socket-observer.cjs']
+permissions:
+  contents: read
+jobs:
+  web-e2e:
+    name: Standard Web general E2E with socket observation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout diagnostic overlay
+        uses: actions/checkout@v4
+        with:
+          path: overlay
+      - name: Checkout fixed product candidate
+        uses: actions/checkout@v4
+        with:
+          ref: 8d13e5d7f23990a56ffe083cad9ce92b5e400696
+          path: product
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: product/.nvmrc
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+      - name: Assert exact product revision
+        working-directory: product
+        run: |
+          test "$(git rev-parse HEAD)" = "8d13e5d7f23990a56ffe083cad9ce92b5e400696"
+          printf 'product_sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install dependencies
+        working-directory: product
+        run: npm ci
+      - name: Production dependency audit
+        working-directory: product
+        run: npm audit --omit=dev --audit-level=high
+      - name: Web boundary checks
+        working-directory: product
+        run: npm --workspace apps/web run test:boundary
+      - name: Web unit checks
+        working-directory: product
+        run: npm --workspace apps/web run test:unit
+      - name: Build Web
+        working-directory: product
+        run: npm --workspace apps/web run build
+      - name: Typecheck Web
+        working-directory: product
+        run: npm --workspace apps/web run typecheck
+      - name: Install Chromium and system dependencies
+        working-directory: product
+        run: npx playwright install --with-deps chromium
+      - name: Record run and build identity
+        working-directory: product
+        run: |
+          mkdir -p apps/web/test-results
+          {
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'run_attempt=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'overlay_sha=%s\n' "$(git -C ../overlay rev-parse HEAD)"
+            printf 'product_sha=%s\n' "$(git rev-parse HEAD)"
+            printf 'build_id=%s\n' "$(cat apps/web/.next/BUILD_ID)"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+            printf 'runner=%s\n' "$RUNNER_OS/$RUNNER_ARCH"
+          } | tee apps/web/test-results/run-metadata.txt
+      - name: Standard Web general E2E (default API rate budget)
+        working-directory: product
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
+          NODE_OPTIONS: --require=${{ github.workspace }}/overlay/ci/w6b-socket-observer.cjs
+          OBSERVER_LOG: ${{ github.workspace }}/product/apps/web/test-results/socket-events.jsonl
+        run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/general --reporter=list,json
+      - name: Protect fixed product outputs
+        if: always()
+        working-directory: product
+        run: git diff --exit-code -- apps/web .github/workflows/web.yml package.json package-lock.json
+      - name: Upload raw CI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w6b-socket-observation-${{ github.run_id }}
+          path: product/apps/web/test-results/
+          retention-days: 14
