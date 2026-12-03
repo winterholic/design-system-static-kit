@@ -45,7 +45,7 @@ function parseCli() {
       viewportHeight: {type: 'string'},
       skipAuxiliary: {type: 'boolean', default: false},
     },
-    strict: false,
+    strict: true,
     allowPositionals: true,
   });
   return {
