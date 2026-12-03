@@ -1,0 +1,190 @@
+name: Components CLS 1280x900 diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/diagnostics/components-cls-1280x900-20261204'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+      MAIN_PRODUCT_SHA: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+      CANDIDATE_PRODUCT_SHA: 018e911531487dde8391aa8cd6e4464fe86b7c42
+      RUNNER_NAME: ${{ runner.name }}
+    steps:
+      - name: Checkout measurement harness
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+
+      - name: Checkout main and CLS candidate products
+        uses: actions/checkout@v4
+        with:
+          ref: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
+          path: main-product
+      - uses: actions/checkout@v4
+        with:
+          ref: 018e911531487dde8391aa8cd6e4464fe86b7c42
+          path: candidate-product
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            harness/package-lock.json
+            main-product/package-lock.json
+            candidate-product/package-lock.json
+
+      - name: Install dependencies and Linux Chromium
+        run: |
+          cd harness && npm ci && npx playwright install --with-deps chromium
+          cd ../main-product && npm ci
+          cd ../candidate-product && npm ci
+
+      - name: Record runner and browser identity
+        run: |
+          mkdir -p evidence/raw evidence/metadata
+          node --input-type=module <<'NODE' > evidence/metadata/runtime.json
+          import {chromium} from './harness/node_modules/@playwright/test/index.mjs';
+          import {execFileSync} from 'node:child_process';
+          const executable = chromium.executablePath();
+          const browserVersion = execFileSync(executable, ['--version'], {encoding:'utf8'}).trim();
+          console.log(JSON.stringify({
+            runner: process.env.RUNNER_NAME,
+            runnerOs: process.env.RUNNER_OS,
+            runnerArch: process.env.RUNNER_ARCH,
+            imageOs: process.env.ImageOS ?? null,
+            imageVersion: process.env.ImageVersion ?? null,
+            node: process.version,
+            playwright: execFileSync('harness/node_modules/.bin/playwright', ['--version'], {encoding:'utf8'}).trim(),
+            chromium: browserVersion,
+            executable,
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowSha: process.env.GITHUB_SHA,
+          }, null, 2));
+          NODE
+          cat evidence/metadata/runtime.json
+
+      - name: Build and measure main product at 1280x900 three times
+        run: |
+          cd main-product
+          GITHUB_SHA="$MAIN_PRODUCT_SHA" npm --workspace apps/web run build
+          mkdir -p ../evidence/metadata
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/main-build-id.txt
+          (npm --workspace apps/web run start -- --port 4173 > ../evidence/metadata/main-server.log 2>&1 & echo $! > ../evidence/metadata/main-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/api/version -o ../evidence/metadata/main-api-version.json && break; sleep 2; done
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const v = JSON.parse(fs.readFileSync('../evidence/metadata/main-api-version.json'));
+          const buildId = fs.readFileSync('../evidence/metadata/main-build-id.txt', 'utf8').trim();
+          if (v.gitCommitSha !== process.env.MAIN_PRODUCT_SHA || v.buildId !== buildId) throw Error('main /api/version identity mismatch');
+          console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}));
+          NODE
+          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4173 --env main-linux-prod --out ../evidence/raw/main-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewport-height 900 --skip-auxiliary
+          kill "$(cat ../evidence/metadata/main-server.pid)"
+
+      - name: Build and measure CLS candidate at 1280x900 three times
+        run: |
+          cd candidate-product
+          GITHUB_SHA="$CANDIDATE_PRODUCT_SHA" npm --workspace apps/web run build
+          mkdir -p ../evidence/metadata
+          cp apps/web/.next/BUILD_ID ../evidence/metadata/candidate-build-id.txt
+          (npm --workspace apps/web run start -- --port 4174 > ../evidence/metadata/candidate-server.log 2>&1 & echo $! > ../evidence/metadata/candidate-server.pid)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4174/api/version -o ../evidence/metadata/candidate-api-version.json && break; sleep 2; done
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const v = JSON.parse(fs.readFileSync('../evidence/metadata/candidate-api-version.json'));
+          const buildId = fs.readFileSync('../evidence/metadata/candidate-build-id.txt', 'utf8').trim();
+          if (v.gitCommitSha !== process.env.CANDIDATE_PRODUCT_SHA || v.buildId !== buildId) throw Error('candidate /api/version identity mismatch');
+          console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}));
+          NODE
+          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4174 --env candidate-linux-prod --out ../evidence/raw/candidate-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewport-height 900 --skip-auxiliary
+          kill "$(cat ../evidence/metadata/candidate-server.pid)"
+
+      - name: Summarize six raw samples and preserve checksums
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const configs = [
+            ['main','Main'],
+            ['candidate','CLS candidate'],
+          ];
+          const rows = [];
+          for (const [key,label] of configs) {
+            const rawPath = `evidence/raw/${key}-components-1280x900.json`;
+            const raw = JSON.parse(fs.readFileSync(rawPath, 'utf8'));
+            const page = raw.environments.local.pages.find(p => p.path === '/components');
+            if (page.width !== 1280 || page.height !== 900 || page.runs.length !== 3) throw Error(`${label}: expected exactly 3 /components 1280x900 samples`);
+            const identity = JSON.parse(fs.readFileSync(`evidence/metadata/${key}-api-version.json`, 'utf8'));
+            for (const sample of page.runs) rows.push({product:label, productSha:identity.gitCommitSha, buildId:identity.buildId, path:page.path, viewport:`${page.width}x${page.height}`, run:sample.run, cls:sample.cls, budget:0.1, pass:sample.cls <= 0.1});
+          }
+          const summary = {
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowSha: process.env.GITHUB_SHA,
+            runner: JSON.parse(fs.readFileSync('evidence/metadata/runtime.json', 'utf8')),
+            command: 'node scripts/perf/measure.mjs --url http://127.0.0.1:<port> --env <main-linux-prod|candidate-linux-prod> --out evidence/raw/<product>-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewport-height 900 --skip-auxiliary',
+            browserMode: 'headless Chromium on GitHub Actions Linux; each sample uses a fresh browser context; no measurement retry',
+            clsBudget: 0.1,
+            rows,
+            verdict: {
+              mainAllWithinBudget: rows.filter(r=>r.product==='Main').every(r=>r.pass),
+              candidateAllWithinBudget: rows.filter(r=>r.product==='CLS candidate').every(r=>r.pass),
+            },
+          };
+          fs.writeFileSync('evidence/summary.json', JSON.stringify(summary,null,2)+'\n');
+          const lines = [
+            '# Components CLS 1280×900',
+            '',
+            `- Actions run: ${summary.workflowRunId}`,
+            `- Measurement workflow SHA: ${summary.workflowSha}`,
+            `- Runner/browser: ${summary.runner.runner} / ${summary.runner.runnerOs} ${summary.runner.runnerArch} / ${summary.runner.chromium}`,
+            `- Command: \`${summary.command}\``,
+            '- Browser samples: 3 fresh-context page loads per product; no measurement retries.',
+            '- Product identity came from each built server `/api/version`; checked against the product checkout SHA and generated Build ID.',
+            '- CLS budget: 0.1 per sample.',
+            '',
+            '| Product | Product SHA | Build ID | Path / viewport | Run | CLS | Budget | Result |',
+            '|---|---|---|---|---:|---:|---:|---|',
+            ...rows.map(r=>`| ${r.product} | \`${r.productSha}\` | \`${r.buildId}\` | ${r.path} ${r.viewport} | ${r.run} | ${r.cls} | ${r.budget} | ${r.pass?'pass':'fail'} |`),
+            '',
+            '## Checksum commands',
+            '',
+            '```text',
+            'sha256sum evidence/raw/main-components-1280x900.json evidence/raw/candidate-components-1280x900.json',
+            'cksum evidence/raw/main-components-1280x900.json evidence/raw/candidate-components-1280x900.json',
+            '```',
+            '',
+            'The pre-existing Actions run 46530205427 is operating-sample context at 1280×800 (CLS 0.138 × 3); it is not a 1280×900 row.',
+          ];
+          fs.writeFileSync('evidence/REPORT.md', lines.join('\n')+'\n');
+          console.log(fs.readFileSync('evidence/REPORT.md','utf8'));
+          NODE
+          if [ -f evidence/raw/main-components-1280x900.json ] && [ -f evidence/raw/candidate-components-1280x900.json ]; then
+            sha256sum evidence/raw/main-components-1280x900.json evidence/raw/candidate-components-1280x900.json > evidence/metadata/raw-sha256.txt
+            cksum evidence/raw/main-components-1280x900.json evidence/raw/candidate-components-1280x900.json > evidence/metadata/raw-crc32.txt
+          fi
+          git -C candidate-product diff --check "$MAIN_PRODUCT_SHA" "$CANDIDATE_PRODUCT_SHA"
+          git -C candidate-product diff --name-only "$MAIN_PRODUCT_SHA" "$CANDIDATE_PRODUCT_SHA" -- legacy-hashes site-v1 > evidence/metadata/protected-output-diff.txt
+          test ! -s evidence/metadata/protected-output-diff.txt
+
+      - name: Upload focused CLS evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: components-cls-1280x900-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Enforce candidate CLS budget
+        if: always() && hashFiles('evidence/summary.json') != ''
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const s=JSON.parse(fs.readFileSync('evidence/summary.json','utf8')); console.log(JSON.stringify(s.verdict)); if(s.rows.length!==6||!s.verdict.candidateAllWithinBudget) process.exit(1)"

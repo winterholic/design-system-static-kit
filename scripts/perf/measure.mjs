@@ -42,6 +42,8 @@ function parseCli() {
       vercelCommit: {type: 'string'},
       pages: {type: 'string'},
       viewports: {type: 'string'},
+      viewportHeight: {type: 'string'},
+      skipAuxiliary: {type: 'boolean', default: false},
     },
     strict: false,
     allowPositionals: true,
@@ -57,6 +59,8 @@ function parseCli() {
     vercelCommit: values.vercelCommit ?? null,
     pageFilter: values.pages ? values.pages.split(',') : null,
     viewportFilter: values.viewports ? values.viewports.split(',') : null,
+    viewportHeight: values.viewportHeight ? Number.parseInt(values.viewportHeight, 10) : null,
+    skipAuxiliary: Boolean(values.skipAuxiliary),
   };
 }
 
@@ -604,19 +608,23 @@ async function measureEnvironment(browser, baseUrl, envName, runs, filters = {})
   console.log(`반복 횟수: ${runs}회`);
   console.log(`======================================================`);
 
-  // 콜드/웜 측정
-  const coldWarm = await measureColdVsWarm(browser, baseUrl);
+  // Focused diagnostics may omit unrelated warm-up and first-byte probes.
+  const coldWarm = filters.skipAuxiliary ? null : await measureColdVsWarm(browser, baseUrl);
 
   const results = [];
   const pages = TARGET_PAGES.filter((p) => !filters.pages || filters.pages.includes(p.id));
-  const viewports = VIEWPORTS.filter((v) => !filters.viewports || filters.viewports.includes(v.id));
+  const viewports = VIEWPORTS
+    .filter((v) => !filters.viewports || filters.viewports.includes(v.id))
+    .map((v) => filters.viewportHeight ? {...v, height: filters.viewportHeight, label: `${v.width}x${filters.viewportHeight}`} : v);
 
   for (const pageSpec of pages) {
     for (const viewport of viewports) {
       console.log(`\n측정 중: [${pageSpec.label}] @ ${viewport.label}`);
       const rawRuns = [];
       const firstBytes = [];
-      for (let i = 0; i < 3; i++) firstBytes.push(await firstByteMs(`${baseUrl}${pageSpec.path}`));
+      if (!filters.skipAuxiliary) {
+        for (let i = 0; i < 3; i++) firstBytes.push(await firstByteMs(`${baseUrl}${pageSpec.path}`));
+      }
 
       for (let r = 0; r < runs; r++) {
         process.stdout.write(`  회차 ${r + 1}/${runs} ... `);
@@ -728,7 +736,7 @@ async function main() {
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
-  const filters = {pages: cli.pageFilter, viewports: cli.viewportFilter};
+  const filters = {pages: cli.pageFilter, viewports: cli.viewportFilter, viewportHeight: cli.viewportHeight, skipAuxiliary: cli.skipAuxiliary};
 
   try {
     // 1. 로컬 운영 빌드 환경 측정
