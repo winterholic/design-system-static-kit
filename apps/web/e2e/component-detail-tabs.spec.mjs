@@ -120,6 +120,65 @@ test('부품 변형 축 이름이 Playground 축과 겹쳐도 따로 선택되�
   await expect(frame.getByRole('table')).toBeVisible();
 });
 
+test('Playground 데이터 표는 320px 문서 안에서 전체 내용을 표시한다', async ({page}, testInfo) => {
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/components/data-table?tab=playground');
+  const frame = page.frameLocator('iframe[title="data-table 컴파일 미리보기"]');
+  await expect(frame.getByRole('table')).toBeVisible();
+
+  const geometry = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const controls = [...document.querySelectorAll('#panel-playground select')].map(select => {
+      const rect = select.getBoundingClientRect();
+      return {label: select.getAttribute('aria-label'), x: rect.x, right: rect.right, width: rect.width};
+    });
+    return {
+      document: {clientWidth: width, scrollWidth: document.documentElement.scrollWidth},
+      controls,
+      controlsBeyondViewport: controls.filter(control => control.x < 0 || control.right > width),
+    };
+  });
+  const iframeGeometry = await frame.locator('html').evaluate(element => {
+    const scroll = element.querySelector('.kit-table-scroll');
+    const table = scroll?.querySelector('table');
+    return {
+      viewportWidth: window.innerWidth,
+      document: {clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth},
+      scrollRegion: scroll ? {clientWidth: scroll.clientWidth, scrollWidth: scroll.scrollWidth, overflowX: getComputedStyle(scroll).overflowX} : null,
+      table: table ? {clientWidth: table.clientWidth, scrollWidth: table.scrollWidth, columns: [...table.querySelectorAll('thead th')].map(cell => cell.textContent)} : null,
+    };
+  });
+  await testInfo.attach('data-table-playground-320-geometry.json', {body: JSON.stringify({outer: geometry, iframe: iframeGeometry}, null, 2), contentType: 'application/json'});
+  expect(geometry.document).toEqual({clientWidth: 320, scrollWidth: 320});
+  expect(geometry.controlsBeyondViewport).toEqual([]);
+
+  expect(iframeGeometry.document.scrollWidth).toBeLessThanOrEqual(iframeGeometry.document.clientWidth);
+  expect(iframeGeometry.scrollRegion?.overflowX).toBe('auto');
+  expect(iframeGeometry.table?.scrollWidth).toBeLessThanOrEqual(iframeGeometry.scrollRegion?.scrollWidth);
+  await expect(frame.getByRole('columnheader')).toHaveText(['프로젝트', '상태']);
+  await expect(frame.getByRole('cell')).toHaveText(['재료 플랫폼', '진행', '차트 확장', '완료']);
+});
+
+test('Playground와 표 iframe은 390px 및 1280px 문서를 넘치지 않는다', async ({page}, testInfo) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/components/data-table?tab=playground');
+    await expect(page.frameLocator('iframe[title="data-table 컴파일 미리보기"]').getByRole('table')).toBeVisible();
+    const geometry = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    const iframeGeometry = await page.frameLocator('iframe[title="data-table 컴파일 미리보기"]').locator('html').evaluate(element => ({
+      viewportWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    await testInfo.attach(`data-table-playground-${width}-geometry.json`, {body: JSON.stringify({outer: geometry, iframe: iframeGeometry}, null, 2), contentType: 'application/json'});
+    expect(geometry.scrollWidth, `document width at ${width}px`).toBeLessThanOrEqual(geometry.clientWidth);
+    expect(iframeGeometry.scrollWidth, `iframe width at ${width}px`).toBeLessThanOrEqual(iframeGeometry.clientWidth);
+  }
+});
+
 test('360px 에서도 9개 탭이 모두 화면 안에 보인다', async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
   await page.goto('/components/button-control');
