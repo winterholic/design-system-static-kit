@@ -15,7 +15,7 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
       MAIN_PRODUCT_SHA: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
       CANDIDATE_PRODUCT_SHA: 018e911531487dde8391aa8cd6e4464fe86b7c42
-      RUNNER_NAME: ${{ runner.name }}
+      RUNNER_NAME: GitHub-hosted ubuntu-latest
     steps:
       - name: Checkout measurement harness
         uses: actions/checkout@v4
