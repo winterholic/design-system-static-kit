@@ -16,6 +16,7 @@ jobs:
       MAIN_PRODUCT_SHA: 88c06fd7ce760b6d343c5a22ae0edf808badb3f3
       CANDIDATE_PRODUCT_SHA: 018e911531487dde8391aa8cd6e4464fe86b7c42
       RUNNER_NAME: GitHub-hosted ubuntu-latest
+      CLS_MEASUREMENT_ARGS: --runs 3 --pages components --viewports desktop-1280 --viewportHeight 900 --skipAuxiliary
     steps:
       - name: Checkout measurement harness
         uses: actions/checkout@v4
@@ -41,6 +42,22 @@ jobs:
             harness/package-lock.json
             main-product/package-lock.json
             candidate-product/package-lock.json
+
+      - name: Check focused measurement plan before installing dependencies or building
+        run: |
+          mkdir -p evidence/metadata
+          read -r -a measurement_args <<< "$CLS_MEASUREMENT_ARGS"
+          node harness/scripts/perf/measure.mjs "${measurement_args[@]}" --printPlan > evidence/metadata/measurement-plan.json
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const plan = JSON.parse(readFileSync('evidence/metadata/measurement-plan.json', 'utf8'));
+          assert.deepEqual(plan.pages.map(page => page.path), ['/components']);
+          assert.deepEqual(plan.viewports.map(({width, height}) => [width, height]), [[1280, 900]]);
+          assert.equal(plan.runs, 3);
+          assert.equal(plan.skipAuxiliary, true);
+          console.log('Measurement plan verified: /components, 1280×900, three runs.');
+          NODE
 
       - name: Install dependencies and Linux Chromium
         run: |
@@ -74,6 +91,7 @@ jobs:
 
       - name: Build and measure main product at 1280x900 three times
         run: |
+          read -r -a measurement_args <<< "$CLS_MEASUREMENT_ARGS"
           cd main-product
           GITHUB_SHA="$MAIN_PRODUCT_SHA" npm --workspace apps/web run build
           mkdir -p ../evidence/metadata
@@ -87,11 +105,12 @@ jobs:
           if (v.gitCommitSha !== process.env.MAIN_PRODUCT_SHA || v.buildId !== buildId) throw Error('main /api/version identity mismatch');
           console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}));
           NODE
-          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4173 --env main-linux-prod --out ../evidence/raw/main-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewportHeight 900 --skip-auxiliary
+          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4173 --env main-linux-prod --out ../evidence/raw/main-components-1280x900.json "${measurement_args[@]}"
           kill "$(cat ../evidence/metadata/main-server.pid)"
 
       - name: Build and measure CLS candidate at 1280x900 three times
         run: |
+          read -r -a measurement_args <<< "$CLS_MEASUREMENT_ARGS"
           cd candidate-product
           GITHUB_SHA="$CANDIDATE_PRODUCT_SHA" npm --workspace apps/web run build
           mkdir -p ../evidence/metadata
@@ -105,7 +124,7 @@ jobs:
           if (v.gitCommitSha !== process.env.CANDIDATE_PRODUCT_SHA || v.buildId !== buildId) throw Error('candidate /api/version identity mismatch');
           console.log(JSON.stringify({gitCommitSha:v.gitCommitSha,buildId:v.buildId}));
           NODE
-          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4174 --env candidate-linux-prod --out ../evidence/raw/candidate-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewportHeight 900 --skip-auxiliary
+          node ../harness/scripts/perf/measure.mjs --url http://127.0.0.1:4174 --env candidate-linux-prod --out ../evidence/raw/candidate-components-1280x900.json "${measurement_args[@]}"
           kill "$(cat ../evidence/metadata/candidate-server.pid)"
 
       - name: Summarize six raw samples and preserve checksums
@@ -130,7 +149,7 @@ jobs:
             workflowRunId: process.env.GITHUB_RUN_ID,
             workflowSha: process.env.GITHUB_SHA,
             runner: JSON.parse(fs.readFileSync('evidence/metadata/runtime.json', 'utf8')),
-            command: 'node scripts/perf/measure.mjs --url http://127.0.0.1:<port> --env <main-linux-prod|candidate-linux-prod> --out evidence/raw/<product>-components-1280x900.json --runs 3 --pages components --viewports desktop-1280 --viewportHeight 900 --skip-auxiliary',
+            command: `node scripts/perf/measure.mjs --url http://127.0.0.1:<port> --env <main-linux-prod|candidate-linux-prod> --out evidence/raw/<product>-components-1280x900.json ${process.env.CLS_MEASUREMENT_ARGS}`,
             browserMode: 'headless Chromium on GitHub Actions Linux; each sample uses a fresh browser context; no measurement retry',
             clsBudget: 0.1,
             rows,

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import {chromium} from '@playwright/test';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -44,6 +43,7 @@ function parseCli() {
       viewports: {type: 'string'},
       viewportHeight: {type: 'string'},
       skipAuxiliary: {type: 'boolean', default: false},
+      printPlan: {type: 'boolean', default: false},
     },
     strict: true,
     allowPositionals: true,
@@ -61,6 +61,7 @@ function parseCli() {
     viewportFilter: values.viewports ? values.viewports.split(',') : null,
     viewportHeight: values.viewportHeight ? Number.parseInt(values.viewportHeight, 10) : null,
     skipAuxiliary: Boolean(values.skipAuxiliary),
+    printPlan: Boolean(values.printPlan),
   };
 }
 
@@ -602,27 +603,33 @@ async function probeIdentity(baseUrl) {
 
 const num = (rawRuns, key) => median(rawRuns.map((r) => r[key]));
 
-async function measureEnvironment(browser, baseUrl, envName, runs, filters = {}) {
+function buildMeasurementPlan(cli) {
+  const pages = TARGET_PAGES.filter(page => !cli.pageFilter || cli.pageFilter.includes(page.id));
+  const viewports = VIEWPORTS
+    .filter(viewport => !cli.viewportFilter || cli.viewportFilter.includes(viewport.id))
+    .map(viewport => cli.viewportHeight
+      ? {...viewport, height: cli.viewportHeight, label: `${viewport.width}x${cli.viewportHeight}`}
+      : viewport);
+  return {pages, viewports, runs: cli.runs, skipAuxiliary: cli.skipAuxiliary};
+}
+
+async function measureEnvironment(browser, baseUrl, envName, {pages, viewports, runs, skipAuxiliary}) {
   console.log(`\n======================================================`);
   console.log(`환경 측정 시작: ${envName} (${baseUrl})`);
   console.log(`반복 횟수: ${runs}회`);
   console.log(`======================================================`);
 
   // Focused diagnostics may omit unrelated warm-up and first-byte probes.
-  const coldWarm = filters.skipAuxiliary ? null : await measureColdVsWarm(browser, baseUrl);
+  const coldWarm = skipAuxiliary ? null : await measureColdVsWarm(browser, baseUrl);
 
   const results = [];
-  const pages = TARGET_PAGES.filter((p) => !filters.pages || filters.pages.includes(p.id));
-  const viewports = VIEWPORTS
-    .filter((v) => !filters.viewports || filters.viewports.includes(v.id))
-    .map((v) => filters.viewportHeight ? {...v, height: filters.viewportHeight, label: `${v.width}x${filters.viewportHeight}`} : v);
 
   for (const pageSpec of pages) {
     for (const viewport of viewports) {
       console.log(`\n측정 중: [${pageSpec.label}] @ ${viewport.label}`);
       const rawRuns = [];
       const firstBytes = [];
-      if (!filters.skipAuxiliary) {
+      if (!skipAuxiliary) {
         for (let i = 0; i < 3; i++) firstBytes.push(await firstByteMs(`${baseUrl}${pageSpec.path}`));
       }
 
@@ -727,7 +734,13 @@ async function measureEnvironment(browser, baseUrl, envName, runs, filters = {})
 
 async function main() {
   const cli = parseCli();
+  const plan = buildMeasurementPlan(cli);
+  if (cli.printPlan) {
+    console.log(JSON.stringify(plan));
+    return;
+  }
 
+  const {chromium} = await import('@playwright/test');
   console.log(`성능 기준선 측정 시작`);
   console.log(`로컬 대상 URL: ${cli.baseUrl}`);
   console.log(`출력 파일: ${cli.outPath}`);
@@ -736,12 +749,11 @@ async function main() {
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
-  const filters = {pages: cli.pageFilter, viewports: cli.viewportFilter, viewportHeight: cli.viewportHeight, skipAuxiliary: cli.skipAuxiliary};
 
   try {
     // 1. 로컬 운영 빌드 환경 측정
     const localIdentity = {commit: await readGitCommit(), node: process.version, counters: (await getCompileCounters(cli.baseUrl)) !== null};
-    const localData = await measureEnvironment(browser, cli.baseUrl, cli.envName, cli.runs, filters);
+    const localData = await measureEnvironment(browser, cli.baseUrl, cli.envName, plan);
     localData.identity = localIdentity;
 
     // 2. Vercel 운영 배포 환경 측정: --measureVercel 을 줄 때만 실행한다.
@@ -751,7 +763,7 @@ async function main() {
         const identity = await probeIdentity(cli.vercelUrl);
         if (identity.status === 200) {
           console.log(`\nVercel 운영 배포 접근 확인 성공: ${cli.vercelUrl}`);
-          vercelData = await measureEnvironment(browser, cli.vercelUrl, 'vercel-prod', cli.runs, filters);
+          vercelData = await measureEnvironment(browser, cli.vercelUrl, 'vercel-prod', plan);
           vercelData.identity = {
             ...identity,
             deploymentId: cli.vercelDeploymentId ?? 'unverified',
