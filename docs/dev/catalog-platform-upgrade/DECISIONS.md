@@ -348,3 +348,14 @@ TASK-TRD-M은 15개의 신규 `purpose:work.*` 패밀리를 `src/`에 등록한�
 | 커버리지 테스트 전체 실행 | `node --test tests/material-coverage-manifest.test.mjs tests/material-coverage.test.mjs` | 1.10s (12개 테스트 pass) | 기존 coverage.test.mjs 포함 |
 | 전체 코드 대비 신선도 검증 | `npm run coverage:materials:check` | 159.20s (2분 39.2초, CPU 1028%) | 1,741개 재료 전수 서비스 호출 및 바이트 일치 확인 |
 | 중복 실행 방지 효과 | Verify 연결 전략 | 1회당 약 2분 39초 절감 | `npm test` 지연 방지 및 CI 중복 실행 배제 |
+
+## DEC-021: Explore W5 사전 거부의 생성 메타데이터 범위
+
+### 맥락
+
+TASK-TRA-05는 업무 대시보드의 기본 Explore 레이아웃에 대해 Core가 반환한 단일 `P_PAGE_PATTERN` 거부를 기록한다. DEC-010의 사전 생성 미리보기 계약에 따라 Explore는 정확한 요청 키가 있는 경우 이 메타데이터를 읽는다.
+
+### 결정
+
+1. `scripts/build-catalog-index.mjs`로 `site/previews/previews-data.json`을 재생성한다. 통합 범위는 생성된 Explore 거부 행 네 건으로 제한한다. 허용된 조합과 다른 오류는 기존 동적 검증 경로에서 판정한다.
+2. 카탈로그 기본 버전 2.4.0, 엔진 계약 0.9.0/1.3.0, 레거시 고정 해시와 `site/v1`을 보존한다. 미리보기 SVG와 카탈로그 인덱스의 바이트도 대조한다.

@@ -9,6 +9,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {register} from 'node:module';
 import {
   assembleComponents, assembleDesign, compileBlueprint, getComponentSpec, getMaterial, getPlatformMaterial,
 } from '../src/service/index.mjs';
@@ -22,6 +23,7 @@ import {PLATFORM_CASES} from '../apps/web/features/platform/cases.ts';
 import {patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
 import {SAMPLES} from '../apps/web/features/platform/samples.ts';
 import {caseRequest, purposeRequest, typeRequest, allPlatformMaterials} from './lib/preview-requests.mjs';
+import {w5ExploreLayoutRefusal} from './lib/explore-layout-refusal.mjs';
 import {CATALOG_CATEGORIES, classifyCatalogMaterial} from '../apps/web/features/components/catalog-model.mjs';
 import {createPlatform, bindColor, bindType} from '../src/platform/index.mjs';
 import {assembleSpecimen} from '../src/platform/layouts.mjs';
@@ -46,6 +48,10 @@ const previewsDir = join(out, 'previews');
 const chunksDir = join(out, 'catalog-chunks');
 await mkdir(previewsDir, {recursive: true});
 await mkdir(chunksDir, {recursive: true});
+
+// Use the same URL → AssembleState → Core request path as Explore, including its TS extension resolver.
+register('../apps/web/features/studio/node-ts-loader.mjs', import.meta.url);
+const {readState, requestOf, withMaterialChoice} = await import('../apps/web/features/platform/assemble-state.ts');
 
 const items = {};
 const skipped = [];
@@ -113,6 +119,22 @@ for (const {kind, id, materials} of exploreComparisons) {
     target: {kind: 'assemble', request}, kind, id,
     title: '미리보기', html: r.value.candidates[0].value.standalone, size: EXPLORE_COMPARE_PREVIEW_SIZE,
   });
+}
+
+// Probe the four current refusal candidates against Core on every build. A candidate is cached only
+// while Core returns exactly P_PAGE_PATTERN; accepted mappings and other errors stay dynamic.
+const w5LayoutCandidates = ['documentation-layout', 'editorial-layout', 'commerce-grid', 'product-detail-layout'];
+const w5State = readState(new URLSearchParams({purpose: 'work-dashboard'}));
+for (const layout of w5LayoutCandidates) {
+  const request = requestOf(withMaterialChoice(w5State, 'layout', `layout:${layout}`));
+  if (!request) throw new Error(`Explore W5 candidate has no normalized request: ${layout}`);
+  const result = assembleDesign(request, {include: ['standalone']});
+  const reason = w5ExploreLayoutRefusal(result);
+  if (reason) {
+    const target = {kind: 'assemble', request, width: EXPLORE_COMPARE_PREVIEW_SIZE.width};
+    const key = previewKeyOf(target);
+    if (!items[key]) skip('explore-layout-refusal', layout, reason, target);
+  }
 }
 
 // 4. 목적 패밀리: 실제 Core 출력으로 기본 미리보기와 사용 가능한 모든 시각 패밀리 변형을 미리 만든다.
