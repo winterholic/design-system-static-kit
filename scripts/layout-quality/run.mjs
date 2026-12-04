@@ -67,16 +67,32 @@ export async function checkHtml(page, html, opts = {}) {
   return checkPage(page, {label: opts.label ?? 'inline-html', ...opts});
 }
 
-export async function checkUrls(browser, urls, {context, ...opts} = {}) {
-  const ctx = context ?? await browser.newContext(), page = await ctx.newPage(), out = [];
-  try {
-    for (const url of urls) {
-      const res = await page.goto(url, {waitUntil: 'load'});
-      if (!res || res.status() >= 400) { out.push({page: url, width: 0, findings: [{code: 'PAGE_LOAD', severity: 'error', page: url, width: 0, locator: 'document', text: '', evidence: {status: res?.status() ?? null}, suggestion: '경로가 열리는지 확인한다.'}], scanned: {}, roles: {}, counts: {}}); continue; }
-      out.push(...await checkPage(page, {label: url, ...opts}));
-    }
-  } finally { if (!context) await ctx.close(); }
-  return out;
+export async function checkUrls(browser, urls, {context, concurrency = 1, ...opts} = {}) {
+  if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error('layout scan concurrency must be a positive integer');
+  if (context && concurrency !== 1) throw new Error('a supplied browser context requires sequential layout scanning');
+  // Independent lanes own their browser contexts. Preserve the original URL order
+  // even when navigation or measurement completes out of order.
+  const slots = new Array(urls.length);
+  let next = 0;
+  async function lane() {
+    const ctx = context ?? await browser.newContext();
+    try {
+      const page = await ctx.newPage();
+      for (let i = next++; i < urls.length; i = next++) {
+        const url = urls[i];
+        const res = await page.goto(url, {waitUntil: 'load'});
+        if (!res || res.status() >= 400) {
+          slots[i] = [{page: url, width: 0, findings: [{code: 'PAGE_LOAD', severity: 'error', page: url, width: 0, locator: 'document', text: '', evidence: {status: res?.status() ?? null}, suggestion: '경로가 열리는지 확인한다.'}], scanned: {}, roles: {}, counts: {}}];
+          continue;
+        }
+        slots[i] = await checkPage(page, {label: url, ...opts});
+      }
+    } finally { if (!context) await ctx.close(); }
+  }
+  const outcomes = await Promise.allSettled(Array.from({length: Math.min(concurrency, urls.length)}, lane));
+  const failure = outcomes.find(outcome => outcome.status === 'rejected');
+  if (failure) throw failure.reason;
+  return slots.flat();
 }
 
 /** 검사 대상 URL마다 요청한 각 폭의 결과가 정확히 하나 있고, 그 측정이 비어 있지 않은지 확인한다. */

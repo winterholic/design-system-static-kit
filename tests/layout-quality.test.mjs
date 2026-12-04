@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync, unlinkSync, mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
+import {checkUrls, applyExemptions, mergeOptions, groupFindings, summarize, formatReport, discoverPaths, assertScanCoverage, DEFAULT_EXCLUDE_ROUTE, filterPublicRoutes, loadPrerenderRoutes, mergeDiscoveredPaths, buildScanEvidence, DEFAULT_WIDTHS, REQUEST_WIDTHS, LEGACY_WIDTHS} from '../scripts/layout-quality/run.mjs';
 import {LAYOUT_OPTIONS} from '../scripts/layout-quality/probe.mjs';
 import {EXEMPTIONS} from '../apps/web/e2e/layout-quality.exemptions.mjs';
 
@@ -778,3 +778,41 @@ test('회귀 방지: 재료를 추가해도 stable 표본 지문은 유지되고
   assert.notEqual(fpBefore, mutatedHash, '레이아웃 슬롯/구조 변경 시 지문 불일치 검출');
 });
 
+
+test('parallel layout URL scan preserves order, load errors and context cleanup', async () => {
+  const urls = ['http://test/slow', 'http://test/missing', 'http://test/fast'];
+  let created = 0, closed = 0, active = 0, peak = 0;
+  const browser = {
+    async newContext() {
+      created++;
+      let current;
+      return {
+        async newPage() {
+          return {
+            async goto(url) {
+              current = url;
+              active++; peak = Math.max(peak, active);
+              await new Promise(resolve => setTimeout(resolve, url.endsWith('slow') ? 15 : 1));
+              active--;
+              return {status: () => current.endsWith('missing') ? 404 : 200};
+            },
+            url: () => current,
+            async setViewportSize() {},
+            async evaluate(fn) {
+              if (fn.name === 'layoutProbe') return {findings: [], scanned: {text: 1}, roles: {}, counts: {}};
+            },
+          };
+        },
+        async close() { closed++; },
+      };
+    },
+  };
+  const results = await checkUrls(browser, urls, {widths: [390, 1280], concurrency: 2});
+  assert.deepEqual(results.map(r => [r.page, r.width]), [[urls[0],390],[urls[0],1280],[urls[1],0],[urls[2],390],[urls[2],1280]]);
+  assert.equal(results[2].findings[0].code, 'PAGE_LOAD');
+  assert.equal(created, 2);
+  assert.equal(closed, 2);
+  assert.equal(peak, 2);
+  await assert.rejects(checkUrls(browser, urls, {concurrency: 0}), /positive integer/);
+  await assert.rejects(checkUrls(browser, urls, {context: {}, concurrency: 2}), /sequential/);
+});

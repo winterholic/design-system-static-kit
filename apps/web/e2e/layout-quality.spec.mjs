@@ -40,7 +40,8 @@ test('공개 페이지 전체가 8개 폭에서 줄바꿈·잘림·넘침·상�
   expect(SEEDS.filter(path => !uniquePaths.has(path)), '시작 경로 누락').toEqual([]);
   expect(manifestPaths.filter(path => !uniquePaths.has(path)), '공개 빌드 경로 누락').toEqual([]);
   const urls = paths.map(p => new URL(p, baseURL).href);
-  const results = await checkUrls(browser, urls, {widths: DEFAULT_WIDTHS, exemptions: EXEMPTIONS});
+  // Two isolated browser lanes keep full URL × viewport coverage and deterministic evidence.
+  const results = await checkUrls(browser, urls, {widths: DEFAULT_WIDTHS, exemptions: EXEMPTIONS, concurrency: process.env.CI ? 2 : 1});
   assertScanCoverage(urls, results, DEFAULT_WIDTHS);
   const sum = summarize(results, {failOn: 'warn'});
   console.log(`layout-quality: pages=${paths.length} widths=${DEFAULT_WIDTHS} ${JSON.stringify({bySeverity: sum.bySeverity, exempt: sum.exempt, scanned: sum.scanned})}`);
