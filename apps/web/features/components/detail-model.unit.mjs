@@ -78,6 +78,8 @@ test('Playground verdict는 최종 URL, 응답 identity와 컴파일 문서를 �
   assert.equal(verify({identity: renderRequestIdentity('/components/select-control/render?mode=multiple&search=remote&maxMenuHeight=192', base)}).ok, false, '다른 요청 identity는 거부');
   assert.equal(verify({body: '<!doctype html><html><head><title>404</title></head><body>Not Found</body></html>'}).ok, false, '일반 에러 문서는 거부');
   assert.equal(verify({status: 500, body: '<!doctype html><html><head><title>error</title></head><body>Internal Server Error</body></html>'}).ok, false, 'HTML 500은 거부');
-  assert.equal(verify({status: 404, contentType: 'text/plain', body: 'Not Found'}).ok, false, '404는 거부');
+  const rejectedChoice = verify({status: 404, contentType: 'text/plain', body: 'shape는 family:soft가 pill로 고정합니다'});
+  assert.equal(rejectedChoice.ok, false, '404는 거부');
+  assert.equal(rejectedChoice.reason, 'shape는 family:soft가 pill로 고정합니다', 'Core의 실제 거부 이유를 유지');
   assert.equal(verify({contentType: 'application/json'}).ok, false, '잘못된 MIME은 거부');
 });

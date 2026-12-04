@@ -65,7 +65,7 @@ export function renderResponseVerdict({requestUrl, responseUrl, status, contentT
   const ok = response.ok && sameRequest && sameIdentity;
   let reason = response.reason;
   if (!sameRequest) reason = 'Core 응답 URL이 현재 선택 요청과 다릅니다.';
-  else if (!response.ok && !reason) reason = `Core 선택 검증에 실패했습니다 (${status}).`;
+  else if (status !== 200 || !/^text\/html(?:\s*;|$)/i.test(contentType ?? '')) reason = response.reason;
   else if (!isCompiledRenderDocument(body)) reason = '현재 선택의 컴파일 HTML 문서가 아닙니다.';
   else if (!sameIdentity) reason = 'Core 응답 identity가 현재 선택 요청과 다릅니다.';
   return {src: requestUrl, ok, reason: ok ? null : reason};
