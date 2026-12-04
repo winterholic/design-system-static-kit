@@ -45,6 +45,43 @@ function pageComponents(id, slot, count) {
   }));
 }
 
+const INNER_MARKERS = {
+  'purpose:card.feature': /class="pf-feature-icon"/,
+  'purpose:card.pricing': /class="pf-plan-price"/,
+  'purpose:card.activity': /class="pf-card-row"/,
+  'purpose:card.article': /class="pf-excerpt"/,
+  'purpose:card.comparison': /class="pf-card-grid"/,
+  'purpose:card.profile': /class="pf-profile-top"/,
+  'purpose:feedback.callout': /class="ehi ehi-callout"/,
+  'purpose:feedback.circular-progress': /class="ehi ehi-circle"/,
+  'purpose:form.auth': /class="pf-form pf-auth(?:\s|")/,
+  'purpose:form.checkbox': /type="checkbox"/,
+  'purpose:card.product': /class="pf-price-now"/,
+};
+
+function purposeInnerMarkup(html, purpose, requestId) {
+  const slug = purpose.slice('purpose:'.length).replace('.', '-');
+  const opening = new RegExp(`<div class="pf pf-${slug}"[^>]*>`).exec(html);
+  assert.ok(opening, `missing purpose wrapper for ${purpose}`);
+
+  const contentStart = opening.index + opening[0].length;
+  const tags = /<\/?div\b[^>]*>/g;
+  tags.lastIndex = contentStart;
+  let depth = 1;
+  let tag;
+  while ((tag = tags.exec(html)) !== null) {
+    if (tag[0].startsWith('</')) depth--;
+    else if (!tag[0].endsWith('/>')) depth++;
+    if (depth === 0) {
+      const inner = html.slice(contentStart, tag.index);
+      assert.match(inner, new RegExp(`id="${requestId}(?:-[^"]*)?"`), `${purpose} preserves its request id in rendered markup`);
+      assert.match(inner, INNER_MARKERS[purpose], `${purpose} renders its purpose-specific inner markup`);
+      return inner;
+    }
+  }
+  assert.fail(`unterminated purpose wrapper for ${purpose}`);
+}
+
 test('The five-axis output cases cover each registered domain exactly once', () => {
   assert.deepEqual(cases.map(([id]) => id).sort(), Object.keys(DOMAIN_CONTEXTS).sort());
 });
@@ -81,11 +118,37 @@ for (const [domainContext, pattern, typography, layoutOverride, slots, count, pu
       return {input, actual};
     });
     assert.notEqual(first.actual.fingerprint, second.actual.fingerprint, 'component choice changes output');
+    const firstMarkup = purposeInnerMarkup(first.actual.value.html, first.input.components[0].purpose, first.input.components[0].id);
+    const secondMarkup = purposeInnerMarkup(second.actual.value.html, second.input.components[0].purpose, second.input.components[0].id);
+    assert.notEqual(firstMarkup, secondMarkup, 'each selected purpose renders its own actual inner component markup');
 
     const visual = 'family:' + family;
     const styled = assemble({...first.input, families: [visual]});
-    assert.ok(styled.value.blueprint.materials.purposes.some(item => item.id === first.input.components[0].purpose && item.visual === visual));
+    const styledItem = styled.value.blueprint.materials.purposes.find(item => item.uid === first.input.components[0].id);
+    const originalItem = first.actual.value.blueprint.materials.purposes.find(item => item.uid === first.input.components[0].id);
+    assert.equal(styledItem.id, originalItem.id);
+    assert.equal(styledItem.uid, originalItem.uid);
+    assert.deepEqual(styledItem.content, originalItem.content);
+    assert.equal(styledItem.visual, visual);
     assert.notEqual(styled.fingerprint, first.actual.fingerprint, 'same component with a different visual family changes output');
+    const styledMarkup = purposeInnerMarkup(styled.value.html, first.input.components[0].purpose, first.input.components[0].id);
+    assert.notEqual(styledMarkup, firstMarkup, 'visual-family change reaches the component inner markup');
     if (domainContext === 'mobile-app') assert.match(styled.value.html, /북쪽 산책길/);
+
+    if (domainContext === 'saas-landing') {
+      const contentOnlyInput = {...first.input, content: {...first.input.content, title: 'Content-only fingerprint fixture'}};
+      const contentOnly = assemble(contentOnlyInput);
+      assert.deepEqual(contentOnlyInput.components, first.input.components);
+      assert.deepEqual(
+        contentOnly.value.blueprint.materials.purposes.map(({id, uid, visual}) => ({id, uid, visual})),
+        first.actual.value.blueprint.materials.purposes.map(({id, uid, visual}) => ({id, uid, visual})),
+      );
+      assert.notEqual(contentOnly.fingerprint, first.actual.fingerprint, 'content alone changes the whole-page HTML fingerprint');
+      assert.equal(
+        purposeInnerMarkup(contentOnly.value.html, first.input.components[0].purpose, first.input.components[0].id),
+        firstMarkup,
+        'page content alone does not count as a component-axis output change',
+      );
+    }
   });
 }
