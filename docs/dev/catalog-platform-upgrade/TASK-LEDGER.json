@@ -7046,17 +7046,22 @@
         "apps/web/app/api/studio/option-availability/route.ts",
         "apps/web/app/studio/assemble/page.tsx",
         "apps/web/e2e/studio-click-response.spec.mjs",
+        "apps/web/e2e/studio-domain-context.spec.mjs",
         "apps/web/features/platform/AssembleControls.tsx",
         "apps/web/features/platform/studio-erp-option-availability.unit.mjs",
+        "apps/web/features/platform/studio-option-policy.unit.mjs",
         "apps/web/features/platform/studio-option-verdict.mjs",
         "apps/web/features/platform/studio-option-verdict.unit.mjs",
         "apps/web/ui/Select.tsx",
         "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
       ],
-      "completionCriteria": "ERP 390px centered·narrow 조합은 Core P_ATTR_AXIS와 함께 거부되고 sidebar·full은 Core 허용; 검증 전 비활성, 실패·오래된 응답 비활성; 기존 390px 첫 표시 5초, W6B C 390px·1280px, 6개 도메인 행, private Blueprint 및 일반 Studio matrix 유지; 진단 workflow와 timing DOM 속성 제거; 보호 경로 diff 0; 표준 Linux Web이 정확한 후보 SHA에서 시작됨.",
+      "completionCriteria": "비ERP Studio는 82d41503의 전체 URL 기반 동기 Core 선택지 판정과 이유를 복구; ERP 390px centered·narrow 조합은 Core P_ATTR_AXIS와 함께 거부되고 sidebar·full은 Core 허용; 최신 전체 쿼리 판정 전 비활성, 실패·오래된 응답 비활성; 무효 option API 값은 400; 구조상 선택 불가 Layout 유지; ERP 팔레트 목록은 열기 전 Core 전수 재컴파일을 하지 않고 기존 §3.5 캐시·probe 최적 경로를 사용; 기존 390px 첫 표시 5초, W6B C 390px·1280px, 6개 도메인 행, private Blueprint 및 일반 Studio matrix·Layout 유지; 진단 workflow와 timing DOM 속성 제거; 보호 경로 diff 0; 표준 Linux Web이 정확한 후보 SHA에서 시작됨.",
       "tests": [
         "apps/web/features/platform/studio-erp-option-availability.unit.mjs",
+        "apps/web/features/platform/studio-option-policy.unit.mjs",
         "apps/web/features/platform/studio-option-verdict.unit.mjs",
+        "apps/web/e2e/studio-domain-context.spec.mjs",
+        "apps/web/e2e/studio-click-response.spec.mjs",
         "npm --workspace apps/web run test:boundary",
         "npm --workspace apps/web run test:unit",
         "npm --workspace apps/web run typecheck",
@@ -7064,7 +7069,7 @@
       ],
       "commit": "f93328a50",
       "status": "In Progress",
-      "unresolvedIssues": "로컬 ERP Core 회귀·상태 단위 테스트, 164개 웹 단위 테스트, boundary 및 typecheck 검증을 기록했다. 비강제 후보 게시 후 표준 Linux Web 실행을 기다린다.",
+      "unresolvedIssues": "비ERP Core 선택 회귀, ERP 최신 쿼리 선행·API 400·구조 Layout, 표준 CI의 정확한 SHA 및 원시 증거 확인이 남아 있다.",
       "crossTrackFiles": [
         {
           "file": "apps/web/app/api/studio/option-availability/route.ts",
@@ -7075,6 +7080,11 @@
           "file": "apps/web/e2e/studio-click-response.spec.mjs",
           "ownerTrack": "Track G",
           "reason": "기존 ERP 첫 표시 및 W6B 목적 변경 RSC 응답의 5초 예산을 계속 검증한다."
+        },
+        {
+          "file": "apps/web/e2e/studio-domain-context.spec.mjs",
+          "ownerTrack": "Track G",
+          "reason": "비ERP 선택 이유 회귀와 ERP 390px 사용자 조작을 기존 도메인·Blueprint E2E에 보강한다."
         },
         {
           "file": ".github/workflows/web.yml",

@@ -17,6 +17,8 @@ export type SelectOption = {
   /** 같은 group 값을 가진 항목끼리 제목 아래에 묶는다. 처음 나온 순서를 따른다. */
   group?: string;
   hint?: string;
+  /** Core option verdict flow must preserve a structural prohibition. */
+  immutable?: boolean;
 };
 
 /** 좁은 화면(헤더 메뉴와 같은 720px)에서는 목록이 아래에서 올라오는 시트가 된다. */

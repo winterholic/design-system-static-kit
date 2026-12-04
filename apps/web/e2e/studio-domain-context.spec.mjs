@@ -1,5 +1,6 @@
 import {expect, test} from '@playwright/test';
 import {assembleDesign, compileBlueprint, DOMAIN_CONTEXTS} from '@winterholic/design-system-static-kit/service';
+import {performance} from 'node:perf_hooks';
 
 const contexts = ['saas-landing', 'erp', 'finance', 'commerce', 'editorial', 'mobile-app'];
 
@@ -46,3 +47,166 @@ for (const id of contexts) {
     expect(replay.value.css).toBe(expected.css);
   });
 }
+
+test('non-ERP Studio restores synchronous Core reasons and keeps an allowed choice active', async ({page}) => {
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&shell=centered&width=narrow');
+  await page.locator('#s-shell').click();
+  const centered = page.locator('[data-select-popup="s-shell"] [data-value="centered"]');
+  await expect(centered).toHaveAttribute('aria-disabled', 'true');
+  expect(await centered.getAttribute('title')).toContain('shell=centered');
+  await page.keyboard.press('Escape');
+  await page.locator('#s-width').click();
+  const narrow = page.locator('[data-select-popup="s-width"] [data-value="narrow"]');
+  await expect(narrow).toHaveAttribute('aria-disabled', 'true');
+  expect(await narrow.getAttribute('title')).toContain('width=narrow');
+
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=finance&shell=sidebar&width=narrow');
+  await page.locator('#s-width').click();
+  const financeNarrow = page.locator('[data-select-popup="s-width"] [data-value="narrow"]');
+  await expect(financeNarrow).toHaveAttribute('aria-disabled', 'true');
+  expect(await financeNarrow.getAttribute('title')).toContain('width=narrow');
+
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&shell=sidebar&width=full');
+  await page.locator('#s-shell').click();
+  await expect(page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]')).not.toHaveAttribute('aria-disabled', 'true');
+});
+
+test('390px ERP option verdicts wait for the full current query, explain rejects, and apply allowed shell and width choices', async ({page, request}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=erp&device=390');
+
+  let holdNextShell = true;
+  let holdFreshShell = false;
+  let releaseHeld;
+  let signalHeld;
+  const held = new Promise(resolve => { signalHeld = resolve; });
+  const gate = new Promise(resolve => { releaseHeld = resolve; });
+  let releaseFresh;
+  let signalFresh;
+  const freshHeld = new Promise(resolve => { signalFresh = resolve; });
+  const freshGate = new Promise(resolve => { releaseFresh = resolve; });
+  let firstBody;
+  let freshBody;
+  await page.route('**/api/studio/option-availability', async route => {
+    const body = route.request().postDataJSON();
+    if (holdNextShell && body.param === 'shell') {
+      holdNextShell = false;
+      firstBody = body;
+      signalHeld();
+      await gate;
+    } else if (holdFreshShell && body.param === 'shell') {
+      holdFreshShell = false;
+      freshBody = body;
+      signalFresh();
+      await freshGate;
+    }
+    await route.continue();
+  });
+
+  const shell = page.locator('#s-shell');
+  await shell.click();
+  await expect(page.locator('[data-select-popup="s-shell"]')).toBeVisible();
+  await held;
+  expect(firstBody).toMatchObject({param: 'shell'});
+  expect(new URLSearchParams(firstBody.query).get('domainContext')).toBe('erp');
+  expect(new URLSearchParams(firstBody.query).get('device')).toBe('390');
+  expect(firstBody.values).toContain('centered');
+  expect(firstBody.values).toContain('sidebar');
+  const pendingSidebar = page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]');
+  await expect(pendingSidebar).toHaveAttribute('aria-disabled', 'true');
+  const firstResponsePromise = page.waitForResponse(response => response.url().includes('/api/studio/option-availability') && response.request().postDataJSON().param === 'shell');
+  releaseHeld();
+  const firstResponse = await firstResponsePromise;
+  expect(firstResponse.status()).toBe(200);
+
+  const shellOptions = page.locator('[data-select-popup="s-shell"]');
+  const centered = shellOptions.locator('[data-value="centered"]');
+  const sidebar = shellOptions.locator('[data-value="sidebar"]');
+  await expect(centered).toHaveAttribute('aria-disabled', 'true');
+  expect(await centered.getAttribute('title')).toContain('shell=centered');
+  await expect(sidebar).not.toHaveAttribute('aria-disabled', 'true');
+  await sidebar.click();
+  await expect(page).toHaveURL(/domainContext=erp.*shell=sidebar|shell=sidebar.*domainContext=erp/);
+  await expect(page.getByTestId('swap-preview')).toBeVisible();
+  expect(JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'))).toMatchObject({domainContext: 'erp', shell: 'sidebar'});
+
+  const width = page.locator('#s-width');
+  await width.click();
+  const widthOptions = page.locator('[data-select-popup="s-width"]');
+  const narrow = widthOptions.locator('[data-value="narrow"]');
+  await expect(narrow).toHaveAttribute('aria-disabled', 'true');
+  expect(await narrow.getAttribute('title')).toContain('width=narrow');
+  const full = widthOptions.locator('[data-value="full"]');
+  await expect(full).not.toHaveAttribute('aria-disabled', 'true');
+  await full.click();
+  await expect(page).toHaveURL(/width=full/);
+  await expect(page.getByTestId('swap-preview')).toBeVisible();
+  expect(JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'))).toMatchObject({domainContext: 'erp', shell: 'sidebar', width: 'full'});
+
+  holdFreshShell = true;
+  await page.locator('#s-shell').click();
+  await freshHeld;
+  expect(new URLSearchParams(freshBody.query).get('width')).toBe('full');
+  const freshlyPending = page.locator('[data-select-popup="s-shell"] [data-value="centered"]');
+  await expect(freshlyPending).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByText('현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.')).toBeVisible();
+  const freshResponsePromise = page.waitForResponse(response => response.url().includes('/api/studio/option-availability') && response.request().postDataJSON().param === 'shell' && response.request().postDataJSON().query.includes('width=full'));
+  releaseFresh();
+  expect((await freshResponsePromise).status()).toBe(200);
+  await expect(page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]')).not.toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Escape');
+
+  await page.locator('#s-layout').click();
+  const structuralLayout = page.locator('[data-select-popup="s-layout"] [data-value="single-column"]');
+  await expect(structuralLayout).toHaveAttribute('aria-disabled', 'true');
+  expect(await structuralLayout.getAttribute('title')).toContain('페이지 전체 패턴이 아니라');
+
+  const malformed = await request.post('/api/studio/option-availability', {data: '{', headers: {'content-type': 'application/json'}});
+  expect(malformed.status()).toBe(400);
+  const malformedValue = await request.post('/api/studio/option-availability', {
+    data: {query: 'purpose=work-dashboard&step=swap&domainContext=erp', param: 'width', values: [17]},
+  });
+  expect(malformedValue.status()).toBe(400);
+  const unknownValue = await request.post('/api/studio/option-availability', {
+    data: {query: 'purpose=work-dashboard&step=swap&domainContext=erp', param: 'width', values: ['not-a-width']},
+  });
+  expect(unknownValue.status()).toBe(400);
+});
+
+test('ERP palette list opens before the full Core verdict batch completes', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=erp&device=390');
+  let releaseBatch;
+  let signalBatch;
+  const enteredBatch = new Promise(resolve => { signalBatch = resolve; });
+  const batchGate = new Promise(resolve => { releaseBatch = resolve; });
+  let batch;
+  await page.route('**/api/studio/option-availability', async route => {
+    const body = route.request().postDataJSON();
+    if (body.param === 'palette') {
+      batch = body;
+      signalBatch();
+      await batchGate;
+    }
+    await route.continue();
+  });
+
+  const started = performance.now();
+  await page.locator('#s-palette').click();
+  await enteredBatch;
+  await expect(page.locator('[data-select-popup="s-palette"]')).toBeVisible();
+  const listVisibleMs = performance.now() - started;
+  expect(batch.values.length).toBeGreaterThan(100);
+  const paletteOptions = page.locator('[data-select-popup="s-palette"] [role="option"][data-value]');
+  await expect(paletteOptions).toHaveCount(batch.values.length);
+  await expect(paletteOptions.first()).toHaveAttribute('aria-disabled', 'true');
+
+  const responsePromise = page.waitForResponse(response => response.url().includes('/api/studio/option-availability') && response.request().postDataJSON().param === 'palette');
+  const batchStarted = performance.now();
+  releaseBatch();
+  const response = await responsePromise;
+  const batchMs = performance.now() - batchStarted;
+  expect(response.status()).toBe(200);
+  await expect.poll(() => paletteOptions.evaluateAll(nodes => nodes.every(node => node.getAttribute('title') !== 'Core 조합 판정 대기'))).toBe(true);
+  console.log(`ERP palette: ${batch.values.length} full-state Core candidates; list visible before response (${listVisibleMs.toFixed(1)}ms), verdict batch ${batchMs.toFixed(1)}ms.`);
+});
