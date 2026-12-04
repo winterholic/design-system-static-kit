@@ -4,7 +4,7 @@ import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
 import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
-import {assembleDesign, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
+import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -57,6 +57,7 @@ export default async function AssemblePage({searchParams}: Props) {
   } : undefined;
   const state = readState(q, registry);
   const purpose = purposeOf(state.purpose);
+  const domain = purpose ? domainContextsForPurpose(purpose.id).find(item => item.id === state.domainContext) : undefined;
   const step: Step = purpose ? state.step : 'purpose';
   const s = {...state, step};
   const here = (patch: Partial<AssembleState>) => writeState({...s, pending: null, ...patch});
@@ -70,7 +71,7 @@ export default async function AssemblePage({searchParams}: Props) {
       <StepBar state={s} />
       <div className={styles.toolbar}>
         <BackButton />
-        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
+        <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${domain ? ` · ${domain.label}` : ''}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
       </div>
       {!purposeContentIsReady ? (
         <section className="note" role="alert" data-testid="purpose-content-issues">
@@ -98,7 +99,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
   const pending = state.pending ? purposeOf(state.pending) : null;
   if (pending) {
     // 사용자가 고친 콘텐츠가 있을 때 페이지 유형을 바꾸면 무엇이 바뀌고 내 문구가 남는지를 먼저 보여 준다.
-    const fixed = repair({...state, purpose: pending.id, pending: null});
+    const fixed = repair({...state, purpose: pending.id, domainContext: null, pending: null});
     const next = fixed.state;
     const out = assembleDesign({...requestOf(next)!, candidates: 1});
     const html = out.ok ? out.value.candidates[0].value.html : '';
@@ -126,7 +127,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
       <ul className={styles.grid} data-cols="3" data-testid="purpose-grid">
         {PURPOSES.map(p => {
           const request: AssembleRequest = {purpose: p.id, candidates: 1};
-          const go = edited && state.purpose && state.purpose !== p.id ? here({pending: p.id}) : writeState({...state, purpose: p.id, style: null, step: 'direction', pending: null, ...(state.purpose && state.purpose !== p.id ? {type: null} : {})});
+          const go = edited && state.purpose && state.purpose !== p.id ? here({pending: p.id}) : writeState({...state, purpose: p.id, style: null, step: 'direction', pending: null, ...(state.purpose && state.purpose !== p.id ? {type: null, domainContext: null} : {})});
           return (
             <li key={p.id} className={styles.cell} data-purpose={p.id}>
               <Thumb src={renderSrc(request)} title={`${p.label} 예시`} />
@@ -143,7 +144,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
 
 function DirectionStep({state, here}: StepProps) {
   const purpose = purposeOf(state.purpose)!;
-  const rec = recommend({kind: 'style-context', context: purpose.context});
+  const rec = recommend({kind: 'style-context', ...(state.domainContext ? {domainContext: state.domainContext} : {context: purpose.context})});
   const ranked = rec.ok ? rec.value.ranked.slice(0, 6) : [];
   return (
     <section aria-labelledby="dir-title">
@@ -215,16 +216,16 @@ function SwapStep({state, here}: StepProps) {
   const request = requestOf(state)!;
   const out = assembleDesign(request);
   const repaired = out.ok ? {state, dropped: []} : repair(state);
-  const context = out.ok ? out.value.plan.context : purpose.context;
+  const context = state.domainContext ? {domainContext: state.domainContext} : {context: out.ok ? out.value.plan.context : purpose.context};
   const anchors = [state.palette ? `palette:${state.palette}` : null, state.set ? `subtoken-set:${state.set}` : null].filter(Boolean) as string[];
   const blockedOf = (kind: string, selected: string[], extra: Record<string, unknown> = {}) => {
     const r = recommend({kind, selected, ...extra});
     return {ranked: r.ok ? new Set(r.value.ranked.map(x => x.id)) : null, blocked: new Map((r.ok ? r.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]))};
   };
   const sets = blockedOf('subtoken-set', state.palette ? [`palette:${state.palette}`] : []);
-  const types = blockedOf('type-system', anchors, {context, fit: true});
+  const types = blockedOf('type-system', anchors, {...context, fit: true});
   const fams = blockedOf('family', anchors);
-  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, {context})])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
+  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, context)])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
   const pals = blockedOf('palette', state.set ? [`subtoken-set:${state.set}`] : []);
   const paletteErrorCanChange = !out.ok && out.errors.some(error => error.path === '$.palette' || error.path === '$.subtokenSet' || error.code.includes('PALETTE'));
   const paletteBlocked = !out.ok && !paletteErrorCanChange
@@ -271,6 +272,8 @@ function SwapStep({state, here}: StepProps) {
         <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
           {/* The tested fast path applies only to valid requests without a subtoken set; recheck exact requests when a set or an existing Core error can affect acceptance. */}
           {/* Existing errors outside palette/set cannot be repaired by adding a palette. For valid requests, exact probes correct recommendation false positives against a selected set. */}
+          <SwapSelect id="s-domain-context" label="제품 맥락" param="domainContext" value={state.domainContext ?? ''}
+            options={[{value: '', label: '페이지 유형 기본값'}, ...domainContextsForPurpose(purpose.id).map(domain => ({value: domain.id, label: domain.label}))]} />
           <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? (m => choiceRequest('palette', shortId(m.id))) : state.set ? (m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null) : null)} />
           <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)))} className={styles.studioSetControl} />
           <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`)} />
@@ -331,7 +334,7 @@ function ExportStep({state}: {state: AssembleState}) {
       <h2 className="section-title" id="export-title">코드로 가져가기</h2>
       <p className={styles.meta} data-testid="checks">검사 결과: 품질 검사 {top.quality.ok ? '통과' : '실패'} · 접근성 대비 {m.contrast?.ok ? '통과' : '확인 필요'}({m.contrast?.roles ?? 0}개 역할, 실패 {m.contrast?.failures?.length ?? 0})</p>
       <ul className={styles.chips} aria-label="내려받기" data-testid="downloads">
-        {(['standalone', 'html', 'css', 'manifest'] as const).map(part => <li key={part}><a href={renderSrc(request, {part, download: true})} download data-part={part}>{{standalone: '완성 HTML 문서', html: 'HTML 본문', css: 'CSS', manifest: 'manifest(JSON)'}[part]}</a></li>)}
+        {(['standalone', 'html', 'css', 'manifest', 'blueprint'] as const).map(part => <li key={part}><a href={renderSrc(request, {part, download: true})} download data-part={part}>{{standalone: '완성 HTML 문서', html: 'HTML 본문', css: 'CSS', manifest: 'manifest(JSON)', blueprint: 'Blueprint(JSON)'}[part]}</a></li>)}
       </ul>
       <details className={styles.code}><summary>HTML 본문 보기 ({top.value.html.length.toLocaleString()}자)</summary><pre tabIndex={0}><code data-testid="export-html">{top.value.html.slice(0, 20000)}</code></pre></details>
       <h2 className="section-title">왜 이렇게 됐나</h2>

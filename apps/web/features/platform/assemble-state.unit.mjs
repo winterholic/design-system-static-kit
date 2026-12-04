@@ -314,3 +314,27 @@ test('palette recommendations never miss a Core-rejected palette for any Core-ac
     }
   }
 });
+
+test('Studio preserves the product domain through edits and restores it from the shared URL', () => {
+  const initial = stateFrom('purpose=work-dashboard&domainContext=erp&step=swap&c_title=Studio%20ERP');
+  const edited = withQueryChoice(initial, 'palette', 'static-kit');
+  const restored = stateFrom(new URL(writeState({...edited, step: 'export'}), 'http://localhost').search);
+  const request = requestOf(restored);
+  assert.equal(request.domainContext, 'erp');
+  assert.equal(request.palette, 'palette:static-kit');
+  assert.equal(request.content.title, 'Studio ERP');
+  const result = assembleDesign(request, {include: ['blueprint', 'standalone', 'css']});
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  assert.equal(result.value.plan.domainContext, 'erp');
+  assert.equal(result.value.plan.pattern, 'erp-workspace');
+  const output = result.value.candidates[0].value;
+  const compiled = service.compileBlueprint(output.blueprint, {include: ['html', 'css']});
+  assert.equal(compiled.ok, true, JSON.stringify(compiled.errors));
+  assert.equal(compiled.value.html, output.standalone);
+  assert.equal(compiled.value.css, output.css);
+  assert.equal(Object.hasOwn(requestOf(stateFrom('purpose=work-dashboard')), 'domainContext'), false);
+
+  const disallowed = assembleDesign(requestOf(stateFrom('purpose=commerce&domainContext=erp')));
+  assert.equal(disallowed.ok, false);
+  assert.ok(disallowed.errors.some(error => error.code === 'P_CONTEXT_PURPOSE_MISMATCH'));
+});
