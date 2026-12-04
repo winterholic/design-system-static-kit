@@ -809,7 +809,7 @@ function assembleProbe(rec, kind) {
   const domainScenario = domainContext ? SCENARIOS[typeDomainScenario(domainContext)] : null;
   const purposes = domainScenario ? [domainScenario.purpose] : kind === 'state-pattern' ? ['work-dashboard', ...PURPOSE_IDS.filter(p => p !== 'work-dashboard')] : PURPOSE_IDS;
   for (const mode of ['light', 'dark']) for (const purpose of purposes) {
-    const r = service.assembleDesign({purpose, ...(domainContext ? {domainContext} : {}), mode, candidates: 1, ...request}, {include: ['html', 'css', 'manifest', 'blueprint']});
+    const r = service.assembleDesign({purpose, ...(domainContext ? {domainContext} : {}), ...(domainScenario?.pattern ? {pattern: domainScenario.pattern} : {}), mode, candidates: 1, ...request}, {include: ['html', 'css', 'manifest', 'blueprint']});
     if (!ok(r)) { last = r.errors?.[0]?.message ?? 'assembleDesign 실패'; continue; }
     const c = r.value.candidates[0];
     const manifest = JSON.stringify(c.value.manifest), blueprint = JSON.stringify(c.value.blueprint.materials ?? {});

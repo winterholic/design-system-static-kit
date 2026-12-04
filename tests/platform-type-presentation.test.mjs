@@ -34,6 +34,24 @@ test('the document comparison scenario matches the content used for its pre-gene
   assert.deepEqual(SCENARIOS.editorial.content, generated.content);
 });
 
+test('the mobile comparison uses the registered mobile listing pattern and renders two distinct type systems', () => {
+  const scenario = SCENARIOS.mobile;
+  assert.equal(scenario.purpose, 'work-dashboard');
+  assert.equal(scenario.domainContext, 'mobile-app');
+  assert.equal(scenario.pattern, 'pattern:mobile-navigation');
+  assert.ok(scenario.content.list?.items?.length);
+
+  const outputs = ['mobile-friendly', 'mobile-app'].map(id => {
+    const result = assembleDesign({purpose: scenario.purpose, domainContext: scenario.domainContext, pattern: scenario.pattern, content: scenario.content, typeSystem: `type-system:${id}`, mode: 'dark', candidates: 1});
+    assert.equal(result.ok, true, `${id}: ${JSON.stringify(result.errors)}`);
+    const output = result.value.candidates[0].value;
+    assert.ok(output.html.includes(scenario.content.list.items[0].title));
+    assert.equal(output.blueprint.materials.typeSystem, `type-system:${id}`);
+    return output;
+  });
+  assert.notEqual(outputs[0].css, outputs[1].css);
+});
+
 test('type system button, filter input, and table specimen are the Core standalone export', () => {
   const items = ['purpose:button.primary', 'purpose:form.filter', 'purpose:table.business'].map(id => {
     const material = getPlatformMaterial({id}).value;
@@ -97,7 +115,7 @@ test('every type system assembles a button and an input inside a context it decl
 
 test('each of the five comparison contents is accepted by Core for at least four type systems', () => {
   for (const [key, scenario] of Object.entries(SCENARIOS)) {
-    const accepted = allTypeSystems().filter(id => assembleDesign({purpose: scenario.purpose, content: scenario.content, typeSystem: id, mode: 'light', candidates: 1}).ok);
+    const accepted = allTypeSystems().filter(id => assembleDesign({purpose: scenario.purpose, ...(scenario.domainContext ? {domainContext: scenario.domainContext} : {}), ...(scenario.pattern ? {pattern: scenario.pattern} : {}), content: scenario.content, typeSystem: id, mode: 'light', candidates: 1}).ok);
     assert.ok(accepted.length >= 4, `${key}: ${accepted.length}개 시스템만 이 콘텐츠를 받는다`);
   }
 });
@@ -105,7 +123,7 @@ test('each of the five comparison contents is accepted by Core for at least four
 test('the five context-only type systems assemble with their declared domain context', () => {
   const cases = [
     ['type-system:doc-edu-friendly', 'editorial-docs', 'education', 'editorial'],
-    ['type-system:mobile-friendly', 'work-dashboard', 'mobile-app', 'erp'],
+    ['type-system:mobile-friendly', 'work-dashboard', 'mobile-app', 'mobile'],
     ['type-system:work-exp-brutalist', 'work-dashboard', 'admin', 'erp'],
     ['type-system:work-product-humanist', 'editorial-docs', 'editorial', 'editorial'],
     ['type-system:work-product-soft', 'work-dashboard', 'erp', 'erp'],
@@ -117,7 +135,7 @@ test('the five context-only type systems assemble with their declared domain con
     assert.equal(typeDomainScenario(domainContext), scenarioId);
     const scenario = SCENARIOS[scenarioId];
     assert.equal(scenario.purpose, purpose);
-    const result = assembleDesign({purpose, domainContext, typeSystem, mode: 'dark', content: scenario.content, candidates: 1});
+    const result = assembleDesign({purpose, domainContext, ...(scenario.pattern ? {pattern: scenario.pattern} : {}), typeSystem, mode: 'dark', content: scenario.content, candidates: 1});
     assert.equal(result.ok, true, `${typeSystem}: ${JSON.stringify(result.errors)}`);
     const candidate = result.value.candidates[0].value;
     assert.equal(result.value.plan.domainContext, domainContext);

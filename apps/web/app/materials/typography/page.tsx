@@ -71,8 +71,9 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
 
   // 시스템이 허용하는 맥락과 맞는 목적부터 시험하고 Core 가 받는 첫 목적을 쓴다. 어느 목적도 못 받으면 Core 의 이유를 그대로 보인다.
   const selectedContexts: string[] = selected?.contexts ?? [];
-  const domainContext = selectedId ? typeDomainContext(selectedId) : null;
-  const domainScenario = domainContext ? typeDomainScenario(domainContext) : null;
+  const typeContext = selectedId ? typeDomainContext(selectedId) : null;
+  const domainContext = typeContext ?? (scenario === 'mobile' ? TYPE_COMPARE_SCENARIOS.mobile.domainContext : null);
+  const domainScenario = typeContext ? typeDomainScenario(typeContext) : null;
   const scenarioOrder: TypeQuery['scenario'][] = domainScenario ? [domainScenario as TypeQuery['scenario']] : (() => {
     const first = selectedContexts.includes('dashboard') || selectedContexts.includes('data') ? 'erp'
       : selectedContexts.includes('commerce') || selectedContexts.includes('listing') ? 'commerce'
@@ -83,7 +84,10 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
   let detailReason = '';
   if (selectedId) for (const id of scenarioOrder) {
     const scenarioItem = TYPE_COMPARE_SCENARIOS[id];
-    const request = {purpose: scenarioItem.purpose, ...(domainContext ? {domainContext} : {}), content: scenarioItem.content, typeSystem: selectedId, mode, candidates: 1};
+    const scenarioDomainContext = 'domainContext' in scenarioItem ? scenarioItem.domainContext : undefined;
+    const scenarioPattern = 'pattern' in scenarioItem ? scenarioItem.pattern : undefined;
+    const requestDomainContext = scenarioDomainContext ?? (id === scenario ? domainContext : null);
+    const request = {purpose: scenarioItem.purpose, ...(requestDomainContext ? {domainContext: requestDomainContext} : {}), ...(scenarioPattern ? {pattern: scenarioPattern} : {}), content: scenarioItem.content, typeSystem: selectedId, mode, candidates: 1};
     const probe = probeDesign(request as any);
     if (probe.ok) { detail = {scenario: scenarioItem, request}; break; }
     detailReason ||= probe.reason;
