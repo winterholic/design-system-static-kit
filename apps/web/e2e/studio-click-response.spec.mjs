@@ -43,8 +43,10 @@ test('390px W6B impact panel is returned by the page-type click RSC response wit
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/studio/assemble?purpose=work-dashboard&step=purpose&c_title=우리%20팀%20운영%20현황');
 
+  const card = page.getByTestId('purpose-grid').locator('li[data-purpose="editorial-docs"]');
+  await expect(card.locator('[data-preview]')).toHaveAttribute('data-preview', 'static');
   await clickAndMeasureRsc(page, {pending: 'editorial-docs'}, () =>
-    page.getByTestId('purpose-grid').locator('li[data-purpose="editorial-docs"]').getByRole('link').click(),
+    card.getByRole('link').click(),
     () => expect(page.getByTestId('impact-panel')).toBeVisible(),
     () => page.getByTestId('impact-panel').getAttribute('data-server-stages'));
 });

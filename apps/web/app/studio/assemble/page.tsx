@@ -3,8 +3,8 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
-import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
-import {assembleDesign, assembleDesignHtml, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
+import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
+import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -108,15 +108,10 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
     const started = Date.now();
     const stagesMs: Record<string, number> = {};
     let repairProbeCount = 0, repairProbeMs = 0;
-    // 목적 변경 요청을 먼저 Core에 검증한다. 통과하면 repair가 같은 요청을 probeDesign으로
-    // 다시 조립하지 않도록 그 결과를 그대로 재사용한다.
-    const candidate = {...state, purpose: pending.id, domainContext: null, pending: null};
-    const candidateOut = measure(stagesMs, 'assemble-html', () => assembleDesignHtml({...requestOf(candidate)!, candidates: 1}));
-    const fixed = candidateOut.ok
-      ? {state: candidate, dropped: [] as {what: string; reason: string}[]}
-      : measure(stagesMs, 'repair', () => repair(candidate, elapsed => { repairProbeCount++; repairProbeMs += elapsed; }));
+    // 사용자가 고친 콘텐츠가 있을 때 페이지 유형을 바꾸면 무엇이 바뀌고 내 문구가 남는지를 먼저 보여 준다.
+    const fixed = measure(stagesMs, 'repair', () => repair({...state, purpose: pending.id, domainContext: null, pending: null}, elapsed => { repairProbeCount++; repairProbeMs += elapsed; }));
     const next = fixed.state;
-    const out = candidateOut.ok ? candidateOut : measure(stagesMs, 'assemble-repaired-html', () => assembleDesignHtml({...requestOf(next)!, candidates: 1}));
+    const out = measure(stagesMs, 'assemble', () => assembleDesign({...requestOf(next)!, candidates: 1}));
     const html = out.ok ? out.value.candidates[0].value.html : '';
     const compareStarted = Date.now();
     const kept = Object.entries(state.content).filter(([, v]) => html.includes(v.replace(/&/g, '&amp;')));
@@ -150,7 +145,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
           const go = edited && state.purpose && state.purpose !== p.id ? here({pending: p.id}) : writeState({...state, purpose: p.id, style: null, step: 'direction', pending: null, ...(state.purpose && state.purpose !== p.id ? {type: null, domainContext: null} : {})});
           return (
             <li key={p.id} className={styles.cell} data-purpose={p.id}>
-              <Thumb src={renderSrc(request)} title={`${p.label} 예시`} />
+              <Thumb src={renderSrc(request)} preview={{kind: 'assemble', request}} title={`${p.label} 예시`} />
               <h3>{p.label}</h3>
               <p className={styles.meta}>{p.blurb}</p>
               <Link href={go} prefetch={false} className={styles.chipLink} aria-current={state.purpose === p.id ? 'true' : undefined}>{p.label} 선택</Link>
@@ -221,10 +216,17 @@ function CompareStep({state, here}: StepProps) {
   );
 }
 
-/** 목록에서는 관계 그래프의 추천·차단을 표시하고, 실제 선택 요청은 Core가 전체 상태로 검증한다. */
-function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, tail?: (m: Material) => string | null) {
+/** ERP 후보 목록의 전수 Core probe는 클릭 응답을 늦춘다. 추천 차단은 즉시 표시하고 선택된 URL은 Core 조립이 검증한다. */
+function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest | null) | null, tail?: (m: Material) => string | null, onProbe?: (elapsedMs: number) => void) {
   return mats.map(m => {
-    const reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
+    let reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
+    const request = probe?.(m);
+    if (request) {
+      const started = Date.now();
+      const result = probeDesign(request);
+      onProbe?.(Date.now() - started);
+      reason = result.ok ? null : result.reason;
+    }
     return {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
   });
 }
@@ -232,6 +234,7 @@ function options(mats: Material[], ranked: Set<string> | null, blocked: Map<stri
 function SwapStep({state, here}: StepProps) {
   const started = Date.now();
   const stagesMs: Record<string, number> = {};
+  let choiceProbeCount = 0, choiceProbeMs = 0, optionProbeCount = 0, optionProbeMs = 0;
   const purpose = purposeOf(state.purpose)!;
   const request = requestOf(state)!;
   const out = measure(stagesMs, 'assemble', () => assembleDesign(request));
@@ -251,41 +254,52 @@ function SwapStep({state, here}: StepProps) {
   const paletteBlocked = !out.ok && !paletteErrorCanChange
     ? new Map(materials('palette').map(m => [m.id, out.errors.map(error => error.message).join(' ')]))
     : pals.blocked;
+  const deferCandidateProbes = state.domainContext === 'erp';
+  const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value))!;
+  const probeChoice = (key: string, value: string | null) => {
+    const before = Date.now();
+    const result = probeDesign(choiceRequest(key, value));
+    choiceProbeCount++;
+    choiceProbeMs += Date.now() - before;
+    return result;
+  };
+  const recordOptionProbe = (elapsedMs: number) => { optionProbeCount++; optionProbeMs += elapsedMs; };
   const axisOptions = (axis: 'shell' | 'width' | 'density') => materials('axis-value').filter(m => m.id.startsWith(`axis-value:${axis}.`)).map(m => {
     const value = m.id.slice(`axis-value:${axis}.`.length);
-    return {value, label: m.label ?? value};
+    const p = deferCandidateProbes ? null : probeChoice(axis, value);
+    return {value, label: m.label ?? value, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})};
   });
   const layoutOptions = materials('layout').map(m => {
     const id = shortId(m.id);
     // pattern 으로 조립되는 layout 은 페이지 패턴 재료(`reuses: pattern:*`)뿐이다. 나머지는 컴포넌트·프리미티브 단위라 요청 필드가 없다.
     if (!(id in LAYOUT_PAGE_PATTERN)) return {value: id, label: m.label, disabled: true, reason: `${m.label}는 페이지 전체 패턴이 아니라 ${(((material(m.id)?.reuses as string[] | undefined) ?? []).join(', ')) || '부분 구성'} 단위라서 조립 요청의 레이아웃(pattern)으로 고를 수 없습니다.`};
-    return {value: id, label: m.label};
+    const p = deferCandidateProbes ? null : probeChoice('layout', id);
+    return {value: id, label: m.label, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})};
   });
-  const contextOptions = materials('style-context').map(m => ({value: shortId(m.id), label: m.label}));
-  const componentOptions = materials('base-component').map(m => ({value: shortId(m.id), label: m.label}));
-  const stateOptions = materials('state-pattern').map(m => ({value: shortId(m.id), label: m.label}));
-  const spacingOptions = materials('spacing').map(m => ({value: typeof m.density === 'string' ? m.density : shortId(m.id), label: m.label}));
+  const contextOptions = materials('style-context').map(m => { const p = deferCandidateProbes ? null : probeChoice('style', shortId(m.id)); return {value: shortId(m.id), label: m.label, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})}; });
+  const componentOptions = materials('base-component').map(m => { const p = deferCandidateProbes ? null : probeChoice('component', shortId(m.id)); return {value: shortId(m.id), label: m.label, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})}; });
+  const stateOptions = materials('state-pattern').map(m => { const pattern = shortId(m.id); const p = deferCandidateProbes ? null : probeChoice('state', pattern); return {value: pattern, label: m.label, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})}; });
+  const spacingOptions = materials('spacing').map(m => { const density = typeof m.density === 'string' ? m.density : shortId(m.id); const p = deferCandidateProbes ? null : probeChoice('density', density); return {value: density, label: m.label, ...(p && !p.ok ? {disabled: true, reason: p.reason} : {})}; });
   const iconOptions = materials('icon').map(m => ({value: shortId(m.id), label: m.label, disabled: true, reason: 'Core assembleDesign 요청에는 아이콘 영역 선택 필드가 없어 결과에 반영할 수 없습니다.'}));
   const materialOptions = {
-    palette: options(materials('palette'), pals.ranked, paletteBlocked),
-    set: options(materials('subtoken-set'), sets.ranked, sets.blocked),
-    type: options(materials('type-system'), types.ranked, types.blocked, m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`),
-    family: options(materials('family'), fams.ranked, fams.blocked),
-    surface: options(materials('surface'), others.surface.ranked, others.surface.blocked, m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`),
-    motion: options(materials('motion'), others.motion.ranked, others.motion.blocked, m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`),
-    background: options(materials('background'), others.background.ranked, others.background.blocked, m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`),
-    media: options(materials('media'), others.media.ranked, others.media.blocked, m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`),
+    palette: options(materials('palette'), null, paletteBlocked, deferCandidateProbes ? null : (!out.ok && paletteErrorCanChange ? m => choiceRequest('palette', shortId(m.id)) : state.set ? m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null : null), undefined, recordOptionProbe),
+    set: options(materials('subtoken-set'), null, sets.blocked, deferCandidateProbes ? null : m => choiceRequest('set', shortId(m.id)), undefined, recordOptionProbe),
+    type: options(materials('type-system'), null, types.blocked, deferCandidateProbes ? null : m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, recordOptionProbe),
+    family: options(materials('family'), null, fams.blocked, deferCandidateProbes ? null : m => choiceRequest('family', shortId(m.id)), undefined, recordOptionProbe),
+    surface: options(materials('surface'), others.surface.ranked, others.surface.blocked, deferCandidateProbes ? null : m => choiceRequest('surface', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, recordOptionProbe),
+    motion: options(materials('motion'), others.motion.ranked, others.motion.blocked, deferCandidateProbes ? null : m => choiceRequest('motion', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, recordOptionProbe),
+    background: options(materials('background'), others.background.ranked, others.background.blocked, deferCandidateProbes ? null : m => choiceRequest('background', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, recordOptionProbe),
+    media: options(materials('media'), others.media.ranked, others.media.blocked, deferCandidateProbes ? null : m => choiceRequest('media', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, recordOptionProbe),
   };
   const stageData = state.domainContext === 'erp'
-    ? JSON.stringify({step: 'swap', context: state.domainContext, device: state.device, totalMs: Date.now() - started, stagesMs})
+    ? JSON.stringify({step: 'swap', context: state.domainContext, device: state.device, totalMs: Date.now() - started, stagesMs, choiceProbeCount, choiceProbeMs, optionProbeCount, optionProbeMs})
     : undefined;
   return (
     <section aria-labelledby="swap-title" data-server-stages={stageData}>
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
         <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap" data-server-stages={stageData}>
-          {/* The tested fast path applies only to valid requests without a subtoken set; recheck exact requests when a set or an existing Core error can affect acceptance. */}
-          {/* Existing errors outside palette/set cannot be repaired by adding a palette. For valid requests, exact probes correct recommendation false positives against a selected set. */}
+          {/* ERP 맥락 변경은 후보 전수 probe를 미루고, 선택된 URL의 Core 결과를 그대로 보여 준다. */}
           <SwapSelect id="s-domain-context" label="제품 맥락" param="domainContext" value={state.domainContext ?? ''}
             options={[{value: '', label: '페이지 유형 기본값'}, ...domainContextsForPurpose(purpose.id).map(domain => ({value: domain.id, label: domain.label}))]} />
           <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} />

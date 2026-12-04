@@ -95,6 +95,10 @@ jobs:
       - run: npm --workspace apps/web run test:e2e -- e2e/studio-click-response.spec.mjs e2e/studio-domain-context.spec.mjs e2e/w6b-scenarios.spec.mjs --grep 'ERP context selection|W6B impact panel|Studio restores|시나리오 C' --output=test-results/click-response --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/click-response-results.json
+      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/core-option-matrix --reporter=list,json
+        env:
+          API_RATE_BUDGET: '10000'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/core-option-matrix-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
