@@ -67,6 +67,44 @@ test('Core 네트워크 실패는 Studio를 잠그고 요청 복구 후 선택 �
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toBeVisible();
 });
 
+test('이전 선택의 늦은 성공 응답은 현재 Core 거부 선택을 Studio에 열지 않는다', async ({page}) => {
+  let releaseOldResponse;
+  let markOldResponseSeen;
+  const oldResponseGate = new Promise(resolve => { releaseOldResponse = resolve; });
+  const oldResponseSeen = new Promise(resolve => { markOldResponseSeen = resolve; });
+  let heldOldResponse = false;
+  let oldResponseStatus;
+  let currentRejectedStatus;
+  await page.route('**/components/select-control/render**', async route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('shape') === 'square') {
+      const response = await route.fetch();
+      currentRejectedStatus = response.status();
+      await route.fulfill({response});
+      return;
+    }
+    if (!heldOldResponse && url.searchParams.get('shape') === 'soft') {
+      const response = await route.fetch();
+      oldResponseStatus = response.status();
+      heldOldResponse = true;
+      markOldResponseSeen();
+      await oldResponseGate;
+      await route.fulfill({response});
+      return;
+    }
+    await route.continue();
+  });
+  await page.goto('/components/select-control?tab=playground&visualFamily=family%3Asoft&shape=soft', {waitUntil: 'domcontentloaded'});
+  await oldResponseSeen;
+  expect(oldResponseStatus).toBe(200);
+  await page.getByLabel('shape', {exact: true}).selectOption('square');
+  await expect(page.getByTestId('core-preview-diagnostic')).toContainText('shape는 family:soft가 pill로 고정합니다');
+  expect(currentRejectedStatus).toBe(404);
+  await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
+  releaseOldResponse();
+  await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toHaveCount(0);
+});
+
 test('Core의 허용 선택은 열고 금지된 실제 선택은 Studio를 열지 않는다', async ({page}) => {
   await page.goto('/components/select-control?tab=playground');
   await expect(page.getByRole('link', {name: '선택한 부품을 Studio에서 열기'})).toBeVisible();
