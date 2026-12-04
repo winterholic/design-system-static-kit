@@ -11,7 +11,7 @@ import {renderSrc} from '@/features/platform/render-url';
 import {TypeCompare, TYPE_COMPARE_SCENARIOS, type TypeQuery} from '@/features/platform/TypeCompare';
 import {typeDomainContext, typeDomainScenario} from '@/features/platform/type-scenarios.mjs';
 import {shortId, first} from '@/features/platform/labels';
-import {legacyTypeCatalogHref, normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from '@/features/platform/type-catalog-state.mjs';
+import {legacyTypeCatalogHref, normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogMode, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from '@/features/platform/type-catalog-state.mjs';
 import styles from '@/features/platform/platform.module.css';
 
 export const metadata = {title: '타이포그래피 · Materials', description: '41개 타이포 시스템을 같은 문장으로 찾고, Core Specimen과 네 시스템 비교로 확인합니다.'};
@@ -66,8 +66,8 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
   const scenarioAsked = first(search.scenario) || ({doc: 'editorial', dash: 'erp'} as Record<string, string>)[first(search.sample) ?? ''] || 'saas';
   const scenario = scenarioAsked in TYPE_COMPARE_SCENARIOS ? scenarioAsked as TypeQuery['scenario'] : 'saas';
   const width = first(search.width) === '390' ? 390 : 1280;
-  const mode = first(search.mode) === 'dark' ? 'dark' : 'light';
-  const compareQuery: TypeQuery = {with: selection, scenario, width, mode, rawQuery};
+  const {mode, explicit: modeExplicit} = typeCatalogMode(params);
+  const compareQuery: TypeQuery = {with: selection, scenario, width, mode, modeExplicit, rawQuery};
 
   // 시스템이 허용하는 맥락과 맞는 목적부터 시험하고 Core 가 받는 첫 목적을 쓴다. 어느 목적도 못 받으면 Core 의 이유를 그대로 보인다.
   const selectedContexts: string[] = selected?.contexts ?? [];
@@ -168,7 +168,7 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
           : '이 시스템은 웹폰트 없이 시스템 서체만 씁니다.'}
       </p>
       {detail
-        ? <p><a className={styles.chipLink} href={studioForTypeSystem(selectedId, detail.scenario.purpose, {domainContext: detail.request.domainContext as string | undefined, mode})}>이 시스템으로 Studio 열기</a></p>
+        ? <p><a className={styles.chipLink} href={studioForTypeSystem(selectedId, detail.scenario.purpose, {domainContext: detail.request.domainContext as string | undefined, ...(modeExplicit ? {mode} : {})})}>이 시스템으로 Studio 열기</a></p>
         : <p role="status" className="note" data-testid="type-studio-unavailable">Studio로 열 수 없습니다. Core 이유: {detailReason || 'Core 결과 없음'}</p>}
 
       <h3 className={styles.typeSectionTitle}>27개 역할</h3>

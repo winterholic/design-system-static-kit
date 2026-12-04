@@ -10,7 +10,7 @@ import styles from './platform.module.css';
 
 const WIDTHS = [{id: 1280, label: '데스크톱 1280'}, {id: 390, label: '모바일 390'}] as const;
 type ScenarioId = 'saas' | 'erp' | 'editorial' | 'commerce' | 'mobile';
-export type TypeQuery = {with: string[]; scenario: ScenarioId; width: 390 | 1280; mode: 'light' | 'dark'; rawQuery: string};
+export type TypeQuery = {with: string[]; scenario: ScenarioId; width: 390 | 1280; mode: 'light' | 'dark'; modeExplicit: boolean; rawQuery: string};
 
 /** 선택된 네 시스템만 실제 Core 미리보기로 조립한다. URL은 push 상태라 뒤로 가기로 선택을 복원한다. */
 export function TypeCompare({query}: {query: TypeQuery}) {
@@ -55,7 +55,7 @@ export function TypeCompare({query}: {query: TypeQuery}) {
           <h3>{type.label}</h3>
           {probe.ok ? <Thumb src={renderSrc(request)} preview={{kind: 'assemble', request}} title={`${type.label} · ${scenario.label} · ${width.label}`} width={width.id} height={width.id === 390 ? 844 : 800} /> : <p className="note" role="status">Core가 이 조합을 허용하지 않습니다. {probe.reason}</p>}
           <p className={styles.meta}>맥락: {(type.contexts ?? []).join(' · ')}</p>
-          {probe.ok ? <a className={styles.chipLink} href={studioForTypeSystem(type.id, scenario.purpose, {domainContext: scenarioDomainContext ?? domainContext ?? undefined, mode: query.mode})}>이 시스템으로 Studio 열기</a> : <span className={styles.meta} data-testid="type-compare-studio-unavailable">Studio로 열 수 없습니다: 같은 조합을 Core가 받지 않습니다.</span>}
+          {probe.ok ? <a className={styles.chipLink} href={studioForTypeSystem(type.id, scenario.purpose, {domainContext: scenarioDomainContext ?? domainContext ?? undefined, ...(query.modeExplicit ? {mode: query.mode} : {})})}>이 시스템으로 Studio 열기</a> : <span className={styles.meta} data-testid="type-compare-studio-unavailable">Studio로 열 수 없습니다: 같은 조합을 Core가 받지 않습니다.</span>}
         </li>;
       })}
     </ul> : <p className="note">위 카탈로그에서 비교할 시스템을 고르세요.</p>}
