@@ -18,7 +18,7 @@ export function decodeRequest(token: string): unknown {
 export const MAX_REQUEST_TOKEN = 6000;
 
 /** kind=design 이면 요청의 candidates 중 index 번째 후보의 standalone 문서를, components 이면 assembleComponents 결과를 낸다. */
-export function renderSrc(request: AssembleRequest | Record<string, unknown>, opts: {kind?: RenderKind; index?: number; part?: 'standalone' | 'html' | 'css' | 'manifest'; download?: boolean} = {}): string {
+export function renderSrc(request: AssembleRequest | Record<string, unknown>, opts: {kind?: RenderKind; index?: number; part?: 'standalone' | 'html' | 'css' | 'manifest' | 'blueprint'; download?: boolean} = {}): string {
   const q = new URLSearchParams({r: encodeRequest(request)});
   if (opts.kind && opts.kind !== 'design') q.set('k', opts.kind);
   if (opts.index) q.set('i', String(opts.index));

@@ -11,7 +11,7 @@ import {toPreviewSvg} from '@/lib/api/preview-svg.mjs';
 // 고정 전시용 대표 미리보기는 이 경로가 아니라 빌드 시점에 만든 /previews/<캐시키>.svg 정적 파일이고, 그쪽만 immutable 이다.
 export const dynamic = 'force-dynamic';
 
-type Parts = {css: string; html: string; standalone: string; manifest: unknown};
+type Parts = {css: string; html: string; standalone: string; manifest: unknown; blueprint?: Record<string, unknown>};
 type Size = {width: number; height: number; title: string};
 
 /** part 로 같은 서비스 결과의 한 부분을 그대로 낸다(내려받기). 기본은 미리보기용 standalone 문서다. */
@@ -20,6 +20,7 @@ const PART = {
   html: (v: Parts) => [v.html, 'text/html; charset=utf-8', 'fragment.html'],
   css: (v: Parts) => [v.css, 'text/css; charset=utf-8', 'styles.css'],
   manifest: (v: Parts) => [JSON.stringify(v.manifest, null, 2) + '\n', 'application/json; charset=utf-8', 'manifest.json'],
+  blueprint: (v: Parts) => [JSON.stringify(v.blueprint, null, 2) + '\n', 'application/json; charset=utf-8', 'blueprint.json'],
 } as const;
 const PARTS = [...Object.keys(PART), 'svg'];
 
@@ -71,6 +72,7 @@ export function GET(request: Request) {
 
   const size: Size = {width: clamp(q.get('w'), 1280), height: clamp(q.get('h'), 800), title: '미리보기'};
   const kind = q.get('k') === 'components' ? 'components' : 'assemble';
+  if (kind === 'components' && part === 'blueprint') return page(400, '알 수 없는 부분입니다', 'Blueprint는 페이지 조립 결과에서 내려받을 수 있습니다.');
   const etag = etagOf(kind, body as Record<string, unknown>, q, size);
   // 같은 입력을 이미 받은 브라우저는 컴파일 없이 304 를 받는다.
   if (request.headers.get('if-none-match') === etag) return new Response(null, {status: 304, headers: {etag, 'cache-control': 'private, no-cache'}});
@@ -83,5 +85,6 @@ export function GET(request: Request) {
   if (!r.ok) return page(422, '이 조합은 만들 수 없습니다', r.errors.map(e => `${e.code}: ${e.message}`).join(' / '));
   const index = Math.max(0, Number(q.get('i') ?? 0) || 0);
   const candidate = r.value.candidates[index];
-  return candidate ? respond(candidate.value as unknown as Parts, q, etag, size) : page(404, '후보가 없습니다', `${index}번째 후보가 없습니다.`);
+  if (candidate && part === 'blueprint' && !candidate.value.blueprint) return page(404, 'Blueprint가 없습니다', '이 후보의 Blueprint를 찾지 못했습니다.');
+  return candidate ? respond(candidate.value, q, etag, size) : page(404, '후보가 없습니다', `${index}번째 후보가 없습니다.`);
 }
