@@ -22,6 +22,33 @@ Core(`src/`)는 React나 Next.js에 의존하지 않습니다. 웹 앱, CLI, RES
 | MCP | `/api/mcp` | Streamable HTTP 방식의 MCP 서버. 도구 6개 |
 | CLI | `scripts/kit.mjs` | `npm run kit --`로 실행하는 템플릿 생성, 검증, 빌드, 검사 |
 
+## 현재 플랫폼 상태 (2026-12-04)
+
+신규 조립 경로는 Blueprint 2.7.0(opt-in), 플랫폼 재료 계약 0.9.0, 서비스 계약 1.3.0을 사용한다. 기존 2.4.0 기본 경로와 하위 버전의 호환성은 유지한다. 아래 CLI·REST·MCP 빠른 시작은 기존 호환 경로의 예시이며 전체 최신 기능 목록은 아니다.
+
+최신 커버리지의 출처는 [Material Coverage Manifest](docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json)이다. [초기 플랫폼 기준선](docs/evidence/platform/baseline.json)과 WBS의 과거 수치를 현재 등록량으로 해석하지 않는다. Manifest의 freshness 표시는 두 자료가 다름을 명시한다.
+
+| 항목 | 2026-12-04 확인한 Manifest 기록 |
+|---|---:|
+| 자체 플랫폼 팔레트 | 210 |
+| 서브토큰 세트 / 타이포 시스템 | 25 / 41 |
+| 기반 컴포넌트 / 목적 패밀리 / 시각 패밀리 | 10 / 125 / 12 |
+| 차트 프리셋 / 레이아웃 패턴 | 44 / 24 |
+| 요구 매핑 충족 | 388 / 406 |
+| 관계 평가를 통과한 조합 | 39,454,230 / 40,710,600 |
+| 실제 대표 조립·품질 검사 | 15,880 / 15,881 |
+| 대표 페이지에서 검증된 목적 패밀리 수 | 4 |
+
+요구 매핑 충족, 실제 독립 렌더, Studio 연결, 품질 검증은 서로 다른 지표다. Manifest에는 서브토큰 요구 18개가 missing으로 남아 있다. 세트가 25개 등록되어 있다는 사실만으로 해당 요구 매핑이 해결됐다고 보지 않는다. 3,945만 조합은 전수 렌더 수가 아니다. 대표 페이지의 목적 패밀리 활용과 실제 제품 화면 품질에는 별도 후속 검증이 필요하다.
+
+신규 플랫폼 기능: `POST /api/v1/assemble`, `GET /api/v1/platform/materials`, `POST /api/v1/platform/propose-subtoken-sets`, `POST /api/v1/platform/assemble-components`, `POST /api/v1/recommend`, `POST /api/v1/compatibility`. 전체 최신 REST 명세는 `/api/v1/openapi.json`을 참조한다.
+
+### CI 검증
+
+로컬 `npm run verify`는 기존 전체 검증을 유지한다. GitHub Actions Verify는 Core 테스트, 재료 커버리지 재계산, 생성물 재현성, 정적 브라우저 검사를 독립 병렬 job으로 수행한다. 최종 `verify` job은 모든 검사가 성공해야 통과하며, Web 워크플로는 별도 Next.js 검증을 수행한다. 같은 브랜치의 이전 자동 실행은 새 커밋이 대체하되 수동 실행은 독립적으로 유지한다.
+
+12월 4일 이전 성공 실행은 97분 15초(테스트 약 34분, 커버리지 약 36분, 브라우저 약 23분)였다. 병렬화 및 동일 레이아웃 조합의 중복 계산 제거 후 실제 개선 시간은 새 CI 로그로 확인해야 한다. 검사 생략 또는 품질 기준 완화는 하지 않는다.
+
 ## 빠른 시작
 
 Node.js 22가 필요합니다. 저장소 루트에서 실행합니다.

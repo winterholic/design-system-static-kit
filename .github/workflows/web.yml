@@ -15,6 +15,9 @@ on:
         options: [all, layout, general]
 permissions:
   contents: read
+concurrency:
+  group: web-${{ github.ref }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: true
 jobs:
   web:
     if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
