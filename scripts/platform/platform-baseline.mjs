@@ -274,7 +274,10 @@ function runPlatformWorker(workerData) {
 }
 
 /** Run full representative-page validation in parallel shards; no combination or quality check is sampled out. */
-export async function platformSectionParallel({maxWorkers = Math.min(availableParallelism() * 4, 48), shardsPerPattern = 12} = {}) {
+// Each shard repeats registry creation, color gates and whole-pattern counting.
+// Bound workers to the actual CPU allocation and keep a small number of shards
+// per pattern on CI runners; large local machines can still opt into more.
+export async function platformSectionParallel({maxWorkers = Math.min(availableParallelism(), 48), shardsPerPattern = Math.min(12, Math.max(2, Math.ceil(maxWorkers / Object.keys(REPRESENTATIVE).length) * 2))} = {}) {
   if (!Number.isInteger(maxWorkers) || maxWorkers < 1 || !Number.isInteger(shardsPerPattern) || shardsPerPattern < 1) throw new Error('parallel platform section requires positive integer worker and shard counts');
   const patterns = Object.keys(REPRESENTATIVE);
   const verifiedSamplePlans = prepareVerifiedSamplingPlans(createPlatform());
