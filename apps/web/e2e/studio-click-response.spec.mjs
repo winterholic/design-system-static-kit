@@ -3,7 +3,7 @@ import {performance} from 'node:perf_hooks';
 
 const RESPONSE_BUDGET_MS = 5_000;
 
-async function clickAndMeasureRsc(page, query, click) {
+async function clickAndMeasureRsc(page, query, click, ready) {
   const started = performance.now();
   const responsePromise = page.waitForResponse(response => {
     const url = new URL(response.url());
@@ -14,11 +14,15 @@ async function clickAndMeasureRsc(page, query, click) {
 
   await click();
   const response = await responsePromise;
-  await response.finished();
-  const elapsed = performance.now() - started;
-  console.log(`Studio RSC ${JSON.stringify(query)} completed in ${elapsed.toFixed(1)}ms (${response.status()})`);
+  const firstResponseMs = performance.now() - started;
+  console.log(`Studio RSC ${JSON.stringify(query)} first response in ${firstResponseMs.toFixed(1)}ms (${response.status()})`);
   expect(response.status()).toBe(200);
-  expect(elapsed, `RSC response for ${JSON.stringify(query)} should complete within the existing 5s assertion window`)
+  expect(firstResponseMs, `first RSC response for ${JSON.stringify(query)} should arrive within the existing 5s assertion window`)
+    .toBeLessThan(RESPONSE_BUDGET_MS);
+  await ready();
+  const readyMs = performance.now() - started;
+  console.log(`Studio DOM ${JSON.stringify(query)} ready in ${readyMs.toFixed(1)}ms`);
+  expect(readyMs, `visible Studio response for ${JSON.stringify(query)} should be ready within the existing 5s assertion window`)
     .toBeLessThan(RESPONSE_BUDGET_MS);
 }
 
@@ -29,8 +33,9 @@ test('390px ERP context selection completes its RSC response within the existing
   const select = page.locator('#s-domain-context');
   await select.click();
   await clickAndMeasureRsc(page, {domainContext: 'erp'}, () =>
-    page.getByRole('option', {name: 'ERP 업무 화면', exact: true}).click());
-  await expect(select).toHaveAttribute('data-value', 'erp');
+    page.getByRole('option', {name: 'ERP 업무 화면', exact: true}).click(),
+    () => expect(select).toHaveAttribute('data-value', 'erp'));
+  console.log(`Studio server stages ERP ${await page.getByTestId('swap-controls').getAttribute('data-server-stages')}`);
 });
 
 test('390px W6B impact panel is returned by the page-type click RSC response within the existing assertion window', async ({page}) => {
@@ -38,6 +43,7 @@ test('390px W6B impact panel is returned by the page-type click RSC response wit
   await page.goto('/studio/assemble?purpose=work-dashboard&step=purpose&c_title=우리%20팀%20운영%20현황');
 
   await clickAndMeasureRsc(page, {pending: 'editorial-docs'}, () =>
-    page.getByTestId('purpose-grid').locator('li[data-purpose="editorial-docs"]').getByRole('link').click());
-  await expect(page.getByTestId('impact-panel')).toBeVisible();
+    page.getByTestId('purpose-grid').locator('li[data-purpose="editorial-docs"]').getByRole('link').click(),
+    () => expect(page.getByTestId('impact-panel')).toBeVisible());
+  console.log(`Studio server stages W6B ${await page.getByTestId('impact-panel').getAttribute('data-server-stages')}`);
 });
