@@ -117,7 +117,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
     const kept = Object.entries(state.content).filter(([, v]) => html.includes(v.replace(/&/g, '&amp;')));
     const lost = Object.entries(state.content).filter(([f]) => !kept.some(([k]) => k === f));
     stagesMs.contentComparison = Date.now() - compareStarted;
-    if (process.env.NODE_ENV === 'development' && pending.id === 'editorial-docs') {
+    if (pending.id === 'editorial-docs') {
       console.info(`[STUDIO_SERVER_STAGES] ${JSON.stringify({step: 'impact', state: {purpose: state.purpose, pending: pending.id, style: state.style, palette: state.palette, set: state.set, type: state.type, contentFields: Object.keys(state.content)}, totalMs: Date.now() - started, stagesMs, repairProbeCount, repairProbeMs})}`);
     }
     return (
