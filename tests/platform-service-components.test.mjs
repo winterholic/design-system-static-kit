@@ -45,6 +45,21 @@ test('default Core proposals stay compact while selected token detail uses the C
   assert.equal(service.getSubtokenColorDetail({palette: 'palette:ocean-cool', set: 'subtoken-set:not-real', mode: 'light'}).ok, false);
 });
 
+test('selected detail accepts user seeds and preserves the selected-set multi-mode compatibility gate', () => {
+  const proposal = proposeSubtokenSets({seeds: seedSet});
+  assert.equal(proposal.ok, true);
+  const selected = proposal.value.candidates[0].set;
+  const detail = service.getSubtokenColorDetail({seeds: seedSet, set: selected, mode: 'dark'});
+  assert.equal(detail.ok, true);
+  assert.equal(detail.value.palette, 'palette:user-seeds');
+  assert.equal(detail.value.set, selected);
+  assert.ok(detail.value.ramps.brand);
+
+  const incompatible = service.getSubtokenColorDetail({palette: 'palette:graphite-mono', set: 'subtoken-set:commerce-vivid', mode: 'dark'});
+  assert.equal(incompatible.ok, false);
+  assert.equal(incompatible.errors[0].code, 'P_CHECK_CONTRAST');
+});
+
 test('purpose-family assembly and standalone demo use the same rendered bytes, chosen axes and manifest', async () => {
   const first = assembleComponents(demoRequest);
   assert.equal(first.ok, true, JSON.stringify(first.errors));

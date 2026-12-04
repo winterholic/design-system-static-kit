@@ -3,7 +3,7 @@ import {assembleFamilies} from '../platform/families/index.mjs';
 import {createPlatform} from '../platform/examples/minimal.mjs';
 import {platformEnv} from '../platform/compile.mjs';
 import {COLOR_ROLES} from '../platform/contract.mjs';
-import {bindColor, paletteRamps, proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
+import {assignSeeds, bindColor, paletteRamps, proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
 import {SUBTOKEN_SETS} from '../platform/data/subtoken-sets.mjs';
 import {formRuntime, controlRuntime, escapeHTML} from '../render.mjs';
 import {ok, fail, guard, isPlain, jsonClone, checkKeys, badRequest} from './envelope.mjs';
@@ -64,21 +64,24 @@ export function getSubtokenColorDetail(args) {
       palette = {id: record.id, kind: record.kind, seeds: record.seeds};
     } else {
       if (!Array.isArray(args.seeds)) return fail([badRequest('$args.seeds', 'hex 시드 배열이 필요합니다.')]);
-      const proposal = propose(args.seeds);
-      if (!proposal.ok) return fail(proposal.errors.map(e => diag({...e, path: '$args.seeds'})));
-      palette = proposal.palette;
+      const assigned = assignSeeds(args.seeds);
+      if (!assigned.ok) return fail(assigned.errors.map(e => diag({...e, path: '$args.seeds'})));
+      palette = {id: 'palette:user-seeds', kind: 'palette', seeds: assigned.seeds};
     }
 
     const set = SUBTOKEN_SETS.find(item => item.id === args.set);
     if (!set) return fail([diagnostic('P_ATTR_UNKNOWN', '$args.set', `등록되지 않은 서브토큰 세트: ${args.set}`)]);
-    const evaluated = subtokenMatchResult(palette);
-    if (!evaluated.candidates.some(candidate => candidate.set === set.id)) {
-      const rejected = evaluated.rejected.find(candidate => candidate.set === set.id);
-      return fail([diagnostic('P_CHECK_CONTRAST', '$args.set', rejected?.reasons.map(reason => `${reason.mode}: ${reason.message}`).join('; ') ?? `${set.id}가 선택한 팔레트와 호환되지 않습니다.`)]);
+    const compatibility = new Map();
+    const reasons = [];
+    for (const compatibleMode of set.modes) {
+      const result = bindColor(palette, set, compatibleMode);
+      compatibility.set(compatibleMode, result);
+      if (!result.ok) reasons.push({mode: compatibleMode, message: result.error?.message ?? `${compatibleMode} 대비 미달`});
     }
+    if (reasons.length) return fail([diagnostic('P_CHECK_CONTRAST', '$args.set', reasons.map(reason => `${reason.mode}: ${reason.message}`).join('; '))]);
 
     const mode = args.mode ?? 'light';
-    const binding = bindColor(palette, set, mode);
+    const binding = compatibility.get(mode) ?? bindColor(palette, set, mode);
     if (!binding.ok) return fail([diag({...binding.error, path: '$args.mode'})]);
     const ramps = paletteRamps(palette);
     const adjustments = Object.entries(set.roles).flatMap(([role, rule]) => {

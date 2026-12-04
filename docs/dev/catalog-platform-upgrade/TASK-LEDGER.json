@@ -1478,7 +1478,9 @@
       "status": "Implemented",
       "unresolvedIssues": "독립 Chromium 운영 빌드에서 레거시 입력 경로·실제 세트 표본·토큰 내보내기를 검증했다. 교정 SHA의 자동 Web E2E 결과를 추적한다.",
       "crossTrackFiles": [
-        {"file": "scripts/generate-material-coverage.mjs, docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json, tests/material-coverage.test.mjs", "owner": "Track G", "reason": "통합 색상 작업대의 실제 공개 노출과 페이지 끝까지 팔레트를 읽는 계약을 생성기로 기록"},
+        {"file": "scripts/generate-material-coverage.mjs", "owner": "Track G", "reason": "통합 색상 작업대의 실제 공개 노출과 페이지 끝까지 팔레트를 읽는 계약을 생성기에 기록"},
+        {"file": "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json", "owner": "Track G", "reason": "색상 작업대의 실제 공개 노출 및 페이지 끝까지 팔레트 조회에 맞춰 생성 Manifest 갱신"},
+        {"file": "tests/material-coverage.test.mjs", "owner": "Track G", "reason": "색상 작업대의 실제 공개 노출과 전체 팔레트 읽기 경계를 검증"},
         {
           "file": "src/platform/color.mjs",
           "owner": "Track B",
@@ -1489,15 +1491,23 @@
           "owner": "Track A",
           "reason": "등록 팔레트 ID를 공개 색 제안 서비스에서 처리하고 입력 형식을 검증"
         },
-        {
-          "file": "site/gallery/index.html, site/src/platform/color.mjs, site/src/service/platform-components.mjs",
-          "owner": "Track G",
-          "reason": "공개 정적 배포의 Core 소스 미러와 갤러리 번들을 생성기로 동기화"
-        },
+        {"file": "site/gallery/index.html", "owner": "Track G", "reason": "공개 정적 배포의 Core 변경을 반영해 갤러리 번들을 생성기로 동기화"},
+        {"file": "site/src/platform/color.mjs", "owner": "Track G", "reason": "공개 정적 배포의 Core 색상 소스를 생성기로 동기화"},
+        {"file": "site/src/service/platform-components.mjs", "owner": "Track G", "reason": "공개 정적 배포에 선택 세트 한정 색상 상세 조회를 생성된 Core 서비스와 동기화"},
         {
           "file": "tests/service-contract.test.mjs",
           "owner": "Track G",
           "reason": "등록 팔레트 비교 토큰과 실제 Core 조립 토큰의 일치 검증"
+        },
+        {
+          "file": "tests/platform-color-sets.test.mjs",
+          "owner": "Track B",
+          "reason": "선택 상세 서비스의 실제 77개 시드 램프 단계와 Primitive·Semantic·State·Component·Data Visualization 계층 검증"
+        },
+        {
+          "file": "tests/platform-service-components.test.mjs",
+          "owner": "Track A",
+          "reason": "사용자 시드 상세 및 선택 세트의 다중 모드 호환 게이트와 기존 오류 의미 검증"
         },
         {
           "file": "docs/platform/web-service-needs.md",

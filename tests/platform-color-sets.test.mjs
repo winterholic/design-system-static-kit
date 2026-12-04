@@ -56,13 +56,21 @@ test('every passing pair renders background, surface, text, border, primary and 
   }
 });
 
-test('selected Core binding exposes its actual seed ramps and all five native color layers', () => {
-  const p = palette('static-kit'), r = bind('palette:static-kit', 'subtoken-set:analytics', 'dark');
-  assert.equal(r.ok, true);
+test('selected Core detail exposes 77 actual seed ramp steps and all five native color layers', async () => {
+  const p = palette('static-kit');
+  const {getSubtokenColorDetail} = await import('../src/service/index.mjs');
+  const detail = getSubtokenColorDetail({palette: p.id, set: 'subtoken-set:analytics', mode: 'dark'});
+  assert.equal(detail.ok, true);
+  const r = detail.value;
+  assert.equal(r.palette, p.id);
+  assert.equal(r.set, 'subtoken-set:analytics');
   assert.deepEqual(r.ramps, Object.fromEntries(Object.entries(p.seeds).map(([slot, seed]) => [slot, colorRamp(seed)])));
+  assert.equal(Object.values(r.ramps).flatMap(ramp => Object.values(ramp)).length, 77);
   assert.equal(r.roleVariables.action, '--kit-action');
   assert.equal(r.roles.action, r.vars[r.roleVariables.action]);
-  assert.ok(r.states.actionHover && r.components['button.primary.hover'] && r.charts.categorical.length === 6);
+  assert.ok(r.states.actionHover, 'State layer');
+  assert.ok(r.components['button.primary.hover'], 'Component layer');
+  assert.equal(r.charts.categorical.length, 6, 'Data visualization layer');
 });
 
 test('selected Core mode output carries adjusted role values from the same binding', () => {
