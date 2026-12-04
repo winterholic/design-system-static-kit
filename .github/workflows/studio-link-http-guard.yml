@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PRODUCT_SHA: a3151853589241621b51945aa55fa2c228a25960
+      PRODUCT_SHA: 30d50eb4dcc5e2cb490c5697f7d7f92f1ed453a0
     steps:
       - name: Checkout exact product candidate
         uses: actions/checkout@v4
