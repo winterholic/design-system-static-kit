@@ -2,14 +2,14 @@ name: Playground Studio HTTP guard regression
 
 on:
   push:
-    branches: [ci/studio-link-http-guard-20261130]
+    branches: [ci/studio-link-http-guard-20261205]
     paths: ['.github/workflows/studio-link-http-guard.yml', 'vercel.json']
 
 permissions:
   contents: read
 
 concurrency:
-  group: studio-link-http-guard-20261130
+  group: studio-link-http-guard-20261205
   cancel-in-progress: false
 
 jobs:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PRODUCT_SHA: cb1c37c9d8ed24b3f22a0b746d5d3b2f25d3308c
+      PRODUCT_SHA: a3151853589241621b51945aa55fa2c228a25960
     steps:
       - name: Checkout exact product candidate
         uses: actions/checkout@v4

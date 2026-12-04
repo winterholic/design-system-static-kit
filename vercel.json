@@ -6,7 +6,7 @@
   "outputDirectory": "apps/web/.next",
   "git": {
     "deploymentEnabled": {
-      "ci/studio-link-http-guard-20261130": false
+      "ci/studio-link-http-guard-20261205": false
     }
   }
 }
