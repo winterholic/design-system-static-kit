@@ -6,22 +6,71 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Only the newest automatic run of this workflow for a ref matters. Manual
+# verification remains independent; it is never cancelled by a newer push.
+concurrency:
+  group: verify-${{ github.ref }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: true
 jobs:
-  verify:
+  core-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run verify
+      - run: npm test
         env:
           FONT_LOADING_EVIDENCE_PATH: ${{ runner.temp }}/ci-evidence/font-loading-evidence.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-evidence
+          path: ${{ runner.temp }}/ci-evidence/font-loading-evidence.json
+          retention-days: 14
+  material-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run coverage:materials:check
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Audit produces the data consumed by docs; keep these steps ordered.
+      - run: npm run audit
+      - run: npm run docs
+      - run: npm run build
+      - run: node scripts/check-generated.mjs
       - run: git diff --exit-code -- site docs
+  static-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
@@ -30,5 +79,24 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            ${{ runner.temp }}/ci-evidence/font-loading-evidence.json
           retention-days: 14
+  # Keep the existing required check name and fail closed on any unsuccessful
+  # dependency, including skipped or cancelled jobs.
+  verify:
+    if: ${{ always() }}
+    needs: [core-tests, material-coverage, generated, static-browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every verification job to succeed
+        env:
+          CORE: ${{ needs.core-tests.result }}
+          COVERAGE: ${{ needs.material-coverage.result }}
+          GENERATED: ${{ needs.generated.result }}
+          BROWSER: ${{ needs.static-browser.result }}
+        run: |
+          printf 'core=%s coverage=%s generated=%s browser=%s\n' "$CORE" "$COVERAGE" "$GENERATED" "$BROWSER"
+          test "$CORE" = success
+          test "$COVERAGE" = success
+          test "$GENERATED" = success
+          test "$BROWSER" = success
