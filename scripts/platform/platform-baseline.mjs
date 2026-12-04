@@ -389,19 +389,22 @@ export function platformSection({env = createPlatform(), only = null, verifiedSh
     const feasibleMaterialRows = verifiedSamplePlanByPattern ? null : [];
     let originalMaterialCombinations = 0;
     for (const mode of MODES) {
-      const tuples = [];
+      const tuples = new Map(); // type/family axes are independent of palette and subtoken set
       for (const p of palettes) for (const s of sets) if ((s.contexts.includes('any') || s.contexts.includes(ctx)) && colorOk.get(`${p.id}|${s.id}|${mode}`)) for (const t of ts) for (const f of famChoices) {
         originalMaterialCombinations++;
         // 관계 평가: 재료 사이(금지·계산 관계)는 레이아웃과 무관하다
         const ids = [p.id, s.id, t.id, ...(f ? [f.id, base] : [])];
         if (relationOk(ids, {context: ctx, mode})) {
-          tuples.push({t, f});
+          const key = JSON.stringify([t.id, f?.id ?? null]);
+          const group = tuples.get(key);
+          if (group) group.count++;
+          else tuples.set(key, {count: 1, axes: [...materialAxisIds(t), ...(f ? materialAxisIds(f) : [])]});
           feasibleMaterialRows?.push({mode, palette: p.id, subtokenSet: s.id, typeSystem: t.id, family: f?.id ?? null});
         }
       }
       for (const shell of L.shells) for (const width of L.widths) for (const density of L.densities) {
         const a = {shell, width, density, mode};
-        for (const tup of tuples) { if (layoutOk(ctx, a, [...materialAxisIds(tup.t), ...(tup.f ? materialAxisIds(tup.f) : [])])) n++; }
+        for (const group of tuples.values()) { if (layoutOk(ctx, a, group.axes)) n += group.count; }
       }
     }
     perPattern[pattern] = {purpose, assemblable: n, layoutAxes: {shells: L.shells.length, widths: L.widths.length, densities: L.densities.length}};

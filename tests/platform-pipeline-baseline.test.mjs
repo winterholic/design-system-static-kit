@@ -43,6 +43,8 @@ function brute(env, patternId) {
   const open = m => m.contexts.includes('any') || m.contexts.includes(ctx);
   const base = 'base-component:card-surface';
   let n = 0;
+  // Memoize only identical full-graph layout requests; the oracle still visits and counts every tuple independently.
+  const layoutResults = new Map();
   const useFamily = patternId === 'dashboard-grid';
   const fams = useFamily ? reg.list('family').filter(f => open(f) && f.members[base]) : [null];
   for (const mode of ['light', 'dark']) for (const pal of reg.list('palette')) for (const set of reg.list('subtoken-set').filter(open)) {
@@ -53,7 +55,9 @@ function brute(env, patternId) {
         if (!env.graph.evaluate([pal.id, set.id, ts.id, ...(f ? [f.id, base] : [])], {context: ctx, mode}).ok) continue;
         for (const shell of shells) for (const width of widths) for (const density of axes.density) {
           const ids = [...axisIds({shell, width, density, mode}), ...materialAxisIds(ts), ...(f ? materialAxisIds(f) : [])];
-          if (env.graph.evaluate(ids, {context: ctx, mode, density}).ok) n++;
+          const key = JSON.stringify([ids, ctx, mode, density]);
+          if (!layoutResults.has(key)) layoutResults.set(key, env.graph.evaluate(ids, {context: ctx, mode, density}).ok);
+          if (layoutResults.get(key)) n++;
         }
       }
     }
