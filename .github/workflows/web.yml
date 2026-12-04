@@ -1,75 +1,43 @@
 name: Web
-# apps/web(Next.js) 빌드·시험. 기존 Verify 워크플로(레거시 정적 사이트와 Core)는 그대로 두고 따로 돈다.
 on:
-  push:
-    branches: [main]
-    paths: ['apps/web/**', 'src/**', 'site/**', 'scripts/layout-quality/**', 'tests/layout-quality.test.mjs', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
-  pull_request:
-    paths: ['apps/web/**', 'src/**', 'site/**', 'scripts/layout-quality/**', 'tests/layout-quality.test.mjs', 'package.json', 'package-lock.json', 'vercel.json', '.github/workflows/web.yml']
   workflow_dispatch:
     inputs:
       job:
-        description: 'Web E2E 실행 범위'
+        description: Web E2E scope
         type: choice
-        default: all
+        default: general
         options: [all, layout, general]
 permissions:
   contents: read
 jobs:
-  web:
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+  analytics-studio:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      PRODUCT_SHA: 1bf3e0a91b286d404b5bf3d53491584106f00042
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify product and diagnostic revisions
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          git diff --exit-code "$PRODUCT_SHA" HEAD -- . ':(exclude).github/workflows/web.yml' ':(exclude)apps/web/e2e/analytics-studio-roundtrip.diagnostic.spec.mjs'
+          git diff --stat "$PRODUCT_SHA" HEAD
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm --workspace apps/web run test:boundary
-      - run: npm --workspace apps/web run test:unit
       - run: npm --workspace apps/web run build
-      - run: npm --workspace apps/web run typecheck
       - run: npx playwright install --with-deps chromium
-      # 일반 Web E2E는 제품 기본 호출 예산(120)으로 실행한다. 옵션 전수 행렬은
-      # 한 프로세스가 120회보다 많은 REST 요청을 보내므로 아래 별도 격리 서버에서만 분리한다.
-      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/general --reporter=list,json
+      - run: npm --workspace apps/web run test:e2e -- e2e/analytics-studio-roundtrip.diagnostic.spec.mjs --output=test-results/analytics/artifacts --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
-        if: always()
-        env:
-          API_RATE_BUDGET: '10000'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/analytics/studio-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-evidence
-          path: apps/web/test-results/
-          retention-days: 14
-  web-layout:
-    name: Layout Quality
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: node --test tests/layout-quality.test.mjs
-      - run: npm --workspace apps/web run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: web-layout-evidence
-          path: apps/web/test-results/
+          name: analytics-studio-diagnostic
+          path: apps/web/test-results/analytics/
           retention-days: 14
