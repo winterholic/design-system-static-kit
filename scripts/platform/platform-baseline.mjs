@@ -182,8 +182,33 @@ export const REPRESENTATIVE = Object.freeze({
 /** 패밀리 구성원을 쓰는 패턴만 패밀리 축을 곱한다(요청 컴포넌트가 있거나 랜딩의 기능 카드가 자동 승격되는 경우). */
 const patternsOf = only => Object.entries(REPRESENTATIVE).filter(([pattern]) => !only || only.includes(pattern)).map(([pattern, r]) => ({pattern, components: [], ...r, usesFamily: Boolean(r.components?.length) || r.purpose === 'saas-landing'}));
 
-/** Prepare each all-pairs plan once before pattern/shard workers repeat assemblable counting. */
-function prepareVerifiedSamplingPlans(env, only = null) {
+/** Count layout combinations using the multiplicity of each already accepted material tuple.
+ * Palette/set compatibility has already been evaluated; layout relations see only type/family axes.
+ */
+export function countPreparedLayouts(rows, layout, context, registry, relationOk) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([row.mode, row.typeSystem, row.family]);
+    const existing = groups.get(key);
+    if (existing) existing.count++;
+    else groups.set(key, {
+      mode: row.mode, count: 1,
+      axes: [...materialAxisIds(registry.get(row.typeSystem)), ...(row.family ? materialAxisIds(registry.get(row.family)) : [])],
+    });
+  }
+  let count = 0;
+  const cache = new Map();
+  for (const group of groups.values()) for (const shell of layout.shells) for (const width of layout.widths) for (const density of layout.densities) {
+    const a = {shell, width, density, mode: group.mode};
+    const key = JSON.stringify([a, group.axes]);
+    if (!cache.has(key)) cache.set(key, relationOk([...axisIds(a), ...group.axes], {context, mode: group.mode, density}));
+    if (cache.get(key)) count += group.count;
+  }
+  return count;
+}
+
+/** Prepare each all-pairs plan and exact layout count once, before spawning workers. */
+export function prepareVerifiedSamplingPlans(env, only = null) {
   const reg = env.registry, list = kind => reg.list(kind);
   const palettes = list('palette'), sets = list('subtoken-set'), types = list('type-system'), families = list('family');
   const colorOk = new Map(), typeOk = new Map();
@@ -193,7 +218,7 @@ function prepareVerifiedSamplingPlans(env, only = null) {
   const familiesFor = context => families.filter(family => family.contexts.includes('any') || family.contexts.includes(context));
   const plans = {};
   for (const {pattern, usesFamily} of patternsOf(only)) {
-    const context = layoutAxes(pattern).pageType;
+    const layout = layoutAxes(pattern), context = layout.pageType;
     const openTypes = types.filter(type => (type.contexts.includes('any') || type.contexts.includes(context)) && typeOk.get(type.id));
     const fs = usesFamily ? familiesFor(context).filter(family => family.members[base]) : [];
     const familyChoices = fs.length ? fs : [null];
@@ -208,7 +233,13 @@ function prepareVerifiedSamplingPlans(env, only = null) {
       }
     }
     const sample = buildAllPairsCoveringSample(candidateRows);
+    const open = m => m.contexts.includes('any') || m.contexts.includes(context);
+    const counts = {
+      attempted: countAttemptedCombinations({modes: MODES.length, shells: layout.shells.length, widths: layout.widths.length, densities: layout.densities.length, palettes: palettes.length, sets: sets.filter(open).length, types: types.filter(open).length, families: familyChoices.length}),
+      assemblable: countPreparedLayouts(candidateRows, layout, context, reg, relationOk),
+    };
     plans[pattern] = {
+      counts,
       originalMaterialCombinations,
       feasibleMaterialCombinations: sample.candidateCount,
       sampledMaterialCombinations: sample.rows.length,
@@ -274,7 +305,7 @@ function runPlatformWorker(workerData) {
 }
 
 /** Run full representative-page validation in parallel shards; no combination or quality check is sampled out. */
-// Each shard repeats registry creation, color gates and whole-pattern counting.
+// Each shard repeats registry creation and color gates, but uses the shared exact pattern counts.
 // Bound workers to the actual CPU allocation and keep a small number of shards
 // per pattern on CI runners; large local machines can still opt into more.
 export async function platformSectionParallel({maxWorkers = Math.min(availableParallelism(), 48), shardsPerPattern = Math.min(12, Math.max(2, Math.ceil(maxWorkers / Object.keys(REPRESENTATIVE).length) * 2))} = {}) {
@@ -379,6 +410,16 @@ export function platformSection({env = createPlatform(), only = null, verifiedSh
   };
   for (const {pattern, purpose, usesFamily} of patternsOf(only)) {
     const L = layoutAxes(pattern), ctx = L.pageType;
+    const prepared = verifiedSamplePlanByPattern?.[pattern];
+    if (prepared?.counts) {
+      const {counts, ...sample} = prepared;
+      perPattern[pattern] = {purpose, assemblable: counts.assemblable, layoutAxes: {shells: L.shells.length, widths: L.widths.length, densities: L.densities.length}};
+      attemptedByPattern[pattern] = counts.attempted;
+      assemblableByPattern[pattern] = counts.assemblable;
+      attempted += counts.attempted; assemblable += counts.assemblable;
+      verifiedSamplingByPattern[pattern] = {...sample, layoutCombinations: 0};
+      continue;
+    }
     const ts = types.filter(t => (t.contexts.includes('any') || t.contexts.includes(ctx)) && typeOk.get(t.id));
     const fs = usesFamily ? familiesFor(ctx).filter(f => f.members[base]) : [];
     const famChoices = fs.length ? fs : [null];

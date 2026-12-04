@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createPlatform} from '../../src/platform/index.mjs';
 import {assemblePage} from '../../src/platform/page.mjs';
 import {createRelationGraph, defineCheck} from '../../src/platform/relations.mjs';
-import {assembleVerifiedPage, buildAllPairsCoveringSample, countAttemptedCombinations, createRelationEvaluator, mergePlatformSections, VERIFIED_FACTORS} from './platform-baseline.mjs';
+import {assembleVerifiedPage, buildAllPairsCoveringSample, countAttemptedCombinations, countPreparedLayouts, createRelationEvaluator, mergePlatformSections, VERIFIED_FACTORS} from './platform-baseline.mjs';
 
 test('prepared material assembly matches assemblePage output and quality', () => {
   const env = createPlatform(), request = {
@@ -157,4 +157,20 @@ test('verified sample deterministically covers every feasible value and pair', (
   assert.deepEqual(coverage(first.rows).values, coverage(candidates).values);
   assert.deepEqual(coverage(first.rows).pairs, coverage(candidates).pairs);
   assert.notDeepEqual(coverage(first.rows.slice(1)).pairs, coverage(candidates).pairs);
+});
+
+test('prepared layout counts retain every eligible material tuple and mode', () => {
+  const env = createPlatform();
+  const types = env.registry.list('type-system').slice(0, 2);
+  const families = env.registry.list('family').slice(0, 2);
+  const rows = ['light', 'dark'].flatMap(mode => types.flatMap(type => [null, ...families].flatMap(family => ['palette:a', 'palette:b'].map(palette => ({mode, typeSystem: type.id, family: family?.id ?? null, palette, subtokenSet: 'set:a'})))));
+  const layout = {shells: ['sidebar', 'topbar'], widths: ['normal'], densities: ['compact', 'comfortable']};
+  // Compare against direct per-row layout evaluation, including a context/mode-sensitive rejection.
+  const evaluate = (ids, ctx) => ctx.mode !== 'dark' || ctx.density !== 'compact';
+  let expected = 0;
+  for (const row of rows) for (const shell of layout.shells) for (const width of layout.widths) for (const density of layout.densities) {
+    if (evaluate([], {context: 'dashboard', mode: row.mode, density})) expected++;
+  }
+  assert.equal(countPreparedLayouts(rows, layout, 'dashboard', env.registry, evaluate), expected);
+  assert.equal(countPreparedLayouts([], layout, 'dashboard', env.registry, evaluate), 0);
 });
