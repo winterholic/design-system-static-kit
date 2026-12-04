@@ -6819,7 +6819,7 @@
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
         "apps/web/features/platform/assemble-state.unit.mjs",
-        "apps/web/e2e/w6b-scenarios.spec.mjs (Chromium pending in existing run f8657454)",
+        "apps/web/e2e/w6b-scenarios.spec.mjs (Linux Web 47434401534, scenario B 390px and 1280px passed)",
         "apps/web/boundary.check.mjs",
         "npm --workspace apps/web run typecheck",
         "npm --workspace apps/web run test:unit",
@@ -6831,14 +6831,14 @@
         "apps/web/features/platform/purpose-handoff-worker-capacity.unit.mjs",
         "node docs/platform/evidence/components/build.mjs --check"
       ],
-      "commit": null,
-      "status": "In Progress",
-      "unresolvedIssues": "2026-11-30 통합 후보는 최신 origin/main 1d33202445e1d5ed3247b9b2da67be3f67334367 위에 purpose recovery e4eaf6bedca3d4656f4f4594629dbdabfd5265e1과 Coverage 090362d2d1c874ed7d6de6d70f12e92b9fb310c0를 합성했다. Node 22.23.5에서 공유 목적 handoff 평가 49/76, 복구·후속 URL typed 배열 보존, Web typecheck, unit 135/135, boundary 9/9, Manifest 생성·check 및 manifest 검사 18/18을 통과했다. 통합 후보 커밋은 로컬에만 남긴다. 실제 W6B 클릭·typed URL Chromium 검증은 기존 run f8657454를 기다리며, 이 통합 단계에서 브라우저나 새 CI를 실행하지 않았다.",
+      "commit": "b9f918665",
+      "status": "Verified",
+      "unresolvedIssues": null,
       "crossTrackFiles": [
         {
           "file": "apps/web/e2e/w6b-scenarios.spec.mjs",
           "owner": "Track G (CONTRACTS §6 표에 없는 파일: G가 소유자를 정한다)",
-          "reason": "기존 목적 상세 클릭→Studio 후보·Blueprint 왕복 검증을 보존하며, 실제 Chromium 확인은 f8657454에서 대기한다."
+          "reason": "목적 상세 클릭, Studio 후보와 Blueprint 왕복을 Linux Web 47434401534의 390px 및 1280px 시나리오 B에서 확인했다."
         },
         {
           "file": "scripts/generate-material-coverage.mjs",
