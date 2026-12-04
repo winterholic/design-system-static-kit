@@ -2,7 +2,7 @@
   "schemaVersion": "previews/1.0",
   "engineVersion": "0.9.0/1.3.0",
   "catalogVersion": "2.4.0",
-  "totalPreviews": 1918,
+  "totalPreviews": 1922,
   "skipped": [
     {
       "kind": "explore-layout-refusal",
@@ -4668,6 +4668,18 @@
       "height": 800,
       "htmlHash": "ac1cc4f3144a73528514b83624056766"
     },
+    "33668a84b9ebfd8b7804aaddf4db20e7": {
+      "kind": "studio-purpose",
+      "id": "commerce",
+      "ids": [
+        "studio-purpose:commerce"
+      ],
+      "path": "/previews/33668a84b9ebfd8b7804aaddf4db20e7.svg",
+      "title": "커머스 미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "4f3e65a70fddf7a71c48ee517a5322a6"
+    },
     "336a6d1f9974b52f3e14446ab7ec14de": {
       "kind": "purpose-family",
       "id": "purpose:table.tree",
@@ -4847,6 +4859,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "14d62bf511f1be0374f2873cebf5ac00"
+    },
+    "35870df021e03a975959d98bc1a20844": {
+      "kind": "studio-purpose",
+      "id": "editorial-docs",
+      "ids": [
+        "studio-purpose:editorial-docs"
+      ],
+      "path": "/previews/35870df021e03a975959d98bc1a20844.svg",
+      "title": "에디토리얼·문서 미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "28dcc2d153ea9ba0fb224c62c6abacda"
     },
     "35d0d929b51bfa9b997640c76bfa0711": {
       "kind": "purpose-family",
@@ -10403,6 +10427,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "8e9a9c6df0b9b440eb316cad937cdfe0"
+    },
+    "74a082263c44953777aa804d6e8ba79f": {
+      "kind": "studio-purpose",
+      "id": "saas-landing",
+      "ids": [
+        "studio-purpose:saas-landing"
+      ],
+      "path": "/previews/74a082263c44953777aa804d6e8ba79f.svg",
+      "title": "SaaS 랜딩 미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "937e0b12267b7c2e8a87ca1c979474a2"
     },
     "74d1d9d0d987d4204373bd97d9db5583": {
       "kind": "purpose-family",
@@ -18575,6 +18611,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "e9f181aed318869deeccc49d202cb5e5"
+    },
+    "d2d03d8568c000ad6d66e020762c1186": {
+      "kind": "studio-purpose",
+      "id": "work-dashboard",
+      "ids": [
+        "studio-purpose:work-dashboard"
+      ],
+      "path": "/previews/d2d03d8568c000ad6d66e020762c1186.svg",
+      "title": "업무 대시보드 미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "0f44252efae76c6cb1b63600623c704f"
     },
     "d2e9b3eacc0b616c08481fd3784945f6": {
       "kind": "explore",
