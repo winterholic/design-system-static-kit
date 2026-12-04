@@ -2,6 +2,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
 import {designTokenName, colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
+import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
 import type {Material, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
@@ -45,6 +46,9 @@ export function ColorWorkbench(props:Props) {
   const tokenMap=colorVars((assembled as any)?.tokens);
   const tokenEntries=Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value));
   const tokenGroups=groupTokens(tokenEntries,palette?.seeds??{});
+  const selectedEvaluation=proposals?.evaluations.find(x=>x.id===selectedSet);
+  const selectedCore=activeTab==='tokens'?selectedProposal?.modes?.[mode]:undefined;
+  const colorDisplay=selectedCore&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedCore,compiledTokens:tokenMap,adjustments:selectedEvaluation?.adjustments}):null;
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
   const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',page:'1'});
@@ -116,6 +120,23 @@ export function ColorWorkbench(props:Props) {
       {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>실제 토큰을 아직 조립하지 못했습니다.</strong><Link href={share('sets')}>세트 호환 확인</Link></div> : <>
         <div className={styles.libraryTop}><div><h3 id="tokens">{palette.label} · {sets.find(x=>x.id===selectedSet)?.label}</h3><p>Core 팔레트 원본 시드와 assembleDesign 출력 {tokenEntries.length}개를 함께 보여줍니다. 조합을 바꾸면 미리보기와 내보내기도 함께 바뀝니다.</p></div><span className={styles.counter}>{mode==='light'?'라이트':'다크'} · Core tokens</span></div>
         <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} />
+        {colorDisplay ? <section className={styles.coreColorLayers} data-testid="color-core-layers" aria-label="선택한 Core 색 토큰 계층">
+          <div className={styles.layerIntro}><div><h4>선택한 조합의 Core 색 계층</h4><p>{palette.label} · {sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'} 결과</p></div><span>{colorDisplay.layers.length}계층 · Core 바인딩</span></div>
+          {colorDisplay.layers.map(layer=><details key={layer.id} open data-color-layer={layer.id}>
+            <summary>{layer.label}<span>{layer.rows.length}</span></summary>
+            <ul>{layer.rows.map(row=><li key={row.key} data-token-key={row.key} data-token-value={row.value} data-ramp-slot={layer.id==='primitive'?row.key:undefined} data-seed={layer.id==='primitive'?row.seed:undefined}>
+              <code>{layer.id==='primitive'?`seed.${row.key}`:row.key}</code>
+              {row.value ? <span className={styles.tokenValue}><i style={{background:row.value}} aria-hidden="true" />{row.value}</span> : null}
+              {row.variable ? <small>{row.variable}</small> : null}
+              {row.source ? <small>출처 {row.source}</small> : null}
+              {row.ramp ? <ol className={styles.rampSteps} aria-label={`${row.key} Core 램프 단계`}>{Object.entries(row.ramp).sort(([a],[b])=>Number(a)-Number(b)).map(([step,value])=><li key={step} data-ramp-step={step} data-token-value={value}><span>{step}</span><i style={{background:value}} aria-hidden="true"/><code>{value}</code></li>)}</ol> : null}
+            </li>)}</ul>
+          </details>)}
+        </section> : null}
+        <section className={styles.adjustments} data-testid="color-adjustments" aria-label="선택 모드의 색상 보정">
+          <h4>Core 색상 보정 · {colorDisplay?.adjustments.length??0}건</h4>
+          {colorDisplay?.adjustments.length ? <ul>{colorDisplay.adjustments.map((change,index)=><li key={`${change.role}-${change.from}-${change.originalStep}-${index}`} data-adjusted-role={change.role} data-adjusted-value={change.adjusted}><code>{change.role}</code><span>{change.from} {change.originalStep}: {change.initial} → {change.adjusted}</span></li>)}</ul> : <p>선택한 모드에는 보정된 역할이 없습니다.</p>}
+        </section>
         <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`/* Core assembly request: ${JSON.stringify(assemblyRequest)} */\n:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
         {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
         <div className={styles.tokenGroups} data-testid="color-token-list">{tokenGroups.map(([group,rows])=><details key={group} open><summary>{group} <span>{rows.length}</span></summary><ul>{rows.map(([key,value])=><li key={key}><code>{key}</code><span className={styles.tokenValue}><i style={{background:value}} aria-hidden="true" />{value}</span><button type="button" onClick={()=>copy(key.startsWith('seed.')?value:`${key}: ${value};`,key)}>복사</button></li>)}</ul></details>)}</div>

@@ -61,6 +61,7 @@ test('selection compares 25 Core proposals, renders only the selected pair, and 
   await expect(page).toHaveURL(new RegExp(`palette=${chosen}`));
   await expect(page.getByRole('tab',{name:'서브토큰 세트'})).toHaveAttribute('aria-selected','true');
   await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  await expect(page.getByTestId('color-core-layers')).toHaveCount(0);
   const standardSample=page.locator('[data-set="standard"]').getByTestId('set-color-sample');
   await expect(standardSample.getByRole('img')).toBeVisible();
   const lightInfo=await standardSample.evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-info').trim());
@@ -191,4 +192,31 @@ test('analytics recommendation, Core assembly, exports and Studio keep the same 
     expect(design.$extensions['com.static-kit.core-assembly-request']).toEqual(assemblyRequest);
     expect(Object.fromEntries(Object.entries(design.color).map(([name,token])=>[`--kit-${name}`,token.$value.hex]))).toEqual(colors);
   }
+});
+
+test('selected palette, set, and mode show Core ramps, five native layers, resolved aliases, and adjusted values',async({page})=>{
+  await page.goto('/materials/color?palette=static-kit&set=analytics&mode=dark&tab=tokens');
+  const layers=page.getByTestId('color-core-layers');
+  await expect(layers.locator('[data-color-layer]')).toHaveCount(5);
+  await expect(layers.locator('[data-color-layer="primitive"] [data-ramp-slot="brand"]')).toBeVisible();
+  await expect(layers.locator('[data-color-layer="semantic"] [data-token-key="action"]')).toHaveAttribute('data-token-value',/^#[0-9a-f]{6}$/i);
+  await expect(layers.locator('[data-color-layer="state"] [data-token-key="actionHover"]')).toBeVisible();
+  await expect(layers.locator('[data-color-layer="component"] [data-token-key="button.primary.hover.bg"]')).toBeVisible();
+  await expect(layers.locator('[data-color-layer="chart"] [data-token-key="categorical.1"]')).toBeVisible();
+  const adjustment=page.getByTestId('color-adjustments');
+  await expect(adjustment).toBeVisible();
+  const adjustedAction=adjustment.locator('[data-adjusted-role="action"]');
+  await expect(adjustedAction).toContainText('#');
+  const darkAction=await layers.locator('[data-color-layer="semantic"] [data-token-key="action"]').getAttribute('data-token-value');
+  expect(await adjustedAction.getAttribute('data-adjusted-value')).toBe(darkAction);
+  const darkBrand=await layers.locator('[data-color-layer="primitive"] [data-ramp-slot="brand"]').getAttribute('data-seed');
+  const darkAliases=await page.getByTestId('color-token-list').locator('li').evaluateAll(rows=>rows.map(row=>row.querySelector('code')?.textContent).filter(key=>key==='--kit-action-hover'||key==='--kit-actionHover'));
+  expect(darkAliases).toEqual(expect.arrayContaining(['--kit-action-hover','--kit-actionHover']));
+
+  await page.goto('/materials/color?palette=acid-green&set=standard&mode=light&tab=tokens');
+  const lightLayers=page.getByTestId('color-core-layers');
+  const lightAction=await lightLayers.locator('[data-color-layer="semantic"] [data-token-key="action"]').getAttribute('data-token-value');
+  const lightBrand=await lightLayers.locator('[data-color-layer="primitive"] [data-ramp-slot="brand"]').getAttribute('data-seed');
+  expect(lightAction).not.toBe(darkAction);
+  expect(lightBrand).not.toBe(darkBrand);
 });

@@ -74,8 +74,11 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   }
   const serializedProposed = proposed?.ok ? {
     ...proposed.value,
-    candidates: proposed.value.candidates.map(candidate => ({...candidate, modes: {[mode]: candidate.modes[mode]}})),
-    evaluations: proposed.value.evaluations.map(({id, reasons}) => ({id, reasons})),
+    candidates: proposed.value.candidates.map(candidate => {
+      const selectedMode = candidate.modes[mode];
+      return {...candidate, modes: {[mode]: candidate.set === selectedSet && activeTab === 'tokens' ? selectedMode : {vars: selectedMode?.vars ?? {}}}};
+    }),
+    evaluations: proposed.value.evaluations.map(({id, reasons, adjustments}) => ({id, reasons, adjustments})),
   } : null;
   if (proposed && !proposed.ok) assemblyErrors = [...assemblyErrors,...proposed.errors.map(error => `${error.code}: ${error.message}`)];
   const selectedExists = !rawPalette || !!selectedPalette;

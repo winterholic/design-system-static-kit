@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlatform, MINIMAL_REQUEST, assemblePlatform, COLOR_ROLE_NAMES, definePlatformMaterial} from '../src/platform/index.mjs';
-import {bindColor, colorMatrix, deltaE, hueGap} from '../src/platform/color.mjs';
+import {bindColor, colorMatrix, deltaE, evaluatePaletteSubtokens, hueGap} from '../src/platform/color.mjs';
 import {SUBTOKEN_SETS, SUBTOKEN_SET_DESIGNS} from '../src/platform/data/subtoken-sets.mjs';
 import {PALETTES} from '../src/platform/data/palettes.mjs';
-import {colorContrast} from '../src/color-tokens.mjs';
+import {colorContrast, colorRamp} from '../src/color-tokens.mjs';
 
 const env = createPlatform();
 const palette = id => env.registry.get(`palette:${id}`), set = id => env.registry.get(`subtoken-set:${id}`);
@@ -53,6 +53,26 @@ test('every passing pair renders background, surface, text, border, primary and 
     for (let i = 1; i <= 7; i++) { assert.match(r.vars[`--kit-seq${i}`], /^#[0-9A-F]{6}$/); assert.match(r.vars[`--kit-div${i}`], /^#[0-9A-F]{6}$/); }
     assert.ok(r.report.every(x => x.ratio >= x.minimum), where);
     assert.ok(r.report.some(x => x.kind === 'distance') && r.report.some(x => x.role === 'chart-sequential-high'), 'chart gates are part of the report');
+  }
+});
+
+test('selected Core binding exposes its actual seed ramps and all five native color layers', () => {
+  const p = palette('static-kit'), r = bind('palette:static-kit', 'subtoken-set:analytics', 'dark');
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.ramps, Object.fromEntries(Object.entries(p.seeds).map(([slot, seed]) => [slot, colorRamp(seed)])));
+  assert.equal(r.roleVariables.action, '--kit-action');
+  assert.equal(r.roles.action, r.vars[r.roleVariables.action]);
+  assert.ok(r.states.actionHover && r.components['button.primary.hover'] && r.charts.categorical.length === 6);
+});
+
+test('selected Core mode output carries adjusted role values from the same binding', () => {
+  const p = palette('static-kit'), s = set('analytics'), result = bind(p.id, s.id, 'dark');
+  const evaluation = evaluatePaletteSubtokens(p, {mode: 'dark', sets: [s]})[0];
+  assert.ok(evaluation.adjustments.length > 0, 'fixture has a contrast adjustment');
+  for (const change of evaluation.adjustments) {
+    assert.equal(change.mode, 'dark');
+    assert.equal(change.adjusted, result.roles[change.role]);
+    assert.notEqual(change.adjusted, change.initial);
   }
 });
 
