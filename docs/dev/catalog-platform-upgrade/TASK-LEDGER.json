@@ -7062,7 +7062,7 @@
         "npm --workspace apps/web run typecheck",
         "표준 Linux Web workflow (게시 후 실행)"
       ],
-      "commit": null,
+      "commit": "f93328a50",
       "status": "In Progress",
       "unresolvedIssues": "로컬 ERP Core 회귀·상태 단위 테스트, 164개 웹 단위 테스트, boundary 및 typecheck 검증을 기록했다. 비강제 후보 게시 후 표준 Linux Web 실행을 기다린다.",
       "crossTrackFiles": [
