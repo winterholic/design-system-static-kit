@@ -17,6 +17,60 @@ export function playgroundAxes(view) {
   return Array.isArray(view?.playgroundAxes) ? view.playgroundAxes : AXES;
 }
 
+export function renderDocumentVerdict(src, status, contentType, body) {
+  const validStatus = status === 200;
+  const validMime = /^text\/html(?:\s*;|$)/i.test(contentType ?? '');
+  const compiled = isCompiledRenderDocument(body);
+  const ok = validStatus && validMime && compiled;
+  const reason = ok ? null : String(body ?? '').trim() || (!validStatus ? `Core 선택 검증에 실패했습니다 (${status}).` : !validMime ? 'Core 응답이 HTML 문서가 아닙니다.' : '현재 선택의 컴파일 HTML 문서가 아닙니다.');
+  return {src, ok, reason};
+}
+
+export function isCurrentRenderVerdict(verdict, src) {
+  return Boolean(verdict && verdict.src === src);
+}
+
+/** A normalized identity for the exact component render path and query selection. */
+export function renderRequestIdentity(value, base = 'http://static-kit.local') {
+  const url = new URL(value, base);
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const query = [...url.searchParams.entries()]
+    .sort(([ak, av], [bk, bv]) => compare(ak, bk) || compare(av, bv))
+    .map(([key, item]) => `${encodeURIComponent(key)}=${encodeURIComponent(item)}`)
+    .join('&');
+  return `${url.pathname}${query ? `?${query}` : ''}`;
+}
+
+export function isSameRenderRequest(requestUrl, responseUrl, base) {
+  try {
+    const request = new URL(requestUrl, base);
+    const response = new URL(responseUrl, base);
+    return request.origin === response.origin && renderRequestIdentity(request.href) === renderRequestIdentity(response.href);
+  } catch {
+    return false;
+  }
+}
+
+export function isCompiledRenderDocument(body) {
+  return /^\s*<!doctype\s+html\b/i.test(body ?? '')
+    && /<html\b[\s\S]*?<head\b/i.test(body)
+    && /<meta\s+name=["']generator["']\s+content=["']Static Kit platform [^"']+["']/i.test(body)
+    && /<body\b[\s\S]*<\/body\s*>/i.test(body);
+}
+
+export function renderResponseVerdict({requestUrl, responseUrl, status, contentType, body, identity, base}) {
+  const response = renderDocumentVerdict(requestUrl, status, contentType, body);
+  const sameRequest = isSameRenderRequest(requestUrl, responseUrl, base);
+  const sameIdentity = identity === renderRequestIdentity(requestUrl, base);
+  const ok = response.ok && sameRequest && sameIdentity;
+  let reason = response.reason;
+  if (!sameRequest) reason = 'Core 응답 URL이 현재 선택 요청과 다릅니다.';
+  else if (status !== 200 || !/^text\/html(?:\s*;|$)/i.test(contentType ?? '')) reason = response.reason;
+  else if (!isCompiledRenderDocument(body)) reason = '현재 선택의 컴파일 HTML 문서가 아닙니다.';
+  else if (!sameIdentity) reason = 'Core 응답 identity가 현재 선택 요청과 다릅니다.';
+  return {src: requestUrl, ok, reason: ok ? null : reason};
+}
+
 export function buildTabs(view) {
   if (Array.isArray(view?.detail?.tabs)) return DETAIL_TABS.filter(tab => view.detail.tabs.includes(tab.id));
   const material = view?.material;
