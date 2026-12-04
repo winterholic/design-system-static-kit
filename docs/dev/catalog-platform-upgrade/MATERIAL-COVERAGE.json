@@ -223,24 +223,24 @@
   "summary": {
     "requirements": {
       "total": 406,
-      "fulfilled": 388,
-      "missing": 18,
-      "coverageRate": 0.9557,
+      "fulfilled": 406,
+      "missing": 0,
+      "coverageRate": 1,
       "byCoverage": {
-        "direct": 352,
+        "direct": 370,
         "variant": 34,
         "schema": 0,
         "part-of": 2,
-        "missing": 18
+        "missing": 0
       },
       "statusDistribution": {
-        "missing": 18,
+        "missing": 0,
         "metadata-only": 0,
         "defined": 5,
         "renderable": 25,
         "catalog-visible": 127,
         "assemblable": 1,
-        "verified": 230
+        "verified": 248
       },
       "breakdown": {
         "components": {
@@ -253,8 +253,8 @@
         },
         "subtokenSets": {
           "total": 25,
-          "missing": 18,
-          "direct": 7,
+          "missing": 0,
+          "direct": 25,
           "variant": 0,
           "schema": 0,
           "partOf": 0
@@ -3470,33 +3470,41 @@
       "id": "req:subtoken:03-brand-dominant",
       "section": "§4.4",
       "name": "Brand Dominant",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:brand-dominant"
+      ]
     },
     {
       "id": "req:subtoken:04-accent-dominant",
       "section": "§4.4",
       "name": "Accent Dominant",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:accent-dominant"
+      ]
     },
     {
       "id": "req:subtoken:05-soft-pastel",
       "section": "§4.4",
       "name": "Soft Pastel",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:soft-pastel"
+      ]
     },
     {
       "id": "req:subtoken:06-minimal-monochrome",
       "section": "§4.4",
       "name": "Minimal Monochrome",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:minimal-monochrome"
+      ]
     },
     {
       "id": "req:subtoken:07-high-contrast",
@@ -3512,9 +3520,11 @@
       "id": "req:subtoken:08-premium-light",
       "section": "§4.4",
       "name": "Premium Light",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:premium-light"
+      ]
     },
     {
       "id": "req:subtoken:09-premium-dark",
@@ -3540,17 +3550,21 @@
       "id": "req:subtoken:11-editorial-ink",
       "section": "§4.4",
       "name": "Editorial Ink",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:editorial-ink"
+      ]
     },
     {
       "id": "req:subtoken:12-corporate",
       "section": "§4.4",
       "name": "Corporate",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:corporate"
+      ]
     },
     {
       "id": "req:subtoken:13-erp-dense",
@@ -3566,25 +3580,31 @@
       "id": "req:subtoken:14-finance-precision",
       "section": "§4.4",
       "name": "Finance Precision",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:finance-precision"
+      ]
     },
     {
       "id": "req:subtoken:15-analytics",
       "section": "§4.4",
       "name": "Analytics",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:analytics"
+      ]
     },
     {
       "id": "req:subtoken:16-developer-console",
       "section": "§4.4",
       "name": "Developer Console",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:developer-console"
+      ]
     },
     {
       "id": "req:subtoken:17-commerce-vivid",
@@ -3600,65 +3620,81 @@
       "id": "req:subtoken:18-commerce-luxury",
       "section": "§4.4",
       "name": "Commerce Luxury",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:commerce-luxury"
+      ]
     },
     {
       "id": "req:subtoken:19-mobile-soft",
       "section": "§4.4",
       "name": "Mobile Soft",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:mobile-soft"
+      ]
     },
     {
       "id": "req:subtoken:20-social-expressive",
       "section": "§4.4",
       "name": "Social Expressive",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:social-expressive"
+      ]
     },
     {
       "id": "req:subtoken:21-wellness-calm",
       "section": "§4.4",
       "name": "Wellness Calm",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:wellness-calm"
+      ]
     },
     {
       "id": "req:subtoken:22-education-friendly",
       "section": "§4.4",
       "name": "Education Friendly",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:education-friendly"
+      ]
     },
     {
       "id": "req:subtoken:23-glass-compatible",
       "section": "§4.4",
       "name": "Glass Compatible",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:glass-compatible"
+      ]
     },
     {
       "id": "req:subtoken:24-brutalist-contrast",
       "section": "§4.4",
       "name": "Brutalist Contrast",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:brutalist-contrast"
+      ]
     },
     {
       "id": "req:subtoken:25-gradient-compatible",
       "section": "§4.4",
       "name": "Gradient Compatible",
-      "coverage": "missing",
-      "status": "missing",
-      "materialIds": []
+      "coverage": "direct",
+      "status": "verified",
+      "materialIds": [
+        "subtoken-set:gradient-compatible"
+      ]
     },
     {
       "id": "req:type:01-neutral-product",
@@ -110565,7 +110601,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:04-accent-dominant"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -110630,7 +110668,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:15-analytics"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -110695,7 +110735,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:03-brand-dominant"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -110760,7 +110802,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:24-brutalist-contrast"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -110825,7 +110869,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:18-commerce-luxury"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -110957,7 +111003,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:12-corporate"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111089,7 +111137,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:16-developer-console"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111154,7 +111204,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:11-editorial-ink"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111286,7 +111338,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:22-education-friendly"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111351,7 +111405,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:14-finance-precision"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111416,7 +111472,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:23-glass-compatible"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111481,7 +111539,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:25-gradient-compatible"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111613,7 +111673,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:06-minimal-monochrome"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111678,7 +111740,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:19-mobile-soft"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111810,7 +111874,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:08-premium-light"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111875,7 +111941,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:20-social-expressive"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -111940,7 +112008,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:05-soft-pastel"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {
@@ -112145,7 +112215,9 @@
       "kind": "subtoken-set",
       "registry": "platform",
       "category": null,
-      "requirementIds": [],
+      "requirementIds": [
+        "req:subtoken:21-wellness-calm"
+      ],
       "status": "verified",
       "blockedBy": null,
       "supportedVersions": {

@@ -25,6 +25,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 
 import {createPlatform, PURPOSES, PLATFORM_CONTRACT_VERSION, baseIsPlaceable, assembleStyleMaterials} from '../src/platform/index.mjs';
+import {SUBTOKEN_SET_MAPPINGS} from '../src/platform/data/subtoken-sets.mjs';
 import {SPACING_ROLES} from '../src/platform/data/spacing.mjs';
 import {SURFACE_FACETS} from '../src/platform/data/surfaces.mjs';
 import {MOTION_PATTERNS} from '../src/platform/data/motion.mjs';
@@ -371,13 +372,7 @@ const COVERAGE = {
   'O/Mobile Filter Panel': D('purpose:mobile.filter-panel'),
   'O/Sticky Bottom Action': D('purpose:mobile.sticky-action'),
   'O/Safe-area Container': D('purpose:mobile.safe-area'),
-  'sub/Standard Neutral': D('subtoken-set:standard'),
-  'sub/Brand Tinted': D('subtoken-set:tinted'),
-  'sub/High Contrast': D('subtoken-set:high-contrast'),
-  'sub/Premium Dark': D('subtoken-set:premium-dark'),
-  'sub/Editorial Paper': D('subtoken-set:editorial-warm'),
-  'sub/ERP Dense': D('subtoken-set:data-dense'),
-  'sub/Commerce Vivid': D('subtoken-set:commerce-vivid'),
+  ...Object.fromEntries(SUBTOKEN_SET_MAPPINGS.map(({name, id}) => [`sub/${name}`, D(id)])),
   'type/Neutral Product': D('type-system:work-product-neutral'),
   'type/Humanist': D('type-system:work-product-humanist'),
   'type/Geometric': D('type-system:work-product-geometric'),
