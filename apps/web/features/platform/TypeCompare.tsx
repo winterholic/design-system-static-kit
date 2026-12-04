@@ -3,7 +3,7 @@ import {Thumb} from '@/features/explore/Thumb';
 import {materials, probeDesign} from './platform.server';
 import {renderSrc} from './render-url';
 import {typeCatalogHref, toggleTypeSelection} from './type-catalog-state.mjs';
-import {SCENARIOS} from './type-scenarios.mjs';
+import {SCENARIOS, typeDomainContext} from './type-scenarios.mjs';
 import {shortId} from './labels';
 import {studioForTypeSystem} from '@/features/materials/studio-link';
 import styles from './platform.module.css';
@@ -46,13 +46,14 @@ export function TypeCompare({query}: {query: TypeQuery}) {
       {query.with.map(id => {
         const type = all.find(item => item.id === `type-system:${id}`);
         if (!type) return null;
-        const request = {purpose: scenario.purpose, content: scenario.content, typeSystem: type.id, mode: query.mode, candidates: 1};
+        const domainContext = typeDomainContext(type.id);
+        const request = {purpose: scenario.purpose, ...(domainContext ? {domainContext} : {}), content: scenario.content, typeSystem: type.id, mode: query.mode, candidates: 1};
         const probe = probeDesign(request);
         return <li key={type.id} className={styles.cell} data-system={id} data-request={JSON.stringify(request)}>
           <h3>{type.label}</h3>
           {probe.ok ? <Thumb src={renderSrc(request)} preview={{kind: 'assemble', request}} title={`${type.label} · ${scenario.label} · ${width.label}`} width={width.id} height={width.id === 390 ? 844 : 800} /> : <p className="note" role="status">Core가 이 조합을 허용하지 않습니다. {probe.reason}</p>}
           <p className={styles.meta}>맥락: {(type.contexts ?? []).join(' · ')}</p>
-          {probe.ok ? <a className={styles.chipLink} href={studioForTypeSystem(type.id, scenario.purpose)}>이 시스템으로 Studio 열기</a> : <span className={styles.meta} data-testid="type-compare-studio-unavailable">Studio로 열 수 없습니다: 같은 조합을 Core가 받지 않습니다.</span>}
+          {probe.ok ? <a className={styles.chipLink} href={studioForTypeSystem(type.id, scenario.purpose, {domainContext: domainContext ?? undefined, mode: query.mode})}>이 시스템으로 Studio 열기</a> : <span className={styles.meta} data-testid="type-compare-studio-unavailable">Studio로 열 수 없습니다: 같은 조합을 Core가 받지 않습니다.</span>}
         </li>;
       })}
     </ul> : <p className="note">위 카탈로그에서 비교할 시스템을 고르세요.</p>}

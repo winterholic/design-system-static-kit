@@ -155,7 +155,7 @@
           "apps/web/app/studio/assemble/page.tsx"
         ],
         "proven": true,
-        "materials": 325
+        "materials": 330
       },
       "web:/studio/assemble#direction": {
         "role": "studio",
@@ -236,11 +236,11 @@
       "statusDistribution": {
         "missing": 0,
         "metadata-only": 0,
-        "defined": 5,
+        "defined": 0,
         "renderable": 25,
         "catalog-visible": 127,
         "assemblable": 1,
-        "verified": 248
+        "verified": 253
       },
       "breakdown": {
         "components": {
@@ -368,11 +368,11 @@
       "statusDistribution": {
         "missing": 0,
         "metadata-only": 427,
-        "defined": 26,
+        "defined": 21,
         "renderable": 332,
         "catalog-visible": 247,
         "assemblable": 4,
-        "verified": 705
+        "verified": 710
       },
       "registeredByRegistry": {
         "platform": 642,
@@ -665,12 +665,11 @@
       },
       "type-system": {
         "registered": 41,
-        "actualMaterial": 36,
-        "assemblableVerified": 36,
-        "distinctOutputs": 36,
+        "actualMaterial": 41,
+        "assemblableVerified": 41,
+        "distinctOutputs": 41,
         "byStatus": {
-          "defined": 5,
-          "verified": 36
+          "verified": 41
         }
       }
     },
@@ -3711,7 +3710,7 @@
       "section": "§5.2 (General Product)",
       "name": "Humanist",
       "coverage": "direct",
-      "status": "defined",
+      "status": "verified",
       "materialIds": [
         "type-system:work-product-humanist"
       ]
@@ -3731,7 +3730,7 @@
       "section": "§5.2 (General Product)",
       "name": "Soft Product",
       "coverage": "direct",
-      "status": "defined",
+      "status": "verified",
       "materialIds": [
         "type-system:work-product-soft"
       ]
@@ -4001,7 +4000,7 @@
       "section": "§5.2 (Mobile)",
       "name": "Friendly Mobile",
       "coverage": "direct",
-      "status": "defined",
+      "status": "verified",
       "materialIds": [
         "type-system:mobile-friendly"
       ]
@@ -4041,7 +4040,7 @@
       "section": "§5.2 (Education)",
       "name": "Friendly Education",
       "coverage": "direct",
-      "status": "defined",
+      "status": "verified",
       "materialIds": [
         "type-system:doc-edu-friendly"
       ]
@@ -4071,7 +4070,7 @@
       "section": "§5.2 (Experimental)",
       "name": "Brutalist",
       "coverage": "direct",
-      "status": "defined",
+      "status": "verified",
       "materialIds": [
         "type-system:work-exp-brutalist"
       ]
@@ -125078,8 +125077,8 @@
       "requirementIds": [
         "req:type:35-friendly-education"
       ],
-      "status": "defined",
-      "blockedBy": "render-probe-failed",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -125089,9 +125088,9 @@
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
       "definitionPath": "src/platform/data/type-systems.mjs#TYPE_SYSTEMS",
-      "rendererConnected": false,
+      "rendererConnected": true,
       "rendererEntry": null,
-      "usesTokensAndCss": false,
+      "usesTokensAndCss": true,
       "supportedVariantsAndStates": {
         "variants": {},
         "states": []
@@ -125102,17 +125101,19 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap"
+      ],
       "restAndMcpAvailable": true,
-      "blueprintExpressible": false,
-      "exportReflected": false,
-      "a11yAndResponsiveTested": false,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
         "status": "implemented",
         "evidenceRefs": [],
         "invalidEvidenceRefs": [],
-        "liveProbe": "failed"
+        "liveProbe": "passed"
       },
       "rightsAndLicense": "internal",
       "legacyDuplicateRelation": null,
@@ -125122,10 +125123,13 @@
         "probe": {
           "method": "assembleDesign",
           "ran": true,
-          "ok": false,
-          "reason": "type-system:doc-edu-friendly는 commerce 맥락용이 아닙니다(general, community, docs)"
+          "ok": true,
+          "purpose": "editorial-docs",
+          "mode": "light",
+          "domainContext": "education",
+          "qualityOk": true
         },
-        "outputHash": null,
+        "outputHash": "ed37d6558c5bae34",
         "duplicateOutputOf": []
       }
     },
@@ -126209,8 +126213,8 @@
       "requirementIds": [
         "req:type:31-friendly-mobile"
       ],
-      "status": "defined",
-      "blockedBy": "render-probe-failed",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -126220,9 +126224,9 @@
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
       "definitionPath": "src/platform/data/type-systems.mjs#TYPE_SYSTEMS",
-      "rendererConnected": false,
+      "rendererConnected": true,
       "rendererEntry": null,
-      "usesTokensAndCss": false,
+      "usesTokensAndCss": true,
       "supportedVariantsAndStates": {
         "variants": {},
         "states": []
@@ -126233,17 +126237,19 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap"
+      ],
       "restAndMcpAvailable": true,
-      "blueprintExpressible": false,
-      "exportReflected": false,
-      "a11yAndResponsiveTested": false,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
         "status": "implemented",
         "evidenceRefs": [],
         "invalidEvidenceRefs": [],
-        "liveProbe": "failed"
+        "liveProbe": "passed"
       },
       "rightsAndLicense": "internal",
       "legacyDuplicateRelation": null,
@@ -126253,10 +126259,13 @@
         "probe": {
           "method": "assembleDesign",
           "ran": true,
-          "ok": false,
-          "reason": "type-system:mobile-friendly는 commerce 맥락용이 아닙니다(general, community, form)"
+          "ok": true,
+          "purpose": "work-dashboard",
+          "mode": "light",
+          "domainContext": "mobile-app",
+          "qualityOk": true
         },
-        "outputHash": null,
+        "outputHash": "c75eca3719da6f44",
         "duplicateOutputOf": []
       }
     },
@@ -127000,8 +127009,8 @@
       "requirementIds": [
         "req:type:38-brutalist"
       ],
-      "status": "defined",
-      "blockedBy": "render-probe-failed",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -127011,9 +127020,9 @@
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
       "definitionPath": "src/platform/data/type-systems.mjs#TYPE_SYSTEMS",
-      "rendererConnected": false,
+      "rendererConnected": true,
       "rendererEntry": null,
-      "usesTokensAndCss": false,
+      "usesTokensAndCss": true,
       "supportedVariantsAndStates": {
         "variants": {},
         "states": []
@@ -127024,17 +127033,19 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap"
+      ],
       "restAndMcpAvailable": true,
-      "blueprintExpressible": false,
-      "exportReflected": false,
-      "a11yAndResponsiveTested": false,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
         "status": "implemented",
         "evidenceRefs": [],
         "invalidEvidenceRefs": [],
-        "liveProbe": "failed"
+        "liveProbe": "passed"
       },
       "rightsAndLicense": "internal",
       "legacyDuplicateRelation": null,
@@ -127044,10 +127055,13 @@
         "probe": {
           "method": "assembleDesign",
           "ran": true,
-          "ok": false,
-          "reason": "type-system:work-exp-brutalist는 commerce 맥락용이 아닙니다(portfolio, general, listing)"
+          "ok": true,
+          "purpose": "work-dashboard",
+          "mode": "light",
+          "domainContext": "admin",
+          "qualityOk": true
         },
-        "outputHash": null,
+        "outputHash": "cdf2821a5f6aeaff",
         "duplicateOutputOf": []
       }
     },
@@ -127444,8 +127458,8 @@
       "requirementIds": [
         "req:type:02-humanist"
       ],
-      "status": "defined",
-      "blockedBy": "render-probe-failed",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -127455,9 +127469,9 @@
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
       "definitionPath": "src/platform/data/type-systems.mjs#TYPE_SYSTEMS",
-      "rendererConnected": false,
+      "rendererConnected": true,
       "rendererEntry": null,
-      "usesTokensAndCss": false,
+      "usesTokensAndCss": true,
       "supportedVariantsAndStates": {
         "variants": {},
         "states": []
@@ -127468,17 +127482,19 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap"
+      ],
       "restAndMcpAvailable": true,
-      "blueprintExpressible": false,
-      "exportReflected": false,
-      "a11yAndResponsiveTested": false,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
         "status": "implemented",
         "evidenceRefs": [],
         "invalidEvidenceRefs": [],
-        "liveProbe": "failed"
+        "liveProbe": "passed"
       },
       "rightsAndLicense": "internal",
       "legacyDuplicateRelation": null,
@@ -127488,10 +127504,13 @@
         "probe": {
           "method": "assembleDesign",
           "ran": true,
-          "ok": false,
-          "reason": "type-system:work-product-humanist는 commerce 맥락용이 아닙니다(general, community, blog, form)"
+          "ok": true,
+          "purpose": "editorial-docs",
+          "mode": "light",
+          "domainContext": "editorial",
+          "qualityOk": true
         },
-        "outputHash": null,
+        "outputHash": "a15b0f5cebf74d11",
         "duplicateOutputOf": []
       }
     },
@@ -127568,8 +127587,8 @@
       "requirementIds": [
         "req:type:04-soft-product"
       ],
-      "status": "defined",
-      "blockedBy": "render-probe-failed",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -127579,9 +127598,9 @@
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
       "definitionPath": "src/platform/data/type-systems.mjs#TYPE_SYSTEMS",
-      "rendererConnected": false,
+      "rendererConnected": true,
       "rendererEntry": null,
-      "usesTokensAndCss": false,
+      "usesTokensAndCss": true,
       "supportedVariantsAndStates": {
         "variants": {},
         "states": []
@@ -127592,17 +127611,19 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap"
+      ],
       "restAndMcpAvailable": true,
-      "blueprintExpressible": false,
-      "exportReflected": false,
-      "a11yAndResponsiveTested": false,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
         "status": "implemented",
         "evidenceRefs": [],
         "invalidEvidenceRefs": [],
-        "liveProbe": "failed"
+        "liveProbe": "passed"
       },
       "rightsAndLicense": "internal",
       "legacyDuplicateRelation": null,
@@ -127612,10 +127633,13 @@
         "probe": {
           "method": "assembleDesign",
           "ran": true,
-          "ok": false,
-          "reason": "type-system:work-product-soft는 commerce 맥락용이 아닙니다(general, form, community, settings)"
+          "ok": true,
+          "purpose": "work-dashboard",
+          "mode": "light",
+          "domainContext": "erp",
+          "qualityOk": true
         },
-        "outputHash": null,
+        "outputHash": "34a9afb39bb2d01d",
         "duplicateOutputOf": []
       }
     }

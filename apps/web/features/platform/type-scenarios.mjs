@@ -8,3 +8,22 @@ export const SCENARIOS = {
   commerce: {label: '커머스', purpose: 'commerce', content: {name: 'Morrow Market', title: '매일 쓰는 물건을 오래 쓰도록', description: '새 시즌 상품과 가격, 재고 정보를 확인하세요.', products: [{title: 'Field Jacket', price: '₩189,000'}, {title: 'Canvas Bag', price: '₩42,000'}]}},
   mobile: {label: '모바일 앱', purpose: 'saas-landing', content: {name: 'Morrow Mobile', title: '오늘의 흐름을 빠르게 확인하세요', description: '손안에서 알림과 작업을 확인합니다. 12,840명이 사용 중입니다.'}},
 };
+
+// Five systems declare product-domain contexts with no direct legacy pageType match.
+// Core still decides whether a selected purpose and domainContext are compatible.
+export const TYPE_DOMAIN_CONTEXTS = Object.freeze({
+  'doc-edu-friendly': 'education',
+  'mobile-friendly': 'mobile-app',
+  'work-exp-brutalist': 'admin',
+  'work-product-humanist': 'editorial',
+  'work-product-soft': 'erp',
+});
+
+export function typeDomainContext(id) {
+  const shortId = typeof id === 'string' ? id.replace(/^type-system:/, '') : '';
+  return TYPE_DOMAIN_CONTEXTS[shortId] ?? null;
+}
+
+export function typeDomainScenario(domainContext) {
+  return ({education: 'editorial', editorial: 'editorial', 'mobile-app': 'erp', admin: 'erp', erp: 'erp'})[domainContext] ?? null;
+}

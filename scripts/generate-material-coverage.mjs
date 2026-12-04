@@ -47,6 +47,7 @@ import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs'
 import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
 import {VISUALS, evaluatePurposeStudioHandoff} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {computeFamilySignature} from '../apps/web/features/platform/purpose-handoff-signature.server.mjs';
+import {SCENARIOS, typeDomainContext, typeDomainScenario} from '../apps/web/features/platform/type-scenarios.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = 'docs/dev/catalog-platform-upgrade';
@@ -804,9 +805,11 @@ function assembleProbe(rec, kind) {
   let last = null;
   // 맥락(목적)과 모드 때문에 거부되는 재료가 있다(예: dark 전용 스타일). 모든 목적 × 모드에서 거부될 때만 실패로 본다.
   // 상태 패턴은 표가 있는 업무 대시보드에서만 상태 내용이 출력에 닿으므로 그 목적을 먼저 시험한다.
-  const purposes = kind === 'state-pattern' ? ['work-dashboard', ...PURPOSE_IDS.filter(p => p !== 'work-dashboard')] : PURPOSE_IDS;
+  const domainContext = kind === 'type-system' ? typeDomainContext(rec.id) : null;
+  const domainScenario = domainContext ? SCENARIOS[typeDomainScenario(domainContext)] : null;
+  const purposes = domainScenario ? [domainScenario.purpose] : kind === 'state-pattern' ? ['work-dashboard', ...PURPOSE_IDS.filter(p => p !== 'work-dashboard')] : PURPOSE_IDS;
   for (const mode of ['light', 'dark']) for (const purpose of purposes) {
-    const r = service.assembleDesign({purpose, mode, candidates: 1, ...request}, {include: ['html', 'css', 'manifest', 'blueprint']});
+    const r = service.assembleDesign({purpose, ...(domainContext ? {domainContext} : {}), mode, candidates: 1, ...request}, {include: ['html', 'css', 'manifest', 'blueprint']});
     if (!ok(r)) { last = r.errors?.[0]?.message ?? 'assembleDesign 실패'; continue; }
     const c = r.value.candidates[0];
     const manifest = JSON.stringify(c.value.manifest), blueprint = JSON.stringify(c.value.blueprint.materials ?? {});
@@ -817,7 +820,7 @@ function assembleProbe(rec, kind) {
       noEffect = ok(normal) && sha(normal.value.candidates[0].value.html + normal.value.candidates[0].value.css) === sha(c.value.html + c.value.css);
     }
     return {
-      method: 'assembleDesign', ran: true, ok: true, purpose, mode, noEffect,
+      method: 'assembleDesign', ran: true, ok: true, purpose, mode, ...(domainContext ? {domainContext} : {}), noEffect,
       qualityOk: Boolean(c.quality?.ok), blueprintHasId: blueprint.includes(rec.id), manifestHasId: manifest.includes(rec.id),
       htmlBytes: c.value.html.length, cssBytes: c.value.css.length, outputHash: sha(c.value.html + c.value.css), axes: Object.fromEntries(AXIS_FIELDS.map(a => [a, c.value.blueprint[a]])),
     };
@@ -1143,7 +1146,7 @@ for (const [id, entity] of [...entities.entries()].sort(([a], [b]) => (a < b ? -
     legacyDuplicateRelation: legacyRelations(id, record),
     evidence: {
       definition: defPath, renderer: rendererEntry,
-      probe: {method: probe.method, ran: probe.ran, ok: probe.ok, ...(probe.purpose ? {purpose: probe.purpose, mode: probe.mode} : {}), ...(probe.visual ? {visual: probe.visual} : {}), ...(probe.reason ? {reason: probe.reason} : {}), ...(probe.qualityOk !== undefined ? {qualityOk: probe.qualityOk} : {})},
+      probe: {method: probe.method, ran: probe.ran, ok: probe.ok, ...(probe.purpose ? {purpose: probe.purpose, mode: probe.mode} : {}), ...(probe.domainContext ? {domainContext: probe.domainContext} : {}), ...(probe.visual ? {visual: probe.visual} : {}), ...(probe.reason ? {reason: probe.reason} : {}), ...(probe.qualityOk !== undefined ? {qualityOk: probe.qualityOk} : {})},
       outputHash: probe.outputHash ?? null, duplicateOutputOf: duplicatesOf(id),
     },
   });

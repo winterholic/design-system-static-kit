@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assembleComponents, assembleDesign, getPlatformMaterial, getTypographySpecimen, listPlatformMaterials} from '../src/service/index.mjs';
-import {SCENARIOS} from '../apps/web/features/platform/type-scenarios.mjs';
+import {SCENARIOS, TYPE_DOMAIN_CONTEXTS, typeDomainContext, typeDomainScenario} from '../apps/web/features/platform/type-scenarios.mjs';
 import {typeRequest} from '../scripts/lib/preview-requests.mjs';
 
 test('typography specimen data comes from the selected Core type system and exposes its 27 computed roles', () => {
@@ -100,4 +100,36 @@ test('each of the five comparison contents is accepted by Core for at least four
     const accepted = allTypeSystems().filter(id => assembleDesign({purpose: scenario.purpose, content: scenario.content, typeSystem: id, mode: 'light', candidates: 1}).ok);
     assert.ok(accepted.length >= 4, `${key}: ${accepted.length}개 시스템만 이 콘텐츠를 받는다`);
   }
+});
+
+test('the five context-only type systems assemble with their declared domain context', () => {
+  const cases = [
+    ['type-system:doc-edu-friendly', 'editorial-docs', 'education', 'editorial'],
+    ['type-system:mobile-friendly', 'work-dashboard', 'mobile-app', 'erp'],
+    ['type-system:work-exp-brutalist', 'work-dashboard', 'admin', 'erp'],
+    ['type-system:work-product-humanist', 'editorial-docs', 'editorial', 'editorial'],
+    ['type-system:work-product-soft', 'work-dashboard', 'erp', 'erp'],
+  ];
+  for (const [typeSystem, purpose, domainContext, scenarioId] of cases) {
+    const shortId = typeSystem.replace('type-system:', '');
+    assert.equal(TYPE_DOMAIN_CONTEXTS[shortId], domainContext);
+    assert.equal(typeDomainContext(typeSystem), domainContext);
+    assert.equal(typeDomainScenario(domainContext), scenarioId);
+    const scenario = SCENARIOS[scenarioId];
+    assert.equal(scenario.purpose, purpose);
+    const result = assembleDesign({purpose, domainContext, typeSystem, mode: 'dark', content: scenario.content, candidates: 1});
+    assert.equal(result.ok, true, `${typeSystem}: ${JSON.stringify(result.errors)}`);
+    const candidate = result.value.candidates[0].value;
+    assert.equal(result.value.plan.domainContext, domainContext);
+    assert.equal(candidate.blueprint.materials.typeSystem, typeSystem);
+    const bodyFamily = getTypographySpecimen({id: typeSystem}).value.roles['body-md'].fontFamily;
+    assert.ok(candidate.css.includes(bodyFamily), `${typeSystem}: CSS에 Core가 계산한 본문 서체가 없다`);
+    assert.ok(candidate.html.includes(scenario.content.title), `${typeSystem}: Core HTML에 선택 시나리오 콘텐츠가 없다`);
+  }
+});
+
+test('a type system still rejects a purpose that conflicts with its domain context', () => {
+  const result = assembleDesign({purpose: 'saas-landing', domainContext: 'mobile-app', typeSystem: 'type-system:mobile-friendly', mode: 'light', candidates: 1});
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.length > 0);
 });

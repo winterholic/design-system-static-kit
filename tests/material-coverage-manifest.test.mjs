@@ -450,6 +450,30 @@ test('purpose-family probes stay connected to all shared visual family IDs', () 
   }
 });
 
+test('five domain-context-only typography systems retain real Core assembly evidence', () => {
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const expected = {
+    'type-system:doc-edu-friendly': ['education', 'editorial-docs'],
+    'type-system:mobile-friendly': ['mobile-app', 'work-dashboard'],
+    'type-system:work-exp-brutalist': ['admin', 'work-dashboard'],
+    'type-system:work-product-humanist': ['editorial', 'editorial-docs'],
+    'type-system:work-product-soft': ['erp', 'work-dashboard'],
+  };
+  for (const [id, [domainContext, purpose]] of Object.entries(expected)) {
+    const material = manifest.materials.find(row => row.id === id);
+    assert.equal(material?.status, 'verified', `${id} should be assembly verified`);
+    assert.equal(material?.studioAssemblable, true, `${id} should have a Studio entry`);
+    assert.equal(material?.blueprintExpressible, true, `${id} should be represented in a Blueprint`);
+    assert.equal(material?.exportReflected, true, `${id} should affect exported output`);
+    assert.deepEqual(
+      {method: material?.evidence?.probe?.method, ok: material?.evidence?.probe?.ok, domainContext: material?.evidence?.probe?.domainContext, purpose: material?.evidence?.probe?.purpose},
+      {method: 'assembleDesign', ok: true, domainContext, purpose},
+      `${id} should record its domain-aware Core request`,
+    );
+    assert.match(material?.evidence?.outputHash ?? '', /^[0-9a-f]{16}$/, `${id} should keep an output hash`);
+  }
+});
+
 test('isolated negative input: validates object shapes in the version, variant/state, and quality information groups', () => {
   const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   const cases = [
