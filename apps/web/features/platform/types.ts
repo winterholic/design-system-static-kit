@@ -2,7 +2,7 @@
 export type Diag = {code: string; path: string; message: string; hint?: string; alternatives?: string[]};
 export type Envelope<T> = {ok: true; value: T; warnings: Diag[]} | {ok: false; errors: Diag[]; warnings?: Diag[]; blocked?: Blocked[]; stage?: string};
 
-export type Output = {css: string; html: string; standalone: string; script?: string; tokens: unknown; manifest: Record<string, any>};
+export type Output = {css: string; html: string; standalone: string; script?: string; tokens: unknown; manifest: Record<string, any>; blueprint?: Record<string, unknown>};
 export type Decision = {slot: string; id: string; source: 'intent' | 'recommend' | 'content' | 'style-context' | string; score: number; reasons: ({reason?: string; priority?: number} | string)[]};
 export type Candidate = {
   id: string; rank: number; score: number; adjustedScore: number;
@@ -14,7 +14,7 @@ export type AssembleValue = {selected: string; candidates: Candidate[]; blocked:
 
 /** 조립 요청(docs/platform/pages.md §2). 재료 id는 접두(`palette:`)가 붙은 값이다. */
 export type AssembleRequest = {
-  purpose: string; pattern?: string; shell?: string; width?: string; density?: string; mode?: 'light' | 'dark';
+  purpose: string; domainContext?: string; pattern?: string; shell?: string; width?: string; density?: string; mode?: 'light' | 'dark';
   styleContext?: string; palette?: string; subtokenSet?: string; typeSystem?: string; families?: string[];
   surface?: string; motion?: string; background?: string; media?: string; states?: Record<string, string>;
   components?: {base?: string; purpose?: string; id?: string; visual?: string; family?: string; variant?: Record<string, string>; props?: Record<string, unknown>; content: Record<string, unknown>; slot?: string}[];

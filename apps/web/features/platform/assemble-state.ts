@@ -4,7 +4,7 @@ import {PURPOSES} from './labels.mjs';
 import {patternOfLayout} from './material-library.mjs';
 
 export type AssembleState = {
-  purpose: string | null; style: string | null; palette: string | null; set: string | null; type: string | null; family: string | null;
+  purpose: string | null; domainContext: string | null; style: string | null; palette: string | null; set: string | null; type: string | null; family: string | null;
   mode: 'light' | 'dark' | null; step: Step;
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
@@ -98,6 +98,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
   }
   return {
     purpose: PURPOSES.some(p => p.id === purpose) ? purpose : null,
+    domainContext: pick(q, 'domainContext'),
     style: pick(q, 'style'), palette: registry ? (pick(q, 'palette') && registry.palettes.includes(`palette:${pick(q, 'palette')}`) ? pick(q, 'palette') : null) : pick(q, 'palette'),
     set: registry ? (pick(q, 'set') && registry.sets.includes(`subtoken-set:${pick(q, 'set')}`) ? pick(q, 'set') : null) : pick(q, 'set'),
     type: registry ? (pick(q, 'type') && registry.types.includes(`type-system:${pick(q, 'type')}`) ? pick(q, 'type') : null) : pick(q, 'type'), family: pick(q, 'family'),
@@ -120,7 +121,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
 
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
-  for (const key of ['purpose', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
+  for (const key of ['purpose', 'domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
   if (state.purposeComponent) q.set('pcid', state.purposeComponent);
   if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
@@ -158,6 +159,7 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
   if (!state.purpose) return null;
   return {
     purpose: state.purpose, candidates,
+    ...(state.domainContext ? {domainContext: state.domainContext} : {}),
     ...(state.style ? {styleContext: `style-context:${state.style}`} : {}),
     ...(state.palette ? {palette: `palette:${state.palette}`} : {}),
     ...(state.set ? {subtokenSet: `subtoken-set:${state.set}`} : {}),
@@ -205,7 +207,7 @@ export function purposeDetailHref(state: AssembleState, purposeFamily?: PurposeF
 
 /** Apply the same single query-field update as SwapSelect's URL navigation before building a probe request. */
 export function withQueryChoice(state: AssembleState, key: string, value: string | null | undefined): AssembleState {
-  const queryFields = ['style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'surface', 'motion', 'background', 'media', 'spat'] as const;
+  const queryFields = ['domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'surface', 'motion', 'background', 'media', 'spat'] as const;
   if (!(queryFields as readonly string[]).includes(key)) return state;
   return {...state, [key]: value || null};
 }
