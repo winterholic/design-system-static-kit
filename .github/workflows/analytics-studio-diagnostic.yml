@@ -1,0 +1,46 @@
+name: Analytics Studio diagnostic
+on:
+  workflow_dispatch:
+    inputs:
+      product_sha:
+        description: Exact product source commit under test
+        required: true
+        type: string
+        default: 1bf3e0a91b286d404b5bf3d53491584106f00042
+jobs:
+  analytics-studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify product tree and record overlay metadata
+        run: |
+          test '${{ inputs.product_sha }}' = '1bf3e0a91b286d404b5bf3d53491584106f00042'
+          git cat-file -e '${{ inputs.product_sha }}^{commit}'
+          test "$(git rev-parse HEAD^{tree})" = "$(git rev-parse '${{ inputs.product_sha }}^{tree}')" || {
+            git diff --stat '${{ inputs.product_sha }}' HEAD
+            git diff --exit-code '${{ inputs.product_sha }}' HEAD -- . ':(exclude)apps/web/e2e/analytics-studio-roundtrip.diagnostic.spec.mjs' ':(exclude).github/workflows/analytics-studio-diagnostic.yml'
+          }
+          mkdir -p apps/web/test-results/diagnostic
+          node -e "require('node:fs').writeFileSync('apps/web/test-results/diagnostic/run-metadata.json', JSON.stringify({productSha:'${{ inputs.product_sha }}',overlaySha:process.env.GITHUB_SHA,node:process.version,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT},null,2)+'\\n')"
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run only analytics Studio round-trip
+        run: npm --workspace apps/web run test:e2e -- e2e/analytics-studio-roundtrip.diagnostic.spec.mjs --output=test-results/diagnostic --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: apps/web/test-results/diagnostic/playwright-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analytics-studio-diagnostic
+          path: apps/web/test-results/diagnostic/
+          retention-days: 14
