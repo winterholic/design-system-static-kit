@@ -1,0 +1,37 @@
+export function pendingOptionVerdict(options, sequence, message = 'Core 조합 판정 대기') {
+  return {
+    sequence,
+    status: 'pending',
+    options: options.map(option => option.value === '' ? option : ({...option, disabled: true, reason: message})),
+  };
+}
+
+/**
+ * @param {{sequence: number, status: string, options: Array<{value: string, label: string, disabled?: boolean, reason?: string}>}} state
+ * @param {number} sequence
+ * @param {Array<{value: string, ok: boolean, reason?: string}> | null} results
+ * @param {string | null} [failureMessage]
+ */
+export function settleOptionVerdict(state, sequence, results, failureMessage = null) {
+  if (sequence !== state.sequence) return state;
+  if (failureMessage || !Array.isArray(results)) {
+    return {
+      ...state,
+      status: 'failed',
+      options: state.options.map(option => option.value === '' ? option : ({...option, disabled: true, reason: failureMessage ?? 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.'})),
+    };
+  }
+  const byValue = new Map(results.map(result => [result.value, result]));
+  return {
+    ...state,
+    status: 'ready',
+    options: state.options.map(option => {
+      if (option.value === '') return option;
+      const verdict = byValue.get(option.value);
+      if (!verdict) return {...option, disabled: true, reason: 'Core 판정 응답에 선택지가 없어 비활성화했습니다.'};
+      return verdict.ok
+        ? {...option, disabled: false, reason: undefined}
+        : {...option, disabled: true, reason: verdict.reason || 'Core가 현재 조합을 거부했습니다.'};
+    }),
+  };
+}

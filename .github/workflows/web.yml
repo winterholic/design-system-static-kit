@@ -12,7 +12,7 @@ on:
         description: 'Web E2E 실행 범위'
         type: choice
         default: all
-        options: [all, layout, general, click-response]
+        options: [all, layout, general]
 permissions:
   contents: read
 concurrency:
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   web:
-    if: github.event_name != 'workflow_dispatch' || (inputs.job != 'layout' && inputs.job != 'click-response')
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -54,7 +54,7 @@ jobs:
           retention-days: 14
   web-layout:
     name: Layout Quality
-    if: github.event_name != 'workflow_dispatch' || (inputs.job != 'general' && inputs.job != 'click-response')
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -74,34 +74,5 @@ jobs:
         if: always()
         with:
           name: web-layout-evidence
-          path: apps/web/test-results/
-          retention-days: 14
-  web-click-response:
-    name: Studio Click Response
-    if: github.event_name == 'workflow_dispatch' && inputs.job == 'click-response'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm --workspace apps/web run test:unit
-      - run: npm --workspace apps/web run build
-      - run: npm --workspace apps/web run typecheck
-      - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- e2e/studio-click-response.spec.mjs e2e/studio-domain-context.spec.mjs e2e/w6b-scenarios.spec.mjs --grep 'ERP context selection|W6B impact panel|Studio restores|시나리오 C' --output=test-results/click-response --reporter=list,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/click-response-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/core-option-matrix --reporter=list,json
-        env:
-          API_RATE_BUDGET: '10000'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/core-option-matrix-results.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: studio-click-response-evidence
           path: apps/web/test-results/
           retention-days: 14
