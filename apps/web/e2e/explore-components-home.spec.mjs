@@ -83,10 +83,22 @@ test('Components는 2.6.0 재료 계약과 실제 변형 렌더를 제공한다'
   await expect(page.getByLabel('mode (부품 변형)')).toBeVisible();
   await expect(page.getByLabel('mode (부품 변형)').locator('option')).toHaveText(['single', 'multiple']);
   await expect(page.getByLabel('라이트·다크').locator('option')).toHaveText(['light', 'dark']);
+  await page.getByLabel('mode (부품 변형)').selectOption('multiple');
+  await expect(page).toHaveURL(/variant\.mode=multiple/);
+  const previewResponsePromise = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === '/components/select-control/render' && url.searchParams.get('variant.mode') === 'multiple' && url.searchParams.get('viewport') === '390';
+  });
   await page.getByLabel('뷰포트').selectOption('390');
+  await expect(page).toHaveURL(/tab=playground/);
+  await expect(page).toHaveURL(/viewport=390/);
+  const previewResponse = await previewResponsePromise;
+  expect(previewResponse.status()).toBe(200);
+  const previewHtml = await previewResponse.text();
+  expect(previewHtml).toContain('data-mode="multiple"');
   const preview = page.locator('iframe[title="select-control 컴파일 미리보기"]');
-  await expect(preview).toHaveAttribute('src', /\/components\/select-control\/render/);
   await expect(preview).toHaveCSS('width', '390px');
+  await expect(page.frameLocator('iframe[title="select-control 컴파일 미리보기"]').locator('.kit-select[data-mode="multiple"]')).toBeVisible();
 
   const multi = await request.get('/components/select-control/render/mode~multiple');
   expect(multi.status()).toBe(200);
