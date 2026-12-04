@@ -21,7 +21,7 @@ test('explicit editorial body supports registered information components without
   assert.ok(r.value.blueprint.materials.purposes.some(p => p.id === 'purpose:info.accordion' && p.uid === 'help-accordion'));
   const replay = compileBlueprint(r.value.blueprint, {include: ['html', 'css']});
   assert.equal(replay.ok, true, JSON.stringify(replay.errors));
-  assert.equal(replay.value.html, r.value.html);
+  assert.equal(replay.value.html, r.value.standalone);
   assert.equal(replay.value.css, r.value.css);
 });
 
