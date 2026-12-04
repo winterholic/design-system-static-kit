@@ -4,7 +4,7 @@ import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
 import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
-import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
+import {assembleDesign, assembleDesignHtml, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -111,12 +111,12 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
     // 목적 변경 요청을 먼저 Core에 검증한다. 통과하면 repair가 같은 요청을 probeDesign으로
     // 다시 조립하지 않도록 그 결과를 그대로 재사용한다.
     const candidate = {...state, purpose: pending.id, domainContext: null, pending: null};
-    const candidateOut = measure(stagesMs, 'assemble', () => assembleDesign({...requestOf(candidate)!, candidates: 1}));
+    const candidateOut = measure(stagesMs, 'assemble-html', () => assembleDesignHtml({...requestOf(candidate)!, candidates: 1}));
     const fixed = candidateOut.ok
       ? {state: candidate, dropped: [] as {what: string; reason: string}[]}
       : measure(stagesMs, 'repair', () => repair(candidate, elapsed => { repairProbeCount++; repairProbeMs += elapsed; }));
     const next = fixed.state;
-    const out = candidateOut.ok ? candidateOut : measure(stagesMs, 'assemble-repaired', () => assembleDesign({...requestOf(next)!, candidates: 1}));
+    const out = candidateOut.ok ? candidateOut : measure(stagesMs, 'assemble-repaired-html', () => assembleDesignHtml({...requestOf(next)!, candidates: 1}));
     const html = out.ok ? out.value.candidates[0].value.html : '';
     const compareStarted = Date.now();
     const kept = Object.entries(state.content).filter(([, v]) => html.includes(v.replace(/&/g, '&amp;')));

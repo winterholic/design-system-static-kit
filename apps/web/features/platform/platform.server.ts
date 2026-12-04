@@ -37,6 +37,12 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   return result;
 };
 
+/** 콘텐츠 비교 패널용. 사용자 콘텐츠가 들어가는 결과이므로 공유 미리보기 캐시에 저장하지 않는다. */
+export const assembleDesignHtml = (request: AssembleRequest): Envelope<AssembleValue> => {
+  recordCompile('assembleDesign');
+  return call<AssembleValue>('assembleDesign', request, {include: ['html']});
+};
+
 type ComponentsValue = {css: string; html: string; standalone: string; manifest: Record<string, any>};
 export const assembleComponents = (request: Record<string, unknown>): Envelope<ComponentsValue> => {
   const key = previewKeyOf({kind: 'components', request, width: null});
