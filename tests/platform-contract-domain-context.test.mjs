@@ -17,7 +17,7 @@ import {
 } from '../src/platform/domain-context.mjs';
 import {platformEnv} from '../src/platform/compile.mjs';
 import {pageTypeIds} from '../src/catalog/pagetypes.mjs';
-import {PURPOSES} from '../src/platform/page-content.mjs';
+import {pagePatternsFor} from '../src/platform/page-content.mjs';
 import {PATTERNS} from '../src/profiles/data.mjs';
 import {rest, mcpConnect} from './channel-support.mjs';
 
@@ -190,7 +190,7 @@ test('Criterion 2: Contrast SaaS, ERP, Docs, Commerce with context-unspecified a
   assert.equal(explicit.value.candidates[0].selection.typeSystem, 'type-system:tech-erp');
 });
 
-test('Criterion 3: Contract audit - registered materials, pageTypes, unsupported patterns, mobile state, and deep immutability', () => {
+test('Criterion 3: Contract audit - registered materials, pageTypes, connected patterns, mobile state, and deep immutability', () => {
   const {registry} = platformEnv();
 
   // 1. All preferred materials in DOMAIN_CONTEXTS must be registered (no dangling IDs like subtoken-set:brand-tinted)
@@ -208,7 +208,7 @@ test('Criterion 3: Contract audit - registered materials, pageTypes, unsupported
   }
 
   // 2. Audit known unregistered pageTypes in domainContexts vs registered pageTypes
-  const knownUnregisteredPageTypes = new Set(['workspace', 'detail', 'checkout', 'feed']);
+  const knownUnregisteredPageTypes = new Set(['workspace', 'detail', 'checkout']);
   for (const [id, ctx] of Object.entries(DOMAIN_CONTEXTS)) {
     for (const pt of ctx.pageTypes ?? []) {
       const isRegistered = pageTypeIds.includes(pt);
@@ -217,22 +217,18 @@ test('Criterion 3: Contract audit - registered materials, pageTypes, unsupported
     }
   }
 
-  // 3. Audit known unsupported pattern declarations across domains
-  const knownUnconnectedPatterns = new Set(['mobile-navigation', 'mobile-form', 'dashboard-grid']);
+  // 3. All declared patterns must be assembleable in their domain.
   for (const [id, ctx] of Object.entries(DOMAIN_CONTEXTS)) {
-    const purpose = PURPOSES[ctx.purpose];
     for (const pat of ctx.patterns ?? []) {
       assert.ok(PATTERNS[pat], `${id}: pattern ${pat} must exist in PATTERNS registry`);
-      const isConnected = purpose.patterns.includes(pat);
-      const isKnownUnconnected = knownUnconnectedPatterns.has(pat);
-      assert.ok(isConnected || isKnownUnconnected, `${id}: pattern ${pat} must either be in purpose or a known unconnected pattern`);
+      assert.ok(pagePatternsFor(ctx.purpose, id).includes(pat), `${id}: pattern ${pat} must be connected`);
     }
   }
 
-  // 4. Mobile app reflects current state (partial, not implemented, non-null deficiencies)
+  // 4. Mobile app still has settings and general-form gaps.
   const mobile = getDomainContext('mobile-app');
   assert.equal(mobile.status, 'partial', 'mobile-app status must reflect current state (partial)');
-  assert.ok(typeof mobile.deficiencies === 'string' && mobile.deficiencies.length > 0, 'mobile-app deficiencies must document lack of mobile-only templates');
+  assert.match(mobile.deficiencies, /설정과 일반 폼/);
 
   // 5. Original 16 domain contexts preserved
   assert.equal(DOMAIN_CONTEXT_IDS.length, 16);
@@ -856,7 +852,7 @@ test('Criterion 3: Wellness specimen calibration - compatibility constraint expl
   assert.ok(subtokenDec.reasons.some(r => r.from === 'wellness' && r.type === 'prefers' && r.priority === 25));
 });
 
-test('Criterion 4: Comprehensive §10.3 assembly across all 16 domain contexts, 4 unconnected pattern fallbacks, and Studio follow-up demarcation', () => {
+test('Criterion 4: Representative §10.3 output across all 16 domain contexts', () => {
   const kpis = [
     {label: '주요 지표 1', value: '100'},
     {label: '주요 지표 2', value: '200'},
@@ -872,6 +868,7 @@ test('Criterion 4: Comprehensive §10.3 assembly across all 16 domain contexts, 
     commerce: {title: '스토어', products},
     'editorial-docs': {title: '문서', sections},
     admin: {title: '관리자 콘솔'},
+    'mobile-app': {title: '나의 지도', list: {title: '저장한 장소', items: [{title: '북쪽 산책길'}]}},
   };
 
   const assemblyRecords = [];
@@ -894,17 +891,7 @@ test('Criterion 4: Comprehensive §10.3 assembly across all 16 domain contexts, 
     assert.ok(cand.value.css.length > 500, `${domainId}: CSS must be generated`);
     assert.ok(cand.value.blueprint, `${domainId}: Blueprint must be generated`);
 
-    // Verify pattern fallback for unconnected patterns vs normal patterns
-    const purpose = PURPOSES[domain.purpose];
-    const primaryDeclaredPattern = domain.patterns[0];
-    const isPrimaryConnected = purpose.patterns.includes(primaryDeclaredPattern);
-    if (!isPrimaryConnected) {
-      assert.notEqual(plan.pattern, primaryDeclaredPattern, `${domainId}: unconnected pattern ${primaryDeclaredPattern} must fall back`);
-      assert.ok(purpose.patterns.includes(plan.pattern), `${domainId}: fallback pattern ${plan.pattern} must be valid in purpose`);
-      assert.ok(domain.deficiencies, `${domainId}: unconnected pattern deficiency must be documented`);
-    } else {
-      assert.equal(plan.pattern, primaryDeclaredPattern, `${domainId}: connected pattern must be chosen as primary`);
-    }
+    assert.equal(plan.pattern, domain.patterns[0], `${domainId}: representative content uses the primary pattern`);
 
     assemblyRecords.push({
       id: domainId,
@@ -918,16 +905,6 @@ test('Criterion 4: Comprehensive §10.3 assembly across all 16 domain contexts, 
   }
 
   assert.equal(assemblyRecords.length, 16, 'All 16 domain contexts must be verified');
-
-  // Verify the unconnected patterns across the 16 domains:
-  // 1. mobile-navigation (in mobile-app)
-  // 2. mobile-form (in mobile-app)
-  // 3. dashboard-grid (in social, whose purpose is editorial-docs)
-  // (admin-settings in admin is now connected!)
-  const allDomainPatterns = DOMAIN_CONTEXT_IDS.flatMap(id => DOMAIN_CONTEXTS[id].patterns.map(p => ({domain: id, purpose: DOMAIN_CONTEXTS[id].purpose, pattern: p})));
-  const unconnected = allDomainPatterns.filter(({purpose, pattern}) => !PURPOSES[purpose].patterns.includes(pattern));
-  const unconnectedNames = [...new Set(unconnected.map(u => u.pattern))].sort();
-  assert.deepEqual(unconnectedNames, ['dashboard-grid', 'mobile-form', 'mobile-navigation']);
 
   // Verify that Studio UI files and visual workbench components are cleanly distinguished as follow-up work
   const partialDomains = assemblyRecords.filter(r => r.status === 'partial');
@@ -1218,4 +1195,77 @@ test('W5 integration: Admin settings and KPI/table fallback match across Core, R
   assert.equal(dashboardRest.text, JSON.stringify(dashboardCore));
   const dashboardMcp = await client.callTool({name: 'assemble_design', arguments: {...dashboardReq, include: ['html', 'css', 'blueprint', 'manifest']}});
   assert.equal(JSON.stringify(dashboardMcp.structuredContent), JSON.stringify(dashboardCore));
+});
+
+const MOBILE_LIST = {title: '저장한 장소', items: [{title: '북쪽 산책길', description: '저장한 산책 코스입니다.'}]};
+const MOBILE_FORM = {title: '연락처 등록', fields: [{id: 'phone', label: '휴대전화', type: 'tel'}], submitLabel: '연락처 저장'};
+
+function assertDomainOutput(request, pattern, pageType, expectedText) {
+  const result = assembleDesign({...request, candidates: 1}, {include: ['html', 'css', 'blueprint', 'standalone']});
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  assert.equal(result.value.plan.pattern, pattern);
+  assert.equal(result.value.plan.pageType, pageType);
+  const output = result.value.candidates[0].value;
+  for (const value of expectedText) assert.ok(output.html.includes(value), value);
+  const compiled = compileBlueprint(output.blueprint, {include: ['html', 'css']});
+  assert.equal(compiled.ok, true, JSON.stringify(compiled.errors));
+  assert.equal(compiled.value.html, output.standalone);
+  assert.equal(compiled.value.css, output.css);
+  return {output, result};
+}
+
+async function assertAssemblyChannels(request, result) {
+  const body = {...request, candidates: 1, include: ['html', 'css', 'blueprint', 'standalone']};
+  const response = await rest('POST', '/api/v1/assemble', {body});
+  assert.equal(response.text, JSON.stringify(result));
+  const client = await mcpConnect('modern');
+  const message = await client.callTool({name: 'assemble_design', arguments: body});
+  assert.equal(JSON.stringify(message.structuredContent), JSON.stringify(result));
+}
+
+test('Mobile App listing uses the registered dock pattern and renders the supplied list', async () => {
+  const request = {purpose: 'work-dashboard', domainContext: 'mobile-app', context: 'listing', pattern: 'pattern:mobile-navigation', content: {title: '나의 지도', list: MOBILE_LIST}};
+  const {output, result} = assertDomainOutput(request, 'mobile-navigation', 'listing', ['나의 지도', '저장한 장소', '북쪽 산책길', '저장한 산책 코스입니다.']);
+  assert.equal(output.blueprint.shell, 'dock');
+  assert.ok(!output.html.includes('가을 마켓 데이 일정'));
+
+  const unrelated = assembleDesign({...request, domainContext: undefined, context: undefined});
+  assert.equal(unrelated.errors?.[0]?.code, 'P_PAGE_PATTERN');
+  await assertAssemblyChannels(request, result);
+});
+
+test('Mobile App auth renders caller-supplied fields and submission copy in the registered form', async () => {
+  const request = {purpose: 'work-dashboard', domainContext: 'mobile-app', context: 'auth', pattern: 'mobile-form', content: {title: '연락처 추가', form: MOBILE_FORM}};
+  const {output, result} = assertDomainOutput(request, 'mobile-form', 'auth', ['연락처 등록', '휴대전화', 'type="tel"', '연락처 저장']);
+  assert.equal(output.blueprint.shell, 'minimal');
+  assert.ok(!output.html.includes('이메일만 있으면 시작할 수 있어요.'));
+
+  const incompatible = assembleDesign({...request, pattern: 'mobile-navigation'});
+  assert.equal(incompatible.errors?.[0]?.code, 'P_PAGE_TYPE_UNAVAILABLE');
+  const unplaced = assembleDesign({...request, context: undefined, pattern: 'dashboard-grid'});
+  assert.ok(unplaced.errors?.some(error => error.path === '$.content.form'));
+  const automatic = assembleDesign({...request, context: undefined, pattern: undefined});
+  assert.equal(automatic.value?.plan.pattern, 'mobile-form');
+  await assertAssemblyChannels(request, result);
+});
+
+test('Social article retains caller-supplied posts and surrounding editorial content in the compiled output', async () => {
+  const request = {purpose: 'editorial-docs', domainContext: 'social', context: 'article', content: {
+    title: '동네를 가꾸는 사람들',
+    sections: [{title: '모임 소개', body: '함께 나눈 기록입니다.'}],
+    list: {title: '최근 게시물', items: [{title: '텃밭 준비', description: '토요일에 모종을 나눕니다.'}, {title: '씨앗 나눔', meta: '정원 모임'}]},
+  }};
+  const {output, result} = assertDomainOutput(request, 'editorial-article', 'article', ['모임 소개', '함께 나눈 기록입니다.', '최근 게시물', '텃밭 준비', '토요일에 모종을 나눕니다.', '씨앗 나눔', '정원 모임']);
+  assert.ok(output.html.indexOf('텃밭 준비') < output.html.indexOf('씨앗 나눔'));
+  const missingProse = assembleDesign({...request, content: {title: request.content.title, list: request.content.list}});
+  assert.ok(missingProse.errors?.some(({path}) => path === '$.content.list'));
+  await assertAssemblyChannels(request, result);
+});
+
+test('Mobile App preserves requested dashboard data and diagnoses unsupported content', () => {
+  const request = {purpose: 'work-dashboard', domainContext: 'mobile-app', candidates: 1};
+  const table = {title: '실측 기록', columns: ['이름', '상태'], rows: [['산책', '완료']]};
+  assertDomainOutput({...request, content: {table}}, 'dashboard-grid', 'dashboard', ['실측 기록', '산책']);
+  const unsupported = assembleDesign({...request, content: {hero: {title: '첫 화면'}}});
+  assert.ok(unsupported.errors?.some(({path}) => path === '$.content.hero'));
 });
