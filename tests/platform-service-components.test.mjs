@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {assembleComponents, proposeSubtokenSets, listPlatformMaterials, getPlatformMaterial} from '../src/service/index.mjs';
+import * as service from '../src/service/index.mjs';
+const {assembleComponents, proposeSubtokenSets, listPlatformMaterials, getPlatformMaterial} = service;
 
 const seedSet = ['#D2501E', '#6F625A', '#0D6E8E'];
 const demoRequest = {
@@ -25,6 +26,23 @@ test('proposeSubtokenSets wraps valid and rejected user-seed proposals without s
   assert.equal(assembleComponents({...demoRequest, seeds: ['#101010', '#181818', '#202020']}).errors[0].code, 'P_CHECK_CONTRAST');
   assert.ok(!listPlatformMaterials({kind: 'palette'}).value.items.some(x => x.id === 'palette:user-seeds'));
   assert.equal(getPlatformMaterial({id: 'palette:user-seeds'}).errors[0].code, 'UNKNOWN_MATERIAL');
+});
+
+test('default Core proposals stay compact while selected token detail uses the Core binding on demand', () => {
+  const proposal = proposeSubtokenSets({palette: 'palette:ocean-cool'});
+  assert.equal(proposal.ok, true);
+  assert.deepEqual(Object.keys(proposal.value.candidates[0].modes.light).sort(), ['charts', 'roles', 'vars']);
+  assert.equal(Object.hasOwn(proposal.value.candidates[0].modes.light, 'ramps'), false);
+  assert.equal(Object.hasOwn(proposal.value.candidates[0].modes.light, 'components'), false);
+
+  assert.equal(typeof service.getSubtokenColorDetail, 'function');
+  const detail = service.getSubtokenColorDetail({palette: 'palette:ocean-cool', set: proposal.value.candidates[0].set, mode: 'light'});
+  assert.equal(detail.ok, true);
+  assert.ok(detail.value.ramps.brand);
+  assert.ok(detail.value.states.actionHover);
+  assert.ok(detail.value.components['button.primary.hover']);
+  assert.ok(detail.value.charts.categorical.length > 0);
+  assert.equal(service.getSubtokenColorDetail({palette: 'palette:ocean-cool', set: 'subtoken-set:not-real', mode: 'light'}).ok, false);
 });
 
 test('purpose-family assembly and standalone demo use the same rendered bytes, chosen axes and manifest', async () => {

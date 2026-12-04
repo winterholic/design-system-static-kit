@@ -289,8 +289,8 @@ export function bindColor(palette, subtokenSet, mode = 'light') {
   const missing = subtokenSet.needs.filter(s => !Object.hasOwn(palette.seeds, s));
   if (missing.length) return {ok: false, roles: null, vars: null, report: [], error: {code: 'P_COLOR_SLOT', message: `${palette.id}에 ${missing.join(', ')} 원색이 없습니다(${subtokenSet.id}가 필요)`}};
   if (!subtokenSet.modes.includes(mode)) return {ok: false, roles: null, vars: null, report: [], error: {code: 'P_COLOR_MODE', message: `${subtokenSet.id}는 ${mode} 모드를 내지 않습니다`}};
-  let roles, report, ramps;
-  try { ({roles, report, ramps} = bindRoles(palette, subtokenSet, mode)); } catch (e) {
+  let roles, report;
+  try { ({roles, report} = bindRoles(palette, subtokenSet, mode)); } catch (e) {
     return {ok: false, roles: null, vars: null, report: [], error: {code: 'P_COLOR_CONTRAST', message: `${palette.id} × ${subtokenSet.id} (${mode}): ${e.message}`}};
   }
   const design = designOf(subtokenSet);
@@ -317,7 +317,7 @@ export function bindColor(palette, subtokenSet, mode = 'light') {
     message: `${palette.id} × ${subtokenSet.id} (${mode}): ` + failed.slice(0, 3).map(x => `${x.role} vs ${x.against} ${x.ratio}${x.kind === 'hue' ? '°' : ':1'} < ${x.minimum}${x.kind === 'hue' ? '°' : ':1'}`).join(', ') + (failed.length > 3 ? ` 외 ${failed.length - 3}건` : ''),
     failed,
   } : undefined;
-  return {ok: !failed.length, ramps, roles, roleVariables: COLOR_ROLES, vars, states, components, charts, report, ...(error ? {error} : {})};
+  return {ok: !failed.length, roles, vars, states, components, charts, report, ...(error ? {error} : {})};
 }
 
 /** 팔레트 원색 램프(50~950). 램프는 2.6.0 엔진의 colorRamp가 시드에서 계산한다. */
@@ -438,7 +438,7 @@ export function evaluatePaletteSubtokens(paletteInput, {mode, context, sets = SU
           message: r.error.message,
         });
       } else {
-        modes[m] = {ramps: r.ramps, roles: r.roles, roleVariables: r.roleVariables, vars: r.vars, states: r.states, components: r.components, charts: r.charts};
+        modes[m] = {roles: r.roles, vars: r.vars, charts: r.charts};
         contrastReport[m] = r.report;
         for (const item of r.report) {
           const margin = item.ratio / item.minimum;
@@ -446,7 +446,7 @@ export function evaluatePaletteSubtokens(paletteInput, {mode, context, sets = SU
         }
 
         // 자동 보정 감지: base step 색상 대비 readableColor가 보정한 역할 추적
-        const ramps = r.ramps;
+        const ramps = Object.fromEntries(set.needs.map(n => [n, colorRamp(palette.seeds[n])]));
         for (const [role, rule] of Object.entries(set.roles)) {
           if (rule.from !== undefined) {
             const base = ramps[rule.from][rule[m]];

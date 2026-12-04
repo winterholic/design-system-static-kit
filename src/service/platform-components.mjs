@@ -2,7 +2,9 @@
 import {assembleFamilies} from '../platform/families/index.mjs';
 import {createPlatform} from '../platform/examples/minimal.mjs';
 import {platformEnv} from '../platform/compile.mjs';
-import {proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
+import {COLOR_ROLES} from '../platform/contract.mjs';
+import {bindColor, paletteRamps, proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
+import {SUBTOKEN_SETS} from '../platform/data/subtoken-sets.mjs';
 import {formRuntime, controlRuntime, escapeHTML} from '../render.mjs';
 import {ok, fail, guard, isPlain, jsonClone, checkKeys, badRequest} from './envelope.mjs';
 import {diagnostic, hintFor} from './errors.mjs';
@@ -41,6 +43,51 @@ export function proposeSubtokenSets(args) {
     const result = propose(args.seeds, {context: args.context, mode: args.mode});
     if (!result.ok) return fail(result.errors.map(e => diag({...e, path: '$args.seeds'})));
     return ok(jsonClone(result));
+  });
+}
+
+/** 선택된 팔레트·세트·모드의 색상 계층을 위한 내부 조회. 기본 제안 응답은 경량 형태로 유지한다. */
+export function getSubtokenColorDetail(args) {
+  return guard(() => {
+    if (!isPlain(args)) return fail([badRequest('$args', '요청은 {palette|seeds, set, mode} 객체여야 합니다.')]);
+    const unknown = checkKeys(args, ['palette', 'seeds', 'set', 'mode'], '$args');
+    if (unknown) return fail([unknown]);
+    if (typeof args.set !== 'string' || !args.set) return fail([badRequest('$args.set', '서브토큰 세트 ID가 필요합니다.')]);
+    if (args.mode !== undefined && !['light', 'dark'].includes(args.mode)) return fail([badRequest('$args.mode', '모드는 light 또는 dark입니다.')]);
+
+    let palette;
+    if (args.palette !== undefined) {
+      if (args.seeds !== undefined) return fail([badRequest('$args.seeds', '등록 팔레트와 직접 입력 색을 함께 지정할 수 없습니다.')]);
+      if (typeof args.palette !== 'string') return fail([badRequest('$args.palette', '등록 팔레트 ID 문자열이 필요합니다.')]);
+      const record = platformEnv().registry.get(args.palette);
+      if (record?.kind !== 'palette') return fail([diagnostic('UNKNOWN_MATERIAL', '$args.palette', `등록되지 않은 팔레트: ${args.palette}`)]);
+      palette = {id: record.id, kind: record.kind, seeds: record.seeds};
+    } else {
+      if (!Array.isArray(args.seeds)) return fail([badRequest('$args.seeds', 'hex 시드 배열이 필요합니다.')]);
+      const proposal = propose(args.seeds);
+      if (!proposal.ok) return fail(proposal.errors.map(e => diag({...e, path: '$args.seeds'})));
+      palette = proposal.palette;
+    }
+
+    const set = SUBTOKEN_SETS.find(item => item.id === args.set);
+    if (!set) return fail([diagnostic('P_ATTR_UNKNOWN', '$args.set', `등록되지 않은 서브토큰 세트: ${args.set}`)]);
+    const evaluated = subtokenMatchResult(palette);
+    if (!evaluated.candidates.some(candidate => candidate.set === set.id)) {
+      const rejected = evaluated.rejected.find(candidate => candidate.set === set.id);
+      return fail([diagnostic('P_CHECK_CONTRAST', '$args.set', rejected?.reasons.map(reason => `${reason.mode}: ${reason.message}`).join('; ') ?? `${set.id}가 선택한 팔레트와 호환되지 않습니다.`)]);
+    }
+
+    const mode = args.mode ?? 'light';
+    const binding = bindColor(palette, set, mode);
+    if (!binding.ok) return fail([diag({...binding.error, path: '$args.mode'})]);
+    const ramps = paletteRamps(palette);
+    const adjustments = Object.entries(set.roles).flatMap(([role, rule]) => {
+      if (rule.from === undefined) return [];
+      const initial = ramps[rule.from]?.[rule[mode]];
+      const adjusted = binding.roles[role];
+      return adjusted !== initial ? [{role, mode, from: rule.from, originalStep: rule[mode], initial, adjusted}] : [];
+    });
+    return ok({palette: palette.id, set: set.id, mode, ramps, roleVariables: COLOR_ROLES, ...binding, adjustments});
   });
 }
 

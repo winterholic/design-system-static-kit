@@ -38,6 +38,16 @@ export type PurposeList = {items: PurposeFamily[]; groups: string[]; visuals: {i
 export type ProposeValue = {
   assignments: {slot: string; seed: string; source: 'user' | 'derived' | string}[]; ignored: unknown[];
   candidates: {set: string; label: string; modes: Record<string, {ramps?: Record<string, Record<string, string>>; roles?: Record<string, string>; roleVariables?: Record<string, string>; vars: Record<string, string>; states?: Record<string, string>; components?: Record<string, Record<string, string>>; charts?: Record<string, any>}>; margin: number; score: number; rank: number}[];
-  evaluations: {id: string; reasons: string[]; adjustments: {role: string; mode: string; from: string; originalStep: string; initial: string; adjusted: string}[]}[];
+  evaluations: {id: string; reasons: string[]; adjustments?: {role: string; mode: string; from: string; originalStep: string; initial: string; adjusted: string}[]}[];
   rejected: {set: string; label: string; reasons: {mode?: string; code: string; message: string}[]}[];
+};
+
+export type ColorDetailValue = ProposeValue['candidates'][number]['modes'][string] & {
+  ramps: Record<string, Record<string, string>>;
+  roles: Record<string, string>;
+  roleVariables: Record<string, string>;
+  states: Record<string, string>;
+  components: Record<string, Record<string, string>>;
+  charts: Record<string, any>;
+  adjustments: {role: string; mode: string; from: string; originalStep: string; initial: string; adjusted: string}[];
 };

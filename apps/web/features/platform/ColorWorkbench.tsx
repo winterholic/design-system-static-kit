@@ -4,12 +4,12 @@ import Link from 'next/link';
 import {designTokenName, colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
-import type {Material, ProposeValue} from './types';
+import type {ColorDetailValue, Material, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
 type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string};
-type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
+type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
 const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',...extra});
@@ -19,7 +19,7 @@ const saturationOf = (p:Material) => ['vivid','blue-cyan','green-teal','green','
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
 
 export function ColorWorkbench(props:Props) {
-  const {palettes,sets,palette,mode,selectedSet,initialFilters,proposals,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
+  const {palettes,sets,palette,mode,selectedSet,initialFilters,proposals,selectedDetail,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
   const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds}));
   const [seedText,setSeedText] = useState(initialSeeds);
   const [notice,setNotice] = useState('');
@@ -46,9 +46,7 @@ export function ColorWorkbench(props:Props) {
   const tokenMap=colorVars((assembled as any)?.tokens);
   const tokenEntries=Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value));
   const tokenGroups=groupTokens(tokenEntries,palette?.seeds??{});
-  const selectedEvaluation=proposals?.evaluations.find(x=>x.id===selectedSet);
-  const selectedCore=activeTab==='tokens'?selectedProposal?.modes?.[mode]:undefined;
-  const colorDisplay=selectedCore&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedCore,compiledTokens:tokenMap,adjustments:selectedEvaluation?.adjustments}):null;
+  const colorDisplay=activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null;
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
   const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',page:'1'});

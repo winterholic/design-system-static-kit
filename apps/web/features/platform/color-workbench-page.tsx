@@ -1,11 +1,11 @@
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
-import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, assembleDesign} from './platform.server';
+import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, assembleDesign} from './platform.server';
 import {first, shortId, readMode, PURPOSES} from './labels';
 import {writeState} from './assemble-state';
 import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, purposeForContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
 import {ColorWorkbench} from './ColorWorkbench';
-import type {AssembleRequest, Envelope, Material, ProposeValue} from './types';
+import type {AssembleRequest, ColorDetailValue, Envelope, Material, ProposeValue} from './types';
 
 export type ColorEntry = 'color' | 'palettes' | 'custom' | 'detail';
 export const COLOR_PATHS = {color:'/materials/color', palettes:'/materials/palettes', custom:'/materials/palettes/custom'} as const;
@@ -28,6 +28,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   const search = new URLSearchParams(Object.entries(query).flatMap(([key, value]) => first(value) == null ? [] : [[key, first(value)!]]));
   const initialFilters = readColorWorkbenchQuery(search.toString());
   let proposed: Envelope<ProposeValue> | null = null;
+  let selectedDetail: ColorDetailValue | null = null;
   let selectedSet = normalizeMaterialId('subtoken-set',first(query.set) ?? '');
   let assembled: Record<string, unknown> | null = null;
   let assemblyErrors: string[] = [];
@@ -40,6 +41,11 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
       const candidates = payload.candidates.map(x => x.set);
       if (!selectedSet) selectedSet = candidates[0] ?? '';
       if (selectedSet && candidates.includes(selectedSet)) {
+        if (activeTab === 'tokens') {
+          const detail = selectedColorDetail(selectedPalette.id, selectedSet, mode);
+          if (detail.ok) selectedDetail = detail.value;
+          else assemblyErrors = [...assemblyErrors, ...detail.errors.map(error => `${error.code}: ${error.message}`)];
+        }
         const setMaterial = setRows.find(row => row.id === selectedSet);
         const contexts = preferredPaletteContexts(selectedPalette.relations, setMaterial ? [setMaterial] : [], setMaterial?.contexts ?? []);
         const purpose = purposeForContexts(contexts, PURPOSES);
@@ -74,11 +80,8 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   }
   const serializedProposed = proposed?.ok ? {
     ...proposed.value,
-    candidates: proposed.value.candidates.map(candidate => {
-      const selectedMode = candidate.modes[mode];
-      return {...candidate, modes: {[mode]: candidate.set === selectedSet && activeTab === 'tokens' ? selectedMode : {vars: selectedMode?.vars ?? {}}}};
-    }),
-    evaluations: proposed.value.evaluations.map(({id, reasons, adjustments}) => ({id, reasons, adjustments})),
+    candidates: proposed.value.candidates.map(candidate => ({...candidate, modes: {[mode]: {vars: candidate.modes[mode]?.vars ?? {}}}})),
+    evaluations: proposed.value.evaluations.map(({id, reasons}) => ({id, reasons})),
   } : null;
   if (proposed && !proposed.ok) assemblyErrors = [...assemblyErrors,...proposed.errors.map(error => `${error.code}: ${error.message}`)];
   const selectedExists = !rawPalette || !!selectedPalette;
@@ -87,7 +90,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
       palettes={palettes} sets={setRows} palette={selectedPalette ?? null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
-      initialFilters={initialFilters} proposals={serializedProposed} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
+      initialFilters={initialFilters} proposals={serializedProposed} selectedDetail={selectedDetail} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
       initialSeeds={directSeeds} customResult={customResult} customError={customError} />
   </PageShell>;
 }

@@ -1,6 +1,6 @@
 import 'server-only';
 import * as service from '@winterholic/design-system-static-kit/service';
-import type {AssembleRequest, AssembleValue, Envelope, Material, ProposeValue, PurposeList, RecommendValue} from './types';
+import type {AssembleRequest, AssembleValue, ColorDetailValue, Envelope, Material, ProposeValue, PurposeList, RecommendValue} from './types';
 import {recordCompile} from '@/features/perf/counter.server';
 import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
@@ -10,7 +10,7 @@ import {listAllMaterials} from './material-library.mjs';
 // 조립 플랫폼 서비스 함수는 Core 서비스 진입점에서 이름으로 찾는다.
 // 웹은 src/platform 을 직접 import 하지 않는다(boundary.check.mjs). 함수가 없을 때 대신 만들어 내는 값도 없다.
 const mod = service as unknown as Record<string, ((arg?: any, opts?: any) => any) | undefined>;
-const NEEDED = ['assembleDesign', 'assembleComponents', 'listPlatformMaterials', 'getPlatformMaterial', 'getTypographySpecimen', 'recommendMaterials', 'proposeSubtokenSets'] as const;
+const NEEDED = ['assembleDesign', 'assembleComponents', 'listPlatformMaterials', 'getPlatformMaterial', 'getTypographySpecimen', 'recommendMaterials', 'proposeSubtokenSets', 'getSubtokenColorDetail'] as const;
 const WEB_INCLUDE = ['html', 'css', 'tokens', 'manifest', 'blueprint', 'script', 'standalone'] as const;
 const missing = () => NEEDED.filter(name => typeof mod[name] !== 'function');
 
@@ -51,6 +51,7 @@ export const assembleComponents = (request: Record<string, unknown>): Envelope<C
 export const recommend = (q: Record<string, unknown>) => call<RecommendValue>('recommendMaterials', q);
 export const proposeSets = (seeds: unknown) => call<ProposeValue>('proposeSubtokenSets', {seeds});
 export const matchPaletteSets = (palette: string) => call<ProposeValue>('proposeSubtokenSets', {palette});
+export const selectedColorDetail = (palette: string, set: string, mode: 'light' | 'dark') => call<ColorDetailValue>('getSubtokenColorDetail', {palette, set, mode});
 
 /** Purpose-family definitions share the public family material registry; visual-family records are not coerced into purpose definitions. */
 export function purposeFamilies(group?: string): Envelope<PurposeList> {
