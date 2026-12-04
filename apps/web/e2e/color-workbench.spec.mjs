@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {expect,test} from '@playwright/test';
+import * as core from '@winterholic/design-system-static-kit/service';
 
 test('selected palette detail shows original candidates, color traits, context, rights and role mapping',async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -142,18 +143,31 @@ test('clicking a palette card opens its selected Core metadata without hiding th
 });
 
 test('selected palette role mappings stay complete and readable at every layout width',async({page})=>{
-  await page.goto('/materials/color?palette=static-kit&set=wellness-calm&mode=light&tab=sets&page=1');
+  const response=await page.goto('/materials/color?palette=static-kit&set=wellness-calm&mode=light&tab=sets&page=1');
+  expect(response).not.toBeNull();
+  const serverHtml=await response.text();
+  const metadataStart=serverHtml.indexOf('data-testid="palette-metadata"');
+  expect(metadataStart).toBeGreaterThanOrEqual(0);
+  const metadataEnd=serverHtml.indexOf('</section>',metadataStart);
+  expect(metadataEnd).toBeGreaterThan(metadataStart);
+  const serverPanelHtml=serverHtml.slice(metadataStart,metadataEnd);
+  const ssrSmallText=[...serverPanelHtml.matchAll(/<small>([\s\S]*?)<\/small>/g)].map(([,text])=>text.replace(/<!-- -->/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'));
+  const ssrHclRows=ssrSmallText.filter(text=>/^H (?:—|[\d.]+°) · C [\d.]+ · L [\d.]+$/.test(text));
+  expect(ssrHclRows).toHaveLength(7);
+  const coreMetadata=core.getPaletteMetadata({id:'palette:static-kit'});
+  if(!coreMetadata.ok) throw new Error(coreMetadata.errors.map(error=>error.message).join('; '));
   const metadata=page.getByTestId('palette-metadata');
   await expect(metadata).toBeVisible();
   const candidates=metadata.locator('[data-testid="palette-trait"]');
   await expect(candidates).toHaveCount(4);
+  const candidateKeys=['brand','secondary','accent','neutral'];
   for(const width of [320,360,390,768,1024,1280,1440,1600]){
     await page.setViewportSize({width,height:900});
     await expect(metadata).toBeVisible();
-    for(const candidate of await candidates.all()){
+    for(const [index,candidate] of (await candidates.all()).entries()){
       const roleList=candidate.getByRole('list');
       await expect(roleList).toBeVisible();
-      expect(await roleList.locator('li').count()).toBeGreaterThan(0);
+      await expect(roleList.getByRole('listitem')).toHaveText(coreMetadata.value.candidates[candidateKeys[index]].roles);
       expect(await roleList.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
       for(const item of await roleList.getByRole('listitem').all()) await expect(item).toBeVisible();
     }
@@ -163,21 +177,20 @@ test('selected palette role mappings stay complete and readable at every layout 
   const originalColors=metadata.locator('details').first();
   const colorSlots=originalColors.locator(':scope > ul > li');
   await expect(originalColors).toHaveAttribute('open','');
-  await expect(originalColors.getByText(/^H /).first()).toBeVisible();
-  await expect(originalColors.getByText(/^C /).first()).toBeVisible();
-  await expect(originalColors.getByText(/^L /).first()).toBeVisible();
   await expect(colorSlots).toHaveCount(7);
   for(const width of [320,360,390,768,1024,1280,1440,1600]){
     await page.setViewportSize({width,height:900});
     await expect(colorSlots).toHaveCount(7);
     expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
     for(const item of await colorSlots.all()){
-      await expect(item.getByText(/^H /)).toBeVisible();
-      await expect(item.getByText(/^C /)).toBeVisible();
-      await expect(item.getByText(/^L /)).toBeVisible();
+      const hcl=item.locator(':scope > small');
+      await expect(hcl).toHaveCount(1);
+      await expect(hcl).toHaveText(/^H (?:—|[\d.]+°) · C [\d.]+ · L [\d.]+$/);
+      await expect(hcl).toBeVisible();
+      const slot=await item.locator(':scope > code').innerText();
       const roleList=item.getByRole('list');
       await expect(roleList).toBeVisible();
-      expect(await roleList.getByRole('listitem').count()).toBeGreaterThan(0);
+      await expect(roleList.getByRole('listitem')).toHaveText(coreMetadata.value.roleMapping[slot]);
       expect(await roleList.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)).toBe(true);
       for(const role of await roleList.getByRole('listitem').all()) await expect(role).toBeVisible();
     }
