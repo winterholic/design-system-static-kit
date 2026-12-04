@@ -141,6 +141,49 @@ test('clicking a palette card opens its selected Core metadata without hiding th
   await expect(page).toHaveURL(/zinc-minimal\?mode=dark/);
 });
 
+test('selected palette role mappings stay complete and readable at every layout width',async({page})=>{
+  await page.goto('/materials/color?palette=static-kit&set=wellness-calm&mode=light&tab=sets&page=1');
+  const metadata=page.getByTestId('palette-metadata');
+  await expect(metadata).toBeVisible();
+  const candidates=metadata.locator('[data-testid="palette-trait"]');
+  await expect(candidates).toHaveCount(4);
+  for(const width of [320,360,390,768,1024,1280,1440,1600]){
+    await page.setViewportSize({width,height:900});
+    await expect(metadata).toBeVisible();
+    for(const candidate of await candidates.all()){
+      const roleList=candidate.getByRole('list');
+      await expect(roleList).toBeVisible();
+      expect(await roleList.locator('li').count()).toBeGreaterThan(0);
+      expect(await roleList.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      for(const item of await roleList.getByRole('listitem').all()) await expect(item).toBeVisible();
+    }
+    expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await metadata.getByText('원색 전체 7개 특성').click();
+  const originalColors=metadata.locator('details').first();
+  const colorSlots=originalColors.locator(':scope > ul > li');
+  await expect(originalColors).toHaveAttribute('open','');
+  await expect(originalColors.getByText(/^H /).first()).toBeVisible();
+  await expect(originalColors.getByText(/^C /).first()).toBeVisible();
+  await expect(originalColors.getByText(/^L /).first()).toBeVisible();
+  await expect(colorSlots).toHaveCount(7);
+  for(const width of [320,360,390,768,1024,1280,1440,1600]){
+    await page.setViewportSize({width,height:900});
+    await expect(colorSlots).toHaveCount(7);
+    expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+    for(const item of await colorSlots.all()){
+      await expect(item.getByText(/^H /)).toBeVisible();
+      await expect(item.getByText(/^C /)).toBeVisible();
+      await expect(item.getByText(/^L /)).toBeVisible();
+      const roleList=item.getByRole('list');
+      await expect(roleList).toBeVisible();
+      expect(await roleList.getByRole('listitem').count()).toBeGreaterThan(0);
+      expect(await roleList.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)).toBe(true);
+      for(const role of await roleList.getByRole('listitem').all()) await expect(role).toBeVisible();
+    }
+  }
+});
+
 test('changing the selected palette or set changes real assembled color tokens',async({page})=>{
   await page.goto('/materials/color');
   const initial=await page.getByTestId('token-preview').evaluate(el=>getComputedStyle(el).getPropertyValue('--kit-action').trim());

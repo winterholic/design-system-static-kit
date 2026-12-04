@@ -140,6 +140,11 @@
 .metadataFacts dd { margin:var(--space-1) 0 0; overflow-wrap:anywhere; font-size:var(--text-sm); }
 .paletteTraits,.metadataColors ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--space-2); margin:0; padding:0; list-style:none; }
 .paletteTraits li,.metadataColors li { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; padding:var(--space-3); border:1px solid var(--color-line); border-radius:var(--radius); background:var(--color-bg); }
+.roleMapping { display:flex; align-items:flex-start; gap:var(--space-1) var(--space-2); min-width:0; }
+.roleMapping>small { flex:none; }
+.paletteMetadata .roleList { display:flex; flex-wrap:wrap; align-items:flex-start; gap:var(--space-1); min-width:0; margin:0; padding:0; list-style:none; }
+.roleList li { max-width:100%; overflow-wrap:anywhere; }
+.metadataColors .roleList li { display:block; min-width:0; padding:0; border:0; border-radius:0; background:none; }
 .traitTitle,.metadataColors li>span { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
 .traitTitle i,.metadataColors li>span i { width:1rem; height:1rem; flex:none; border:1px solid var(--color-line); border-radius:var(--radius); }
 .traitTitle strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

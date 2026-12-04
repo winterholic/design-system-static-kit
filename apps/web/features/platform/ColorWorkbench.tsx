@@ -193,10 +193,10 @@ function PaletteMetadataPanel({metadata}:{metadata:PaletteMetadata}) {
       <div><dt>맥락</dt><dd>{metadata.palette.contexts.map(contextLabel).join(' · ')}</dd></div>
     </dl>
     <ul className={styles.paletteTraits} aria-label="원색 후보와 OKLCH 특성">
-      {candidates.map(([label,candidate])=><li key={label}>
+      {candidates.map(([label,candidate])=><li key={label} data-testid="palette-trait">
         <div className={styles.traitTitle}><i style={{background:candidate.hex}} aria-hidden="true"/><strong>{label}</strong><code>{candidate.hex}</code></div>
         <small>원본 슬롯: {candidate.slot} · H {metadata.colors[candidate.slot].oklch.h === null ? '—' : `${metadata.colors[candidate.slot].oklch.h!.toFixed(1)}°`} · C {metadata.colors[candidate.slot].oklch.C.toFixed(3)} · L {metadata.colors[candidate.slot].oklch.L.toFixed(3)}</small>
-        <small>매핑 가능 역할: {candidate.roles.join(' · ')}</small>
+        <div className={styles.roleMapping}><small>매핑 가능 역할</small><ul className={styles.roleList} aria-label={`${label} 매핑 가능 역할`}>{candidate.roles.map(role=><li key={role}>{role}</li>)}</ul></div>
       </li>)}
     </ul>
     <details className={styles.metadataColors}>
@@ -204,7 +204,7 @@ function PaletteMetadataPanel({metadata}:{metadata:PaletteMetadata}) {
       <ul>{Object.entries(metadata.colors).map(([slot,color])=><li key={slot}>
         <code>{slot}</code><span><i style={{background:color.hex}} aria-hidden="true"/>{color.hex}</span>
         <small>H {color.oklch.h === null ? '—' : `${color.oklch.h.toFixed(1)}°`} · C {color.oklch.C.toFixed(3)} · L {color.oklch.L.toFixed(3)}</small>
-        <small>역할: {metadata.roleMapping[slot].join(' · ')}</small>
+        <div className={styles.roleMapping}><small>역할</small><ul className={styles.roleList} aria-label={`${slot} 역할`}>{metadata.roleMapping[slot].map(role=><li key={role}>{role}</li>)}</ul></div>
       </li>)}</ul>
     </details>
     <details className={styles.metadataColors}>
