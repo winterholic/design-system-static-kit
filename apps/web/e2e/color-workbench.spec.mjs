@@ -1,6 +1,25 @@
 import {readFile} from 'node:fs/promises';
 import {expect,test} from '@playwright/test';
 
+test('selected palette detail shows original candidates, color traits, context, rights and role mapping',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/materials/palettes/zinc-minimal?mode=dark');
+  const metadata=page.getByTestId('palette-metadata');
+  await expect(metadata).toBeVisible();
+  await expect(metadata).toContainText('선택한 팔레트 메타데이터');
+  await expect(metadata).toContainText('#82647A');
+  await expect(metadata).toContainText('H');
+  await expect(metadata).toContainText('C');
+  await expect(metadata).toContainText('L');
+  await expect(metadata).toContainText('역할');
+  await expect(metadata).toContainText('중립');
+  await expect(page).toHaveURL(/zinc-minimal\?mode=dark/);
+  expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+  await page.setViewportSize({width:1280,height:900});
+  await expect(metadata).toBeVisible();
+  await expect(page.getByText(/출처:.*권리:.*internal/)).toBeVisible();
+});
+
 test('palette library searches and filters 210 records with 24 visible cards and URL-restored pagination',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/materials/palettes?tab=library&q=blue&group=blue-cyan&tone=mid&saturation=vivid&context=any&page=1');

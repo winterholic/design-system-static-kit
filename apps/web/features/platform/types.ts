@@ -51,3 +51,12 @@ export type ColorDetailValue = ProposeValue['candidates'][number]['modes'][strin
   charts: Record<string, any>;
   adjustments: {role: string; mode: string; from: string; originalStep: string; initial: string; adjusted: string}[];
 };
+
+export type PaletteMetadata = {
+  palette: {id: string; label: string; group: string; family: string; tone: string; contexts: string[]; preferredSets: {id: string; priority: number; reason: string}[]; source: {origin: string; license: string}};
+  candidates: Record<string, {slot: string; hex: string; roles: string[]}>;
+  colors: Record<string, {hex: string; oklch: {L: number; C: number; h: number | null}}>;
+  harmony: {type: string; hueDistance: number | null};
+  saturation: {class: string; chroma: number};
+  roleMapping: Record<string, string[]>;
+};

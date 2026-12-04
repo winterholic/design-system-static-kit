@@ -36,7 +36,7 @@ test('registered color matches use the exact palette roles and reject ambiguous 
 
 test('the service exposes the declared platform APIs, including the read-only typography specimen query, and nothing else callable', () => {
   const fns = Object.entries(service).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
-  assert.deepEqual(fns, ['applyEdit', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 계층은 내부 Core 조회로 노출한다
+  assert.deepEqual(fns, ['applyEdit', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
   assert.equal(CONTRACT_VERSION, '1.3.0');
 });
 

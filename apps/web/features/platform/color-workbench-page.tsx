@@ -1,6 +1,6 @@
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
-import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, assembleDesign} from './platform.server';
+import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, paletteMetadata, assembleDesign} from './platform.server';
 import {first, shortId, readMode, PURPOSES} from './labels';
 import {writeState} from './assemble-state';
 import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, purposeForContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
@@ -22,6 +22,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   const rawPalette = entry === 'detail' ? paletteId ?? '' : first(query.palette) ?? (entry === 'color' ? 'static-kit' : '');
   const paletteKey = rawPalette.startsWith('palette:') ? rawPalette : `palette:${rawPalette}`;
   const selectedPalette = rawPalette ? material(paletteKey) : undefined;
+  const selectedPaletteMetadata = entry === 'detail' && selectedPalette ? paletteMetadata(selectedPalette.id) : null;
   const mode = readMode(query.mode);
   const directSeeds = first(query.seeds) ?? '';
   const activeTab = readColorWorkbenchTab(entry, first(query.tab));
@@ -89,7 +90,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     <MaterialsNav current="color" />
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
-      palettes={palettes} sets={setRows} palette={selectedPalette ?? null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
+      palettes={palettes} sets={setRows} palette={selectedPalette ?? null} paletteMetadata={selectedPaletteMetadata?.ok ? selectedPaletteMetadata.value : null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
       initialFilters={initialFilters} proposals={serializedProposed} selectedDetail={selectedDetail} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
       initialSeeds={directSeeds} customResult={customResult} customError={customError} />
   </PageShell>;

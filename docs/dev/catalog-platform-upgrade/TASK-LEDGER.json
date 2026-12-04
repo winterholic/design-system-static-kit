@@ -1462,13 +1462,18 @@
         "apps/web/e2e/materials.spec.mjs",
         "apps/web/package.json",
         "docs/dev/catalog-platform-upgrade/VERIFICATION.md",
-        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
+        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
+        "src/service/index.mjs",
+        "tests/platform-color-presentation.test.mjs",
+        "tests/service-contract.test.mjs"
       ],
       "completionCriteria": "네 탭·기존 URL·hash·검색 상태 보존; 210 팔레트 탐색에서 초기 24개 및 Core 메타데이터 기반 색 계열·톤·채도·맥락 필터; 등록 팔레트의 원래 역할로 25세트 Core 호환/추천/근거·보정·대비 및 호환 카드 두 모드 표본 표시; 선택 조합만 Core 조립한 프리뷰·실제 토큰·CSS/JSON/DTCG/Studio/공유 출력; 직접 색 Core 검증; 390/1280 E2E 명세와 승인 브라우저 흐름 검증; web 경계·unit·typecheck·build·generated·불변 출력 검증",
       "tests": [
         "npm --workspace apps/web run test:boundary",
         "npm --workspace apps/web run test:unit",
         "node --test tests/service-contract.test.mjs tests/platform-color-sets.test.mjs apps/web/features/platform/color-workbench-state.unit.mjs",
+        "node --test tests/platform-color-presentation.test.mjs tests/platform-color-palettes.test.mjs tests/platform-color-dedup.test.mjs tests/platform-color-sets.test.mjs tests/service-contract.test.mjs",
+        "Node 22 기준 001d2b0db1cb5a6e30b024ee448fbdef6aa17885 대비 palette list/material/proposal/color-detail/compile 응답 직렬화 전수 비교",
         "npm --workspace apps/web run typecheck",
         "npm run web:build",
         "node scripts/check-generated.mjs",
@@ -1538,6 +1543,21 @@
           "file": "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json",
           "owner": "Track G",
           "reason": "TASK-TRF-03의 최신 범위·검증·교차 파일·상태 반영"
+        },
+        {
+          "file": "src/service/index.mjs",
+          "owner": "Track A",
+          "reason": "선택 상세 팔레트 메타데이터 읽기 API를 Core 서비스 경계에 한정 공개"
+        },
+        {
+          "file": "tests/platform-color-presentation.test.mjs",
+          "owner": "Track G",
+          "reason": "210개 상세 메타데이터 및 중립·경계·혼합 분류 계약을 단위 검증"
+        },
+        {
+          "file": "tests/service-contract.test.mjs",
+          "owner": "Track G",
+          "reason": "선택 상세 팔레트 메타데이터 조회를 선언된 Core 서비스 경계에 추가"
         }
       ]
     },

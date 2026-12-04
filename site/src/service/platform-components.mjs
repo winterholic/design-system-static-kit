@@ -2,8 +2,8 @@
 import {assembleFamilies} from '../platform/families/index.mjs';
 import {createPlatform} from '../platform/examples/minimal.mjs';
 import {platformEnv} from '../platform/compile.mjs';
-import {COLOR_ROLES} from '../platform/contract.mjs';
-import {assignSeeds, bindColor, paletteRamps, proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
+import {COLOR_ROLES, COLOR_ROLE_NAMES, PALETTE_SLOTS} from '../platform/contract.mjs';
+import {assignSeeds, bindColor, colorOklch, paletteRamps, proposeSubtokenSets as propose, subtokenMatchResult} from '../platform/color.mjs';
 import {SUBTOKEN_SETS} from '../platform/data/subtoken-sets.mjs';
 import {formRuntime, controlRuntime, escapeHTML} from '../render.mjs';
 import {ok, fail, guard, isPlain, jsonClone, checkKeys, badRequest} from './envelope.mjs';
@@ -23,6 +23,85 @@ const ACTION_KEYS = ['component', 'props'];
 const LAYOUT_KEYS = ['component', 'props'];
 const COMMERCE_KEYS = ['component', 'props'];
 const diag = d => diagnostic(d.code, d.path ?? '$', d.message, hintFor(d.code), {severity: d.severity === 'error' ? undefined : d.severity});
+
+const hueDistance = (a, b) => {
+  const delta = Math.abs(a - b);
+  return Math.min(delta, 360 - delta);
+};
+
+function harmonyFor(colors) {
+  const brand = colors.brand.oklch;
+  const accent = colors.accent.oklch;
+  const chromatic = [brand, accent].filter(value => value.C >= 0.035 && value.h !== null);
+  const neutralish = brand.C < 0.035 && accent.C < 0.035;
+  // 3.5% OKLCH C separates near-neutral inputs; 15°/45° define mono/analogous,
+  // while the 105°–150° and 150°–210° bands cover split/complementary pairings.
+  if (neutralish || chromatic.length < 2) return {type: 'neutral', hueDistance: null};
+  const distance = hueDistance(brand.h, accent.h);
+  const neutral = colors.neutral.oklch;
+  if (neutral.C >= 0.06 && neutral.h !== null) {
+    const hues = [brand.h, accent.h, neutral.h].sort((a, b) => a - b);
+    const gaps = [hues[1] - hues[0], hues[2] - hues[1], 360 - hues[2] + hues[0]];
+    if (gaps.every(gap => Math.abs(gap - 120) <= 24)) return {type: 'triadic', hueDistance: distance};
+  }
+  if (distance <= 15) return {type: 'monochromatic', hueDistance: distance};
+  if (distance <= 45) return {type: 'analogous', hueDistance: distance};
+  if (distance >= 150 && distance <= 210) return {type: 'complementary', hueDistance: distance};
+  if (distance >= 105 && distance <= 150) return {type: 'split-complementary', hueDistance: distance};
+  return {type: 'mixed', hueDistance: distance};
+}
+
+function saturationFor(colors) {
+  const chromas = [colors.brand.oklch.C, colors.accent.oklch.C];
+  const chroma = Number((chromas.reduce((sum, value) => sum + value, 0) / chromas.length).toFixed(4));
+  // Stable OKLCH C bands keep the display explainable and independent of external data.
+  const classification = chroma < 0.035 ? 'neutral' : chroma < 0.08 ? 'soft' : chroma < 0.16 ? 'balanced' : 'vivid';
+  return {class: classification, chroma};
+}
+
+const ROLE_MAPPING = Object.freeze(Object.fromEntries(PALETTE_SLOTS.map(slot => [
+  slot,
+  Object.freeze([...new Set(SUBTOKEN_SETS.flatMap(set => Object.entries(set.roles)
+    .filter(([, rule]) => rule.from === slot)
+    .map(([role]) => role)))].filter(role => COLOR_ROLE_NAMES.includes(role))),
+])));
+
+/** Read-only presentation metadata for one selected registered palette. It never changes the registry record. */
+export function getPaletteMetadata(args) {
+  return guard(() => {
+    if (!isPlain(args)) return fail([badRequest('$args', '요청은 {id} 객체여야 합니다.')]);
+    const unknown = checkKeys(args, ['id'], '$args');
+    if (unknown) return fail([unknown]);
+    if (typeof args.id !== 'string' || !args.id) return fail([badRequest('$args.id', '등록 팔레트 ID 문자열이 필요합니다.')]);
+    const palette = platformEnv().registry.get(args.id);
+    if (palette?.kind !== 'palette') return fail([diagnostic('UNKNOWN_MATERIAL', '$args.id', `등록되지 않은 팔레트: ${args.id}`)]);
+    const colors = Object.fromEntries(PALETTE_SLOTS.map(slot => [slot, {hex: palette.seeds[slot], oklch: colorOklch(palette.seeds[slot])}]));
+    const preferredSets = (palette.relations ?? []).filter(relation => relation.type === 'prefers').map(relation => ({
+      id: relation.to,
+      priority: relation.priority,
+      reason: relation.reason,
+    }));
+    const group = palette.tags?.find(tag => tag.startsWith('group:'))?.slice('group:'.length)
+      ?? palette.tags?.find(tag => tag.startsWith('family:'))?.slice('family:'.length)
+      ?? 'unclassified';
+    const family = palette.tags?.find(tag => tag.startsWith('family:'))?.slice('family:'.length) ?? group;
+    const candidate = slot => ({slot, hex: palette.seeds[slot], roles: ROLE_MAPPING[slot]});
+    return ok({
+      palette: {
+        id: palette.id, label: palette.label, seeds: {...palette.seeds}, group, family,
+        tone: palette.tone, contexts: [...palette.contexts], preferredSets,
+        source: {...palette.source},
+      },
+      candidates: {
+        brand: candidate('brand'), secondary: candidate('accent'), accent: candidate('accent'), neutral: candidate('neutral'),
+      },
+      colors,
+      harmony: harmonyFor(colors),
+      saturation: saturationFor(colors),
+      roleMapping: ROLE_MAPPING,
+    });
+  });
+}
 
 /** 등록 팔레트 또는 요청 시드의 서브토큰 호환성 조회. 입력 시드는 요청 동안만 쓴다. */
 export function proposeSubtokenSets(args) {

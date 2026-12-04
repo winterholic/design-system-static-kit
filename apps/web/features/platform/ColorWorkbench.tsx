@@ -4,12 +4,12 @@ import Link from 'next/link';
 import {designTokenName, colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
-import type {ColorDetailValue, Material, ProposeValue} from './types';
+import type {ColorDetailValue, Material, PaletteMetadata, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
 type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string};
-type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
+type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
 const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',...extra});
@@ -19,7 +19,7 @@ const saturationOf = (p:Material) => ['vivid','blue-cyan','green-teal','green','
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
 
 export function ColorWorkbench(props:Props) {
-  const {palettes,sets,palette,mode,selectedSet,initialFilters,proposals,selectedDetail,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
+  const {palettes,sets,palette,paletteMetadata,mode,selectedSet,initialFilters,proposals,selectedDetail,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
   const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds}));
   const [seedText,setSeedText] = useState(initialSeeds);
   const [notice,setNotice] = useState('');
@@ -91,6 +91,8 @@ export function ColorWorkbench(props:Props) {
       <span id="sets" className={styles.anchor} aria-hidden="true" />
       {!palette ? <div className={styles.empty}><strong>먼저 팔레트를 선택하세요.</strong><Link href={share('library')}>팔레트 라이브러리 열기</Link></div> : <>
         <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
+        <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
+        {props.entry==='detail' && paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
         <ul className={styles.setGrid} data-testid="set-list">{sets.map(set=>{
           const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
@@ -105,7 +107,6 @@ export function ColorWorkbench(props:Props) {
             {accepted ? <Link href={setHref(set.id)} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
         })}</ul>
-        <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
         {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
           {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
           {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
@@ -173,6 +174,44 @@ function TokenDrivenPreview({tokens, compact = false, request}:{tokens:Record<st
       </div>
     </div>
   </div>;
+}
+
+function PaletteMetadataPanel({metadata}:{metadata:PaletteMetadata}) {
+  const harmonyLabel = ({neutral:'중립',monochromatic:'단색조',analogous:'유사색','split-complementary':'분할 보색',complementary:'보색',triadic:'삼각 배색',mixed:'혼합'} as Record<string,string>)[metadata.harmony.type] ?? metadata.harmony.type;
+  const saturationLabel = ({neutral:'중립',soft:'부드러움',balanced:'중간',vivid:'선명'} as Record<string,string>)[metadata.saturation.class] ?? metadata.saturation.class;
+  const candidates = [
+    ['브랜드 후보', metadata.candidates.brand], ['보조 후보', metadata.candidates.secondary],
+    ['강조 후보', metadata.candidates.accent], ['중립 후보', metadata.candidates.neutral],
+  ] as const;
+  return <section className={styles.paletteMetadata} data-testid="palette-metadata" aria-labelledby="palette-metadata-title">
+    <div className={styles.libraryTop}><div><h4 id="palette-metadata-title">선택한 팔레트 메타데이터</h4><p>등록 원색과 Core 변환 특성입니다. 제안 후보는 원색 슬롯을 가리키며 색을 바꾸지 않습니다.</p></div></div>
+    <dl className={styles.metadataFacts}>
+      <div><dt>계열</dt><dd>{groupLabel(metadata.palette.group)} · {metadata.palette.family}</dd></div>
+      <div><dt>톤</dt><dd>{metadata.palette.tone}</dd></div>
+      <div><dt>조화</dt><dd>{harmonyLabel}{metadata.harmony.hueDistance === null ? '' : ` · 브랜드/강조 색상각 ${metadata.harmony.hueDistance.toFixed(1)}°`}</dd></div>
+      <div><dt>채도</dt><dd>{saturationLabel} · 평균 OKLCH C {metadata.saturation.chroma.toFixed(3)}</dd></div>
+      <div><dt>맥락</dt><dd>{metadata.palette.contexts.map(contextLabel).join(' · ')}</dd></div>
+    </dl>
+    <ul className={styles.paletteTraits} aria-label="원색 후보와 OKLCH 특성">
+      {candidates.map(([label,candidate])=><li key={label}>
+        <div className={styles.traitTitle}><i style={{background:candidate.hex}} aria-hidden="true"/><strong>{label}</strong><code>{candidate.hex}</code></div>
+        <small>원본 슬롯: {candidate.slot} · H {metadata.colors[candidate.slot].oklch.h === null ? '—' : `${metadata.colors[candidate.slot].oklch.h!.toFixed(1)}°`} · C {metadata.colors[candidate.slot].oklch.C.toFixed(3)} · L {metadata.colors[candidate.slot].oklch.L.toFixed(3)}</small>
+        <small>매핑 가능 역할: {candidate.roles.join(' · ')}</small>
+      </li>)}
+    </ul>
+    <details className={styles.metadataColors}>
+      <summary>원색 전체 7개 특성</summary>
+      <ul>{Object.entries(metadata.colors).map(([slot,color])=><li key={slot}>
+        <code>{slot}</code><span><i style={{background:color.hex}} aria-hidden="true"/>{color.hex}</span>
+        <small>H {color.oklch.h === null ? '—' : `${color.oklch.h.toFixed(1)}°`} · C {color.oklch.C.toFixed(3)} · L {color.oklch.L.toFixed(3)}</small>
+        <small>역할: {metadata.roleMapping[slot].join(' · ')}</small>
+      </li>)}</ul>
+    </details>
+    <details className={styles.metadataColors}>
+      <summary>선호 세트와 추천 근거</summary>
+      <ul>{metadata.palette.preferredSets.map(set=><li key={set.id}><strong>{set.id.replace('subtoken-set:','')}</strong><small>우선순위 {set.priority} · {set.reason}</small></li>)}</ul>
+    </details>
+  </section>;
 }
 
 function ContrastEvidence({quality}:{quality?:{ok?:boolean;roles?:number;failures?:{fg?:string;bg?:string;ratio?:number;minimum?:number}[];derived?:{fg?:string;bg?:string;ratio?:number;minimum?:number;ok?:boolean}[]}}){

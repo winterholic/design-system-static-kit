@@ -72,6 +72,11 @@ const oklch = hex => {
   if (h < 0) h += 360;
   return {L, C: Math.hypot(a, b), h};
 };
+// 선택 상세 설명에 기존 OKLab 변환을 재사용한다. 무채색의 hue는 정의되지 않았음을 나타낸다.
+export const colorOklch = hex => {
+  const value = oklch(hex);
+  return {...value, h: value.C < 1e-6 ? null : value.h};
+};
 
 export const DEDUPLICATION_THRESHOLDS = Object.freeze({
   SET_DISTANCE_MIN: 0.040,

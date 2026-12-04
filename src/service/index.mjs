@@ -19,7 +19,7 @@ export {queryMaterials, MATERIAL_VIEWS} from './materials-query.mjs';
 export {assembleDesign} from './assemble-design.mjs';
 export {listEditOps, applyEdit} from './edit.mjs';
 export {listPlatformMaterials, getPlatformMaterial, getTypographySpecimen, recommendMaterials, checkCompatibility, assembleLayoutSpecimen} from './platform-materials.mjs';
-export {proposeSubtokenSets, getSubtokenColorDetail, assembleComponents} from './platform-components.mjs';
+export {proposeSubtokenSets, getSubtokenColorDetail, getPaletteMetadata, assembleComponents} from './platform-components.mjs';
 export {assembleComponentContext} from './component-context.mjs';
 export {renderChartPreset} from './charts.mjs';
 export * from './foundations.mjs';
