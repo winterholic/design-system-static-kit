@@ -206,12 +206,25 @@ test('레이아웃 Playground 는 받지 않는 밀도를 고르기 전에 비�
   await expect(compact).toHaveJSProperty('disabled', true);
   await expect(compact).toHaveAttribute('title', /layout:bento는 compact 밀도를 받지 않습니다\(허용: comfortable·spacious\)/);
   const query = density => `density=${density}&mode=light`;
-  const base = await (await request.get(`/components/layout:bento/render?${query('comfortable')}`)).text();
-  const spacious = await (await request.get(`/components/layout:bento/render?${query('spacious')}`)).text();
+  const baseResponse = await request.get(`/components/layout:bento/render?${query('comfortable')}`);
+  expect(baseResponse.status()).toBe(200);
+  const base = await baseResponse.text();
+  const spaciousResponse = await request.get(`/components/layout:bento/render?${query('spacious')}`);
+  expect(spaciousResponse.status()).toBe(200);
+  const spacious = await spaciousResponse.text();
   expect(spacious).not.toBe(base);
+  expect(spacious).toContain('data-density="spacious"');
   const rejected = await request.get(`/components/layout:bento/render?${query('compact')}`);
   expect(rejected.status()).toBe(404);
   expect(await rejected.text()).toContain('compact 밀도를 받지 않습니다');
+  const previewResponsePromise = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === '/components/layout:bento/render' && url.searchParams.get('density') === 'spacious';
+  });
   await page.getByLabel('밀도').selectOption('spacious');
-  await expect(page.locator('iframe[title="layout:bento 컴파일 미리보기"]')).toHaveAttribute('src', /density=spacious/);
+  const previewResponse = await previewResponsePromise;
+  expect(previewResponse.status()).toBe(200);
+  expect(await previewResponse.text()).toContain('data-density="spacious"');
+  const preview = page.frameLocator('iframe[title="layout:bento 컴파일 미리보기"]');
+  await expect(preview.locator('.kit-lay[data-density="spacious"]')).toBeVisible();
 });
