@@ -201,7 +201,9 @@ function purposeMarker(ctx, purpose, content, extra = {}) {
   const index = ctx.addAuto({purpose, base: getPurposeFamily(purpose).bases[0], ...extra, content});
   return {$component: index};
 }
-const explicitPurpose = (ctx, id) => ctx.intent.components.some(c => c.purpose === id);
+// Unslotted requests retain legacy replacement semantics. A component explicitly
+// placed in another slot is additional content, not a replacement for this slot.
+const explicitPurpose = (ctx, id, slot) => ctx.intent.components.some(c => c.purpose === id && (c.slot === undefined || c.slot === slot));
 const tablePurposeContent = t => {
   const sourceRows = t.rows;
   const columns = t.columns.map((column, i) => {
@@ -220,7 +222,9 @@ const tablePurposeContent = t => {
 function fillSkeletonFor(ctx, ids) {
   for (const id of ids) {
     const s = ctx.slot(id);
-    const explicitlyFilled = ctx.intent.components.some(c => c.slot === id);
+    const explicitlyFilled = ctx.intent.components.some(c => c.slot === id && !(
+      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && explicitSectionFit(s, getPurposeFamily(c.purpose))
+    ));
     if (s && !s.nodes.length && s.min > 0 && !explicitlyFilled) ctx.put(id, ctx.skeletonOf(id), 'skeleton', '콘텐츠가 없어 템플릿 뼈대의 내용을 쓴다');
   }
 }
@@ -318,7 +322,7 @@ function fillDashboard(ctx) {
     else if (c.kpis.length > GRID_MAX) ctx.fail('P_PAGE_OVERFLOW', '$.content.kpis', `KPI ${c.kpis.length}개는 한 격자(최대 ${GRID_MAX}칸)에 담을 수 없습니다. 지표를 줄이거나 표로 옮기세요`);
     else {
       const columns = columnsFor(c.kpis.length), rows = Math.ceil(c.kpis.length / COLUMN_COUNT[columns]);
-      if (!explicitPurpose(ctx, 'purpose:card.kpi')) kpis = {type: 'grid', columns, children: c.kpis.map(k => purposeMarker(ctx, 'purpose:card.kpi', pick(k, ['label', 'value', 'unit', 'delta', 'deltaDirection', 'caption', 'series', 'href', 'message'])))};
+      if (!explicitPurpose(ctx, 'purpose:card.kpi', ctx.patternId === 'erp-workspace' ? 'work' : 'kpis')) kpis = {type: 'grid', columns, children: c.kpis.map(k => purposeMarker(ctx, 'purpose:card.kpi', pick(k, ['label', 'value', 'unit', 'delta', 'deltaDirection', 'caption', 'series', 'href', 'message'])))};
       ctx.note('kpis.columns', columns, `KPI ${c.kpis.length}개 → ${COLUMN_COUNT[columns]}열 ${rows}줄(마지막 줄에 한 칸만 남지 않게)`);
     }
   }
@@ -335,7 +339,7 @@ function fillDashboard(ctx) {
     } else {
       const n = t.rows.length, paged = n > TABLE_PAGE_ROWS, shown = paged ? t.rows.slice(0, TABLE_PAGE_ROWS) : t.rows, title = t.title ?? '표';
       const purpose = t.kind === 'analytic' ? 'purpose:table.analytic' : t.kind === 'business' ? 'purpose:table.business' : 'purpose:table.business';
-      if (!explicitPurpose(ctx, purpose)) {
+      if (!explicitPurpose(ctx, purpose, hasWork ? 'work' : 'detail')) {
         const source = {...t, rows: shown};
         const content = tablePurposeContent(source);
         table = purposeMarker(ctx, purpose, {...content, ...(t.bulkActions ? {bulkActions: t.bulkActions} : {})}, {variant: purpose === 'purpose:table.analytic' ? {summary: t.totals ? 'footer' : 'none', bars: 'inline'} : {toolbar: t.bulkActions?.length ? 'bulk' : 'none'}, props: {sortable: t.sortable !== false, ...(purpose === 'purpose:table.business' ? {selectable: t.selectable !== false} : {})}});
@@ -367,7 +371,7 @@ function fillDashboard(ctx) {
   const list = c.list === undefined ? null : listState ? ctx.stateNode(listState, 'region', stateText(ctx, c.list, '$.content.list'), '$.content.list') : {type: 'list', title: c.list.title ?? '목록', items: c.list.items, variant: 'card'};
 
   if (!hasWork) {
-    if (kpis) ctx.put('kpis', [kpis], 'content'); else if (!explicitPurpose(ctx, 'purpose:card.kpi')) fillSkeletonFor(ctx, ['kpis']);
+    if (kpis) ctx.put('kpis', [kpis], 'content'); else if (!explicitPurpose(ctx, 'purpose:card.kpi', ctx.patternId === 'erp-workspace' ? 'work' : 'kpis')) fillSkeletonFor(ctx, ['kpis']);
     // 인사이트 칸: 차트 1개는 그대로, 2개 이상은 격자. 목록이 함께 있으면 본문+보조 영역으로 묶는다.
     const goodCharts = charts.filter(Boolean);
     if (goodCharts.length > 6) ctx.fail('P_PAGE_OVERFLOW', '$.content.charts', `차트 ${goodCharts.length}개는 인사이트 칸에 담을 수 없습니다(최대 6개). 차트를 줄이세요`);
@@ -424,13 +428,13 @@ function fillLanding(ctx) {
       if (chunks.at(-1).length === 1 && chunks.length > 1) chunks.at(-2).length > 2 && chunks.at(-1).unshift(chunks.at(-2).pop());
       chunks.forEach((chunk, ci) => {
         const columns = columnsFor(chunk.length);
-        if (!explicitPurpose(ctx, 'purpose:card.feature')) {
+        if (!explicitPurpose(ctx, 'purpose:card.feature', 'sections')) {
           const children = chunk.map((x, i) => purposeMarker(ctx, 'purpose:card.feature', {icon: x.icon ?? 'shield', title: x.title, body: x.body, ...(x.href ? {href: x.href} : {}), ...(x.linkLabel ? {linkLabel: x.linkLabel} : {})}, {id: `feature-${ci * per + i + 1}`}));
           sections.push({type: 'section', title: ci === 0 ? c.featuresTitle ?? '핵심 기능' : `${c.featuresTitle ?? '핵심 기능'} ${ci + 1}`, children: [{type: 'grid', columns, children}]});
         }
         ctx.note(`features[${ci}].columns`, columns, `기능 ${chunk.length}개 → ${COLUMN_COUNT[columns]}열 ${Math.ceil(chunk.length / COLUMN_COUNT[columns])}줄`);
       });
-      if (!explicitPurpose(ctx, 'purpose:card.feature') && sections.length > slotMax) ctx.fail('P_PAGE_OVERFLOW', '$.content.features', `기능 ${f.length}개는 구역 ${sections.length}개가 필요하지만 이 패턴의 구역 칸은 최대 ${slotMax}개입니다`);
+      if (!explicitPurpose(ctx, 'purpose:card.feature', 'sections') && sections.length > slotMax) ctx.fail('P_PAGE_OVERFLOW', '$.content.features', `기능 ${f.length}개는 구역 ${sections.length}개가 필요하지만 이 패턴의 구역 칸은 최대 ${slotMax}개입니다`);
     }
   }
   if (c.quotes !== undefined) {
@@ -443,7 +447,7 @@ function fillLanding(ctx) {
   }
   if (c.pricing !== undefined) {
     if (!Array.isArray(c.pricing) || c.pricing.length < 2) ctx.fail('P_PAGE_CONTENT', '$.content.pricing', 'pricing은 2개 이상의 요금제 배열입니다');
-    else if (!explicitPurpose(ctx, 'purpose:card.pricing')) sections.push({type: 'section', title: c.pricingTitle ?? '요금제', children: [{type: 'grid', columns: columnsFor(c.pricing.length), children: c.pricing.slice(0, GRID_MAX).map((x, i) => purposeMarker(ctx, 'purpose:card.pricing', pick(x, ['plan', 'price', 'period', 'description', 'features', 'ctaLabel', 'badge']), {id: `plan-${i + 1}`}))}]});
+    else if (!explicitPurpose(ctx, 'purpose:card.pricing', 'sections')) sections.push({type: 'section', title: c.pricingTitle ?? '요금제', children: [{type: 'grid', columns: columnsFor(c.pricing.length), children: c.pricing.slice(0, GRID_MAX).map((x, i) => purposeMarker(ctx, 'purpose:card.pricing', pick(x, ['plan', 'price', 'period', 'description', 'features', 'ctaLabel', 'badge']), {id: `plan-${i + 1}`}))}]});
   }
   if (c.faq !== undefined) {
     if (!Array.isArray(c.faq) || c.faq.length < 2 || c.faq.length > 10) ctx.fail('P_PAGE_CONTENT', '$.content.faq', `자주 묻는 질문은 2~10개입니다(받은 개수: ${Array.isArray(c.faq) ? c.faq.length : '배열 아님'})`);
@@ -467,7 +471,7 @@ function fillEditorial(ctx) {
   const prose = s => ({type: 'prose', title: s.title, body: s.body});
   if (!docs) {
     const nodes = [];
-    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article')) nodes.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
+    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) nodes.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
     if (lead) nodes.push(lead);
     (secs ?? []).forEach((s, i) => nodes.push(prose(s, i)));
     if (nodes.length) {
@@ -479,7 +483,7 @@ function fillEditorial(ctx) {
   } else {
     // 문서: 본문 한 구역 안에 항목을 쌓는다(구역 하나는 자식을 최대 12개 받는다)
     const items = [...(lead ? [lead] : []), ...(secs ?? []).map(prose)];
-    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article')) items.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
+    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) items.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
     if (items.length) {
       const per = 12, groups = [];
       for (let i = 0; i < items.length; i += per) groups.push(items.slice(i, i + per));
@@ -502,7 +506,7 @@ function fillCommerce(ctx) {
     const p = c.products;
     if (!Array.isArray(p) || p.length < 2) { ctx.fail('P_PAGE_CONTENT', '$.content.products', `상품은 2개 이상의 배열입니다(격자의 최소 칸 수가 2). 받은 개수: ${Array.isArray(p) ? p.length : '배열 아님'}`); return; }
     const shown = p.slice(0, PRODUCTS_PER_PAGE), pages = Math.ceil(p.length / PRODUCTS_PER_PAGE), columns = columnsFor(shown.length);
-    if (!explicitPurpose(ctx, 'purpose:card.product')) {
+    if (!explicitPurpose(ctx, 'purpose:card.product', 'catalog')) {
       const cards = shown.map((x, i) => purposeMarker(ctx, 'purpose:card.product', {title: x.title, price: x.price, ...(x.listPrice ? {originalPrice: x.listPrice} : {}), ...(x.badge ? {badge: x.badge} : {}), ...(x.rating !== undefined ? {rating: x.rating} : {}), ...(x.reviews ? {reviews: x.reviews} : {}), ...(x.visual ? {mediaIcon: x.visual} : {}), ...(x.href ? {href: x.href} : {}), ...(x.body || x.meta ? {message: x.body ?? x.meta} : {})}, {id: `product-${i + 1}`}));
       ctx.put('catalog', [{type: 'grid', columns, children: cards}], 'content');
     }
@@ -548,6 +552,13 @@ function slotFit(slot, type) {
   return null;
 }
 
+// The page renderer already replaces metric markers with the verified purpose
+// renderer. Explicit content slots may host those markers inside a section.
+// Never apply this fallback to implicit placement, header/chrome or overlay groups.
+const sectionPurposeGroups = new Set(['card', 'form', 'info', 'media', 'table', 'work']);
+const explicitSectionFit = (slot, purpose) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
+  && purpose && sectionPurposeGroups.has(purpose.group) && canHold('section', 'metric'));
+
 /** 요청한 컴포넌트와 자동 승격 대상을 슬롯에 놓는다. 마커 {$component: 번호}가 격자 자식으로 들어가고 후보마다 노드로 바뀐다. */
 function placeComponents(ctx, requested) {
   const items = requested.map((c, i) => ({c, i, path: `$.components[${i}]`}));
@@ -560,21 +571,42 @@ function placeComponents(ctx, requested) {
     if (purpose && !purpose.contexts.includes('any') && !purpose.contexts.includes(pageType)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.purpose`, `${purpose.id}는 ${pageType} 페이지용이 아닙니다(어울리는 페이지 유형: ${purpose.contexts.join(', ')})`, purpose.contexts); continue; }
     if (!purpose && !baseIsPlaceable(it.c.base)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.base`, `${it.c.base}는 페이지 노드로 놓을 수 없습니다(노드 문법에 없는 컴포넌트). 놓을 수 있는 컴포넌트: ${placeableBases(ctx).join(', ')}`, placeableBases(ctx)); continue; }
     const fits = ctx.slots.filter(s => s.id !== 'header' && slotFit(s, type));
-    let slot;
+    let slot, section = false;
     if (it.c.slot !== undefined) {
       slot = ctx.slot(it.c.slot);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `패턴 ${ctx.patternId}에 슬롯 ${it.c.slot}가 없습니다`, ctx.slots.map(s => s.id)); continue; }
-      if (!slotFit(slot, type)) { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${fits.map(s => s.id).join(', ') || '없음'}`, fits.map(s => s.id)); continue; }
+      if (!slotFit(slot, type)) {
+        if (explicitSectionFit(slot, purpose)) section = true;
+        else { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${fits.map(s => s.id).join(', ') || '없음'}`, fits.map(s => s.id)); continue; }
+      }
     } else {
       slot = fits.at(-1);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.base`, `패턴 ${ctx.patternId}에는 ${type}을 받는 슬롯이 없습니다`, ctx.pattern.slots.map(s => s.id)); continue; }
     }
-    if (!groups.has(slot.id)) groups.set(slot.id, []);
-    groups.get(slot.id).push({...it, type});
+    const fit = section ? 'section' : slotFit(slot, type);
+    const key = JSON.stringify([slot.id, fit]);
+    if (!groups.has(key)) groups.set(key, {slotId: slot.id, fit, list: []});
+    groups.get(key).list.push({...it, type});
   }
-  for (const [slotId, list] of groups) {
+  for (const {slotId, fit, list} of groups.values()) {
     const slot = ctx.slot(slotId), marker = n => ({$component: n});
-    const fit = slotFit(slot, list[0].type);
+    if (fit === 'section') {
+      // Append to the last suitable existing content section when possible.
+      // Otherwise use one bounded section rather than one top-level node per item.
+      const host = slot.nodes.findLast(n => n.type === 'section' && n.children.length + list.length <= 12);
+      if (host) {
+        host.children.push(...list.map(it => marker(it.i)));
+      } else {
+        if (slot.nodes.length + 1 > slot.max || list.length > 12) {
+          ctx.fail('P_PAGE_SLOT', '$.components', `슬롯 ${slot.id}의 섹션 용량을 넘습니다(최대 12개 부품, 슬롯 최대 ${slot.max}개)`);
+          continue;
+        }
+        slot.nodes.push({type: 'section', title: '추가 구성 요소', children: list.map(it => marker(it.i))});
+      }
+      slot.source = slot.source ?? 'component';
+      ctx.note(`${slot.id}.purpose-section`, String(list.length), `명시적으로 요청한 목적 컴포넌트 ${list.length}개를 본문 섹션에 배치`);
+      continue;
+    }
     const lists = list.map(it => marker(it.i));
     if (fit === 'direct') {
       if (slot.nodes.length + lists.length > slot.max) { ctx.fail('P_PAGE_SLOT', `$.components`, `슬롯 ${slot.id}는 노드 ${slot.max}개까지입니다(${slot.nodes.length + lists.length}개)`, []); continue; }
