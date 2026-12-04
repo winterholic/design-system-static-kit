@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
-import {designTokenName, colorWorkbenchHref, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
+import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
 import type {ColorDetailValue, Material, PaletteMetadata, ProposeValue} from './types';
@@ -15,7 +15,6 @@ const seedKeys = ['brand','accent','neutral','success','warning','danger','info'
 const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',...extra});
 const familyOf = (p:Material) => p.tags?.find(t => t.startsWith('family:'))?.slice(7) ?? 'other';
 const groupOf = (p:Material) => p.tags?.find(t => t.startsWith('group:'))?.slice(6) ?? familyOf(p);
-const saturationOf = (p:Material) => ['vivid','blue-cyan','green-teal','green','purple-pink','violet','warm','multi-color'].includes(groupOf(p)) ? 'vivid' : ['pastel','neutral','mono','earth'].includes(groupOf(p)) ? 'soft' : 'balanced';
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
 
 export function ColorWorkbench(props:Props) {
@@ -37,11 +36,12 @@ export function ColorWorkbench(props:Props) {
   const filtered=useMemo(()=>palettes.filter(p=>{
     const text=`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase();
     return (!query.q || text.includes(query.q.toLowerCase())) && (!query.group || groupOf(p)===query.group)
-      && (!query.tone || p.tone===query.tone) && (!query.saturation || saturationOf(p)===query.saturation)
+      && (!query.tone || p.tone===query.tone)
       && (!query.context || p.contexts?.includes(query.context));
-  }),[palettes,query.q,query.group,query.tone,query.saturation,query.context]);
-  const pageCount=Math.max(1,Math.ceil(filtered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
-  const visible=visiblePalettePage(filtered,page) as Material[];
+  }),[palettes,query.q,query.group,query.tone,query.context]);
+  const saturationFiltered=filterPalettesBySaturation(filtered,query.saturation) as Material[];
+  const pageCount=Math.max(1,Math.ceil(saturationFiltered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
+  const visible=visiblePalettePage(saturationFiltered,page) as Material[];
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
   const tokenMap=colorVars((assembled as any)?.tokens);
   const tokenEntries=Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value));
@@ -70,12 +70,12 @@ export function ColorWorkbench(props:Props) {
     </nav>
 
     {activeTab==='library' ? <section id="color-panel-library" role="tabpanel" aria-labelledby="color-tab-library" className={styles.panel}>
-      <div className={styles.libraryTop}><div><h3>팔레트 라이브러리</h3><p>원색 계열·명도·채도·사용 맥락을 조합해 찾으세요. 선택한 카드의 색은 Core 원본입니다.</p></div><span className={styles.count} role="status">{filtered.length}개 결과 · {page}/{pageCount}페이지</span></div>
+      <div className={styles.libraryTop}><div><h3>팔레트 라이브러리</h3><p>원색 계열·명도·채도·사용 맥락을 조합해 찾으세요. 선택한 카드의 색은 Core 원본입니다.</p></div><span className={styles.count} role="status">{saturationFiltered.length}개 결과 · {page}/{pageCount}페이지</span></div>
       <div className={styles.filters} role="search" aria-label="팔레트 필터">
         <label>검색<input type="search" value={query.q} onChange={e=>setQueryUrl({...query,q:e.target.value,page:'1'},true)} placeholder="이름, 계열, 용도" /></label>
         <label>색상 계열<select value={query.group} onChange={e=>setQueryUrl({...query,group:e.target.value,page:'1'},true)}><option value="">전체 계열</option>{unique(palettes.map(groupOf)).map(v=><option key={v} value={v}>{groupLabel(v)}</option>)}</select></label>
         <label>밝기<select value={query.tone} onChange={e=>setQueryUrl({...query,tone:e.target.value,page:'1'},true)}><option value="">전체 밝기</option>{unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)).map(v=><option key={v} value={v}>{({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[v]??v}</option>)}</select></label>
-        <label>채도<select value={query.saturation} onChange={e=>setQueryUrl({...query,saturation:e.target.value,page:'1'},true)}><option value="">전체 채도</option><option value="vivid">선명</option><option value="soft">부드러움</option><option value="balanced">중간</option></select></label>
+        <label>채도<select value={query.saturation} onChange={e=>setQueryUrl({...query,saturation:e.target.value,page:'1'},true)}><option value="">전체 채도</option><option value="neutral">중립</option><option value="soft">부드러움</option><option value="balanced">중간</option><option value="vivid">선명</option></select></label>
         <label>사용 맥락<select value={query.context} onChange={e=>setQueryUrl({...query,context:e.target.value,page:'1'},true)}><option value="">전체 맥락</option>{unique(palettes.flatMap(p=>p.contexts??[])).map(v=><option key={v} value={v}>{contextLabel(v)}</option>)}</select></label>
       </div>
       {visible.length ? <ul className={styles.paletteGrid} data-testid="palette-list">{visible.map(p=><li key={p.id}><Link href={paletteHref(p)} prefetch={false} className={styles.paletteCard} aria-current={palette?.id===p.id?'true':undefined} data-palette={shortId(p.id)}>
@@ -92,7 +92,7 @@ export function ColorWorkbench(props:Props) {
       {!palette ? <div className={styles.empty}><strong>먼저 팔레트를 선택하세요.</strong><Link href={share('library')}>팔레트 라이브러리 열기</Link></div> : <>
         <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
-        {props.entry==='detail' && paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
+        {paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
         <ul className={styles.setGrid} data-testid="set-list">{sets.map(set=>{
           const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;

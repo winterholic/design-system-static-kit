@@ -71,6 +71,24 @@ test('palette library searches and filters 210 records with 24 visible cards and
   expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('saturation results follow Core classes after searching records whose groups imply another class',async({page})=>{
+  await page.goto('/materials/palettes?tab=library&q=zinc&saturation=balanced');
+  await expect(page.getByLabel('채도')).toHaveValue('balanced');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="zinc-minimal"]')).toBeVisible();
+  await expect(page).toHaveURL(/q=zinc.*saturation=balanced/);
+  await page.goto('/materials/palettes?tab=library&q=aegean&saturation=balanced');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="aegean-sea"]')).toBeVisible();
+  await page.getByLabel('채도').selectOption('neutral');
+  await expect(page).toHaveURL(/saturation=neutral/);
+  await expect(page.getByLabel('채도')).toHaveValue('neutral');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="aegean-sea"]')).toHaveCount(0);
+  await page.goto('/materials/palettes?tab=library&q=graphite&saturation=neutral');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="graphite-mono"]')).toBeVisible();
+  await page.goto('/materials/palettes?tab=library&q=alabaster&saturation=soft');
+  await expect(page.getByLabel('채도')).toHaveValue('soft');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="alabaster-pure"]')).toBeVisible();
+});
+
 test('selection compares 25 Core proposals, renders only the selected pair, and carries mode into tokens and Studio',async({page})=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/materials/palettes');
@@ -99,6 +117,28 @@ test('selection compares 25 Core proposals, renders only the selected pair, and 
   expect(action.trim()).not.toBe('');
   await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=.*set=.*mode=dark/);
   expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('clicking a palette card opens its selected Core metadata without hiding the legacy direct detail route',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/materials/palettes');
+  await expect(page.getByTestId('palette-metadata')).toHaveCount(0);
+  const card=page.getByTestId('palette-list').locator(':scope > li > a[data-palette]').first();
+  const chosen=await card.getAttribute('data-palette');
+  const label=await card.locator('strong').innerText();
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`palette=${chosen}.*tab=sets`));
+  const metadata=page.getByTestId('palette-metadata');
+  await expect(metadata).toBeVisible();
+  await expect(metadata).toContainText('선택한 팔레트 메타데이터');
+  await expect(page.getByRole('heading',{name:`${label}와 서브토큰 세트`})).toBeVisible();
+  await page.getByRole('tab',{name:'팔레트 라이브러리'}).click();
+  await expect(page.getByTestId('palette-metadata')).toHaveCount(0);
+  await page.getByRole('tab',{name:'서브토큰 세트'}).click();
+  await expect(page.getByTestId('palette-metadata')).toBeVisible();
+  await page.goto('/materials/palettes/zinc-minimal?mode=dark');
+  await expect(page.getByTestId('palette-metadata')).toBeVisible();
+  await expect(page).toHaveURL(/zinc-minimal\?mode=dark/);
 });
 
 test('changing the selected palette or set changes real assembled color tokens',async({page})=>{

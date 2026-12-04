@@ -52,7 +52,7 @@ export const recommend = (q: Record<string, unknown>) => call<RecommendValue>('r
 export const proposeSets = (seeds: unknown) => call<ProposeValue>('proposeSubtokenSets', {seeds});
 export const matchPaletteSets = (palette: string) => call<ProposeValue>('proposeSubtokenSets', {palette});
 export const selectedColorDetail = (palette: string, set: string, mode: 'light' | 'dark') => call<ColorDetailValue>('getSubtokenColorDetail', {palette, set, mode});
-/** 선택한 팔레트 상세 화면의 읽기 전용 메타데이터. 목록에는 이 응답을 요청하지 않는다. */
+/** Core 분류를 재사용한다. 목록은 saturation.class만 투영하고, 전체 응답은 선택 팔레트 상세에서만 렌더링한다. */
 export const paletteMetadata = (id: string) => call<PaletteMetadata>('getPaletteMetadata', {id});
 
 /** Purpose-family definitions share the public family material registry; visual-family records are not coerced into purpose definitions. */

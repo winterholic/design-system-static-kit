@@ -16,16 +16,21 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   if (!platformReady()) return <PageShell eyebrow="Materials · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
   const setRows = materials('subtoken-set');
   const paletteRows = materials('palette');
-  const palettes = paletteRows.map(row => material(row.id)).filter(Boolean).map((detail:any) => ({
-    id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,seeds:detail.seeds,source:detail.source,
-  })) as Material[];
+  const palettes = paletteRows.map(row => material(row.id)).filter(Boolean).map((detail:any) => {
+    const metadata = paletteMetadata(detail.id);
+    return {
+      id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,
+      saturation:metadata?.ok ? metadata.value.saturation.class : undefined,
+      seeds:detail.seeds,source:detail.source,
+    };
+  }) as Material[];
+  const activeTab = readColorWorkbenchTab(entry, first(query.tab));
   const rawPalette = entry === 'detail' ? paletteId ?? '' : first(query.palette) ?? (entry === 'color' ? 'static-kit' : '');
   const paletteKey = rawPalette.startsWith('palette:') ? rawPalette : `palette:${rawPalette}`;
   const selectedPalette = rawPalette ? material(paletteKey) : undefined;
-  const selectedPaletteMetadata = entry === 'detail' && selectedPalette ? paletteMetadata(selectedPalette.id) : null;
+  const selectedPaletteMetadata = (entry === 'detail' || activeTab === 'sets') && selectedPalette ? paletteMetadata(selectedPalette.id) : null;
   const mode = readMode(query.mode);
   const directSeeds = first(query.seeds) ?? '';
-  const activeTab = readColorWorkbenchTab(entry, first(query.tab));
   const search = new URLSearchParams(Object.entries(query).flatMap(([key, value]) => first(value) == null ? [] : [[key, first(value)!]]));
   const initialFilters = readColorWorkbenchQuery(search.toString());
   let proposed: Envelope<ProposeValue> | null = null;

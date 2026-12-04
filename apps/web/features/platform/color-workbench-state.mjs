@@ -1,5 +1,9 @@
 export const PALETTE_PAGE_SIZE = 24;
 
+export function filterPalettesBySaturation(rows, saturation = '') {
+  return saturation ? rows.filter(row => row.saturation === saturation) : rows;
+}
+
 export function visiblePalettePage(rows, page = 1) {
   const pages = Math.max(1, Math.ceil(rows.length / PALETTE_PAGE_SIZE));
   const current = Math.min(Math.max(1, Number(page) || 1), pages);

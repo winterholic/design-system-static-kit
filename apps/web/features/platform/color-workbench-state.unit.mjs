@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {colorWorkbenchHref, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, filterPalettesBySaturation, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage} from './color-workbench-state.mjs';
+import * as core from '@winterholic/design-system-static-kit/service';
+import {listAllMaterials} from './material-library.mjs';
 
 test('visible palette page clamps to 24 records and keeps a stable selected page', () => {
   const rows = Array.from({length: 210}, (_, i) => ({id: String(i)}));
@@ -18,6 +20,25 @@ test('direct URL and refresh restore all workbench filters and pagination', () =
   assert.deepEqual(readColorWorkbenchQuery('?tab=library&q=blue&group=blue-cyan&tone=mid&saturation=vivid&context=dashboard&page=2'), {
     q:'blue', group:'blue-cyan', tone:'mid', saturation:'vivid', context:'dashboard', page:'2',
   });
+});
+
+test('saturation filtering uses Core classification for all 210 palettes, including neutral and blue counterexamples', () => {
+  const palettes = listAllMaterials(core.listPlatformMaterials, 'palette').map(row => {
+    const metadata = core.getPaletteMetadata({id:row.id});
+    assert.equal(metadata.ok, true, row.id);
+    return {id:row.id, saturation:metadata.value.saturation.class};
+  });
+  assert.equal(palettes.length, 210);
+  for (const saturation of ['neutral','soft','balanced','vivid']) {
+    assert.deepEqual(
+      filterPalettesBySaturation(palettes, saturation).map(row=>row.id),
+      palettes.filter(row=>row.saturation===saturation).map(row=>row.id),
+      `${saturation} filter matches Core metadata`,
+    );
+  }
+  assert.equal(palettes.find(row=>row.id==='palette:zinc-minimal').saturation, 'balanced');
+  assert.equal(palettes.find(row=>row.id==='palette:aegean-sea').saturation, 'balanced');
+  assert.ok(filterPalettesBySaturation(palettes, 'neutral').length > 0, 'neutral class remains filterable');
 });
 
 test('seed input accepts the Core limit and preserves an extra value for a count error', () => {

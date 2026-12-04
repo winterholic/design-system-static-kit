@@ -21,7 +21,7 @@ export type AssembleRequest = {
   content?: Record<string, unknown>; candidates?: number;
 };
 
-export type Material = {id: string; kind: string; label: string; tags?: string[]; contexts?: string[]; seeds?: Record<string, string>; tone?: string; modes?: string[]; roles?: unknown; relations?: {type: string; to: string; priority: number; reason: string}[]; facePairing?: string; roleScale?: string; quality?: {status: string}; [k: string]: unknown};
+export type Material = {id: string; kind: string; label: string; tags?: string[]; contexts?: string[]; seeds?: Record<string, string>; tone?: string; saturation?: string; modes?: string[]; roles?: unknown; relations?: {type: string; to: string; priority: number; reason: string}[]; facePairing?: string; roleScale?: string; quality?: {status: string}; [k: string]: unknown};
 export type Ranked = {id: string; score: number; reasons: {reason?: string; priority?: number; type?: string; from?: string}[]};
 export type RecommendValue = {kind: string; ranked: Ranked[]; blocked: {id: string; blocked: {code: string; reason: string; with?: string}[]}[]};
 
