@@ -37,15 +37,19 @@ for (const width of [390, 1280]) {
       await expect(card).toHaveAttribute('data-selected', 'false');
       await hit.click();
       await expect(hit).toHaveAttribute('aria-pressed', 'true');
-      const box = await hit.boundingBox();
+      // Read the CSS-pixel dimensions directly to avoid rounding the protocol's corner coordinates.
+      const box = await hit.evaluate(button => {
+        const {width, height} = button.getBoundingClientRect();
+        return {width, height};
+      });
+      expect(box.height, 'selection hit area height').toBeGreaterThanOrEqual(44);
+      expect(box.width, 'selection hit area width').toBeGreaterThanOrEqual(44);
       await fresh(page, standalone('purpose:card.selection'));
       await expect(page.locator('[data-selected-label]'), 'the selected label is not shown while nothing is selected').toBeHidden();
       await page.locator('.pf-card-extra p').first().click({force: true});
       await expect(page.locator('.pf-card-hit'), 'a click anywhere on the card selects it').toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('[data-selected-label]')).toBeVisible();
       await page.locator('.pf-card-hit').click();
-      expect(box.height, 'selection hit area').toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(44);
       expect((await noOverflow(page)).page).toBeLessThanOrEqual(1);
       // 초기 selected 상태
       await fresh(page, standalone('purpose:card.selection', {props: {behavior: 'selectable', state: 'selected'}}));
