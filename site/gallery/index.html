@@ -20262,9 +20262,10 @@ function validateComponentContracts(contracts = ALL_COMPONENT_CONTRACTS) {
     }
     if (typeof c.renderer?.module !== 'string' || typeof c.renderer?.export !== 'string') errors.push({path: `${root}.renderer`, message: 'renderer module/export required'});
     else {
-      const exports = RENDERER_MODULE_EXPORTS[c.renderer.module];
-      if (!exports) errors.push({path: `${root}.renderer.module`, message: `renderer module is not registered: ${c.renderer.module}`});
-      else if (typeof exports[c.renderer.export] !== 'function') errors.push({path: `${root}.renderer.export`, message: `renderer export is not callable: ${c.renderer.module}#${c.renderer.export}`});
+      const registeredModule = Object.hasOwn(RENDERER_MODULE_EXPORTS, c.renderer.module);
+      const exports = registeredModule ? RENDERER_MODULE_EXPORTS[c.renderer.module] : undefined;
+      if (!registeredModule) errors.push({path: `${root}.renderer.module`, message: `renderer module is not registered: ${c.renderer.module}`});
+      else if (!Object.hasOwn(exports, c.renderer.export) || typeof exports[c.renderer.export] !== 'function') errors.push({path: `${root}.renderer.export`, message: `renderer export is not callable: ${c.renderer.module}#${c.renderer.export}`});
     }
     if (typeof c.blueprint?.field !== 'string') errors.push({path: `${root}.blueprint`, message: 'blueprint connection required'});
   });

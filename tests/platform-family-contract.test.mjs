@@ -152,6 +152,38 @@ test('contract validator rejects a renderer export absent from its registered mo
   assert.ok(validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'renderGhost'}}]).some(issue => issue.path === '$[0].renderer.export'));
 });
 
+const cardKpiContract = () => ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+
+test('contract validator reports an inherited constructor renderer module at the module path', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: 'constructor', export: 'renderGhost'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator reports an inherited toString renderer module at the module path', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: 'toString', export: 'renderGhost'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator reports __proto__ as an unregistered renderer module', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: '__proto__', export: 'constructor'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator rejects inherited renderer exports at the export path', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  const errors = validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'constructor'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.export'));
+});
+
+test('contract validator reports inherited toString as an unregistered renderer export', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'toString'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.export'));
+});
+
 test('button appearance, size and state changes affect rendered HTML or CSS hooks', () => {
   const button = ACTION_COMPONENT_BY_ID.get('component:button');
   const solid = button.render({label: '확인', appearance: 'solid', size: 'md', state: 'default'});
