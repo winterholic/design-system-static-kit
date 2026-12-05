@@ -22,6 +22,18 @@ export function resolveOptionProbe(option, request, probe, deferred = false, imm
 }
 
 /**
+ * Resolve a complete list while preserving the caller's full-state request builder.
+ * @template Request
+ * @param {Array<{value: string, label: string, disabled?: boolean, reason?: string}>} options
+ * @param {(value: string) => Request | null} requestFor
+ * @param {(request: Request) => {ok: boolean, reason?: string}} probe
+ * @param {boolean} [deferred]
+ */
+export function resolveOptionList(options, requestFor, probe, deferred = false) {
+  return options.map(option => resolveOptionProbe(option, requestFor(option.value), probe, deferred));
+}
+
+/**
  * @param {{sequence: number, status: string, options: Array<{value: string, label: string, disabled?: boolean, reason?: string}>}} state
  * @param {number} sequence
  * @param {Array<{value: string, ok: boolean, reason?: string}> | null} results

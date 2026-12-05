@@ -69,6 +69,16 @@ test('non-ERP Studio restores synchronous Core reasons and keeps an allowed choi
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&shell=sidebar&width=full');
   await page.locator('#s-shell').click();
   await expect(page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]')).not.toHaveAttribute('aria-disabled', 'true');
+
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&width=narrow');
+  await page.locator('#s-state-pattern').click();
+  const narrowStatePattern = page.locator('[data-select-popup="s-state-pattern"] [data-value="empty-inline"]');
+  await expect(narrowStatePattern).toHaveAttribute('aria-disabled', 'true');
+  await expect.poll(() => narrowStatePattern.getAttribute('title')).toContain('width=narrow');
+
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&width=wide');
+  await page.locator('#s-state-pattern').click();
+  await expect(page.locator('[data-select-popup="s-state-pattern"] [data-value="empty-inline"]')).not.toHaveAttribute('aria-disabled', 'true');
 });
 
 test('390px ERP option verdicts wait for the full current query, explain rejects, and apply allowed shell and width choices', async ({page, request}) => {
@@ -135,7 +145,7 @@ test('390px ERP option verdicts wait for the full current query, explain rejects
   const widthOptions = page.locator('[data-select-popup="s-width"]');
   const narrow = widthOptions.locator('[data-value="narrow"]');
   await expect(narrow).toHaveAttribute('aria-disabled', 'true');
-  expect(await narrow.getAttribute('title')).toContain('width=narrow');
+  await expect.poll(() => narrow.getAttribute('title')).toContain('width=narrow');
   const full = widthOptions.locator('[data-value="full"]');
   await expect(full).not.toHaveAttribute('aria-disabled', 'true');
   await full.click();
@@ -163,6 +173,15 @@ test('390px ERP option verdicts wait for the full current query, explain rejects
 
   const malformed = await request.post('/api/studio/option-availability', {data: '{', headers: {'content-type': 'application/json'}});
   expect(malformed.status()).toBe(400);
+  const nullBody = await request.post('/api/studio/option-availability', {data: 'null', headers: {'content-type': 'application/json'}});
+  expect(nullBody.status()).toBe(400);
+  const arrayBody = await request.post('/api/studio/option-availability', {data: '[]', headers: {'content-type': 'application/json'}});
+  expect(arrayBody.status()).toBe(400);
+  const validObject = await request.post('/api/studio/option-availability', {
+    data: {query: 'purpose=work-dashboard&step=swap&domainContext=erp', param: 'shell', values: ['sidebar']},
+  });
+  expect(validObject.status()).toBe(200);
+  expect((await validObject.json()).results).toEqual([{value: 'sidebar', ok: true}]);
   const malformedValue = await request.post('/api/studio/option-availability', {
     data: {query: 'purpose=work-dashboard&step=swap&domainContext=erp', param: 'width', values: [17]},
   });
@@ -208,5 +227,7 @@ test('ERP palette list opens before the full Core verdict batch completes', asyn
   const batchMs = performance.now() - batchStarted;
   expect(response.status()).toBe(200);
   await expect.poll(() => paletteOptions.evaluateAll(nodes => nodes.every(node => node.getAttribute('title') !== 'Core 조합 판정 대기'))).toBe(true);
-  console.log(`ERP palette: ${batch.values.length} full-state Core candidates; list visible before response (${listVisibleMs.toFixed(1)}ms), verdict batch ${batchMs.toFixed(1)}ms.`);
+  await expect.poll(() => paletteOptions.evaluateAll(nodes => nodes.some(node => node.getAttribute('aria-disabled') !== 'true'))).toBe(true);
+  const selectionReadyMs = performance.now() - started;
+  console.log(`ERP palette: ${batch.values.length} full-state Core candidates; list visible ${listVisibleMs.toFixed(1)}ms, response batch ${batchMs.toFixed(1)}ms, first choice enabled ${selectionReadyMs.toFixed(1)}ms.`);
 });

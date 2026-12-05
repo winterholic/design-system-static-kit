@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as verdict from './studio-option-verdict.mjs';
+import {readState, requestOf, withQueryChoice} from './assemble-state.ts';
+import {assembleDesign, listPlatformMaterials} from '@winterholic/design-system-static-kit/service';
 
 test('current query scope makes a prior ready verdict pending before interaction', () => {
   assert.equal(typeof verdict.optionVerdictForScope, 'function');
@@ -34,4 +36,27 @@ test('ordinary Studio choices keep synchronous Core reasons while ERP defers can
   const settled = verdict.settleOptionVerdict(pending, 2, [{value: immutable.value, ok: true}]);
   assert.equal(settled.options[0].disabled, true);
   assert.equal(settled.options[0].reason, immutable.reason);
+});
+
+test('ordinary state-pattern choices use the full dashboard URL and reject narrow while allowing wide', () => {
+  assert.equal(typeof verdict.resolveOptionList, 'function');
+  const statePatterns = listPlatformMaterials({kind: 'state-pattern', limit: 200}).value.items;
+  const statePattern = statePatterns.find(item => item.id === 'state-pattern:empty-inline');
+  const toOptions = width => {
+    const state = readState(new URLSearchParams(`purpose=work-dashboard&step=swap&width=${width}`));
+    return verdict.resolveOptionList(
+      [{value: 'empty-inline', label: statePattern.label}],
+      value => requestOf(withQueryChoice(state, 'state', value)),
+      request => {
+        const result = assembleDesign(request);
+        return result.ok ? {ok: true} : {ok: false, reason: result.errors.map(error => error.message).join(' ')};
+      },
+    );
+  };
+
+  const narrow = toOptions('narrow')[0];
+  assert.equal(narrow.disabled, true);
+  assert.match(narrow.reason, /width=narrow/);
+  const wide = toOptions('wide')[0];
+  assert.equal(wide.disabled, false);
 });

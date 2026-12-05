@@ -3,6 +3,7 @@ import {readState, requestOf, withQueryChoice} from '@/features/platform/assembl
 import {material, materials, probeDesign, purposeFamilies} from '@/features/platform/platform.server';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {shortId} from '@/features/platform/labels';
+import {isJsonObject} from '@/features/platform/studio-option-availability-request.mjs';
 
 const PARAMS = new Set(['style', 'palette', 'set', 'type', 'family', 'layout', 'component', 'state', 'surface', 'motion', 'background', 'media', 'shell', 'width', 'density']);
 const MATERIAL_KIND: Record<string, string> = {
@@ -17,9 +18,10 @@ function optionValues(param: string) {
 }
 
 export async function POST(request: Request) {
-  let body: {query?: unknown; param?: unknown; values?: unknown};
+  let body: unknown;
   try { body = await request.json(); }
   catch { return NextResponse.json({error: '잘못된 JSON 요청입니다.'}, {status: 400}); }
+  if (!isJsonObject(body)) return NextResponse.json({error: '선택지 Core 판정 요청 형식이 잘못됐습니다.'}, {status: 400});
   if (typeof body.query !== 'string' || body.query.length > 12_000 || typeof body.param !== 'string' || !PARAMS.has(body.param) || !Array.isArray(body.values) || body.values.length === 0 || body.values.length > 300 || body.values.some(value => typeof value !== 'string' || value.length === 0 || value.length > 128)) {
     return NextResponse.json({error: '선택지 Core 판정 요청 형식이 잘못됐습니다.'}, {status: 400});
   }

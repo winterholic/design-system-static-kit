@@ -7,7 +7,7 @@ import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, re
 import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
-import {resolveOptionProbe} from '@/features/platform/studio-option-verdict.mjs';
+import {resolveOptionList, resolveOptionProbe} from '@/features/platform/studio-option-verdict.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
 import type {AssembleRequest, Candidate, Material} from '@/features/platform/types';
 import styles from '@/features/platform/platform.module.css';
@@ -253,7 +253,12 @@ function SwapStep({state, here}: StepProps) {
   });
   const contextOptions = materials('style-context').map(m => resolveOptionProbe({value: shortId(m.id), label: m.label}, choiceRequest('style', shortId(m.id)), probeDesign, deferCandidateProbes));
   const componentOptions = materials('base-component').map(m => resolveOptionProbe({value: shortId(m.id), label: m.label}, choiceRequest('component', shortId(m.id)), probeDesign, deferCandidateProbes));
-  const stateOptions = materials('state-pattern').map(m => ({value: shortId(m.id), label: m.label}));
+  const stateOptions = resolveOptionList(
+    materials('state-pattern').map(m => ({value: shortId(m.id), label: m.label})),
+    pattern => choiceRequest('state', pattern),
+    probeDesign,
+    deferCandidateProbes,
+  );
   const spacingOptions = materials('spacing').map(m => {
     const density = typeof m.density === 'string' ? m.density : shortId(m.id);
     return resolveOptionProbe({value: density, label: m.label}, choiceRequest('density', density), probeDesign, deferCandidateProbes);
