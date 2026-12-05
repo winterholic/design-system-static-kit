@@ -160,6 +160,7 @@ test('platform material details preserve default bytes and expose structural edg
     ['base-component:card-surface', 'from', 'depends-on', 'base-component:button-control'],
     ['base-component:button-control', 'to', 'depends-on', 'base-component:card-surface'],
     ['family:quiet', 'from', 'composes', 'base-component:button-control'],
+    ['surface:glow-glass', 'from', 'consumes-token', 'color-token:semantic.action'],
   ]) {
     const args = {id, includeStructural: true};
     const core = getPlatformMaterial(args);

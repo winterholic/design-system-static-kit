@@ -4,6 +4,7 @@
  */
 import {createPlatformRegistry} from '../registry.mjs';
 import {createRelationGraph} from '../relations.mjs';
+import {colorTokenUses} from '../token-relations.mjs';
 import {COLOR_CHECKS} from '../color.mjs';
 import {TYPE_CHECKS} from '../type.mjs';
 import {FAMILY_CHECKS} from '../family.mjs';
@@ -66,7 +67,7 @@ export function createPlatform({records = [], implementations = {}, checks = PLA
   for (const [id, impl] of Object.entries({...BASE_IMPLEMENTATIONS, ...implementations})) registry.kind('base-component').implement(id, impl);
   const broken = [...registry.check(), ...checkStyleMaterials(registry)];
   if (broken.length) { const e = new Error('platform graph broken:\n' + broken.map(x => `${x.path} [${x.code}] ${x.message}`).join('\n')); e.errors = broken; throw e; }
-  return {registry, graph: createRelationGraph(registry, {checks})};
+  return {registry, graph: createRelationGraph(registry, {checks, tokenUses: colorTokenUses(registry)})};
 }
 
 export const MINIMAL_REQUEST = Object.freeze({

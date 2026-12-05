@@ -160,6 +160,7 @@ ADR 0011 레지스트리(`catalogRegistry`)는 "무엇이 등록됐는가"를 �
 
 - `depends-on`은 `base-component.dependencies`의 기존 컴포넌트 ID를 등록된 기반 컴포넌트 ID에 연결한다.
 - `composes`는 시각 패밀리를 `family.members`의 기반 컴포넌트에 연결한다.
+- `consumes-token`은 표면과 시각 패밀리에서 실제로 생성한 CSS의 색 변수 참조를 기존 카탈로그의 `color-token:*` ID에 연결한다. 한 재료와 토큰 사이에는 한 관계를 두고, `evidence`에 참조를 생성한 함수를 적는다. 표면 견본과 Studio 페이지는 생성 함수가 각각 다르다.
 - 그래프의 양방향 조회에서 구조 관계를 볼 수 있다. 추천 점수, 호환성 판정, 적용된 정책 관계는 기존 선언과 계산 검사로 결정한다.
 - Core 서비스 및 MCP의 `get_platform_material`은 `includeStructural: true`, REST 재료 상세는 `?includeStructural=true`로 구조 관계를 포함한다. 기본 조회는 기존 선언 관계를 제공한다.
 

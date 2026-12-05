@@ -3,7 +3,7 @@
  *
  * 관계는 세 가지다.
  *   선언 관계(edge)  재료 기록의 relations에 적는다. {type, to, priority, reason, when?, evidence?}
- *   구조 관계(edge)  기반 의존과 패밀리 구성에서 읽는 탐색용 관계다.
+ *   구조 관계(edge)  기반 의존, 패밀리 구성, CSS 토큰 소비를 읽는 탐색용 관계다.
  *   계산 관계(check) 값을 계산해야 알 수 있는 호환성. defineCheck로 정의하고 그래프에 넘긴다(예: 팔레트×서브토큰 대비 게이트)
  *
  * 개별 속성 유효성(id가 등록됐는가, 값이 계약 축 안인가)은 레지스트리·파이프라인 1~3단계가 보고,
@@ -73,11 +73,12 @@ function visibleEdges(edges, {type, ctx, includeStructural = true}) {
     (includeStructural || declared(edge)));
 }
 
-export function createRelationGraph(registry, {checks = []} = {}) {
+export function createRelationGraph(registry, {checks = [], tokenUses = []} = {}) {
   const records = registry.list();
   const all = [
     ...records.flatMap(m => m.relations.map(e => Object.freeze({from: m.id, ...e}))),
     ...records.flatMap(m => structuralEdges(registry, m).map(e => Object.freeze({from: m.id, ...e}))),
+    ...tokenUses.map(edge => Object.freeze({...edge})),
   ];
   const byFrom = new Map(), byTo = new Map(), byPair = new Map();
   const add = (map, key, edge) => {

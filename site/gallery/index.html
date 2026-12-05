@@ -18471,6 +18471,7 @@ __defs["platform/examples/minimal.mjs"] = function (exports, __m) {
  */
 const {createPlatformRegistry} = __m("platform/registry.mjs");
 const {createRelationGraph} = __m("platform/relations.mjs");
+const {colorTokenUses} = __m("platform/token-relations.mjs");
 const {COLOR_CHECKS} = __m("platform/color.mjs");
 const {TYPE_CHECKS} = __m("platform/type.mjs");
 const {FAMILY_CHECKS} = __m("platform/family.mjs");
@@ -18533,7 +18534,7 @@ function createPlatform({records = [], implementations = {}, checks = PLATFORM_C
   for (const [id, impl] of Object.entries({...BASE_IMPLEMENTATIONS, ...implementations})) registry.kind('base-component').implement(id, impl);
   const broken = [...registry.check(), ...checkStyleMaterials(registry)];
   if (broken.length) { const e = new Error('platform graph broken:\n' + broken.map(x => `${x.path} [${x.code}] ${x.message}`).join('\n')); e.errors = broken; throw e; }
-  return {registry, graph: createRelationGraph(registry, {checks})};
+  return {registry, graph: createRelationGraph(registry, {checks, tokenUses: colorTokenUses(registry)})};
 }
 
 const MINIMAL_REQUEST = Object.freeze({
@@ -26347,7 +26348,7 @@ __defs["platform/relations.mjs"] = function (exports, __m) {
  *
  * 관계는 세 가지다.
  *   선언 관계(edge)  재료 기록의 relations에 적는다. {type, to, priority, reason, when?, evidence?}
- *   구조 관계(edge)  기반 의존과 패밀리 구성에서 읽는 탐색용 관계다.
+ *   구조 관계(edge)  기반 의존, 패밀리 구성, CSS 토큰 소비를 읽는 탐색용 관계다.
  *   계산 관계(check) 값을 계산해야 알 수 있는 호환성. defineCheck로 정의하고 그래프에 넘긴다(예: 팔레트×서브토큰 대비 게이트)
  *
  * 개별 속성 유효성(id가 등록됐는가, 값이 계약 축 안인가)은 레지스트리·파이프라인 1~3단계가 보고,
@@ -26417,11 +26418,12 @@ function visibleEdges(edges, {type, ctx, includeStructural = true}) {
     (includeStructural || declared(edge)));
 }
 
-function createRelationGraph(registry, {checks = []} = {}) {
+function createRelationGraph(registry, {checks = [], tokenUses = []} = {}) {
   const records = registry.list();
   const all = [
     ...records.flatMap(m => m.relations.map(e => Object.freeze({from: m.id, ...e}))),
     ...records.flatMap(m => structuralEdges(registry, m).map(e => Object.freeze({from: m.id, ...e}))),
+    ...tokenUses.map(edge => Object.freeze({...edge})),
   ];
   const byFrom = new Map(), byTo = new Map(), byPair = new Map();
   const add = (map, key, edge) => {
@@ -26989,6 +26991,56 @@ exports.assembleStyleMaterials = assembleStyleMaterials;
 exports.surfaceScopeCSS = surfaceScopeCSS;
 exports.styleMaterialsCSS = styleMaterialsCSS;
 exports.styleMaterialAttrs = styleMaterialAttrs;
+};
+__defs["platform/token-relations.mjs"] = function (exports, __m) {
+// 실제 CSS가 읽는 플랫폼 색 변수와 기존 카탈로그의 토큰 ID를 연결한다.
+const {ELEVATION, MOTION} = __m("styles/base.mjs");
+const {COLOR_ROLES} = __m("platform/contract.mjs");
+const {surfaceCSS} = __m("platform/data/surfaces.mjs");
+const {surfaceScopeCSS} = __m("platform/style-materials.mjs");
+const {familyShapeVars} = __m("platform/family.mjs");
+const {visualOf} = __m("platform/families/visual.mjs");
+
+const stateRoles = new Set(['cardHover', 'cardActive', 'dangerSoft', 'disabledBg', 'disabledFg']);
+const tokenIds = new Map(Object.entries(COLOR_ROLES).map(([role, cssName]) => {
+  const layer = stateRoles.has(role) ? 'state' : 'semantic';
+  const slug = role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+  return [cssName, `color-token:${layer}.${slug}`];
+}));
+
+function collect(from, sources) {
+  const references = new Map();
+  for (const [source, css] of sources) {
+    for (const [, cssName] of css.matchAll(/var\(\s*(--[\w-]+)\s*[,)]/g)) {
+      if (!tokenIds.has(cssName)) continue;
+      if (!references.has(cssName)) references.set(cssName, new Set());
+      references.get(cssName).add(source);
+    }
+  }
+  return [...references.keys()].sort().map(cssName => ({
+    from, to: tokenIds.get(cssName), type: 'consumes-token', priority: 0,
+    reason: `${from}의 CSS가 ${cssName}을 읽는다`,
+    evidence: [...references.get(cssName)].join(', '),
+  }));
+}
+
+function colorTokenUses(registry) {
+  const surfaces = registry.list('surface').flatMap(material => collect(material.id, [
+    ['src/platform/style-materials.mjs#surfaceScopeCSS', surfaceScopeCSS(material)],
+    ['src/platform/data/surfaces.mjs#surfaceCSS', surfaceCSS(material)],
+  ]));
+  const families = registry.list('family').flatMap(material => {
+    const {elevation, motion = 'subtle'} = material.shape;
+    if (!Object.hasOwn(ELEVATION, elevation) || !Object.hasOwn(MOTION, motion)) return [];
+    return collect(material.id, [
+      ['src/platform/family.mjs#familyShapeVars', Object.values(familyShapeVars(material)).join(';')],
+      ['src/platform/families/visual.mjs#scopeCss', visualOf(material.id)?.scopeCss ?? ''],
+    ]);
+  });
+  return [...surfaces, ...families];
+}
+
+exports.colorTokenUses = colorTokenUses;
 };
 __defs["platform/type.mjs"] = function (exports, __m) {
 /**
