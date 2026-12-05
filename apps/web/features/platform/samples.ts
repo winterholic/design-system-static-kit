@@ -1,14 +1,8 @@
+import {DOC_SAMPLE} from './type-scenarios.mjs';
+
+export {DOC_SAMPLE};
+
 // 재료 비교용 입력 콘텐츠. 조립 요청의 content 이고, 화면(HTML)은 모두 Core 가 만든다. 한글·영문·숫자·코드가 섞이도록 썼다.
-export const DOC_SAMPLE = {
-  name: 'Static Kit Docs',
-  title: '시작하기 Getting Started',
-  lead: '한글과 English가 섞인 문장에서 숫자 1,234.56과 코드 npm run kit 이 어떻게 읽히는지 확인합니다.',
-  sections: [
-    {title: '설치 Install', body: '저장소를 내려받고 npm ci 를 실행합니다. 버전은 v2.6.0 이상이어야 하며, 설정 파일은 kit.config.json 입니다.'},
-    {title: '첫 화면 만들기', body: 'Blueprint 를 검증한 뒤 build 하면 index.html 과 tokens.css 가 만들어집니다. 접근성 대비 4.5:1 을 넘지 못하면 결과를 만들지 않습니다.'},
-    {title: '다음 단계 Next steps', body: '팔레트와 타이포 시스템을 바꿔 보고, 마음에 드는 조합을 코드로 내려받으세요.'},
-  ],
-};
 export const DASH_SAMPLE = {
   name: 'Static Kit',
   title: '운영 현황 Operations',
