@@ -337,3 +337,44 @@ test('390px ERP palette retries a failed visible verdict after closing and reope
   await expect(firstVisibleRow).not.toHaveAttribute('aria-disabled', 'true');
   await expect(outsideVisibleRange).toHaveAttribute('aria-disabled', 'true');
 });
+
+test('Studio opens, restores and exports the dense table detail placement', async ({page, request}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/components/purpose/table/dense?visual=dense-enterprise&device=390');
+  await page.getByTestId('to-assemble').click();
+  await expect(page.getByTestId('candidates')).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('pcslot')).toBe('detail');
+  await page.getByTestId('candidates').getByRole('link', {name: '이 후보로 계속'}).first().click();
+  await expect(page.getByTestId('swap-preview')).toBeVisible();
+  await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
+  const preview = page.getByTestId('content-preview');
+  await expect(preview).toBeVisible();
+  await page.getByLabel('제목', {exact: true}).fill('배치 검증 대시보드');
+  await page.getByRole('button', {name: '콘텐츠 적용'}).click();
+  await page.waitForURL(url => url.searchParams.get('c_title') === '배치 검증 대시보드');
+  await page.reload();
+  await expect(preview).toBeVisible();
+  const studioRequest = JSON.parse(await preview.getAttribute('data-request'));
+  expect(studioRequest.pattern).toBe('dashboard-grid');
+  expect(studioRequest.content.title).toBe('배치 검증 대시보드');
+  expect(studioRequest.components).toHaveLength(1);
+  expect(studioRequest.components[0]).toMatchObject({id: 'purpose-1', purpose: 'purpose:table.dense', slot: 'detail', family: 'family:dense-enterprise'});
+
+  await page.getByRole('link', {name: '내보내기로'}).click();
+  const downloads = page.getByTestId('downloads');
+  await expect(downloads).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('pcslot')).toBe('detail');
+  const blueprintResponse = await request.get(await downloads.locator('[data-part=blueprint]').getAttribute('href'));
+  const htmlResponse = await request.get(await downloads.locator('[data-part=standalone]').getAttribute('href'));
+  expect(blueprintResponse.status()).toBe(200);
+  expect(htmlResponse.status()).toBe(200);
+  const blueprint = await blueprintResponse.json();
+  const table = blueprint.materials.purposes.filter(item => item.id === 'purpose:table.dense');
+  expect(table).toHaveLength(1);
+  expect(table[0].uid).toBe('purpose-1');
+  const replay = compileBlueprint(blueprint, {include: ['html']});
+  expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+  const html = await htmlResponse.text();
+  expect(html).toContain('data-purpose="table.dense"');
+  expect(html).toBe(replay.value.html);
+});

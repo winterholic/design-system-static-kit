@@ -10,7 +10,7 @@ export type AssembleState = {
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
   /** Purpose detail selection passed through Studio to Core components[]. */
-  purposeComponent: string | null; pvisual: string | null;
+  purposeComponent: string | null; purposeSlot: string | null; pvisual: string | null;
   pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>; pcontentIssues: string[];
   shell: string | null; width: string | null; density: string | null; device: 390 | 1280;
   /** 선택된 Core 레이아웃과 상태 패턴. URL에서 복원해 조립 요청에 그대로 전달한다. */
@@ -114,6 +114,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
     pending: PURPOSES.some(p => p.id === q.get('pending')) ? q.get('pending') : null,
     component: pick(q, 'component'), cvisual: pick(q, 'cvisual'), ctitle: (q.get('ctitle') ?? '').slice(0, 40) || null,
     purposeComponent: purposeFamily ? purposeComponent : null,
+    purposeSlot: purposeFamily ? pick(q, 'pcslot') : null,
     pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
     pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
     pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent, pcontentIssues,
@@ -125,7 +126,10 @@ export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
   if (state.typeScenario && Object.hasOwn(SCENARIOS, state.typeScenario) && SCENARIOS[state.typeScenario].purpose === state.purpose) q.set('typeScenario', state.typeScenario);
-  if (state.purposeComponent) q.set('pcid', state.purposeComponent);
+  if (state.purposeComponent) {
+    q.set('pcid', state.purposeComponent);
+    if (state.purposeSlot) q.set('pcslot', state.purposeSlot);
+  }
   if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
@@ -163,6 +167,14 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
   const selectedScenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
   const scenario = selectedScenario?.purpose === state.purpose ? selectedScenario : null;
   const scenarioContent = scenario?.content ?? {};
+  const purposeComponents = state.purposeComponent ? (state.purposeSlot ? [1] : [1, 2, 3]).map(n => ({
+    purpose: `purpose:${state.purposeComponent}`, id: `purpose-${n}`,
+    ...(state.purposeSlot ? {slot: state.purposeSlot} : {}),
+    ...(state.pvisual ? {family: `family:${state.pvisual}`} : {}),
+    ...(Object.keys(state.pvariant).length ? {variant: state.pvariant} : {}),
+    ...(Object.keys(state.pprops).length ? {props: state.pprops} : {}),
+    content: state.pcontent,
+  })) : null;
   return {
     purpose: state.purpose, candidates,
     ...(state.domainContext ? {domainContext: state.domainContext} : {}),
@@ -178,7 +190,7 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
     ...(state.spat ? {states: {[state.spat.split('.')[0]]: `state-pattern:${state.spat.slice(state.spat.indexOf('.') + 1)}`}} : {}),
     ...(state.state ? {states: {[state.state.split('-')[0]]: `state-pattern:${state.state}`}} : {}),
     ...(state.shell ? {shell: state.shell} : {}), ...(state.width ? {width: state.width} : {}), ...(state.density ? {density: state.density} : {}),
-    ...(state.purposeComponent ? {components: [1, 2, 3].map(n => ({purpose: `purpose:${state.purposeComponent}`, id: `purpose-${n}`, ...(state.pvisual ? {family: `family:${state.pvisual}`} : {}), ...(Object.keys(state.pvariant).length ? {variant: state.pvariant} : {}), ...(Object.keys(state.pprops).length ? {props: state.pprops} : {}), content: state.pcontent}))} : state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
+    ...(purposeComponents ? {components: purposeComponents} : state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
     ...(Object.keys(scenarioContent).length || Object.keys(content).length ? {content: {...scenarioContent, ...content}} : {}),
   };
 }

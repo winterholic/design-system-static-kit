@@ -132,12 +132,13 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
 
   const matchingPurposes = PURPOSES.filter(purpose => family.contexts?.includes('any') || family.contexts?.includes(purpose.context));
   const pagePurposes = matchingPurposes.length ? matchingPurposes : PURPOSES;
-  const handoffAttempts = pagePurposes.map(pagePurpose => {
+  /** @param {(typeof PURPOSES)[number]} pagePurpose @param {{layout?: string, purposeSlot?: string, device?: 390 | 1280}} [placement] */
+  const checkHandoff = (pagePurpose, placement = {}) => {
     const state = {
       purpose: pagePurpose.id, step: 'compare', palette: currentCq.palette, set: currentCq.set,
       type: currentCq.type, mode: currentCq.mode, purposeComponent: shortId(family.id),
       pvisual: currentCq.visual, pvariant: currentCq.variant, pprops: currentCq.props,
-      pcontent: contentOf(family, currentCq),
+      pcontent: contentOf(family, currentCq), ...placement,
     };
     const href = writeState(state);
     const query = new URL(href, 'http://localhost').searchParams;
@@ -145,9 +146,20 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
     const request = requestOf(normalized, 1);
     const result = request ? service.assembleDesign(request) : null;
     return {pagePurpose, href, request, normalized, result};
-  });
-
-  const handoff = handoffAttempts.find(attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0);
+  };
+  const handoffAttempts = pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
+  /** @param {ReturnType<typeof checkHandoff>} attempt */
+  const accepted = attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0;
+  let handoff = handoffAttempts.find(accepted);
+  // A dense table variant can occupy the dashboard's single detail slot.
+  if (!handoff && family.id === 'purpose:table.dense' && currentCq.visual === 'dense-enterprise') {
+    const dashboard = pagePurposes.find(pagePurpose => pagePurpose.id === 'work-dashboard');
+    if (dashboard) {
+      const attempt = checkHandoff(dashboard, {layout: 'dashboard-grid', purposeSlot: 'detail', device: currentCq.device});
+      handoffAttempts.push(attempt);
+      if (accepted(attempt)) handoff = attempt;
+    }
+  }
   const handoffFailure = handoffAttempts.find(attempt => !attempt.result?.ok)?.result;
   const handoffReason = handoffAttempts.find(attempt => attempt.normalized.pcontentIssues.length)?.normalized.pcontentIssues.join(' ')
     ?? (handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(error => `${error.code}: ${error.message}`))].join(' ') : null);

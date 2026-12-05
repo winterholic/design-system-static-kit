@@ -7,6 +7,7 @@ import {listAllMaterials} from './material-library.mjs';
 import {evaluatePurposeStudioHandoff, readCQ, requestFor, contentOf} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
+import {readState, requestOf, writeState} from './assemble-state.ts';
 
 const listed = listAllMaterials(service.listPlatformMaterials, 'purpose-family');
 const families = listed.map(row => service.getPlatformMaterial({id: row.id}).value);
@@ -658,4 +659,70 @@ test('bounded client cache and rapid selection transitions discard stale results
   }
   assert.equal(displayedHref, null, 'Denied selection never displays previous allowed link');
   assert.match(displayedReason, /landing/);
+});
+
+test('explicit dense table Studio handoff retains one detail-slot placement through export', () => {
+  const family = families.find(item => item.id === 'purpose:table.dense');
+  assert.ok(family);
+  const cq = readCQ({visual: 'dense-enterprise', device: '390', v_zebra: 'off', c_title: '작업 대기열'}, family, registry);
+  const result = evaluatePurposeStudioHandoff({family, cq, service, registry});
+  assert.equal(result.detailAccepted, true, result.handoffReason);
+  assert.equal(result.allowed, true, result.handoffReason);
+
+  const params = new URL(result.handoff.href, 'http://localhost').searchParams;
+  assert.equal(params.get('pcslot'), 'detail');
+  let state = readState(params, registry);
+  assert.equal(state.device, 390);
+  for (const step of ['compare', 'swap', 'content', 'export']) {
+    const href = writeState({...state, step});
+    state = readState(new URL(href, 'http://localhost').searchParams, registry);
+    assert.equal(state.step, step);
+    const request = requestOf(state);
+    assert.equal(request.pattern, 'dashboard-grid');
+    assert.deepEqual(request.components, [{
+      purpose: 'purpose:table.dense', id: 'purpose-1', slot: 'detail',
+      family: 'family:dense-enterprise', variant: cq.variant, props: {state: cq.props.state}, content: contentOf(family, cq),
+    }]);
+  }
+
+  const assembled = service.assembleDesign(requestOf(state), {include: ['blueprint', 'standalone', 'css']});
+  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
+  const output = assembled.value.candidates[0].value;
+  const table = output.blueprint.materials.purposes.filter(purpose => purpose.id === family.id);
+  assert.equal(table.length, 1);
+  assert.equal(table[0].uid, 'purpose-1');
+  assert.equal(table[0].variant.zebra, 'off');
+  assert.equal(table[0].props.state, 'ready');
+  assert.match(output.standalone, /data-sort="job"/);
+  assert.match(output.standalone, /작업 대기열/);
+  assert.match(output.standalone, /data-purpose="table\.dense"/);
+  const replay = service.compileBlueprint(output.blueprint, {include: ['html', 'css']});
+  assert.equal(replay.ok, true, JSON.stringify(replay.errors));
+  assert.equal(replay.value.html, output.standalone);
+  assert.equal(replay.value.css, output.css);
+});
+
+test('an existing purpose link without an explicit slot still requests three unslotted instances', () => {
+  const legacyQuery = new URLSearchParams('purpose=saas-landing&pcid=card.pricing&pcvisual=soft&step=compare');
+  const state = readState(legacyQuery, registry);
+  const params = new URL(writeState(state), 'http://localhost').searchParams;
+  assert.equal(params.has('pcslot'), false);
+  const {components} = requestOf(readState(params, registry));
+  assert.deepEqual(components.map(item => [item.id, item.purpose, item.slot]), [
+    ['purpose-1', 'purpose:card.pricing', undefined],
+    ['purpose-2', 'purpose:card.pricing', undefined],
+    ['purpose-3', 'purpose:card.pricing', undefined],
+  ]);
+});
+
+
+test('a valid slot name outside the page pattern is rejected by Core', () => {
+  const invalid = new URLSearchParams('purpose=work-dashboard&layout=dashboard-grid&pcid=table.dense&pcvisual=dense-enterprise&pcslot=unregistered-slot');
+  const state = readState(invalid, registry);
+  const request = requestOf(state);
+  assert.equal(request.components.length, 1);
+  assert.equal(request.components[0].slot, 'unregistered-slot');
+  const result = service.assembleDesign(request);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(error => error.code === 'P_PAGE_SLOT' && error.path === '$.components[0].slot'));
 });
