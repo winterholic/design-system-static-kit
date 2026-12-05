@@ -246,3 +246,94 @@ test('ERP palette checks visible rows first and later rows on keyboard navigatio
   await trigger.press('Enter');
   await expect.poll(() => new URL(page.url()).searchParams.get('palette')).toBe(lastValue);
 });
+
+test('390px ERP palette retries a failed visible verdict after closing and reopening', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => {
+    const NativeIntersectionObserver = window.IntersectionObserver;
+    let paletteOpenings = 0;
+    window.addEventListener('click', event => {
+      const trigger = event.target instanceof Element ? event.target.closest('#s-palette') : null;
+      if (trigger?.getAttribute('aria-expanded') === 'false') paletteOpenings++;
+    }, true);
+    window.IntersectionObserver = class extends NativeIntersectionObserver {
+      constructor(callback, options) {
+        super((entries, observer) => {
+          const visibleValues = entries
+            .filter(entry => entry.isIntersecting && entry.target.isConnected && entry.target.closest('[data-select-popup="s-palette"]'))
+            .map(entry => entry.target.getAttribute('data-value'));
+          if (paletteOpenings >= 2 && visibleValues.length) {
+            window.dispatchEvent(new CustomEvent('erp-palette-reopened-visible', {detail: visibleValues}));
+          }
+          callback(entries, observer);
+        }, options);
+      }
+    };
+  });
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=erp&device=390');
+
+  let releaseFirstFailure;
+  const firstFailureGate = new Promise(resolve => { releaseFirstFailure = resolve; });
+  let signalFirstRequest;
+  const firstRequestStarted = new Promise(resolve => { signalFirstRequest = resolve; });
+  const requests = [];
+  await page.route('**/api/studio/option-availability', async route => {
+    const body = route.request().postDataJSON();
+    if (body.param !== 'palette') {
+      await route.continue();
+      return;
+    }
+    requests.push(body);
+    if (requests.length === 1) {
+      signalFirstRequest();
+      await firstFailureGate;
+      await route.fulfill({status: 503, contentType: 'application/json', body: JSON.stringify({error: 'controlled ERP verdict failure'})});
+      return;
+    }
+    await route.continue();
+  });
+
+  const trigger = page.locator('#s-palette');
+  const popup = page.locator('[data-select-popup="s-palette"]');
+  const rows = popup.locator('[role="option"][data-value]:not([data-value=""])');
+  await trigger.click();
+  await firstRequestStarted;
+  expect(requests).toHaveLength(1);
+  expect(requests[0].values.length).toBeGreaterThan(0);
+  expect(requests[0].values.length).toBeLessThanOrEqual(12);
+  const firstVisibleValue = requests[0].values[0];
+  const firstVisibleRow = popup.locator(`[data-value="${firstVisibleValue}"]`);
+  const outsideVisibleRange = rows.nth(200);
+  await expect(firstVisibleRow).toHaveAttribute('aria-disabled', 'true');
+  await expect(outsideVisibleRange).toHaveAttribute('aria-disabled', 'true');
+
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+  const reopenedObservation = page.evaluate(() => new Promise(resolve => {
+    window.addEventListener('erp-palette-reopened-visible', event => resolve(event.detail), {once: true});
+  }));
+  await trigger.click();
+  await expect(popup).toBeVisible();
+  const observedValues = await reopenedObservation;
+  expect(observedValues).toContain(firstVisibleValue);
+  await expect(firstVisibleRow).toHaveAttribute('aria-disabled', 'true');
+  await expect(outsideVisibleRange).toHaveAttribute('aria-disabled', 'true');
+
+  const failedResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/studio/option-availability') &&
+    response.request().postDataJSON().param === 'palette' &&
+    response.status() === 503,
+  );
+  const retryResponsePromise = page.waitForResponse(response => {
+    const body = response.request().postDataJSON();
+    return response.url().includes('/api/studio/option-availability') &&
+      body.param === 'palette' && body.values.includes(firstVisibleValue) && response.status() === 200;
+  });
+  releaseFirstFailure();
+  expect((await failedResponsePromise).status()).toBe(503);
+  expect((await retryResponsePromise).status()).toBe(200);
+  expect(requests).toHaveLength(2);
+  expect(requests[1].values).toContain(firstVisibleValue);
+  await expect(firstVisibleRow).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(outsideVisibleRange).toHaveAttribute('aria-disabled', 'true');
+});
