@@ -67,21 +67,47 @@ export function settleOptionVerdict(state, sequence, results, failureMessage = n
 export function createVisibleOptionQueue() {
   const checked = new Set();
   const failed = new Set();
+  const retryOnce = new Set();
   let visible = [];
+  let inFlight = new Set();
   let running = false;
+  let reopenedWhileRunning = false;
   return {
-    reopen() { failed.clear(); },
+    reopen() {
+      failed.clear();
+      if (running) reopenedWhileRunning = true;
+    },
     async show(values, load) {
       visible = [...new Set(values)];
-      if (running) return;
+      if (running) {
+        if (reopenedWhileRunning) {
+          for (const value of visible) if (inFlight.has(value)) retryOnce.add(value);
+          reopenedWhileRunning = false;
+        }
+        return;
+      }
+      if (reopenedWhileRunning) {
+        for (const value of visible) failed.delete(value);
+        reopenedWhileRunning = false;
+      }
       running = true;
       try {
         while (true) {
           const batch = visible.filter(value => !checked.has(value) && !failed.has(value)).slice(0, 12);
           if (!batch.length) break;
+          inFlight = new Set(batch);
           const succeeded = await load(batch);
-          const settled = succeeded ? checked : failed;
-          for (const value of batch) settled.add(value);
+          inFlight.clear();
+          for (const value of batch) {
+            if (succeeded) {
+              checked.add(value);
+              retryOnce.delete(value);
+            } else if (retryOnce.delete(value) && visible.includes(value)) {
+              failed.delete(value);
+            } else {
+              failed.add(value);
+            }
+          }
         }
       } finally {
         running = false;

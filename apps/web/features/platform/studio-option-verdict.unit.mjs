@@ -86,3 +86,49 @@ test('a failed visible ERP batch retries on reopening without a request loop', a
   await queue.show(['sidebar'], load);
   assert.deepEqual(calls, [['sidebar'], ['sidebar']]);
 });
+
+test('reopening the same visible ERP choice during a failing request retries it once', async () => {
+  const {createVisibleOptionQueue, settleVisibleOptionVerdict} = await import('./studio-option-verdict.mjs');
+  const queue = createVisibleOptionQueue();
+  const calls = [];
+  let verdict = pendingOptionVerdict(options, 1);
+  let failFirst;
+  const first = queue.show(['sidebar'], async batch => {
+    calls.push(batch);
+    if (calls.length === 1) {
+      verdict = settleVisibleOptionVerdict(verdict, batch, null, '전송 오류');
+      return await new Promise(resolve => { failFirst = () => resolve(false); });
+    }
+    verdict = settleVisibleOptionVerdict(verdict, batch, [{value: 'sidebar', ok: true}]);
+    return true;
+  });
+
+  queue.reopen();
+  const reopened = queue.show(['sidebar'], async () => true);
+  failFirst();
+  await Promise.all([first, reopened]);
+
+  assert.deepEqual(calls, [['sidebar'], ['sidebar']]);
+  assert.equal(verdict.options[1].disabled, true, 'unchecked choice remains locked');
+  assert.equal(verdict.options[2].disabled, false, 'successful Core verdict enables the requested choice');
+});
+
+test('a failed automatic ERP retry stays failed until another explicit reopen', async () => {
+  const {createVisibleOptionQueue} = await import('./studio-option-verdict.mjs');
+  const queue = createVisibleOptionQueue();
+  const calls = [];
+  let failFirst;
+  const first = queue.show(['sidebar'], async batch => {
+    calls.push(batch);
+    if (calls.length === 1) return await new Promise(resolve => { failFirst = () => resolve(false); });
+    return false;
+  });
+  queue.reopen();
+  const reopened = queue.show(['sidebar'], async () => false);
+  failFirst();
+  await Promise.all([first, reopened]);
+  assert.equal(calls.length, 2, 'one automatic retry follows the in-flight failure');
+
+  await queue.show(['sidebar'], async () => true);
+  assert.equal(calls.length, 2, 'the same open state does not start a retry loop');
+});
