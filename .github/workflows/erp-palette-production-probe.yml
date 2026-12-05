@@ -1,0 +1,41 @@
+name: ERP palette production probe
+on:
+  push:
+    branches: [diagnostic/erp-palette-prod-390-20261205]
+    paths: ['.github/workflows/erp-palette-production-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install only the repository-pinned Playwright version
+        run: |
+          mkdir -p "$RUNNER_TEMP/erp-palette-probe"
+          cp scripts/perf/erp-palette-production-probe.mjs "$RUNNER_TEMP/erp-palette-probe/"
+          cd "$RUNNER_TEMP/erp-palette-probe"
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.64.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Measure one trusted Chromium click on Vercel production
+        run: |
+          cd "$RUNNER_TEMP/erp-palette-probe"
+          node erp-palette-production-probe.mjs
+      - name: Hash the raw log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/erp-palette-probe"
+          sha256sum erp-palette-production-390.json | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erp-palette-production-390
+          path: |
+            ${{ runner.temp }}/erp-palette-probe/erp-palette-production-390.json
+            ${{ runner.temp }}/erp-palette-probe/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
