@@ -354,6 +354,9 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   expect(new URL(page.url()).searchParams.get('pcp_selectable')).toBe('true');
   await page.getByTestId('candidates').getByRole('link', {name: '이 후보로 계속'}).first().click();
   await expect(page.getByTestId('swap-preview')).toBeVisible();
+  const originalPalette = new URL(page.url()).searchParams.get('palette');
+  expect(originalPalette).toBeTruthy();
+  expect(originalPalette).not.toBe('ocean-cool');
   const palette = page.locator('#s-palette');
   await palette.click();
   const oceanPalette = page.locator('[data-select-popup="s-palette"] [data-value="ocean-cool"]');
@@ -401,9 +404,17 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   const replay = compileBlueprint(blueprint, {include: ['html']});
   expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
   const html = await htmlResponse.text();
-  expect(html).toContain('data-purpose="table.dense"');
-  const tableHtml = html.slice(html.indexOf('data-purpose="table.dense"'));
-  expect(tableHtml).not.toMatch(/<button\b/);
-  expect(tableHtml).toMatch(/<input type="checkbox"[^>]*data-select-row=/);
+  const tableControls = await page.evaluate(markup => {
+    const exportedPage = new DOMParser().parseFromString(markup, 'text/html');
+    const tables = exportedPage.querySelectorAll('[data-purpose="table.dense"]');
+    return {
+      tableCount: tables.length,
+      sortButtons: tables[0]?.querySelectorAll('button[data-sort]').length ?? 0,
+      rowCheckboxes: tables[0]?.querySelectorAll('input[type="checkbox"][data-select-row]').length ?? 0,
+    };
+  }, html);
+  expect(tableControls.tableCount).toBe(1);
+  expect(tableControls.sortButtons).toBe(0);
+  expect(tableControls.rowCheckboxes).toBeGreaterThan(0);
   expect(html).toBe(replay.value.html);
 });
