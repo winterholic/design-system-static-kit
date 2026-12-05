@@ -15,6 +15,17 @@ const FORM_PARENTS = ['slot:main', 'slot:aside', 'slot:grid-item'];
 
 /** 기반 버튼은 type=button만 낸다. 제출 버튼은 렌더된 첫 button 태그의 type만 submit으로 바꾼다(그 밖의 마크업·속성은 그대로). */
 const submit = html => html.replace('type="button"', 'type="submit"');
+/** 폼 action은 링크 정책과 같은 HTTPS·자격 증명 없음 또는 페이지 앵커만 허용한다. */
+const formAction = href => {
+  if (href === undefined) return '#';
+  if (typeof href !== 'string' || /[\s\\]/.test(href)) throw new TypeError('폼 action은 HTTPS 주소 또는 페이지 앵커여야 합니다');
+  if (href === '#main' || /^#[a-z][a-z0-9-]*$/.test(href)) return href;
+  try {
+    const url = new URL(href);
+    if (url.protocol === 'https:' && !url.username && !url.password && url.hostname) return href;
+  } catch {}
+  throw new TypeError('폼 action은 HTTPS 주소(자격 증명 없음) 또는 페이지 앵커여야 합니다');
+};
 /** 입력 칸의 외형(outline·filled·underline)은 시각 패밀리가 고정하므로, 폼 안의 선택·애드온이 맞추도록 읽어 둔다. */
 const appearanceOf = ctx => ctx.resolve(INPUT, {}).appearance;
 const formAttrs = (ctx, size, extra = '') => `data-size="${size}" data-appearance="${appearanceOf(ctx)}"${extra}`;
@@ -150,7 +161,7 @@ export function renderFormSettings(ctx) {
   // Tab 순서 계약은 저장 → 취소다. 화면에서 읽히는 순서와 같아야 하므로 저장이 먼저 놓인다.
   const foot = `<div class="pf-set-foot">${submit(ctx.button('primary', {props: {size}, content: {label: c.saveLabel ?? '저장'}}))}${ctx.button('secondary', {props: {size}, content: {label: c.cancelLabel ?? '취소'}})}</div>`;
   const head = `<header class="pf-form-head"><h2 id="${e(hid)}">${e(c.title)}</h2>${c.description ? `<p>${e(c.description)}</p>` : ''}</header>`;
-  return `<form class="pf-form pf-settings" action="${e(c.action ?? '#')}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
+  return `<form class="pf-form pf-settings" action="${e(formAction(c.action))}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
 }
 
 /* ---------- 필터 ---------- */
@@ -194,7 +205,7 @@ export function renderFormFilter(ctx) {
   const actions = `<div class="pf-filter-actions">${submit(ctx.button('primary', {props: {size}, content: {label: c.applyLabel ?? '적용'}}))}${ctx.button('secondary', {props: {size}, content: {label: c.resetLabel ?? '초기화'}})}</div>`;
   const applied = c.appliedCount ?? 0;
   const status = `<p class="pf-filter-status" role="status" aria-live="polite">${applied > 0 ? `필터 ${num(`${applied}개`)} 적용` : '적용된 필터 없음'}${typeof c.resultCount === 'number' ? ` · 결과 ${num(`${c.resultCount.toLocaleString('ko-KR')}건`)}` : ''}</p>`;
-  const common = `action="${e(c.action ?? '#')}" method="get" data-layout="${v.layout}" data-size="${size}"`;
+  const common = `action="${e(formAction(c.action))}" method="get" data-layout="${v.layout}" data-size="${size}"`;
   if (v.layout === 'panel') return `<form class="pf-form pf-filter pf-panel" ${common} aria-labelledby="${e(hid)}"><header class="pf-form-head"><h3 id="${e(hid)}">${e(c.label)}</h3></header>${fields}<div class="pf-filter-foot">${chips}${actions}</div>${status}</form>`;
   return `<form class="pf-form pf-filter" ${common} aria-label="${e(c.label)}">${fields}${chips}${actions}${status}</form>`;
 }

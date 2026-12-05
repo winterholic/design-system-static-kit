@@ -39,4 +39,4 @@ export const BASE_COMPONENTS = Object.freeze(SPECS.map(s => definePlatformMateri
 })));
 
 /** id → 실제 구현. registry.kind('base-component').implement(id, impl)로 붙인다. */
-export const BASE_IMPLEMENTATIONS = Object.freeze(Object.fromEntries(SPECS.map(s => [baseIdOf(s.contract.id), Object.freeze({contract: s.contract, render: s.render, styles: s.styles})])));
+export const BASE_IMPLEMENTATIONS = Object.freeze(Object.fromEntries(SPECS.map(s => [baseIdOf(s.contract.id), Object.freeze({contract: s.contract, material: s.material, render: s.render, styles: s.styles})])));

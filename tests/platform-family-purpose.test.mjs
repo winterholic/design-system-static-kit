@@ -6,6 +6,7 @@ import {
   checkPurposeCombination, definePurposeFamily, validatePurposeFamily, BASE_MARKERS, VISUAL_LANGUAGES,
 } from '../src/platform/families/index.mjs';
 import {renderCard} from '../src/materials/card.mjs';
+import {assembleDesign, compileBlueprint} from '../src/service/index.mjs';
 
 const env = createPlatform();
 const VISUALS = env.registry.list('family').map(f => f.id);
@@ -38,6 +39,39 @@ test('every purpose family carries all required fields and passes the family con
   assert.ok(validatePurposeFamily(definePurposeFamily({...noEntry, render: f.render})).some(e => e.path === '$.entry'));
   const ghost = definePurposeFamily({...f, children: [...f.children, 'base-component:ghost']});
   assert.ok(validatePurposeFamily(ghost, {baseIds: env.registry.list('base-component').map(b => b.id)}).some(e => e.code === 'P_PURPOSE_BASE'));
+});
+
+test('every registered purpose family fills its Blueprint slots and survives JSON round-trip', async t => {
+  const assembled = assembleDesign({
+    purpose: 'work-dashboard',
+    candidates: 1,
+    content: {title: '운영', kpis: [{label: '기본', value: '0'}, {label: '보조', value: '0'}]},
+  }, {include: ['blueprint']});
+  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
+  const fixture = assembled.value.candidates[0].value.blueprint;
+  const options = {include: ['html', 'css', 'tokens', 'manifest']};
+
+  for (const family of PURPOSE_FAMILIES) await t.test(family.id, () => {
+    const blueprint = structuredClone(fixture);
+    blueprint.materials.purposes = [0, 1].map(slot => ({
+      id: family.id, uid: `purpose-roundtrip-${slot}`, ...exampleOf(family, 'family:quiet'),
+    }));
+    const grid = blueprint.tree.children.find(node => node.type === 'grid');
+    grid.columns = 'two';
+    grid.children = [0, 1].map(slot => ({type: 'metric', label: `platform-purpose-${slot}`, value: '0'}));
+
+    const compiled = compileBlueprint(blueprint, options);
+    assert.equal(compiled.ok, true, JSON.stringify(compiled.errors));
+    const marker = `data-purpose="${family.id.slice('purpose:'.length)}"`;
+    assert.equal(compiled.value.html.split(marker).length - 1, 2);
+    assert.doesNotMatch(compiled.value.html, /platform-purpose-[01]/);
+    assert.deepEqual(compileBlueprint(JSON.parse(JSON.stringify(blueprint)), options), compiled);
+
+    grid.children[1].label = 'platform-purpose-0';
+    const wrongSlot = compileBlueprint(blueprint, options);
+    assert.equal(wrongSlot.ok, false);
+    assert.ok(wrongSlot.errors.some(error => error.code === 'MATERIALS_STATE' && error.path === '$.materials.purposes'));
+  });
 });
 
 test('every purpose family × visual family either renders its example or is rejected with a stated reason, and the rejections are exactly the declared ones', () => {

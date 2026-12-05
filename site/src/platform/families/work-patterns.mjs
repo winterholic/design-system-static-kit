@@ -141,6 +141,11 @@ const makeFamily = ([slug, label, purpose, content, example, render, conditions]
 export const WORK_PATTERN_FAMILIES = Object.freeze(DEFINITIONS.map(makeFamily));
 export const WORK_PATTERN_IDS = Object.freeze(WORK_PATTERN_FAMILIES.map(f => f.id));
 export const WORK_PATTERN_REQUIREMENT_IDS = Object.freeze(DEFINITIONS.map((spec, index) => `req:comp:m-${String(index + 1).padStart(2, '0')}-${spec[0]}`));
+export function renderWorkPattern(ctx) {
+  const family = WORK_PATTERN_FAMILIES.find(item => item.id === ctx.purpose);
+  if (!family) throw new TypeError(`Unknown work-pattern purpose: ${String(ctx.purpose)}`);
+  return family.render(ctx);
+}
 export const WORK_PATTERN_RUNTIME = `(function(){
 if(window.__kitWorkPatterns)return;window.__kitWorkPatterns=true;
 function count(root){var all=[...root.querySelectorAll('[data-work-task]')],done=all.filter(function(x){return x.checked}).length,out=root.querySelector('[data-work-task-count]');if(out)out.textContent=done+' / '+all.length+'개 완료'}

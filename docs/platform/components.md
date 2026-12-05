@@ -91,7 +91,13 @@ B~O 계열 작업자는 아래 A 구현을 그대로 따른다. 항목마다 등
 - 런타임(`ACTION_RUNTIME`)은 문서 단위 위임 핸들러 한 벌이다. 메뉴(ArrowDown·방향키·Home·End·Escape, 닫을 때 트리거로 포커스 복귀), 복사(성공·실패 문구는 `role=status`), 닫기(`data-dismissible` 숨김), 단일 선택(`data-action-segmented`)을 맡는다. 이 재료를 쓴 출력에만 붙는다(`actionRuntimeFor`). 쓰지 않은 출력의 바이트는 바뀌지 않는다.
 - 메뉴 버튼과 분할 버튼은 항목(`items`, 2~8개)이 필수다. 항목이 없으면 빈 팝업을 그리지 않고 요청 오류(`BAD_REQUEST`) 또는 컴파일 진단으로 거부한다.
 - FAB의 화면 모서리 고정과 safe-area는 컴포넌트가 아니라 페이지 배치가 정한다(`unsupported.position`에 이유를 적었다).
-- 같은 컴포넌트를 독립 시연 계약(`component:*`)과 목적 패밀리 계약이 모두 설명하므로 계약에 `componentType`을 두고 `countDistinctComponentTypes`가 한 종류로 센다. 등록 계약은 105개, 구별되는 종류는 86종이다.
+- 같은 컴포넌트를 독립 시연 계약(`component:*`)과 목적 패밀리 계약이 모두 설명하므로 계약에 `componentType`을 두고 `countDistinctComponentTypes`가 한 종류로 센다. 현재 등록 계약은 165개, 고유 `componentType`은 145종이다. 목적·복합 패밀리 125개는 고유 출력 125개이며, 공통 목적 계약의 고유 종류는 120종(목적 100개/95종, 복합 25개/25종)이다. 색상·크기·밀도 값은 별도 종류로 세지 않는다.
+
+목적 패밀리 수량의 정의가 다르므로 서로 바꿔 쓰지 않는다. `Manifest.summary.byKind.purpose-family`의 `registered`와 `distinctOutputs`는 각각 125이고, `COMPONENT_CONTRACTS`의 이 패밀리들에 대한 고유 `componentType`은 120이다. Manifest의 49개 `verified`와 76개 `catalog-visible`은 Studio 조립 검증 여부다. `catalog-visible`은 웹 카탈로그 노출까지만 확인됐고 `blockedBy: no-studio-choice`이므로 Studio 지원으로 해석하지 않는다.
+
+§6.2 표는 생성 시 요구행의 §6.2 문자로 §6.4 계약 절을 연결하고, `materialIds`로 Manifest 재료행의 렌더러 진입점·실행 probe·출력 해시·blocker를 붙인다. 207행 전체가 Manifest 재료를 가리키며 `missing`은 0이다. 상태 집계는 `verified` 132, `catalog-visible` 74, `assemblable` 1이다. 카탈로그 노출만 된 행은 해당 재료의 Studio 선택 경로가 아직 확인되지 않은 상태로 남긴다.
+
+목적 패밀리의 현재 125개 조립·출력 probe와 `distinctOutputs: 125`는 실제 출력이 각각 있다는 증거다. `tests/platform-family-purpose.test.mjs`는 목적×시각 패밀리의 슬롯 자식 구성 및 조립 결과를 확인하고, 목적 패밀리별 Blueprint 왕복은 별도 범위다. 기존 `tests/platform-action-blueprint.test.mjs`, `tests/platform-card-data-blueprint.test.mjs`, `tests/platform-info-media-blueprint.test.mjs`, `tests/platform-work-patterns-blueprint.test.mjs`, `tests/platform-commerce-blueprint.test.mjs`, `tests/platform-layout-blueprint.test.mjs`의 대상 범위만 왕복 증거로 인정한다. 등록 목적 패밀리 전체의 실제 페이지 슬롯 배치와 Blueprint 왕복이 전수 완료됐다는 증거는 없어 TASK-TRD-02는 Pending으로 유지한다.
 
 ## L 계열(레이아웃) 기준 구현
 
@@ -134,7 +140,7 @@ REQUEST §6.2 N의 커머스 패턴 11항목의 등록 재료, Blueprint 사용�
 - `Product Variant Selector`는 독립 컴포넌트가 아닌 `Product Detail Summary(Buy Box)` 내의 part-of 복합 패턴이다. 렌더 시 첫 번째 옵션의 `checked` 속성을 보장하고 라디오 상태 전이를 지원하여 필수 선택 경로를 실질적으로 충족한다.
 - 독립 시연(`assembleComponents`의 `commerce` 입력)은 Core, REST(`/api/v1/platform/assemble-components`), MCP(`assemble_components`) 전 채널에서 동일한 스키마와 동일 바이트 출력을 보장한다(`tests/platform-service-commerce-channels.test.mjs`).
 - 런타임(`COMMERCE_COMPONENT_RUNTIME`)은 수량 조절기의 증감 버튼 및 입력 경계선 `disabled` 상태 토글, 카트 아이템의 삭제(`data-cart-item-remove`, dismiss 숨김 및 이벤트 발행)를 처리한다. CSS에 `.kit-cart-item[hidden]{display:none!important}`를 두어 display 충돌을 방지한다.
-- 커머스 계약 11종 추가로 총 등록 계약은 70개, 고유 `componentType`은 51종으로 집계된다.
+- 커머스 11종은 독립 시연 계약에 등록돼 있다. 현재 전체 계약 수량은 위 공통 기준과 같이 집계한다.
 
 ## J 계열(정보 표시) 및 K 계열(미디어·콘텐츠) 구현
 
@@ -193,215 +199,215 @@ direct는 기반/목적 재료로 바로 충족, variant는 같은 재료의 외
 <!-- inventory-table:begin -->
 집계: 독립 재료 126 · 변형 40 · 복합 패턴 41 = 207개 요구행. 현재 Manifest missing: 0.
 
-| 요구 ID | 이름 | 분류 | 현재 coverage | 상태 | 기존 재료 ID |
-|---|---|---|---|---|---|
-| `req:comp:a-01-button` | Button | 독립 재료 | direct | verified | base-component:button-control |
-| `req:comp:a-02-icon-button` | Icon Button | 변형 | direct | catalog-visible | purpose:button.icon |
-| `req:comp:a-03-link-button` | Link Button | 변형 | variant | verified | base-component:button-control |
-| `req:comp:a-04-toggle-button` | Toggle Button | 변형 | direct | catalog-visible | purpose:button.toggle |
-| `req:comp:a-05-split-button` | Split Button | 복합 패턴 | direct | catalog-visible | purpose:button.split |
-| `req:comp:a-06-menu-button` | Menu Button | 복합 패턴 | direct | catalog-visible | purpose:button.menu |
-| `req:comp:a-07-floating-action-button` | Floating Action Button | 변형 | direct | catalog-visible | purpose:button.fab |
-| `req:comp:a-08-button-group` | Button Group | 복합 패턴 | direct | verified | component:actions |
-| `req:comp:a-09-segmented-control` | Segmented Control | 변형 | variant | verified | base-component:tabs-control |
-| `req:comp:a-10-copy-button` | Copy Button | 변형 | direct | catalog-visible | purpose:button.copy |
-| `req:comp:a-11-close-button` | Close Button | 변형 | direct | catalog-visible | purpose:button.close |
-| `req:comp:a-12-loading-action-button` | Loading Action Button | 변형 | direct | catalog-visible | purpose:button.loading |
-| `req:comp:b-01-text-input` | Text Input | 독립 재료 | direct | verified | base-component:input-control |
-| `req:comp:b-02-textarea` | Textarea | 변형 | variant | verified | base-component:input-control |
-| `req:comp:b-03-search-input` | Search Input | 독립 재료 | direct | catalog-visible | purpose:form.search |
-| `req:comp:b-04-password-input` | Password Input | 변형 | variant | verified | base-component:input-control |
-| `req:comp:b-05-number-input` | Number Input | 변형 | variant | verified | base-component:input-control |
-| `req:comp:b-06-currency-input` | Currency Input | 독립 재료 | direct | catalog-visible | purpose:form.currency |
-| `req:comp:b-07-email-input` | Email Input | 변형 | variant | verified | base-component:input-control |
-| `req:comp:b-08-phone-input` | Phone Input | 변형 | variant | catalog-visible | purpose:form.input-kind |
-| `req:comp:b-09-url-input` | URL Input | 변형 | variant | catalog-visible | purpose:form.input-kind |
-| `req:comp:b-10-otp-input` | OTP Input | 독립 재료 | direct | catalog-visible | purpose:form.otp |
-| `req:comp:b-11-tag-input` | Tag Input | 독립 재료 | direct | catalog-visible | purpose:form.tags |
-| `req:comp:b-12-file-input` | File Input | 독립 재료 | direct | catalog-visible | purpose:form.file |
-| `req:comp:b-13-drag-and-drop-upload` | Drag-and-drop Upload | 독립 재료 | direct | catalog-visible | purpose:form.upload |
-| `req:comp:b-14-input-group` | Input Group | 독립 재료 | direct | catalog-visible | purpose:form.group |
-| `req:comp:c-01-select` | Select | 독립 재료 | direct | verified | base-component:select-control |
-| `req:comp:c-02-searchable-select` | Searchable Select | 변형 | variant | verified | base-component:select-control |
-| `req:comp:c-03-combobox` | Combobox | 변형 | variant | verified | base-component:select-control |
-| `req:comp:c-04-multi-select` | Multi-select | 변형 | variant | verified | base-component:select-control |
-| `req:comp:c-05-grouped-select` | Grouped Select | 독립 재료 | direct | catalog-visible | purpose:form.grouped-select |
-| `req:comp:c-06-radio` | Radio | 독립 재료 | direct | catalog-visible | purpose:form.radio |
-| `req:comp:c-07-radio-group` | Radio Group | 독립 재료 | direct | catalog-visible | purpose:form.radio-group |
-| `req:comp:c-08-radio-card` | Radio Card | 독립 재료 | direct | catalog-visible | purpose:form.radio-card |
-| `req:comp:c-09-checkbox` | Checkbox | 독립 재료 | direct | catalog-visible | purpose:form.checkbox |
-| `req:comp:c-10-checkbox-group` | Checkbox Group | 독립 재료 | direct | catalog-visible | purpose:form.checkbox-group |
-| `req:comp:c-11-switch` | Switch | 독립 재료 | direct | catalog-visible | purpose:form.switch |
-| `req:comp:c-12-slider` | Slider | 독립 재료 | direct | catalog-visible | purpose:form.slider |
-| `req:comp:c-13-range-slider` | Range Slider | 독립 재료 | direct | catalog-visible | purpose:form.range-slider |
-| `req:comp:c-14-rating` | Rating | 독립 재료 | direct | catalog-visible | purpose:form.rating |
-| `req:comp:c-15-color-picker` | Color Picker | 독립 재료 | direct | catalog-visible | purpose:form.color |
-| `req:comp:d-01-calendar` | Calendar | 독립 재료 | direct | verified | component:calendar |
-| `req:comp:d-02-date-picker` | Date Picker | 독립 재료 | direct | catalog-visible | purpose:form.date |
-| `req:comp:d-03-date-range-picker` | Date Range Picker | 독립 재료 | direct | catalog-visible | purpose:form.date-range |
-| `req:comp:d-04-time-picker` | Time Picker | 독립 재료 | direct | catalog-visible | purpose:form.time |
-| `req:comp:d-05-datetime-picker` | DateTime Picker | 독립 재료 | direct | catalog-visible | purpose:form.datetime |
-| `req:comp:d-06-month-picker` | Month Picker | 독립 재료 | direct | catalog-visible | purpose:form.month |
-| `req:comp:d-07-week-picker` | Week Picker | 독립 재료 | direct | catalog-visible | purpose:form.week |
-| `req:comp:d-08-schedule-selector` | Schedule Selector | 독립 재료 | direct | catalog-visible | purpose:form.schedule |
-| `req:comp:e-01-navbar` | Navbar | 독립 재료 | direct | verified | base-component:navigation-menu |
-| `req:comp:e-02-sidebar` | Sidebar | 독립 재료 | direct | catalog-visible | purpose:navigation.sidebar |
-| `req:comp:e-03-collapsible-sidebar` | Collapsible Sidebar | 독립 재료 | direct | catalog-visible | purpose:navigation.collapsible-sidebar |
-| `req:comp:e-04-breadcrumb` | Breadcrumb | 독립 재료 | direct | verified | component:breadcrumb |
-| `req:comp:e-05-tabs` | Tabs | 독립 재료 | direct | verified | base-component:tabs-control |
-| `req:comp:e-06-vertical-tabs` | Vertical Tabs | 변형 | variant | verified | base-component:tabs-control |
-| `req:comp:e-07-underline-tabs` | Underline Tabs | 변형 | variant | verified | base-component:tabs-control |
-| `req:comp:e-08-stepper` | Stepper | 독립 재료 | direct | verified | component:stepper |
-| `req:comp:e-09-pagination` | Pagination | 독립 재료 | direct | verified | component:pagination |
-| `req:comp:e-10-bottom-navigation` | Bottom Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.bottom |
-| `req:comp:e-11-navigation-drawer` | Navigation Drawer | 독립 재료 | direct | catalog-visible | purpose:navigation.drawer |
-| `req:comp:e-12-table-of-contents` | Table of Contents | 독립 재료 | direct | verified | component:toc |
-| `req:comp:e-13-command-menu` | Command Menu | 독립 재료 | direct | catalog-visible | purpose:navigation.command-menu |
-| `req:comp:e-14-context-menu` | Context Menu | 독립 재료 | direct | catalog-visible | purpose:navigation.context-menu |
-| `req:comp:f-01-basic-card` | Basic Card | 독립 재료 | direct | verified | base-component:card-surface |
-| `req:comp:f-02-feature-card` | Feature Card | 독립 재료 | direct | verified | purpose:card.feature |
-| `req:comp:f-03-kpi-card` | KPI Card | 독립 재료 | direct | verified | purpose:card.kpi |
-| `req:comp:f-04-statistic-card` | Statistic Card | 독립 재료 | direct | verified | component:metric |
-| `req:comp:f-05-metric-trend-card` | Metric Trend Card | 변형 | variant | verified | purpose:card.kpi |
-| `req:comp:f-06-product-card` | Product Card | 독립 재료 | direct | verified | purpose:card.product |
-| `req:comp:f-07-product-comparison-card` | Product Comparison Card | 복합 패턴 | direct | verified | purpose:card.comparison |
-| `req:comp:f-08-profile-card` | Profile Card | 독립 재료 | direct | verified | purpose:card.profile |
-| `req:comp:f-09-team-member-card` | Team Member Card | 독립 재료 | direct | verified | component:team |
-| `req:comp:f-10-article-card` | Article Card | 독립 재료 | direct | verified | purpose:card.article |
-| `req:comp:f-11-media-card` | Media Card | 변형 | variant | verified | component:card |
-| `req:comp:f-12-pricing-card` | Pricing Card | 독립 재료 | direct | verified | purpose:card.pricing |
-| `req:comp:f-13-plan-card` | Plan Card | 독립 재료 | direct | assemblable | component:plan |
-| `req:comp:f-14-notification-card` | Notification Card | 독립 재료 | direct | verified | purpose:card.notification |
-| `req:comp:f-15-activity-card` | Activity Card | 독립 재료 | direct | verified | purpose:card.activity |
-| `req:comp:f-16-settings-card` | Settings Card | 변형 | variant | catalog-visible | purpose:form.settings |
-| `req:comp:f-17-integration-card` | Integration Card | 독립 재료 | direct | verified | purpose:card.integration |
-| `req:comp:f-18-review-card` | Review Card | 독립 재료 | direct | verified | purpose:card.review |
-| `req:comp:f-19-testimonial-card` | Testimonial Card | 독립 재료 | direct | verified | component:quote |
-| `req:comp:f-20-interactive-selection-card` | Interactive Selection Card | 독립 재료 | direct | catalog-visible | purpose:card.selection |
-| `req:comp:f-21-dashboard-widget-card` | Dashboard Widget Card | 복합 패턴 | direct | verified | purpose:card.dashboard-widget |
-| `req:comp:f-22-financial-asset-card` | Financial Asset Card | 독립 재료 | direct | verified | purpose:card.financial-asset |
-| `req:comp:g-01-basic-table` | Basic Table | 독립 재료 | direct | verified | base-component:data-table |
-| `req:comp:g-02-data-table` | Data Table | 독립 재료 | direct | catalog-visible | purpose:table.business |
-| `req:comp:g-03-sortable-table` | Sortable Table | 변형 | variant | verified | base-component:data-table |
-| `req:comp:g-04-filterable-table` | Filterable Table | 독립 재료 | direct | catalog-visible | purpose:table.filterable |
-| `req:comp:g-05-selectable-table` | Selectable Table | 변형 | variant | verified | base-component:data-table |
-| `req:comp:g-06-expandable-row-table` | Expandable Row Table | 독립 재료 | direct | catalog-visible | purpose:table.expandable |
-| `req:comp:g-07-grouped-table` | Grouped Table | 독립 재료 | direct | catalog-visible | purpose:table.grouped |
-| `req:comp:g-08-dense-table` | Dense Table | 독립 재료 | direct | catalog-visible | purpose:table.dense |
-| `req:comp:g-09-description-list` | Description List | 독립 재료 | direct | verified | component:properties |
-| `req:comp:g-10-list` | List | 독립 재료 | direct | verified | component:list |
-| `req:comp:g-11-list-item` | List Item | 복합 패턴 | part-of | verified | component:list |
-| `req:comp:g-12-tree-view` | Tree View | 독립 재료 | direct | verified | purpose:table.tree |
-| `req:comp:g-13-kanban` | Kanban | 독립 재료 | direct | verified | component:kanban |
-| `req:comp:g-14-timeline` | Timeline | 독립 재료 | direct | verified | component:timeline |
-| `req:comp:g-15-activity-feed` | Activity Feed | 변형 | variant | verified | component:timeline |
-| `req:comp:g-16-master-detail` | Master-detail | 복합 패턴 | direct | verified | component:master-detail |
-| `req:comp:g-17-key-value-inspector` | Key-value Inspector | 복합 패턴 | direct | verified | purpose:table.inspector |
-| `req:comp:g-18-log-viewer` | Log Viewer | 복합 패턴 | direct | catalog-visible | purpose:table.log-viewer |
-| `req:comp:g-19-code-block` | Code Block | 독립 재료 | direct | verified | component:code |
-| `req:comp:g-20-diff-viewer` | Diff Viewer | 독립 재료 | direct | verified | purpose:table.diff |
-| `req:comp:h-01-modal` | Modal | 독립 재료 | direct | verified | base-component:modal-dialog |
-| `req:comp:h-02-alert-dialog` | Alert Dialog | 변형 | variant | verified | base-component:modal-dialog |
-| `req:comp:h-03-confirmation-dialog` | Confirmation Dialog | 독립 재료 | direct | verified | purpose:feedback.confirm |
-| `req:comp:h-04-drawer` | Drawer | 독립 재료 | direct | catalog-visible | purpose:overlay.drawer |
-| `req:comp:h-05-bottom-sheet` | Bottom Sheet | 변형 | variant | verified | base-component:modal-dialog |
-| `req:comp:h-06-popover` | Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.popover |
-| `req:comp:h-07-tooltip` | Tooltip | 독립 재료 | direct | verified | base-component:tooltip |
-| `req:comp:h-08-dropdown-menu` | Dropdown Menu | 독립 재료 | direct | catalog-visible | purpose:overlay.dropdown-menu |
-| `req:comp:h-09-contextual-help` | Contextual Help | 독립 재료 | direct | catalog-visible | purpose:overlay.contextual-help |
-| `req:comp:i-01-alert` | Alert | 독립 재료 | direct | verified | base-component:feedback-message |
-| `req:comp:i-02-banner` | Banner | 변형 | variant | verified | base-component:feedback-message |
-| `req:comp:i-03-callout` | Callout | 독립 재료 | direct | verified | purpose:feedback.callout |
-| `req:comp:i-04-toast` | Toast | 변형 | variant | verified | base-component:feedback-message |
-| `req:comp:i-05-snackbar` | Snackbar | 변형 | variant | verified | base-component:feedback-message |
-| `req:comp:i-06-inline-error` | Inline Error | 변형 | variant | verified | base-component:input-control |
-| `req:comp:i-07-empty-state` | Empty State | 독립 재료 | direct | verified | state-pattern:empty-illustrated, state-pattern:empty-inline, component:empty-state |
-| `req:comp:i-08-error-state` | Error State | 독립 재료 | direct | verified | state-pattern:error-panel, state-pattern:error-banner |
-| `req:comp:i-09-success-state` | Success State | 독립 재료 | direct | catalog-visible | state-pattern:success-confirmation, state-pattern:success-toast, purpose:feedback.result |
-| `req:comp:i-10-skeleton` | Skeleton | 독립 재료 | direct | verified | state-pattern:loading-skeleton, component:skeleton |
-| `req:comp:i-11-spinner` | Spinner | 독립 재료 | direct | verified | state-pattern:loading-spinner |
-| `req:comp:i-12-linear-progress` | Linear Progress | 독립 재료 | direct | verified | purpose:feedback.progress, component:progress |
-| `req:comp:i-13-circular-progress` | Circular Progress | 독립 재료 | direct | verified | purpose:feedback.circular-progress |
-| `req:comp:i-14-step-progress` | Step Progress | 변형 | variant | verified | purpose:feedback.progress |
-| `req:comp:i-15-loading-overlay` | Loading Overlay | 독립 재료 | direct | verified | purpose:feedback.loading-overlay |
-| `req:comp:i-16-status-indicator` | Status Indicator | 독립 재료 | direct | verified | purpose:feedback.status-indicator |
-| `req:comp:j-01-badge` | Badge | 변형 | variant | verified | component:tags |
-| `req:comp:j-02-status-badge` | Status Badge | 독립 재료 | direct | verified | purpose:info.status-badge |
-| `req:comp:j-03-chip` | Chip | 변형 | variant | verified | component:tags |
-| `req:comp:j-04-filter-chip` | Filter Chip | 변형 | variant | catalog-visible | purpose:form.filter |
-| `req:comp:j-05-tag` | Tag | 변형 | variant | verified | component:tags |
-| `req:comp:j-06-avatar` | Avatar | 독립 재료 | direct | verified | purpose:info.avatar |
-| `req:comp:j-07-avatar-group` | Avatar Group | 독립 재료 | direct | verified | purpose:info.avatar-group |
-| `req:comp:j-08-accordion` | Accordion | 독립 재료 | direct | verified | purpose:info.accordion |
-| `req:comp:j-09-collapsible` | Collapsible | 독립 재료 | direct | catalog-visible | purpose:info.collapsible |
-| `req:comp:j-10-divider` | Divider | 독립 재료 | direct | verified | component:divider |
-| `req:comp:j-11-counter` | Counter | 독립 재료 | direct | verified | purpose:info.counter |
-| `req:comp:j-12-notification-indicator` | Notification Indicator | 독립 재료 | direct | verified | purpose:info.notification-indicator |
-| `req:comp:j-13-keyboard-shortcut` | Keyboard Shortcut | 독립 재료 | direct | verified | purpose:info.keyboard-shortcut |
-| `req:comp:j-14-metadata-row` | Metadata Row | 독립 재료 | direct | verified | purpose:info.metadata-row |
-| `req:comp:j-15-stat-comparison` | Stat Comparison | 독립 재료 | direct | verified | purpose:info.stat-comparison |
-| `req:comp:k-01-image` | Image | 변형 | variant | verified | component:media |
-| `req:comp:k-02-responsive-image` | Responsive Image | 독립 재료 | direct | verified | purpose:media.responsive-image |
-| `req:comp:k-03-media-frame` | Media Frame | 독립 재료 | direct | verified | media:bold-poster, media:duotone-round, media:fine-editorial, media:line-soft-frame, media:solid-cover, media:square-tech |
-| `req:comp:k-04-gallery` | Gallery | 복합 패턴 | direct | verified | component:gallery |
-| `req:comp:k-05-carousel` | Carousel | 복합 패턴 | direct | verified | purpose:media.carousel |
-| `req:comp:k-06-video-frame` | Video Frame | 변형 | variant | verified | component:media |
-| `req:comp:k-07-audio-player-ui` | Audio Player UI | 독립 재료 | direct | verified | purpose:media.audio-player |
-| `req:comp:k-08-file-preview` | File Preview | 독립 재료 | direct | verified | purpose:media.file-preview |
-| `req:comp:k-09-image-comparison` | Image Comparison | 복합 패턴 | direct | verified | purpose:media.image-comparison |
-| `req:comp:k-10-figure-and-caption` | Figure and Caption | 복합 패턴 | direct | verified | purpose:media.figure-caption |
-| `req:comp:k-11-quote` | Quote | 독립 재료 | direct | verified | component:quote |
-| `req:comp:k-12-rich-text-content` | Rich Text Content | 독립 재료 | direct | verified | component:prose |
-| `req:comp:l-01-stack` | Stack | 독립 재료 | direct | catalog-visible | component:stack |
-| `req:comp:l-02-cluster` | Cluster | 독립 재료 | direct | catalog-visible | layout-primitive:cluster |
-| `req:comp:l-03-grid` | Grid | 독립 재료 | direct | verified | component:grid |
-| `req:comp:l-04-responsive-grid` | Responsive Grid | 독립 재료 | direct | catalog-visible | layout:equal-grid, layout-primitive:flow |
-| `req:comp:l-05-split` | Split | 독립 재료 | direct | verified | layout-primitive:split, component:split |
-| `req:comp:l-06-bento` | Bento | 복합 패턴 | direct | verified | layout-primitive:bento, component:bento |
-| `req:comp:l-07-container` | Container | 독립 재료 | direct | catalog-visible | component:container |
-| `req:comp:l-08-section` | Section | 독립 재료 | direct | verified | component:section |
-| `req:comp:l-09-center` | Center | 독립 재료 | direct | catalog-visible | layout:centered-hero |
-| `req:comp:l-10-sidebar-layout` | Sidebar Layout | 복합 패턴 | direct | verified | component:aside |
-| `req:comp:l-11-master-detail-layout` | Master-detail Layout | 복합 패턴 | direct | verified | component:master-detail |
-| `req:comp:l-12-sticky-region` | Sticky Region | 복합 패턴 | direct | catalog-visible | layout:sticky-action-layout |
-| `req:comp:l-13-scroll-area` | Scroll Area | 복합 패턴 | direct | catalog-visible | layout:master-detail |
-| `req:comp:l-14-resizable-panel` | Resizable Panel | 복합 패턴 | direct | catalog-visible | component:resizable-panel |
-| `req:comp:m-01-filter-toolbar` | Filter Toolbar | 복합 패턴 | direct | verified | purpose:work.filter-toolbar |
-| `req:comp:m-02-search-toolbar` | Search Toolbar | 복합 패턴 | direct | verified | purpose:work.search-toolbar |
-| `req:comp:m-03-bulk-action-toolbar` | Bulk Action Toolbar | 복합 패턴 | direct | verified | purpose:work.bulk-action-toolbar |
-| `req:comp:m-04-data-summary` | Data Summary | 복합 패턴 | direct | verified | purpose:work.data-summary |
-| `req:comp:m-05-dashboard-kpi-grid` | Dashboard KPI Grid | 복합 패턴 | direct | verified | purpose:work.dashboard-kpi-grid |
-| `req:comp:m-06-approval-panel` | Approval Panel | 복합 패턴 | direct | verified | purpose:work.approval-panel |
-| `req:comp:m-07-audit-log` | Audit Log | 복합 패턴 | direct | verified | purpose:work.audit-log |
-| `req:comp:m-08-permission-matrix` | Permission Matrix | 복합 패턴 | direct | verified | purpose:work.permission-matrix |
-| `req:comp:m-09-status-management` | Status Management | 복합 패턴 | direct | verified | purpose:work.status-management |
-| `req:comp:m-10-settings-form` | Settings Form | 복합 패턴 | direct | verified | purpose:work.settings-form |
-| `req:comp:m-11-search-result-list` | Search Result List | 복합 패턴 | direct | verified | purpose:work.search-result-list |
-| `req:comp:m-12-user-management-table` | User Management Table | 복합 패턴 | direct | verified | purpose:work.user-management-table |
-| `req:comp:m-13-task-list` | Task List | 복합 패턴 | direct | verified | purpose:work.task-list |
-| `req:comp:m-14-workflow-steps` | Workflow Steps | 복합 패턴 | direct | verified | purpose:work.workflow-steps |
-| `req:comp:m-15-comment-thread` | Comment Thread | 복합 패턴 | direct | verified | purpose:work.comment-thread |
-| `req:comp:n-01-product-grid` | Product Grid | 독립 재료 | direct | verified | component:grid |
-| `req:comp:n-02-product-detail-summary` | Product Detail Summary | 독립 재료 | direct | verified | component:buy-box |
-| `req:comp:n-03-product-variant-selector` | Product Variant Selector | 복합 패턴 | part-of | verified | component:buy-box |
-| `req:comp:n-04-quantity-selector` | Quantity Selector | 독립 재료 | direct | verified | base-component:input-control |
-| `req:comp:n-05-price-display` | Price Display | 독립 재료 | direct | verified | component:buy-box |
-| `req:comp:n-06-discount-display` | Discount Display | 독립 재료 | direct | verified | purpose:card.product |
-| `req:comp:n-07-cart-item` | Cart Item | 독립 재료 | direct | verified | component:summary |
-| `req:comp:n-08-cart-summary` | Cart Summary | 독립 재료 | direct | verified | component:summary |
-| `req:comp:n-09-checkout-summary` | Checkout Summary | 독립 재료 | direct | verified | component:summary |
-| `req:comp:n-10-order-status` | Order Status | 독립 재료 | direct | verified | component:steps |
-| `req:comp:n-11-review-summary` | Review Summary | 독립 재료 | direct | verified | component:reviews |
-| `req:comp:o-01-mobile-header` | Mobile Header | 독립 재료 | direct | catalog-visible | purpose:navigation.topbar |
-| `req:comp:o-02-bottom-navigation` | Bottom Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.bottom |
-| `req:comp:o-03-action-sheet` | Action Sheet | 복합 패턴 | direct | catalog-visible | purpose:mobile.action-sheet |
-| `req:comp:o-04-mobile-list-cell` | Mobile List Cell | 복합 패턴 | direct | catalog-visible | purpose:mobile.list-cell |
-| `req:comp:o-05-mobile-search` | Mobile Search | 변형 | variant | catalog-visible | purpose:form.search |
-| `req:comp:o-06-mobile-tab-bar` | Mobile Tab Bar | 변형 | variant | catalog-visible | purpose:navigation.bottom |
-| `req:comp:o-07-full-screen-dialog` | Full-screen Dialog | 복합 패턴 | direct | catalog-visible | purpose:mobile.full-screen-dialog |
-| `req:comp:o-08-mobile-filter-panel` | Mobile Filter Panel | 복합 패턴 | direct | catalog-visible | purpose:mobile.filter-panel |
-| `req:comp:o-09-sticky-bottom-action` | Sticky Bottom Action | 복합 패턴 | direct | catalog-visible | purpose:mobile.sticky-action |
-| `req:comp:o-10-safe-area-container` | Safe-area Container | 복합 패턴 | direct | catalog-visible | purpose:mobile.safe-area |
+| 요구 ID | 이름 | §6.4 기준 | 분류 | 현재 coverage | 상태 | 기존 재료 ID | renderer · 실행 증거 |
+|---|---|---|---|---|---|---|---|
+| `req:comp:a-01-button` | Button | §6.4 Button | 독립 재료 | direct | verified | base-component:button-control | base-component:button-control: src/materials/button.mjs#renderButton; probe OK: compileBlueprint(isolated) via component:button-control; hash 1d2c9772abfc6a28 |
+| `req:comp:a-02-icon-button` | Icon Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.icon | purpose:button.icon: src/platform/families/button.mjs#renderButtonIcon; probe OK: assembleComponents; hash c08c574e044a6381; blockedBy no-studio-choice |
+| `req:comp:a-03-link-button` | Link Button | §6.4 Button | 변형 | variant | verified | base-component:button-control | base-component:button-control: src/materials/button.mjs#renderButton; probe OK: compileBlueprint(isolated) via component:button-control; hash 1d2c9772abfc6a28 |
+| `req:comp:a-04-toggle-button` | Toggle Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.toggle | purpose:button.toggle: src/platform/families/button.mjs#renderButtonToggle; probe OK: assembleComponents; hash 6524db73c5ea85a0; blockedBy no-studio-choice |
+| `req:comp:a-05-split-button` | Split Button | §6.4 Button | 복합 패턴 | direct | catalog-visible | purpose:button.split | purpose:button.split: src/platform/families/button.mjs#renderButtonSplit; probe OK: assembleComponents; hash b9782a4fee5ed392; blockedBy no-studio-choice |
+| `req:comp:a-06-menu-button` | Menu Button | §6.4 Button | 복합 패턴 | direct | catalog-visible | purpose:button.menu | purpose:button.menu: src/platform/families/button.mjs#renderButtonMenu; probe OK: assembleComponents; hash 3febaa8458f43011; blockedBy no-studio-choice |
+| `req:comp:a-07-floating-action-button` | Floating Action Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.fab | purpose:button.fab: src/platform/families/button.mjs#renderButtonFab; probe OK: assembleComponents; hash e9681444482eecd1; blockedBy no-studio-choice |
+| `req:comp:a-08-button-group` | Button Group | §6.4 Button | 복합 패턴 | direct | verified | component:actions | component:actions: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 7b137c0586a76be1 |
+| `req:comp:a-09-segmented-control` | Segmented Control | §6.4 Button | 변형 | variant | verified | base-component:tabs-control | base-component:tabs-control: src/materials/tabs.mjs#renderTabs; probe OK: compileBlueprint(isolated) via component:tabs-control; hash e08d3737f5b85896 |
+| `req:comp:a-10-copy-button` | Copy Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.copy | purpose:button.copy: src/platform/families/button.mjs#renderButtonCopy; probe OK: assembleComponents; hash 92037656ae261c1b; blockedBy no-studio-choice |
+| `req:comp:a-11-close-button` | Close Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.close | purpose:button.close: src/platform/families/button.mjs#renderButtonClose; probe OK: assembleComponents; hash 44b94f3a8c94bbbe; blockedBy no-studio-choice |
+| `req:comp:a-12-loading-action-button` | Loading Action Button | §6.4 Button | 변형 | direct | catalog-visible | purpose:button.loading | purpose:button.loading: src/platform/families/button.mjs#renderButtonLoading; probe OK: assembleComponents; hash 017add570f6f99ed; blockedBy no-studio-choice |
+| `req:comp:b-01-text-input` | Text Input | §6.4 Input | 독립 재료 | direct | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:b-02-textarea` | Textarea | §6.4 Input | 변형 | variant | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:b-03-search-input` | Search Input | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.search | purpose:form.search: src/platform/families/form.mjs#renderFormSearch; probe OK: assembleComponents; hash dc222f21134e23c9; blockedBy no-studio-choice |
+| `req:comp:b-04-password-input` | Password Input | §6.4 Input | 변형 | variant | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:b-05-number-input` | Number Input | §6.4 Input | 변형 | variant | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:b-06-currency-input` | Currency Input | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.currency | purpose:form.currency: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash bb84c61d91808776; blockedBy no-studio-choice |
+| `req:comp:b-07-email-input` | Email Input | §6.4 Input | 변형 | variant | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:b-08-phone-input` | Phone Input | §6.4 Input | 변형 | variant | catalog-visible | purpose:form.input-kind | purpose:form.input-kind: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 8499363022eb86cb; blockedBy no-studio-choice |
+| `req:comp:b-09-url-input` | URL Input | §6.4 Input | 변형 | variant | catalog-visible | purpose:form.input-kind | purpose:form.input-kind: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 8499363022eb86cb; blockedBy no-studio-choice |
+| `req:comp:b-10-otp-input` | OTP Input | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.otp | purpose:form.otp: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 12d383ad60b9f4f2; blockedBy no-studio-choice |
+| `req:comp:b-11-tag-input` | Tag Input | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.tags | purpose:form.tags: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 678f19e263c84559; blockedBy no-studio-choice |
+| `req:comp:b-12-file-input` | File Input | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.file | purpose:form.file: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 4aa10b45cab021ab; blockedBy no-studio-choice |
+| `req:comp:b-13-drag-and-drop-upload` | Drag-and-drop Upload | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.upload | purpose:form.upload: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash e15f4d33fe6818e8; blockedBy no-studio-choice |
+| `req:comp:b-14-input-group` | Input Group | §6.4 Input | 독립 재료 | direct | catalog-visible | purpose:form.group | purpose:form.group: src/platform/families/form.mjs#renderFormGroup; probe OK: assembleComponents; hash 2af190847ee1055c; blockedBy no-studio-choice |
+| `req:comp:c-01-select` | Select | §6.4 Select / Combobox | 독립 재료 | direct | verified | base-component:select-control | base-component:select-control: src/materials/select.mjs#renderSelectControl; probe OK: compileBlueprint(isolated) via component:select-control; hash ac121a4ae58e572d |
+| `req:comp:c-02-searchable-select` | Searchable Select | §6.4 Select / Combobox | 변형 | variant | verified | base-component:select-control | base-component:select-control: src/materials/select.mjs#renderSelectControl; probe OK: compileBlueprint(isolated) via component:select-control; hash ac121a4ae58e572d |
+| `req:comp:c-03-combobox` | Combobox | §6.4 Select / Combobox | 변형 | variant | verified | base-component:select-control | base-component:select-control: src/materials/select.mjs#renderSelectControl; probe OK: compileBlueprint(isolated) via component:select-control; hash ac121a4ae58e572d |
+| `req:comp:c-04-multi-select` | Multi-select | §6.4 Select / Combobox | 변형 | variant | verified | base-component:select-control | base-component:select-control: src/materials/select.mjs#renderSelectControl; probe OK: compileBlueprint(isolated) via component:select-control; hash ac121a4ae58e572d |
+| `req:comp:c-05-grouped-select` | Grouped Select | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.grouped-select | purpose:form.grouped-select: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 1a2718bb26ba58a0; blockedBy no-studio-choice |
+| `req:comp:c-06-radio` | Radio | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.radio | purpose:form.radio: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 9f92c436da9222c1; blockedBy no-studio-choice |
+| `req:comp:c-07-radio-group` | Radio Group | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.radio-group | purpose:form.radio-group: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 6c257981ac5df978; blockedBy no-studio-choice |
+| `req:comp:c-08-radio-card` | Radio Card | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.radio-card | purpose:form.radio-card: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 843b1fa59e7261cd; blockedBy no-studio-choice |
+| `req:comp:c-09-checkbox` | Checkbox | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.checkbox | purpose:form.checkbox: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 0625cbb0d13339fc; blockedBy no-studio-choice |
+| `req:comp:c-10-checkbox-group` | Checkbox Group | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.checkbox-group | purpose:form.checkbox-group: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 49f30c4fd283aaba; blockedBy no-studio-choice |
+| `req:comp:c-11-switch` | Switch | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.switch | purpose:form.switch: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 352f8d77b2d03765; blockedBy no-studio-choice |
+| `req:comp:c-12-slider` | Slider | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.slider | purpose:form.slider: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash c533d069951c57f8; blockedBy no-studio-choice |
+| `req:comp:c-13-range-slider` | Range Slider | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.range-slider | purpose:form.range-slider: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 51d1d5b09800db0e; blockedBy no-studio-choice |
+| `req:comp:c-14-rating` | Rating | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.rating | purpose:form.rating: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 94838248605966e0; blockedBy no-studio-choice |
+| `req:comp:c-15-color-picker` | Color Picker | §6.4 Select / Combobox | 독립 재료 | direct | catalog-visible | purpose:form.color | purpose:form.color: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash f75c9a18592c6a64; blockedBy no-studio-choice |
+| `req:comp:d-01-calendar` | Calendar | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:calendar | component:calendar: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 0c6866655e5d1a71 |
+| `req:comp:d-02-date-picker` | Date Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.date | purpose:form.date: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash cb10dbc726a9cde2; blockedBy no-studio-choice |
+| `req:comp:d-03-date-range-picker` | Date Range Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.date-range | purpose:form.date-range: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash e47e54b2a7fdcd94; blockedBy no-studio-choice |
+| `req:comp:d-04-time-picker` | Time Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.time | purpose:form.time: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash fc9a5ffe1f5036a7; blockedBy no-studio-choice |
+| `req:comp:d-05-datetime-picker` | DateTime Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.datetime | purpose:form.datetime: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 33ba7e38a35e8453; blockedBy no-studio-choice |
+| `req:comp:d-06-month-picker` | Month Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.month | purpose:form.month: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 182ef0773b0dbd31; blockedBy no-studio-choice |
+| `req:comp:d-07-week-picker` | Week Picker | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.week | purpose:form.week: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash b5dcfb03e12fb0fd; blockedBy no-studio-choice |
+| `req:comp:d-08-schedule-selector` | Schedule Selector | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:form.schedule | purpose:form.schedule: src/platform/families/form-controls.mjs#renderFormControl; probe OK: assembleComponents; hash 3c5c972f70b5b874; blockedBy no-studio-choice |
+| `req:comp:e-01-navbar` | Navbar | §6.4 Navigation | 독립 재료 | direct | verified | base-component:navigation-menu | base-component:navigation-menu: src/materials/navigation.mjs#renderNavigation; probe OK: compileBlueprint(isolated) via component:navigation-menu; hash 8908cc2f240e9ace |
+| `req:comp:e-02-sidebar` | Sidebar | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.sidebar | purpose:navigation.sidebar: src/platform/families/navigation.mjs#renderNavigationSidebar; probe OK: assembleComponents; hash 197de0b4beff4ec3; blockedBy no-studio-choice |
+| `req:comp:e-03-collapsible-sidebar` | Collapsible Sidebar | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.collapsible-sidebar | purpose:navigation.collapsible-sidebar: src/platform/families/ehi.mjs#renderCollapsibleSidebar; probe OK: assembleComponents; hash 42c4e62693994660; blockedBy no-studio-choice |
+| `req:comp:e-04-breadcrumb` | Breadcrumb | §6.4 Navigation | 독립 재료 | direct | verified | component:breadcrumb | component:breadcrumb: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash d3d760e5cdf74472 |
+| `req:comp:e-05-tabs` | Tabs | §6.4 Navigation | 독립 재료 | direct | verified | base-component:tabs-control | base-component:tabs-control: src/materials/tabs.mjs#renderTabs; probe OK: compileBlueprint(isolated) via component:tabs-control; hash e08d3737f5b85896 |
+| `req:comp:e-06-vertical-tabs` | Vertical Tabs | §6.4 Navigation | 변형 | variant | verified | base-component:tabs-control | base-component:tabs-control: src/materials/tabs.mjs#renderTabs; probe OK: compileBlueprint(isolated) via component:tabs-control; hash e08d3737f5b85896 |
+| `req:comp:e-07-underline-tabs` | Underline Tabs | §6.4 Navigation | 변형 | variant | verified | base-component:tabs-control | base-component:tabs-control: src/materials/tabs.mjs#renderTabs; probe OK: compileBlueprint(isolated) via component:tabs-control; hash e08d3737f5b85896 |
+| `req:comp:e-08-stepper` | Stepper | §6.4 Navigation | 독립 재료 | direct | verified | component:stepper | component:stepper: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 5c82d5ac8559ba34 |
+| `req:comp:e-09-pagination` | Pagination | §6.4 Navigation | 독립 재료 | direct | verified | component:pagination | component:pagination: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8569def163863c49 |
+| `req:comp:e-10-bottom-navigation` | Bottom Navigation | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.bottom | purpose:navigation.bottom: src/platform/families/navigation.mjs#renderNavigationBottom; probe OK: assembleComponents; hash 3ab2c19b4ed8df2e; blockedBy no-studio-choice |
+| `req:comp:e-11-navigation-drawer` | Navigation Drawer | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.drawer | purpose:navigation.drawer: src/platform/families/ehi.mjs#renderNavigationDrawer; probe OK: assembleComponents; hash 9c3b01ce21d85e74; blockedBy no-studio-choice |
+| `req:comp:e-12-table-of-contents` | Table of Contents | §6.4 Navigation | 독립 재료 | direct | verified | component:toc | component:toc: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(template:docs-reference); hash d07c42eb12a1c601 |
+| `req:comp:e-13-command-menu` | Command Menu | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.command-menu | purpose:navigation.command-menu: src/platform/families/ehi.mjs#renderCommandMenu; probe OK: assembleComponents; hash dba54f683594ada6; blockedBy no-studio-choice |
+| `req:comp:e-14-context-menu` | Context Menu | §6.4 Navigation | 독립 재료 | direct | catalog-visible | purpose:navigation.context-menu | purpose:navigation.context-menu: src/platform/families/ehi.mjs#renderContextMenu; probe OK: assembleComponents; hash db0e91f26dd6e6c6; blockedBy no-studio-choice |
+| `req:comp:f-01-basic-card` | Basic Card | §6.4 Card | 독립 재료 | direct | verified | base-component:card-surface | base-component:card-surface: src/materials/card.mjs#renderCard; probe OK: compileBlueprint(isolated) via component:card-surface; hash 97baf59ff4033d5e |
+| `req:comp:f-02-feature-card` | Feature Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.feature | purpose:card.feature: src/platform/families/card.mjs#renderCardFeature; probe OK: assembleComponents; hash ecee3f52d52fc8ea |
+| `req:comp:f-03-kpi-card` | KPI Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.kpi | purpose:card.kpi: src/platform/families/card.mjs#renderCardKpi; probe OK: assembleComponents; hash 8de5019fe8bf8d17 |
+| `req:comp:f-04-statistic-card` | Statistic Card | §6.4 Card | 독립 재료 | direct | verified | component:metric | component:metric: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 7eb60623ab48bee8 |
+| `req:comp:f-05-metric-trend-card` | Metric Trend Card | §6.4 Card | 변형 | variant | verified | purpose:card.kpi | purpose:card.kpi: src/platform/families/card.mjs#renderCardKpi; probe OK: assembleComponents; hash 8de5019fe8bf8d17 |
+| `req:comp:f-06-product-card` | Product Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.product | purpose:card.product: src/platform/families/card.mjs#renderCardProduct; probe OK: assembleComponents; hash 423c05d766446480 |
+| `req:comp:f-07-product-comparison-card` | Product Comparison Card | §6.4 Card | 복합 패턴 | direct | verified | purpose:card.comparison | purpose:card.comparison: src/platform/families/card-extra.mjs#renderCardComparison; probe OK: assembleComponents; hash eac8ad4649b2c2a1 |
+| `req:comp:f-08-profile-card` | Profile Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.profile | purpose:card.profile: src/platform/families/card.mjs#renderCardProfile; probe OK: assembleComponents; hash 1e094e01ecd01786 |
+| `req:comp:f-09-team-member-card` | Team Member Card | §6.4 Card | 독립 재료 | direct | verified | component:team | component:team: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 006dbf743c2df0ac |
+| `req:comp:f-10-article-card` | Article Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.article | purpose:card.article: src/platform/families/card.mjs#renderCardArticle; probe OK: assembleComponents; hash 44c9b046caadea29 |
+| `req:comp:f-11-media-card` | Media Card | §6.4 Card | 변형 | variant | verified | component:card | component:card: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 40cc9cf2a091fde0 |
+| `req:comp:f-12-pricing-card` | Pricing Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.pricing | purpose:card.pricing: src/platform/families/card.mjs#renderCardPricing; probe OK: assembleComponents; hash b7b591f1e76c73e2 |
+| `req:comp:f-13-plan-card` | Plan Card | §6.4 Card | 독립 재료 | direct | assemblable | component:plan | component:plan: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(template:saas-landing); hash 5c28313d65fe3801; blockedBy no-verification-evidence |
+| `req:comp:f-14-notification-card` | Notification Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.notification | purpose:card.notification: src/platform/families/card-extra.mjs#renderCardNotification; probe OK: assembleComponents; hash 01f2b6ba3dd3b7e6 |
+| `req:comp:f-15-activity-card` | Activity Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.activity | purpose:card.activity: src/platform/families/card-extra.mjs#renderCardActivity; probe OK: assembleComponents; hash b63f7ce45c804c28 |
+| `req:comp:f-16-settings-card` | Settings Card | §6.4 Card | 변형 | variant | catalog-visible | purpose:form.settings | purpose:form.settings: src/platform/families/form.mjs#renderFormSettings; probe OK: assembleComponents; hash d2a0e826b590b2ba; blockedBy no-studio-choice |
+| `req:comp:f-17-integration-card` | Integration Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.integration | purpose:card.integration: src/platform/families/card-extra.mjs#renderCardIntegration; probe OK: assembleComponents; hash 1f4215663bc98f57 |
+| `req:comp:f-18-review-card` | Review Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.review | purpose:card.review: src/platform/families/card-extra.mjs#renderCardReview; probe OK: assembleComponents; hash 8bc03c450364e9f8 |
+| `req:comp:f-19-testimonial-card` | Testimonial Card | §6.4 Card | 독립 재료 | direct | verified | component:quote | component:quote: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash b5e19bd7c5f453d8 |
+| `req:comp:f-20-interactive-selection-card` | Interactive Selection Card | §6.4 Card | 독립 재료 | direct | catalog-visible | purpose:card.selection | purpose:card.selection: src/platform/families/card-extra.mjs#renderCardSelection; probe OK: assembleComponents; hash 3568efb7d932e7e3; blockedBy no-studio-choice |
+| `req:comp:f-21-dashboard-widget-card` | Dashboard Widget Card | §6.4 Card | 복합 패턴 | direct | verified | purpose:card.dashboard-widget | purpose:card.dashboard-widget: src/platform/families/card-extra.mjs#renderCardDashboardWidget; probe OK: assembleComponents; hash 5da004ade35541d6 |
+| `req:comp:f-22-financial-asset-card` | Financial Asset Card | §6.4 Card | 독립 재료 | direct | verified | purpose:card.financial-asset | purpose:card.financial-asset: src/platform/families/card-extra.mjs#renderCardFinancialAsset; probe OK: assembleComponents; hash 8181c74a134a0ad9 |
+| `req:comp:g-01-basic-table` | Basic Table | §6.4 Table | 독립 재료 | direct | verified | base-component:data-table | base-component:data-table: src/materials/table.mjs#renderDataTable; probe OK: compileBlueprint(isolated) via component:data-table; hash 1f9c93da542ae4f4 |
+| `req:comp:g-02-data-table` | Data Table | §6.4 Table | 독립 재료 | direct | catalog-visible | purpose:table.business | purpose:table.business: src/platform/families/table.mjs#renderTableBusiness; probe OK: assembleComponents; hash 817525284636647c; blockedBy no-studio-choice |
+| `req:comp:g-03-sortable-table` | Sortable Table | §6.4 Table | 변형 | variant | verified | base-component:data-table | base-component:data-table: src/materials/table.mjs#renderDataTable; probe OK: compileBlueprint(isolated) via component:data-table; hash 1f9c93da542ae4f4 |
+| `req:comp:g-04-filterable-table` | Filterable Table | §6.4 Table | 독립 재료 | direct | catalog-visible | purpose:table.filterable | purpose:table.filterable: src/platform/families/data-display.mjs#renderFilterable; probe OK: assembleComponents; hash c52ced102a8a7e76; blockedBy no-studio-choice |
+| `req:comp:g-05-selectable-table` | Selectable Table | §6.4 Table | 변형 | variant | verified | base-component:data-table | base-component:data-table: src/materials/table.mjs#renderDataTable; probe OK: compileBlueprint(isolated) via component:data-table; hash 1f9c93da542ae4f4 |
+| `req:comp:g-06-expandable-row-table` | Expandable Row Table | §6.4 Table | 독립 재료 | direct | catalog-visible | purpose:table.expandable | purpose:table.expandable: src/platform/families/data-display.mjs#renderExpandable; probe OK: assembleComponents; hash 37dd3282c00471fb; blockedBy no-studio-choice |
+| `req:comp:g-07-grouped-table` | Grouped Table | §6.4 Table | 독립 재료 | direct | catalog-visible | purpose:table.grouped | purpose:table.grouped: src/platform/families/data-display.mjs#renderGrouped; probe OK: assembleComponents; hash 1f9644a296c0264e; blockedBy no-studio-choice |
+| `req:comp:g-08-dense-table` | Dense Table | §6.4 Table | 독립 재료 | direct | catalog-visible | purpose:table.dense | purpose:table.dense: src/platform/families/table.mjs#renderTableDense; probe OK: assembleComponents; hash 2498c30e815768dd; blockedBy no-studio-choice |
+| `req:comp:g-09-description-list` | Description List | §6.4 Table | 독립 재료 | direct | verified | component:properties | component:properties: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash c55e5d4262c0e8d2 |
+| `req:comp:g-10-list` | List | §6.4 Table | 독립 재료 | direct | verified | component:list | component:list: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 961ce3d0c0b4950a |
+| `req:comp:g-11-list-item` | List Item | §6.4 Table | 복합 패턴 | part-of | verified | component:list | component:list: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 961ce3d0c0b4950a |
+| `req:comp:g-12-tree-view` | Tree View | §6.4 Table | 독립 재료 | direct | verified | purpose:table.tree | purpose:table.tree: src/platform/families/data-display.mjs#renderTree; probe OK: assembleComponents; hash 34f9b068e28f1e26 |
+| `req:comp:g-13-kanban` | Kanban | §6.4 Table | 독립 재료 | direct | verified | component:kanban | component:kanban: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 4e43d91abed9b5e8 |
+| `req:comp:g-14-timeline` | Timeline | §6.4 Table | 독립 재료 | direct | verified | component:timeline | component:timeline: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash d30fa692f1a9e139 |
+| `req:comp:g-15-activity-feed` | Activity Feed | §6.4 Table | 변형 | variant | verified | component:timeline | component:timeline: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash d30fa692f1a9e139 |
+| `req:comp:g-16-master-detail` | Master-detail | §6.4 Table | 복합 패턴 | direct | verified | component:master-detail | component:master-detail: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash b258b6acccf265df |
+| `req:comp:g-17-key-value-inspector` | Key-value Inspector | §6.4 Table | 복합 패턴 | direct | verified | purpose:table.inspector | purpose:table.inspector: src/platform/families/data-display.mjs#renderInspector; probe OK: assembleComponents; hash 0946ca9efe012cc8 |
+| `req:comp:g-18-log-viewer` | Log Viewer | §6.4 Table | 복합 패턴 | direct | catalog-visible | purpose:table.log-viewer | purpose:table.log-viewer: src/platform/families/data-display.mjs#renderLogViewer; probe OK: assembleComponents; hash a5554193b9ad7723; blockedBy no-studio-choice |
+| `req:comp:g-19-code-block` | Code Block | §6.4 Table | 독립 재료 | direct | verified | component:code | component:code: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8d2e1a6d482cbbae |
+| `req:comp:g-20-diff-viewer` | Diff Viewer | §6.4 Table | 독립 재료 | direct | verified | purpose:table.diff | purpose:table.diff: src/platform/families/data-display.mjs#renderDiff; probe OK: assembleComponents; hash 5ecdda9409fd59fd |
+| `req:comp:h-01-modal` | Modal | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | verified | base-component:modal-dialog | base-component:modal-dialog: src/materials/modal.mjs#renderModal; probe OK: compileBlueprint(isolated) via component:modal-dialog; hash d3985b9936ed55a6 |
+| `req:comp:h-02-alert-dialog` | Alert Dialog | §6.4 Modal / Drawer / Popover | 변형 | variant | verified | base-component:modal-dialog | base-component:modal-dialog: src/materials/modal.mjs#renderModal; probe OK: compileBlueprint(isolated) via component:modal-dialog; hash d3985b9936ed55a6 |
+| `req:comp:h-03-confirmation-dialog` | Confirmation Dialog | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | verified | purpose:feedback.confirm | purpose:feedback.confirm: src/platform/families/feedback.mjs#renderFeedbackConfirm; probe OK: assembleComponents; hash d18868aadca3b645 |
+| `req:comp:h-04-drawer` | Drawer | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.drawer | purpose:overlay.drawer: src/platform/families/ehi.mjs#renderDrawer; probe OK: assembleComponents; hash b2f33edb9a9d20fc; blockedBy no-studio-choice |
+| `req:comp:h-05-bottom-sheet` | Bottom Sheet | §6.4 Modal / Drawer / Popover | 변형 | variant | verified | base-component:modal-dialog | base-component:modal-dialog: src/materials/modal.mjs#renderModal; probe OK: compileBlueprint(isolated) via component:modal-dialog; hash d3985b9936ed55a6 |
+| `req:comp:h-06-popover` | Popover | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.popover | purpose:overlay.popover: src/platform/families/ehi.mjs#renderPopover; probe OK: assembleComponents; hash e6ae80fe24abfeea; blockedBy no-studio-choice |
+| `req:comp:h-07-tooltip` | Tooltip | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | verified | base-component:tooltip | base-component:tooltip: src/materials/tooltip.mjs#renderTooltip; probe OK: compileBlueprint(isolated) via component:tooltip; hash fbeb998dd4a03f81 |
+| `req:comp:h-08-dropdown-menu` | Dropdown Menu | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.dropdown-menu | purpose:overlay.dropdown-menu: src/platform/families/ehi.mjs#renderDropdownMenu; probe OK: assembleComponents; hash 3f012f6584a18640; blockedBy no-studio-choice |
+| `req:comp:h-09-contextual-help` | Contextual Help | §6.4 Modal / Drawer / Popover | 독립 재료 | direct | catalog-visible | purpose:overlay.contextual-help | purpose:overlay.contextual-help: src/platform/families/ehi.mjs#renderContextualHelp; probe OK: assembleComponents; hash eecb25b6bd47a390; blockedBy no-studio-choice |
+| `req:comp:i-01-alert` | Alert | §6.4 Feedback | 독립 재료 | direct | verified | base-component:feedback-message | base-component:feedback-message: src/materials/feedback.mjs#renderFeedback; probe OK: compileBlueprint(isolated) via component:feedback-message; hash ff2a10ba84641590 |
+| `req:comp:i-02-banner` | Banner | §6.4 Feedback | 변형 | variant | verified | base-component:feedback-message | base-component:feedback-message: src/materials/feedback.mjs#renderFeedback; probe OK: compileBlueprint(isolated) via component:feedback-message; hash ff2a10ba84641590 |
+| `req:comp:i-03-callout` | Callout | §6.4 Feedback | 독립 재료 | direct | verified | purpose:feedback.callout | purpose:feedback.callout: src/platform/families/ehi.mjs#renderCallout; probe OK: assembleComponents; hash ff6baf9dfb524348 |
+| `req:comp:i-04-toast` | Toast | §6.4 Feedback | 변형 | variant | verified | base-component:feedback-message | base-component:feedback-message: src/materials/feedback.mjs#renderFeedback; probe OK: compileBlueprint(isolated) via component:feedback-message; hash ff2a10ba84641590 |
+| `req:comp:i-05-snackbar` | Snackbar | §6.4 Feedback | 변형 | variant | verified | base-component:feedback-message | base-component:feedback-message: src/materials/feedback.mjs#renderFeedback; probe OK: compileBlueprint(isolated) via component:feedback-message; hash ff2a10ba84641590 |
+| `req:comp:i-06-inline-error` | Inline Error | §6.4 Feedback | 변형 | variant | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:i-07-empty-state` | Empty State | §6.4 Feedback | 독립 재료 | direct | verified | state-pattern:empty-illustrated, state-pattern:empty-inline, component:empty-state | state-pattern:empty-illustrated: renderer 미지정; probe OK: assembleDesign; hash e6a2fa0d4a865e31<br>state-pattern:empty-inline: renderer 미지정; probe OK: assembleDesign; hash 322943cbb38c8e14<br>component:empty-state: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash d5b10cbbe77870aa |
+| `req:comp:i-08-error-state` | Error State | §6.4 Feedback | 독립 재료 | direct | verified | state-pattern:error-panel, state-pattern:error-banner | state-pattern:error-panel: renderer 미지정; probe OK: assembleDesign; hash e55d1ba6a3f982e7<br>state-pattern:error-banner: renderer 미지정; probe OK: assembleDesign; hash 3e575b018d05e493; blockedBy no-observable-output |
+| `req:comp:i-09-success-state` | Success State | §6.4 Feedback | 독립 재료 | direct | catalog-visible | state-pattern:success-confirmation, state-pattern:success-toast, purpose:feedback.result | state-pattern:success-confirmation: renderer 미지정; probe OK: assembleDesign; hash a0103b064fb7822b; blockedBy no-observable-output<br>state-pattern:success-toast: renderer 미지정; probe OK: assembleDesign; hash a0103b064fb7822b; blockedBy no-observable-output<br>purpose:feedback.result: src/platform/families/feedback.mjs#renderFeedbackResult; probe OK: assembleComponents; hash fd8b1fbda9aea630; blockedBy no-studio-choice |
+| `req:comp:i-10-skeleton` | Skeleton | §6.4 Feedback | 독립 재료 | direct | verified | state-pattern:loading-skeleton, component:skeleton | state-pattern:loading-skeleton: renderer 미지정; probe OK: assembleDesign; hash c8492016fdaffba7<br>component:skeleton: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 2ffc210706879a72 |
+| `req:comp:i-11-spinner` | Spinner | §6.4 Feedback | 독립 재료 | direct | verified | state-pattern:loading-spinner | state-pattern:loading-spinner: renderer 미지정; probe OK: assembleDesign; hash 0a10d35e9a4d46c3 |
+| `req:comp:i-12-linear-progress` | Linear Progress | §6.4 Feedback | 독립 재료 | direct | verified | purpose:feedback.progress, component:progress | purpose:feedback.progress: src/platform/families/feedback.mjs#renderFeedbackProgress; probe OK: assembleComponents; hash 47894c3b45219ef7<br>component:progress: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash e0200912820f16eb |
+| `req:comp:i-13-circular-progress` | Circular Progress | §6.4 Feedback | 독립 재료 | direct | verified | purpose:feedback.circular-progress | purpose:feedback.circular-progress: src/platform/families/ehi.mjs#renderCircularProgress; probe OK: assembleComponents; hash 30f857837a6535ce |
+| `req:comp:i-14-step-progress` | Step Progress | §6.4 Feedback | 변형 | variant | verified | purpose:feedback.progress | purpose:feedback.progress: src/platform/families/feedback.mjs#renderFeedbackProgress; probe OK: assembleComponents; hash 47894c3b45219ef7 |
+| `req:comp:i-15-loading-overlay` | Loading Overlay | §6.4 Feedback | 독립 재료 | direct | verified | purpose:feedback.loading-overlay | purpose:feedback.loading-overlay: src/platform/families/ehi.mjs#renderLoadingOverlay; probe OK: assembleComponents; hash 6c5fc9c31e917773 |
+| `req:comp:i-16-status-indicator` | Status Indicator | §6.4 Feedback | 독립 재료 | direct | verified | purpose:feedback.status-indicator | purpose:feedback.status-indicator: src/platform/families/ehi.mjs#renderStatusIndicator; probe OK: assembleComponents; hash dc36de4d9c33142a |
+| `req:comp:j-01-badge` | Badge | §6.4 기타 컴포넌트 | 변형 | variant | verified | component:tags | component:tags: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 863b37f53b9f5789 |
+| `req:comp:j-02-status-badge` | Status Badge | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.status-badge | purpose:info.status-badge: src/platform/families/info-media.mjs#renderStatusBadge; probe OK: assembleComponents; hash f506573ad2db970b |
+| `req:comp:j-03-chip` | Chip | §6.4 기타 컴포넌트 | 변형 | variant | verified | component:tags | component:tags: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 863b37f53b9f5789 |
+| `req:comp:j-04-filter-chip` | Filter Chip | §6.4 기타 컴포넌트 | 변형 | variant | catalog-visible | purpose:form.filter | purpose:form.filter: src/platform/families/form.mjs#renderFormFilter; probe OK: assembleComponents; hash 063424ba49b95392; blockedBy no-studio-choice |
+| `req:comp:j-05-tag` | Tag | §6.4 기타 컴포넌트 | 변형 | variant | verified | component:tags | component:tags: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 863b37f53b9f5789 |
+| `req:comp:j-06-avatar` | Avatar | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.avatar | purpose:info.avatar: src/platform/families/info-media.mjs#renderAvatar; probe OK: assembleComponents; hash 529e8386abeccc28 |
+| `req:comp:j-07-avatar-group` | Avatar Group | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.avatar-group | purpose:info.avatar-group: src/platform/families/info-media.mjs#renderAvatarGroup; probe OK: assembleComponents; hash 65d0f61c9ff8f8cc |
+| `req:comp:j-08-accordion` | Accordion | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.accordion | purpose:info.accordion: src/platform/families/info-media.mjs#renderAccordion; probe OK: assembleComponents; hash 6042e95900173a4c |
+| `req:comp:j-09-collapsible` | Collapsible | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:info.collapsible | purpose:info.collapsible: src/platform/families/info-media.mjs#renderCollapsible; probe OK: assembleComponents; hash cf5677c454215aba; blockedBy no-studio-choice |
+| `req:comp:j-10-divider` | Divider | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:divider | component:divider: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 2aa9fb90201f431a |
+| `req:comp:j-11-counter` | Counter | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.counter | purpose:info.counter: src/platform/families/info-media.mjs#renderCounter; probe OK: assembleComponents; hash b4cd4b1e05fde1b1 |
+| `req:comp:j-12-notification-indicator` | Notification Indicator | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.notification-indicator | purpose:info.notification-indicator: src/platform/families/info-media.mjs#renderNotificationIndicator; probe OK: assembleComponents; hash 3f0a0efef837ce19 |
+| `req:comp:j-13-keyboard-shortcut` | Keyboard Shortcut | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.keyboard-shortcut | purpose:info.keyboard-shortcut: src/platform/families/info-media.mjs#renderKeyboardShortcut; probe OK: assembleComponents; hash 1beeb85662e6c947 |
+| `req:comp:j-14-metadata-row` | Metadata Row | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.metadata-row | purpose:info.metadata-row: src/platform/families/info-media.mjs#renderMetadataRow; probe OK: assembleComponents; hash d30bc05f7f98dfba |
+| `req:comp:j-15-stat-comparison` | Stat Comparison | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:info.stat-comparison | purpose:info.stat-comparison: src/platform/families/info-media.mjs#renderStatComparison; probe OK: assembleComponents; hash a84c7739dc735099 |
+| `req:comp:k-01-image` | Image | §6.4 기타 컴포넌트 | 변형 | variant | verified | component:media | component:media: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash cec440457270c348 |
+| `req:comp:k-02-responsive-image` | Responsive Image | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:media.responsive-image | purpose:media.responsive-image: src/platform/families/info-media.mjs#renderResponsiveImage; probe OK: assembleComponents; hash 1ef2a217e162fdea |
+| `req:comp:k-03-media-frame` | Media Frame | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | media:bold-poster, media:duotone-round, media:fine-editorial, media:line-soft-frame, media:solid-cover, media:square-tech | media:bold-poster: renderer 미지정; probe OK: assembleDesign; hash 517c8ae2975971a2<br>media:duotone-round: renderer 미지정; probe OK: assembleDesign; hash 6e741f9bf95d0de6<br>media:fine-editorial: renderer 미지정; probe OK: assembleDesign; hash 5ad2cb9bf66808d6<br>media:line-soft-frame: renderer 미지정; probe OK: assembleDesign; hash 3e575b018d05e493<br>media:solid-cover: renderer 미지정; probe OK: assembleDesign; hash d16eaf35efc6fc71<br>media:square-tech: renderer 미지정; probe OK: assembleDesign; hash adfcf13c1e19e7ca |
+| `req:comp:k-04-gallery` | Gallery | §6.4 기타 컴포넌트 | 복합 패턴 | direct | verified | component:gallery | component:gallery: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 99fa1ddc6d831fae |
+| `req:comp:k-05-carousel` | Carousel | §6.4 기타 컴포넌트 | 복합 패턴 | direct | verified | purpose:media.carousel | purpose:media.carousel: src/platform/families/info-media.mjs#renderCarousel; probe OK: assembleComponents; hash 0a2905b449ff0288 |
+| `req:comp:k-06-video-frame` | Video Frame | §6.4 기타 컴포넌트 | 변형 | variant | verified | component:media | component:media: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash cec440457270c348 |
+| `req:comp:k-07-audio-player-ui` | Audio Player UI | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:media.audio-player | purpose:media.audio-player: src/platform/families/info-media.mjs#renderAudioPlayer; probe OK: assembleComponents; hash 39bc04d61ea35e7f |
+| `req:comp:k-08-file-preview` | File Preview | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:media.file-preview | purpose:media.file-preview: src/platform/families/info-media.mjs#renderFilePreview; probe OK: assembleComponents; hash b7fe066cdd3621a9 |
+| `req:comp:k-09-image-comparison` | Image Comparison | §6.4 기타 컴포넌트 | 복합 패턴 | direct | verified | purpose:media.image-comparison | purpose:media.image-comparison: src/platform/families/info-media.mjs#renderImageComparison; probe OK: assembleComponents; hash 9e47adf30af2279f |
+| `req:comp:k-10-figure-and-caption` | Figure and Caption | §6.4 기타 컴포넌트 | 복합 패턴 | direct | verified | purpose:media.figure-caption | purpose:media.figure-caption: src/platform/families/info-media.mjs#renderFigureCaption; probe OK: assembleComponents; hash a17c87b4e6957a8d |
+| `req:comp:k-11-quote` | Quote | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:quote | component:quote: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash b5e19bd7c5f453d8 |
+| `req:comp:k-12-rich-text-content` | Rich Text Content | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:prose | component:prose: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 9c5af0b85588a57f |
+| `req:comp:l-01-stack` | Stack | §6.4 Composition | 독립 재료 | direct | catalog-visible | component:stack | component:stack: src/platform/families/layout.mjs#renderLayoutComponent; probe OK: assembleComponents(layouts); hash 359d8271a859a9af; blockedBy no-studio-choice |
+| `req:comp:l-02-cluster` | Cluster | §6.4 Composition | 독립 재료 | direct | catalog-visible | layout-primitive:cluster | layout-primitive:cluster: src/layout.mjs#layoutContractCSS; probe OK: selectors in compileBlueprint(templates of 2 patterns); hash fd3c2b850ad91721; blockedBy no-studio-choice |
+| `req:comp:l-03-grid` | Grid | §6.4 Composition | 독립 재료 | direct | verified | component:grid | component:grid: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash dd0466644b142205 |
+| `req:comp:l-04-responsive-grid` | Responsive Grid | §6.4 Composition | 독립 재료 | direct | catalog-visible | layout:equal-grid, layout-primitive:flow | layout:equal-grid: renderer 미지정; probe OK: assembleLayout(specimen); hash 466610f0f3b5d1c6; blockedBy no-studio-choice<br>layout-primitive:flow: src/layout.mjs#flowCSS; probe OK: selectors in compileBlueprint(templates of 3 patterns); hash f7a2532d3ce1f647; blockedBy no-studio-choice |
+| `req:comp:l-05-split` | Split | §6.4 Composition | 독립 재료 | direct | verified | layout-primitive:split, component:split | layout-primitive:split: src/layout.mjs#layoutContractCSS; probe OK: selectors in compileBlueprint(templates of 5 patterns); hash 4687022a0a85269f; blockedBy no-studio-choice<br>component:split: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash e11cefa6fed87c17 |
+| `req:comp:l-06-bento` | Bento | §6.4 Composition | 복합 패턴 | direct | verified | layout-primitive:bento, component:bento | layout-primitive:bento: src/layout.mjs#bentoPlan; probe OK: selectors in compileBlueprint(templates of 1 patterns); hash b1045bd3113a333b; blockedBy no-studio-choice<br>component:bento: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 40f152566268c153 |
+| `req:comp:l-07-container` | Container | §6.4 Composition | 독립 재료 | direct | catalog-visible | component:container | component:container: src/platform/families/layout.mjs#renderLayoutComponent; probe OK: assembleComponents(layouts); hash f60e7e1421a7e8d1; blockedBy no-studio-choice |
+| `req:comp:l-08-section` | Section | §6.4 Composition | 독립 재료 | direct | verified | component:section | component:section: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 168515aca9262bf4 |
+| `req:comp:l-09-center` | Center | §6.4 Composition | 독립 재료 | direct | catalog-visible | layout:centered-hero | layout:centered-hero: renderer 미지정; probe OK: assembleLayout(specimen); hash 419037b154651bc2; blockedBy no-studio-choice |
+| `req:comp:l-10-sidebar-layout` | Sidebar Layout | §6.4 Composition | 복합 패턴 | direct | verified | component:aside | component:aside: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8ba602c5a86878ea |
+| `req:comp:l-11-master-detail-layout` | Master-detail Layout | §6.4 Composition | 복합 패턴 | direct | verified | component:master-detail | component:master-detail: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash b258b6acccf265df |
+| `req:comp:l-12-sticky-region` | Sticky Region | §6.4 Composition | 복합 패턴 | direct | catalog-visible | layout:sticky-action-layout | layout:sticky-action-layout: renderer 미지정; probe OK: assembleLayout(specimen); hash 027ae7a49ba94620; blockedBy no-studio-choice |
+| `req:comp:l-13-scroll-area` | Scroll Area | §6.4 Composition | 복합 패턴 | direct | catalog-visible | layout:master-detail | layout:master-detail: renderer 미지정; probe OK: assembleLayout(specimen); hash 31e324bcd0444e07; blockedBy no-studio-choice |
+| `req:comp:l-14-resizable-panel` | Resizable Panel | §6.4 Composition | 복합 패턴 | direct | catalog-visible | component:resizable-panel | component:resizable-panel: src/platform/families/layout.mjs#renderLayoutComponent; probe OK: assembleComponents(layouts); hash a9c1f72fcacd938d; blockedBy no-studio-choice |
+| `req:comp:m-01-filter-toolbar` | Filter Toolbar | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.filter-toolbar | purpose:work.filter-toolbar: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 3cab444097a02e92; blockedBy no-studio-choice |
+| `req:comp:m-02-search-toolbar` | Search Toolbar | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.search-toolbar | purpose:work.search-toolbar: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 7999f9e0208a170f; blockedBy no-studio-choice |
+| `req:comp:m-03-bulk-action-toolbar` | Bulk Action Toolbar | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.bulk-action-toolbar | purpose:work.bulk-action-toolbar: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash b089416162c9793d; blockedBy no-studio-choice |
+| `req:comp:m-04-data-summary` | Data Summary | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.data-summary | purpose:work.data-summary: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash d294a138afb85cfd |
+| `req:comp:m-05-dashboard-kpi-grid` | Dashboard KPI Grid | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.dashboard-kpi-grid | purpose:work.dashboard-kpi-grid: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 3792d450740a4cf9 |
+| `req:comp:m-06-approval-panel` | Approval Panel | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.approval-panel | purpose:work.approval-panel: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 87819d8121866e38 |
+| `req:comp:m-07-audit-log` | Audit Log | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.audit-log | purpose:work.audit-log: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 9880314bbafbe9ca; blockedBy no-studio-choice |
+| `req:comp:m-08-permission-matrix` | Permission Matrix | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.permission-matrix | purpose:work.permission-matrix: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 2fe40d2c4aa86e00 |
+| `req:comp:m-09-status-management` | Status Management | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.status-management | purpose:work.status-management: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash a897d6efb6edcb4d; blockedBy no-studio-choice |
+| `req:comp:m-10-settings-form` | Settings Form | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.settings-form | purpose:work.settings-form: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 5d5a588aed0c9cd3; blockedBy no-studio-choice |
+| `req:comp:m-11-search-result-list` | Search Result List | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.search-result-list | purpose:work.search-result-list: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash ec3a577cdaf1ed3c; blockedBy no-studio-choice |
+| `req:comp:m-12-user-management-table` | User Management Table | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.user-management-table | purpose:work.user-management-table: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 2fa11354a50fa5a7 |
+| `req:comp:m-13-task-list` | Task List | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.task-list | purpose:work.task-list: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash dafa4faf1ccff444 |
+| `req:comp:m-14-workflow-steps` | Workflow Steps | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.workflow-steps | purpose:work.workflow-steps: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 083226f659011090 |
+| `req:comp:m-15-comment-thread` | Comment Thread | §6.4 Composition | 복합 패턴 | direct | verified | purpose:work.comment-thread | purpose:work.comment-thread: src/platform/families/work-patterns.mjs#renderWorkPattern; probe OK: assembleComponents; hash 1c527ac6038be92e |
+| `req:comp:n-01-product-grid` | Product Grid | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:grid | component:grid: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash dd0466644b142205 |
+| `req:comp:n-02-product-detail-summary` | Product Detail Summary | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:buy-box | component:buy-box: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8aeb17de8bd3961d |
+| `req:comp:n-03-product-variant-selector` | Product Variant Selector | §6.4 기타 컴포넌트 | 복합 패턴 | part-of | verified | component:buy-box | component:buy-box: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8aeb17de8bd3961d |
+| `req:comp:n-04-quantity-selector` | Quantity Selector | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | base-component:input-control | base-component:input-control: src/materials/input.mjs#renderInput; probe OK: compileBlueprint(isolated) via component:input-control; hash 690355962d62b2a8 |
+| `req:comp:n-05-price-display` | Price Display | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:buy-box | component:buy-box: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 8aeb17de8bd3961d |
+| `req:comp:n-06-discount-display` | Discount Display | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | purpose:card.product | purpose:card.product: src/platform/families/card.mjs#renderCardProduct; probe OK: assembleComponents; hash 423c05d766446480 |
+| `req:comp:n-07-cart-item` | Cart Item | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:summary | component:summary: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 4c3b9e6eddc50edb |
+| `req:comp:n-08-cart-summary` | Cart Summary | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:summary | component:summary: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 4c3b9e6eddc50edb |
+| `req:comp:n-09-checkout-summary` | Checkout Summary | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:summary | component:summary: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash 4c3b9e6eddc50edb |
+| `req:comp:n-10-order-status` | Order Status | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:steps | component:steps: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash e59f1e4c2dd37e80 |
+| `req:comp:n-11-review-summary` | Review Summary | §6.4 기타 컴포넌트 | 독립 재료 | direct | verified | component:reviews | component:reviews: src/render/nodes.mjs#makeRenderer; probe OK: compileBlueprint(isolated); hash f0844e0d976413e0 |
+| `req:comp:o-01-mobile-header` | Mobile Header | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:navigation.topbar | purpose:navigation.topbar: src/platform/families/navigation.mjs#renderNavigationTopbar; probe OK: assembleComponents; hash a8919d12082e3c6c; blockedBy no-studio-choice |
+| `req:comp:o-02-bottom-navigation` | Bottom Navigation | §6.4 기타 컴포넌트 | 독립 재료 | direct | catalog-visible | purpose:navigation.bottom | purpose:navigation.bottom: src/platform/families/navigation.mjs#renderNavigationBottom; probe OK: assembleComponents; hash 3ab2c19b4ed8df2e; blockedBy no-studio-choice |
+| `req:comp:o-03-action-sheet` | Action Sheet | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.action-sheet | purpose:mobile.action-sheet: src/platform/families/mobile.mjs#renderMobileActionSheet; probe OK: assembleComponents; hash e9f3515ae29050cc; blockedBy no-studio-choice |
+| `req:comp:o-04-mobile-list-cell` | Mobile List Cell | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.list-cell | purpose:mobile.list-cell: src/platform/families/mobile.mjs#renderMobileListCell; probe OK: assembleComponents; hash 6c6835f150302e4c; blockedBy no-studio-choice |
+| `req:comp:o-05-mobile-search` | Mobile Search | §6.4 기타 컴포넌트 | 변형 | variant | catalog-visible | purpose:form.search | purpose:form.search: src/platform/families/form.mjs#renderFormSearch; probe OK: assembleComponents; hash dc222f21134e23c9; blockedBy no-studio-choice |
+| `req:comp:o-06-mobile-tab-bar` | Mobile Tab Bar | §6.4 기타 컴포넌트 | 변형 | variant | catalog-visible | purpose:navigation.bottom | purpose:navigation.bottom: src/platform/families/navigation.mjs#renderNavigationBottom; probe OK: assembleComponents; hash 3ab2c19b4ed8df2e; blockedBy no-studio-choice |
+| `req:comp:o-07-full-screen-dialog` | Full-screen Dialog | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.full-screen-dialog | purpose:mobile.full-screen-dialog: src/platform/families/mobile.mjs#renderMobileFullScreenDialog; probe OK: assembleComponents; hash 499436ef49b4e87a; blockedBy no-studio-choice |
+| `req:comp:o-08-mobile-filter-panel` | Mobile Filter Panel | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.filter-panel | purpose:mobile.filter-panel: src/platform/families/mobile.mjs#renderMobileFilterPanel; probe OK: assembleComponents; hash 489b594d7ca06344; blockedBy no-studio-choice |
+| `req:comp:o-09-sticky-bottom-action` | Sticky Bottom Action | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.sticky-action | purpose:mobile.sticky-action: src/platform/families/mobile.mjs#renderMobileStickyAction; probe OK: assembleComponents; hash eec918f9036f9d76; blockedBy no-studio-choice |
+| `req:comp:o-10-safe-area-container` | Safe-area Container | §6.4 기타 컴포넌트 | 복합 패턴 | direct | catalog-visible | purpose:mobile.safe-area | purpose:mobile.safe-area: src/platform/families/mobile.mjs#renderMobileSafeArea; probe OK: assembleComponents; hash ba57d0c28271c4bd; blockedBy no-studio-choice |
 <!-- inventory-table:end -->
 
 ## 카탈로그 노출 및 목적지 지표 체계

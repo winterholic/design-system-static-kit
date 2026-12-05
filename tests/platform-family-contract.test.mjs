@@ -4,7 +4,7 @@ import {validateComponentContracts, ALL_COMPONENT_CONTRACTS, COMPONENT_CONTRACTS
 import {COMPONENT_CLASSIFICATION} from '../src/platform/families/inventory.mjs';
 import {PURPOSE_FAMILIES} from '../src/platform/index.mjs';
 import {getPlatformMaterial, getMaterial} from '../src/service/index.mjs';
-import {BASE_COMPONENTS} from '../src/platform/data/base-components.mjs';
+import {BASE_COMPONENTS, BASE_IMPLEMENTATIONS} from '../src/platform/data/base-components.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 
 const MENU_ITEMS = [{label: '하나'}, {label: '둘'}, {label: '셋'}];
@@ -15,6 +15,44 @@ test('all existing base and purpose components carry complete layer contracts', 
   assert.equal(ALL_COMPONENT_CONTRACTS.length, COMPONENT_CONTRACTS.length + ACTION_COMPONENTS.length + COMMERCE_COMPONENTS.length + LAYOUT_COMPONENTS.length);
   assert.deepEqual(validateComponentContracts(), []);
   for (const c of ALL_COMPONENT_CONTRACTS) for (const key of COMPONENT_CONTRACT_FIELDS) assert.ok(Object.hasOwn(c, key), `${c.id}.${key}`);
+});
+
+test('purpose inventory counts registered records and component types without counting style variants', () => {
+  const contracts = PURPOSE_FAMILIES.map(family => ALL_COMPONENT_CONTRACTS.find(contract => contract.id === family.id));
+  const purpose = contracts.filter(contract => contract.layer === 'Purpose');
+  const composite = contracts.filter(contract => contract.layer === 'Composite');
+  assert.deepEqual([contracts.length, countDistinctComponentTypes(contracts)], [125, 120]);
+  assert.deepEqual([purpose.length, countDistinctComponentTypes(purpose)], [100, 95]);
+  assert.deepEqual([composite.length, countDistinctComponentTypes(composite)], [25, 25]);
+  assert.deepEqual([ALL_COMPONENT_CONTRACTS.length, countDistinctComponentTypes(ALL_COMPONENT_CONTRACTS)], [165, 145]);
+  for (const family of PURPOSE_FAMILIES) {
+    const contract = contracts.find(candidate => candidate.id === family.id);
+    for (const [field, axis] of [['appearance', 'appearance'], ['sizes', 'size'], ['density', 'density']]) {
+      assert.deepEqual(contract[field], family.variants[axis] ?? family.props[axis] ?? [], `${family.id}.${field} comes from the family axis`);
+      if (!contract[field].length) assert.ok(contract.unsupported[field]?.[0]?.reason, `${family.id}.${field} is explicitly unsupported`);
+    }
+  }
+});
+
+test('base contracts reflect source axes, states, tokens, and real material examples', () => {
+  for (const item of BASE_COMPONENTS) {
+    const contract = ALL_COMPONENT_CONTRACTS.find(candidate => candidate.id === item.id);
+    const source = BASE_IMPLEMENTATIONS[item.id];
+    assert.deepEqual(contract.props.axes, source.contract.axes, item.id);
+    assert.deepEqual(contract.props.defaults, source.contract.defaults, item.id);
+    assert.deepEqual(contract.states, source.contract.states, item.id);
+    assert.deepEqual(contract.transitions, source.contract.transitions, item.id);
+    assert.deepEqual(contract.tokens, source.material.tokens, item.id);
+    assert.deepEqual(contract.examples, source.material.examples, item.id);
+    assert.deepEqual(contract.responsive, source.material.responsive, item.id);
+    assert.deepEqual(contract.accessibility, source.material.a11y, item.id);
+    assert.deepEqual(contract.forbidden, source.contract.forbidden, item.id);
+    assert.deepEqual(contract.parents, source.material.structure.parents, item.id);
+    assert.deepEqual(contract.children, source.material.structure.children?.allowed ?? [], item.id);
+    for (const axis of ['appearance', 'sizes', 'density']) {
+      if (!contract[axis].length) assert.ok(contract.unsupported[axis]?.[0]?.reason, `${item.id}.${axis} has a source-backed unsupported reason`);
+    }
+  }
 });
 
 test('each §6.2 N commerce component has a renderer, a canonical requirement link and a classification from the inventory', () => {
@@ -92,6 +130,58 @@ test('contract validator explains unsupported states and rejects incomplete cont
   const {componentType: _drop, ...noType} = sample;
   assert.ok(validateComponentContracts([noType]).some(issue => issue.path === '$[0].componentType'));
   assert.ok(validateComponentContracts([sample, sample]).some(issue => /duplicate/.test(issue.message)));
+});
+
+test('contract validator rejects blank purpose text', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  assert.ok(validateComponentContracts([{...sample, purpose: '   '}]).some(issue => issue.path === '$[0].purpose'));
+});
+
+test('contract validator rejects an empty examples list', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  assert.ok(validateComponentContracts([{...sample, examples: []}]).some(issue => issue.path === '$[0].examples'));
+});
+
+test('contract validator rejects a renderer module absent from the static renderer registry', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  assert.ok(validateComponentContracts([{...sample, renderer: {module: 'src/platform/families/ghost.mjs', export: 'renderGhost'}}]).some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator rejects a renderer export absent from its registered module', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  assert.ok(validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'renderGhost'}}]).some(issue => issue.path === '$[0].renderer.export'));
+});
+
+const cardKpiContract = () => ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+
+test('contract validator reports an inherited constructor renderer module at the module path', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: 'constructor', export: 'renderGhost'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator reports an inherited toString renderer module at the module path', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: 'toString', export: 'renderGhost'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator reports __proto__ as an unregistered renderer module', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: '__proto__', export: 'constructor'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.module'));
+});
+
+test('contract validator rejects inherited renderer exports at the export path', () => {
+  const sample = ALL_COMPONENT_CONTRACTS.find(contract => contract.id === 'purpose:card.kpi');
+  const errors = validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'constructor'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.export'));
+});
+
+test('contract validator reports inherited toString as an unregistered renderer export', () => {
+  const sample = cardKpiContract();
+  const errors = validateComponentContracts([{...sample, renderer: {module: sample.renderer.module, export: 'toString'}}]);
+  assert.ok(errors.some(issue => issue.path === '$[0].renderer.export'));
 });
 
 test('button appearance, size and state changes affect rendered HTML or CSS hooks', () => {

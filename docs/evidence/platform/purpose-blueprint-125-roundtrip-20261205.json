@@ -1,0 +1,881 @@
+[
+  {
+    "id": "purpose:card.kpi",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.product",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.article",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.feature",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.profile",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.pricing",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.status",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.gallery",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.comparison",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.notification",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.activity",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.integration",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.review",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.selection",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.dashboard-widget",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:card.financial-asset",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.primary",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.secondary",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.emphasis",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.destructive",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.icon",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.loading",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.toggle",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.split",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.menu",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.fab",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.copy",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:button.close",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.sidebar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.topbar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.tabs",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.bottom",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.search",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.auth",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.settings",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.filter",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.group",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.input-kind",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.currency",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.otp",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.tags",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.file",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.upload",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.grouped-select",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.radio",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.radio-group",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.radio-card",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.checkbox",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.checkbox-group",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.switch",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.slider",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.range-slider",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.rating",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.color",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.date",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.date-range",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.time",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.datetime",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.month",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.week",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:form.schedule",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.business",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.analytic",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.dense",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.filterable",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.expandable",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.grouped",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.tree",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.inspector",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.log-viewer",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:table.diff",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.confirm",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.error",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.warning",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.progress",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.result",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.status-badge",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.avatar",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.avatar-group",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.accordion",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.collapsible",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.counter",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.notification-indicator",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.keyboard-shortcut",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.metadata-row",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:info.stat-comparison",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.responsive-image",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.carousel",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.audio-player",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.file-preview",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.image-comparison",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:media.figure-caption",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.collapsible-sidebar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.drawer",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.command-menu",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:navigation.context-menu",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:overlay.drawer",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:overlay.popover",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:overlay.dropdown-menu",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:overlay.contextual-help",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.callout",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.circular-progress",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.loading-overlay",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:feedback.status-indicator",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.filter-toolbar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.search-toolbar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.bulk-action-toolbar",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.data-summary",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.dashboard-kpi-grid",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.approval-panel",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.audit-log",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.permission-matrix",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.status-management",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.settings-form",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.search-result-list",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.user-management-table",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.task-list",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true,
+    "runtime": {
+      "markup": true,
+      "handler": true
+    }
+  },
+  {
+    "id": "purpose:work.workflow-steps",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:work.comment-thread",
+    "studio": true,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.action-sheet",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.list-cell",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.full-screen-dialog",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.filter-panel",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.sticky-action",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  },
+  {
+    "id": "purpose:mobile.safe-area",
+    "studio": false,
+    "roundtrip": true,
+    "slotPlacement": true,
+    "rejectedWrongSlot": true
+  }
+]

@@ -75,6 +75,7 @@
 2. 신규 플랫폼 조립 선택(스타일 맥락, 팔레트, 서브토큰, 타이포 시스템, 패밀리)은 카탈로그 버전 `2.7.0`의 최상위 `materials` 필드로만 opt-in한다.
 3. 2.6.0 이하 문서에서 `materials` 필드가 사용되면 `VERSION_FIELD` 오류로 거부한다.
 4. 기본 생성 카탈로그 버전(`CATALOG_VERSION = 2.4.0`)은 플랫폼 고도화 작업 도중 임의로 승격하지 않는다.
+5. TASK-TRD-02 설정·필터 폼의 구조화 콘텐츠와 제출 주소 검증, 문서 내 앵커 및 업무 패턴 런타임은 2.7.0 `materials.purposes` 경로에 연결한다. `src/catalog/materials-field.mjs`, `src/validate.mjs`, `src/platform/render.mjs` 변경에서 기존 카탈로그의 고정 해시와 기본 버전, `site/v1/catalog.json` 바이트를 보호한다.
 
 ---
 

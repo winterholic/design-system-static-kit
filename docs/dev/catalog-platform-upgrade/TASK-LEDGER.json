@@ -928,15 +928,58 @@
         "src/platform/families/button.mjs",
         "src/platform/families/form.mjs",
         "src/platform/families/feedback.mjs",
-        "src/platform/families/navigation.mjs"
+        "src/platform/families/navigation.mjs",
+        "src/platform/families/work-patterns.mjs",
+        "src/platform/families/contracts.mjs",
+        "tests/platform-family-contract.test.mjs",
+        "src/catalog/materials-field.mjs",
+        "src/validate.mjs",
+        "src/platform/render.mjs",
+        "tests/platform-purpose-form-blueprint.test.mjs",
+        "tests/platform-work-patterns-blueprint.test.mjs",
+        "docs/evidence/platform/purpose-blueprint-125-roundtrip-20261205.json"
       ],
-      "completionCriteria": "32개 등록 목적 패밀리를 120종 이상으로 확장하되 의미 없는 분할로 숫자를 채우지 않는다(REQUEST §6.2). Manifest `byKind.purpose-family.distinctOutputs`가 `registered`와 같아야 한다. 실제 슬롯 배치 및 Blueprint 왕복 검증 통과",
+      "completionCriteria": "목적·복합 패밀리 등록 125행의 고유 출력 125개와 고유 componentType 120종(목적 100행/95종, 복합 25행/25종)을 유지한다. Manifest `byKind.purpose-family.distinctOutputs`가 `registered`와 같아야 한다. 전체 등록 패밀리의 실제 페이지 슬롯 배치 및 Blueprint 왕복 증거가 있어야 Verified로 올린다.",
       "tests": [
-        "tests/platform-family-purpose.test.mjs"
+        "tests/platform-family-purpose.test.mjs",
+        "tests/platform-purpose-form-blueprint.test.mjs",
+        "tests/platform-work-patterns-blueprint.test.mjs"
       ],
       "commit": null,
-      "status": "Pending",
-      "unresolvedIssues": null
+      "status": "Implemented",
+      "unresolvedIssues": "목적·복합 등록 125행을 실제 페이지의 두 슬롯에 넣어 Blueprint 왕복과 잘못된 슬롯 거절을 검증한다. 기본 Studio 전달은 Manifest의 49개 확인 및 76개 미지원 범위를 유지한다. 별도 Linux 후보 검증과 운영 확인은 남아 있다.",
+      "crossTrackFiles": [
+        {
+          "file": "docs/platform/evidence/components/build.mjs",
+          "owner": "Track G",
+          "reason": "§6.2 inventory 표에 §6.4 계약 구역과 Manifest renderer/probe/hash 및 blocker 연결을 생성"
+        },
+        {
+          "file": "tests/platform-family-inventory.test.mjs",
+          "owner": "Track G",
+          "reason": "생성된 207행의 재료·renderer·probe 근거 연결을 Manifest와 대조"
+        },
+        {
+          "file": "docs/platform/components.md",
+          "owner": "Track G",
+          "reason": "components inventory 문서의 생성 표 및 수량·검증 경계 설명 갱신"
+        },
+        {
+          "file": "src/catalog/materials-field.mjs",
+          "owner": "고정 출력 영역",
+          "reason": "DEC-005에 따른 2.7.0 opt-in 목적 폼 자료 구조의 필드·한도 계약"
+        },
+        {
+          "file": "src/validate.mjs",
+          "owner": "고정 출력 영역",
+          "reason": "DEC-005 범위에서 목적 폼 URL·앵커 및 구조 스키마 검사"
+        },
+        {
+          "file": "src/platform/render.mjs",
+          "owner": "Track A",
+          "reason": "목적 폼 앵커와 업무 패턴 인터랙션을 2.7.0 Blueprint 렌더에 연결"
+        }
+      ]
     },
     {
       "taskId": "TASK-TRD-03",

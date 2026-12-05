@@ -10,6 +10,7 @@
  */
 import {validateBlueprint} from '../validate.mjs';
 import {renderTree, formRuntime, controlRuntime, escapeHTML} from '../render.mjs';
+import {href as renderHref} from '../render/util.mjs';
 import {planComposition, auditPage} from '../composition.mjs';
 import {stylesheet} from '../styles.mjs';
 import {mix} from '../tokens.mjs';
@@ -26,6 +27,7 @@ import {actionRuntimeFor} from './families/action.mjs';
 import {dataDisplayRuntimeFor} from './families/data-display.mjs';
 import {cardSelectionRuntimeFor} from './families/card-extra.mjs';
 import {mobileDialogRuntimeFor} from './families/mobile.mjs';
+import {workPatternRuntimeFor} from './families/work-patterns.mjs';
 import {renderState} from './data/states.mjs';
 import {typeErrorCode} from './pipeline.mjs';
 import {getPurposeFamily, renderPurposeFamily, VISUAL_LANGUAGES} from './families/index.mjs';
@@ -198,7 +200,11 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     if ((body.match(re) ?? []).length !== 1) { diagnostics.push(diag('P_RENDER', '$.tree', `목적 패밀리 자리(${i})를 렌더 결과에서 한 번 찾지 못했습니다`)); return stop({page}); }
     const r = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content: p.content, id: p.uid});
     if (!r.ok) { for (const e of r.errors) diagnostics.push(diag(e.code, `$.materials.purposes[${i}]`, e.message)); return stop({page}); }
-    body = body.replace(re, () => r.html);
+    const purposeHtml = ['purpose:form.settings', 'purpose:form.filter'].includes(p.id)
+      ? r.html.replace(/(<form\b[^>]*\baction=")([^"]*)(")/g, (match, before, action, after) =>
+        /^#[a-z][a-z0-9-]*$/.test(action) ? `${before}${renderHref(action)}${after}` : match)
+      : r.html;
+    body = body.replace(re, () => purposeHtml);
     usedPurposes.push(p); r.bases.forEach(x => usedBases.add(x));
   }
   // 선택한 표면·모션·배경·미디어는 셸에 범위 속성으로 달고(배경 장식 요소 포함) 재료 CSS를 붙인다.
@@ -231,7 +237,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n';
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds);
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));

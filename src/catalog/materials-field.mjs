@@ -9,7 +9,7 @@
  *   purposes                        [{id: 목적 패밀리 id, visual: 시각 패밀리 id, uid?, variant?, props?, content}]. 트리의 metric 노드(label `platform-purpose-<번호>`)가 이 순서대로 목적 패밀리 렌더로 바뀐다
  *   states                          [{id: 상태 패턴 id, title?, body?, action?, details?}]. 트리의 divider 노드(label `platform-state-<번호>`)가 이 순서대로 상태 화면으로 바뀐다
  */
-import {obj, str, arr, num} from './nodes.mjs';
+import {obj, str, arr, num, en} from './nodes.mjs';
 
 export const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
 export const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes']);
@@ -23,6 +23,32 @@ const SCALAR = {oneOf: [str(500, 0), num(-1000000000, 1000000000), {type: 'boole
 const ONE = {oneOf: [...SCALAR.oneOf, arr(SCALAR, 0, 40), {type: 'object', properties: {}, additionalProperties: SCALAR}]};
 const TWO = {oneOf: [...ONE.oneOf, arr(ONE, 0, 40), {type: 'object', properties: {}, additionalProperties: ONE}]};
 const OPEN = inner => ({type: 'object', properties: {}, additionalProperties: inner});
+const FORM_OPTIONS = arr(obj({value: str(120, 0), label: str(160)}, ['value', 'label']), 2, 24);
+const FORM_VALUE = str(500, 0);
+const SETTINGS_FIELD = {oneOf: [
+  obj({type: {const: 'input'}, label: str(120), kind: en('text', 'email', 'password', 'number', 'search', 'multiline'), value: FORM_VALUE, hint: str(240, 0), placeholder: str(160, 0), required: {type: 'boolean'}}, ['type', 'label']),
+  obj({type: {const: 'select'}, label: str(120), value: str(120, 0), placeholder: str(160, 0), options: FORM_OPTIONS, required: {type: 'boolean'}}, ['type', 'label', 'options']),
+]};
+const SETTINGS_CONTENT = obj({
+  title: str(160), description: str(500, 0),
+  sections: arr(obj({title: str(120), description: str(300, 0), fields: arr(SETTINGS_FIELD, 1, 4)}, ['title', 'fields']), 1, 6),
+  saveLabel: str(80, 0), cancelLabel: str(80, 0), action: str(2048, 0),
+}, ['title', 'sections']);
+const FILTER_CONTENT = obj({
+  label: str(120), fields: arr(obj({label: str(120), options: FORM_OPTIONS, value: str(120, 0), placeholder: str(160, 0), required: {type: 'boolean'}}, ['label', 'options']), 1, 4),
+  chips: arr(obj({label: str(120), pressed: {type: 'boolean'}}, ['label']), 1, 6), chipsLabel: str(120, 0),
+  applyLabel: str(80, 0), resetLabel: str(80, 0), appliedCount: num(0, 1000000000), resultCount: num(0, 1000000000), action: str(2048, 0),
+}, ['label', 'fields']);
+const PURPOSE_COMMON = {
+  visual: MATERIAL_ID,
+  uid: {...str(60), pattern: '^[a-z][a-z0-9-]*$'},
+  variant: OPEN(SCALAR), props: OPEN(SCALAR),
+};
+const purposeItem = (id, content) => obj({id: {const: id}, ...PURPOSE_COMMON, content}, ['id', 'visual', 'content']);
+const GENERIC_PURPOSE = obj({
+  id: {...MATERIAL_ID, not: {enum: ['purpose:form.settings', 'purpose:form.filter']}},
+  ...PURPOSE_COMMON, content: OPEN(TWO),
+}, ['id', 'visual', 'content']);
 
 export function materialsSchema() {
   return {
@@ -30,7 +56,7 @@ export function materialsSchema() {
       palette: MATERIAL_ID, subtokenSet: MATERIAL_ID, typeSystem: MATERIAL_ID, styleContext: MATERIAL_ID,
       families: {type: 'object', properties: {}, additionalProperties: MATERIAL_ID},
       surface: MATERIAL_ID, motion: MATERIAL_ID, background: MATERIAL_ID, media: MATERIAL_ID,
-      purposes: arr(obj({id: MATERIAL_ID, visual: MATERIAL_ID, uid: {...str(60), pattern: '^[a-z][a-z0-9-]*$'}, variant: OPEN(SCALAR), props: OPEN(SCALAR), content: OPEN(TWO)}, ['id', 'visual', 'content']), 0, 40),
+      purposes: arr({oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),
       states: arr(obj({id: MATERIAL_ID, title: str(100), body: str(300), details: str(120), action: obj({label: str(80), href: str(300, 1)}, ['label'])}, ['id']), 0, 12),
     }, ['palette', 'subtokenSet', 'typeSystem']),
     description: '2.7.0부터 플랫폼 조립 재료를 id로 고릅니다. 이 필드가 있으면 색은 palette × subtokenSet, 서체는 typeSystem으로만 정해집니다(colorPalette·typeRoles·profile과 함께 쓸 수 없고, palette 필드는 색에 쓰이지 않습니다).',

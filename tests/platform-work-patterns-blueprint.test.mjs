@@ -120,3 +120,48 @@ test('M search and task runtime work in a non-browser delegated-event harness', 
   assert.deepEqual(searchRows.map(row => row.hidden), [true, false]);
   assert.equal(empty.hidden, true);
 });
+
+test('M exported Blueprint task-list runs its shared runtime and ordinary purposes omit it', () => {
+  const source = assembleDesign({purpose: 'work-dashboard', candidates: 1, content: {title: '운영', kpis: [{label: '기본', value: '0'}, {label: '보조', value: '0'}]}}, {include: ['blueprint']});
+  assert.equal(source.ok, true, JSON.stringify(source.errors));
+
+  const blueprint = structuredClone(source.value.candidates[0].value.blueprint);
+  const taskList = getPurposeFamily('purpose:work.task-list');
+  blueprint.materials.purposes = [{id: taskList.id, visual: VISUAL, variant: taskList.example.variant, props: taskList.example.props, content: {
+    ...taskList.example.content,
+    tasks: [
+      {id: 'one', title: '배포 확인', assignee: '민지', due: '오늘', done: false},
+      {id: 'two', title: '문서 갱신', assignee: '도윤', due: '내일', done: true},
+    ],
+  }}];
+  const grid = blueprint.tree.children.find(node => node.type === 'grid');
+  grid.children = [{type: 'metric', label: 'platform-purpose-0', value: '0'}, {type: 'metric', label: 'task total', value: '2'}];
+  const exported = compileBlueprint(blueprint, {include: ['html', 'css', 'tokens', 'manifest']});
+  assert.equal(exported.ok, true, JSON.stringify(exported.errors));
+  assert.match(exported.value.html, /__kitWorkPatterns/);
+
+  const root = {querySelectorAll: selector => selector === '[data-work-task]' ? tasks : [], querySelector: selector => selector === '[data-work-task-count]' ? count : null};
+  const tasks = [{checked: false}, {checked: true}];
+  const count = {textContent: ''};
+  tasks.forEach(task => { task.closest = selector => selector === '[data-work-task]' ? task : selector === '.pf-work' ? root : null; });
+  const listeners = {};
+  const document = {
+    addEventListener: (name, callback) => { listeners[name] = callback; },
+    querySelectorAll: selector => selector === '.pf-work[data-work-pattern="purpose:work.task-list"]' ? [root] : [],
+  };
+  const script = exported.value.html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script, 'runtime is embedded in the exported standalone page');
+  vm.runInNewContext(script, {window: {}, document});
+  assert.equal(count.textContent, '1 / 2개 완료');
+  tasks[0].checked = true;
+  listeners.change({target: {closest: selector => selector === '[data-work-task]' ? tasks[0] : null}});
+  assert.equal(count.textContent, '2 / 2개 완료');
+
+  const ordinary = getPurposeFamily('purpose:card.kpi');
+  const general = structuredClone(source.value.candidates[0].value.blueprint);
+  general.materials.purposes = [{id: ordinary.id, visual: VISUAL, variant: ordinary.example.variant, props: ordinary.example.props, content: ordinary.example.content}];
+  general.tree.children.find(node => node.type === 'grid').children = [{type: 'metric', label: 'platform-purpose-0', value: '0'}, {type: 'metric', label: 'ordinary total', value: '2'}];
+  const generalExport = compileBlueprint(general, {include: ['html', 'css', 'tokens', 'manifest']});
+  assert.equal(generalExport.ok, true, JSON.stringify(generalExport.errors));
+  assert.doesNotMatch(generalExport.value.html, /__kitWorkPatterns/);
+});

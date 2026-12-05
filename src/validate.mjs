@@ -18,6 +18,13 @@ export function validateBlueprint(input) {
   if (bytes > limits.bytes) { error('$', 'SIZE', `JSON은 ${limits.bytes}바이트 이하입니다.`); return {valid: false, errors}; }
 
   function value(v, s, path) {
+    if (s.not) {
+      const mark = errors.length;
+      value(v, s.not, path);
+      const matches = errors.length === mark;
+      errors.length = mark;
+      if (matches) error(path, 'NOT', '허용되지 않는 값입니다.');
+    }
     if (s.const !== undefined) { if (v !== s.const) error(path, 'CONST', '고정된 값: ' + s.const); return; }
     if (s.type === 'object') {
       if (!plain(v)) { error(path, 'OBJECT', '객체가 필요합니다.'); return; }
@@ -91,6 +98,9 @@ export function validateBlueprint(input) {
     try { const url = new URL(href); return url.protocol === 'https:' && !url.username && !url.password && !!url.hostname ? null : 'URL'; } catch { return 'URL'; }
   };
   const checkLink = (href, path) => { const p = linkProblem(href); if (p) error(path, p, p === 'ANCHOR_MISSING' ? '같은 페이지에 선언된 section.anchor만 가리킬 수 있습니다.' : 'HTTPS(자격 증명 없음), #main, 선언된 앵커만 허용합니다.'); };
+  if (plain(input.materials) && Array.isArray(input.materials.purposes)) input.materials.purposes.forEach((purpose, i) => {
+    if (plain(purpose) && ['purpose:form.settings', 'purpose:form.filter'].includes(purpose.id) && plain(purpose.content) && Object.hasOwn(purpose.content, 'action')) checkLink(purpose.content.action, `$.materials.purposes[${i}].content.action`);
+  });
   const checkLabel = (label, path) => { if (typeof label === 'string' && VAGUE_LABELS.has(label.trim().toLowerCase())) error(path, 'LINK_LABEL', '링크·버튼 이름은 목적지를 설명해야 합니다: ' + label); };
   const group = (list, path) => {
     const items = list.filter(plain);
