@@ -82,6 +82,15 @@ test('changing purpose in either PurposeStep path removes the old example and as
   assert.equal(readState(new URLSearchParams(writeState(directMismatch).split('?')[1])).typeScenario, null);
 });
 
+test('confirming a new purpose lets Core evaluate the previous type selection', () => {
+  const state = readState(new URLSearchParams('purpose=work-dashboard&domainContext=mobile-app&type=mobile-friendly&typeScenario=mobile&c_title=Edited'));
+  const changed = changePurpose(state, 'commerce', {keepType: true});
+  const request = requestOf(changed);
+  assert.equal(request?.typeSystem, 'type-system:mobile-friendly');
+  assert.equal(request?.pattern, undefined);
+  assert.deepEqual(request?.content, {title: 'Edited'});
+});
+
 test('same-purpose layout and manual text override the scenario while the default mobile pattern remains', () => {
   const href = studioForTypeSystem('type-system:mobile-friendly', 'work-dashboard', {scenario: 'mobile', device: 390, domainContext: 'mobile-app'});
   const state = readState(new URL(href, 'https://static-kit.local').searchParams);

@@ -101,7 +101,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
   const pending = state.pending ? purposeOf(state.pending) : null;
   if (pending) {
     // 사용자가 고친 콘텐츠가 있을 때 페이지 유형을 바꾸면 무엇이 바뀌고 내 문구가 남는지를 먼저 보여 준다.
-    const fixed = repair({...changePurpose(state, pending.id), pending: null});
+    const fixed = repair({...changePurpose(state, pending.id, {keepType: true}), pending: null});
     const next = fixed.state;
     const out = assembleDesign({...requestOf(next)!, candidates: 1});
     const html = out.ok ? out.value.candidates[0].value.html : '';

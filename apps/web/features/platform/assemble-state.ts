@@ -243,7 +243,8 @@ export function contentRequest(purpose: string | null, edited: Record<string, st
 }
 
 /** Purpose changes invalidate the typography example's purpose-bound sample and pattern. */
-export function changePurpose(state: AssembleState, purpose: string): AssembleState {
+export function changePurpose(state: AssembleState, purpose: string, {keepType = false} = {}): AssembleState {
   if (state.purpose === purpose) return state;
-  return {...state, purpose, domainContext: null, type: null, typeScenario: null};
+  if (!state.purpose) return {...state, purpose, typeScenario: null};
+  return {...state, purpose, domainContext: null, type: keepType ? state.type : null, typeScenario: null};
 }
