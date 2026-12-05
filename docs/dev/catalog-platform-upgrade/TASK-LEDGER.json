@@ -2,9 +2,9 @@
   "version": "1.3.0",
   "updatedAt": "2026-12-05",
   "summary": {
-    "totalTasks": 55,
+    "totalTasks": 56,
     "byStatus": {
-      "Verified": 31,
+      "Verified": 32,
       "Implemented": 11,
       "Pending": 8,
       "In Progress": 4,
@@ -17,7 +17,7 @@
       "Track C": 3,
       "Track D": 19,
       "Track E": 4,
-      "Track F": 10
+      "Track F": 11
     }
   },
   "tasks": [
@@ -1489,9 +1489,21 @@
       "status": "Implemented",
       "unresolvedIssues": "독립 Chromium 운영 빌드에서 레거시 입력 경로·실제 세트 표본·토큰 내보내기를 검증했다. 교정 SHA의 자동 Web E2E 결과를 추적한다.",
       "crossTrackFiles": [
-        {"file": "scripts/generate-material-coverage.mjs", "owner": "Track G", "reason": "통합 색상 작업대의 실제 공개 노출과 페이지 끝까지 팔레트를 읽는 계약을 생성기에 기록"},
-        {"file": "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json", "owner": "Track G", "reason": "색상 작업대의 실제 공개 노출 및 페이지 끝까지 팔레트 조회에 맞춰 생성 Manifest 갱신"},
-        {"file": "tests/material-coverage.test.mjs", "owner": "Track G", "reason": "색상 작업대의 실제 공개 노출과 전체 팔레트 읽기 경계를 검증"},
+        {
+          "file": "scripts/generate-material-coverage.mjs",
+          "owner": "Track G",
+          "reason": "통합 색상 작업대의 실제 공개 노출과 페이지 끝까지 팔레트를 읽는 계약을 생성기에 기록"
+        },
+        {
+          "file": "docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json",
+          "owner": "Track G",
+          "reason": "색상 작업대의 실제 공개 노출 및 페이지 끝까지 팔레트 조회에 맞춰 생성 Manifest 갱신"
+        },
+        {
+          "file": "tests/material-coverage.test.mjs",
+          "owner": "Track G",
+          "reason": "색상 작업대의 실제 공개 노출과 전체 팔레트 읽기 경계를 검증"
+        },
         {
           "file": "src/platform/color.mjs",
           "owner": "Track B",
@@ -1502,11 +1514,31 @@
           "owner": "Track A",
           "reason": "등록 팔레트 ID를 공개 색 제안 서비스에서 처리하고 입력 형식을 검증"
         },
-        {"file": "src/service/index.mjs", "owner": "Track A", "reason": "색상 작업대가 선택한 세트의 Core 토큰 상세를 서비스 경계로 조회하도록 연결"},
-        {"file": "site/src/service/index.mjs", "owner": "Track G", "reason": "공개 정적 소스 미러의 서비스 내보내기를 생성기로 동기화"},
-        {"file": "site/gallery/index.html", "owner": "Track G", "reason": "공개 정적 배포의 Core 변경을 반영해 갤러리 번들을 생성기로 동기화"},
-        {"file": "site/src/platform/color.mjs", "owner": "Track G", "reason": "공개 정적 배포의 Core 색상 소스를 생성기로 동기화"},
-        {"file": "site/src/service/platform-components.mjs", "owner": "Track G", "reason": "공개 정적 배포에 선택 세트 한정 색상 상세 조회를 생성된 Core 서비스와 동기화"},
+        {
+          "file": "src/service/index.mjs",
+          "owner": "Track A",
+          "reason": "색상 작업대가 선택한 세트의 Core 토큰 상세를 서비스 경계로 조회하도록 연결"
+        },
+        {
+          "file": "site/src/service/index.mjs",
+          "owner": "Track G",
+          "reason": "공개 정적 소스 미러의 서비스 내보내기를 생성기로 동기화"
+        },
+        {
+          "file": "site/gallery/index.html",
+          "owner": "Track G",
+          "reason": "공개 정적 배포의 Core 변경을 반영해 갤러리 번들을 생성기로 동기화"
+        },
+        {
+          "file": "site/src/platform/color.mjs",
+          "owner": "Track G",
+          "reason": "공개 정적 배포의 Core 색상 소스를 생성기로 동기화"
+        },
+        {
+          "file": "site/src/service/platform-components.mjs",
+          "owner": "Track G",
+          "reason": "공개 정적 배포에 선택 세트 한정 색상 상세 조회를 생성된 Core 서비스와 동기화"
+        },
         {
           "file": "tests/service-contract.test.mjs",
           "owner": "Track G",
@@ -1620,7 +1652,11 @@
       "status": "Verified",
       "unresolvedIssues": "독립 브라우저 검증 완료(VERIFICATION.md §42). 구현 그대로 typography-catalog e2e 3개 중 2개, materials 2개, catalog-lists 1개가 실패했고 제품 결함 8건을 교정했다: 버튼·입력·표를 dashboard 맥락 한 요청으로 묶어 27/41 시스템에서 조립 실패(D-1), 반응형 Specimen·Studio 링크가 목적 하나만 시험(D-2), 거부된 비교 칸의 Studio 링크(D-3), 웹폰트 선택 로딩 소실(D-4), 역할별 견본·숫자 정렬·코퍼스 소실(D-5), Materials 개요 진입 카드 소실(D-6), 커머스 비교 콘텐츠가 41개 모두 거부(D-7), 360px 넘침·끝줄 고아(D-8). 결함별 RED→GREEN을 확인했고 e2e 30개(390·1280px)와 단위 시험 4개를 더했다. 줄어든 기존 확인: 옛 프리셋의 컨트롤 크기 4단계 높이 비교와 Studio 편집기 typeRoles 진입은 새 41개 시스템 모델에 대응이 없어 복원하지 않았다(코퍼스 13개는 복원). 남은 한계: 어느 목적도 받지 않는 시스템 5개(doc-edu-friendly, mobile-friendly, work-exp-brutalist, work-product-humanist, work-product-soft)는 Studio 링크 없이 Core 이유를 보인다(Track A·C), 표 컨트롤은 20/41만 조립된다(Core 규칙). Next 번들이 Core standalone의 인라인 <script> 본문을 압축한다. 2.1.0 고정 해시·기본 2.4.0·site/v1 출력은 수정하지 않았다.",
       "crossTrackFiles": [
-        {"file": "apps/web/package.json", "owner": "Track G", "reason": "웹 단위 게이트에 타이포 URL 회귀 시험 포함"},
+        {
+          "file": "apps/web/package.json",
+          "owner": "Track G",
+          "reason": "웹 단위 게이트에 타이포 URL 회귀 시험 포함"
+        },
         {
           "file": "src/service/platform-materials.mjs",
           "owner": "Track A",
@@ -1831,7 +1867,10 @@
         "TASK-TRC-02",
         "TASK-TRE-01"
       ],
-      "modifiedFiles": ["scripts/actual-output-verify.mjs", "tests/actual-output.test.mjs"],
+      "modifiedFiles": [
+        "scripts/actual-output-verify.mjs",
+        "tests/actual-output.test.mjs"
+      ],
       "completionCriteria": "대표 아홉 축의 실제 출력 차이와 선택 메타데이터만 변경된 음성 대조, 진단이 확인된 동일 출력 예외 검증",
       "tests": [
         "node --test tests/actual-output.test.mjs tests/platform-service-assemble.test.mjs",
@@ -6839,7 +6878,7 @@
         "apps/web/features/platform/purpose-recovery-roundtrip.unit.mjs",
         "apps/web/features/platform/purpose-handoff.unit.mjs",
         "apps/web/features/platform/assemble-state.unit.mjs",
-        "apps/web/e2e/w6b-scenarios.spec.mjs (Chromium pending in existing run f8657454)",
+        "apps/web/e2e/w6b-scenarios.spec.mjs (Linux Web 47434401534, scenario B 390px and 1280px passed)",
         "apps/web/boundary.check.mjs",
         "npm --workspace apps/web run typecheck",
         "npm --workspace apps/web run test:unit",
@@ -6851,14 +6890,14 @@
         "apps/web/features/platform/purpose-handoff-worker-capacity.unit.mjs",
         "node docs/platform/evidence/components/build.mjs --check"
       ],
-      "commit": null,
-      "status": "In Progress",
-      "unresolvedIssues": "2026-11-30 통합 후보는 최신 origin/main 1d33202445e1d5ed3247b9b2da67be3f67334367 위에 purpose recovery e4eaf6bedca3d4656f4f4594629dbdabfd5265e1과 Coverage 090362d2d1c874ed7d6de6d70f12e92b9fb310c0를 합성했다. Node 22.23.5에서 공유 목적 handoff 평가 49/76, 복구·후속 URL typed 배열 보존, Web typecheck, unit 135/135, boundary 9/9, Manifest 생성·check 및 manifest 검사 18/18을 통과했다. 통합 후보 커밋은 로컬에만 남긴다. 실제 W6B 클릭·typed URL Chromium 검증은 기존 run f8657454를 기다리며, 이 통합 단계에서 브라우저나 새 CI를 실행하지 않았다.",
+      "commit": "b9f918665",
+      "status": "Verified",
+      "unresolvedIssues": null,
       "crossTrackFiles": [
         {
           "file": "apps/web/e2e/w6b-scenarios.spec.mjs",
           "owner": "Track G (CONTRACTS §6 표에 없는 파일: G가 소유자를 정한다)",
-          "reason": "기존 목적 상세 클릭→Studio 후보·Blueprint 왕복 검증을 보존하며, 실제 Chromium 확인은 f8657454에서 대기한다."
+          "reason": "목적 상세 클릭, Studio 후보와 Blueprint 왕복을 Linux Web 47434401534의 390px 및 1280px 시나리오 B에서 확인했다."
         },
         {
           "file": "scripts/generate-material-coverage.mjs",
@@ -7010,6 +7049,67 @@
           "file": "site/src/platform/page-content.mjs",
           "ownerTrack": "무소유 생성물 (CONTRACTS §6)",
           "reason": "합성 Core를 정식 빌드해 대응하는 생성물을 동기화"
+        }
+      ]
+    },
+    {
+      "taskId": "TASK-TRF-11",
+      "title": "ERP Studio 선택지의 Core 판정 선행 및 클릭 응답 회귀 복구",
+      "goal": "ERP Studio의 각 축 선택지를 현재 전체 선택 상태에 대한 Core 판정 전에는 활성화하지 않고, 판정 결과와 실패·응답 순서를 안전하게 처리하며 기존 클릭 응답 예산을 유지한다.",
+      "scope": "apps/web/app/studio/assemble/page.tsx, apps/web/features/platform/AssembleControls.tsx, apps/web/features/platform/studio-option-verdict.mjs, apps/web/ui/Select.tsx, apps/web/app/api/studio/option-availability/route.ts, ERP 전용 단위 회귀, 기존 클릭 응답 E2E 및 표준 Web workflow",
+      "track": "Track F",
+      "dependencies": [
+        "TASK-TRF-10"
+      ],
+      "modifiedFiles": [
+        ".github/workflows/web.yml",
+        "apps/web/app/api/studio/option-availability/route.ts",
+        "apps/web/app/studio/assemble/page.tsx",
+        "apps/web/e2e/studio-click-response.spec.mjs",
+        "apps/web/e2e/studio-domain-context.spec.mjs",
+        "apps/web/features/platform/AssembleControls.tsx",
+        "apps/web/features/platform/studio-erp-option-availability.unit.mjs",
+        "apps/web/features/platform/studio-option-policy.unit.mjs",
+        "apps/web/features/platform/studio-option-verdict.mjs",
+        "apps/web/features/platform/studio-option-verdict.unit.mjs",
+        "apps/web/ui/Select.tsx",
+        "docs/dev/catalog-platform-upgrade/TASK-LEDGER.json"
+      ],
+      "completionCriteria": "비ERP Studio는 82d41503의 전체 URL 기반 동기 Core 선택지 판정과 이유를 복구; ERP 390px centered·narrow 조합은 Core P_ATTR_AXIS와 함께 거부되고 sidebar·full은 Core 허용; 최신 전체 쿼리 판정 전 비활성, 실패·오래된 응답 비활성; 무효 option API 값은 400; 구조상 선택 불가 Layout 유지; ERP 팔레트 목록은 열기 전 Core 전수 재컴파일을 하지 않고 기존 §3.5 캐시·probe 최적 경로를 사용; 기존 390px 첫 표시 5초, W6B C 390px·1280px, 6개 도메인 행, private Blueprint 및 일반 Studio matrix·Layout 유지; 진단 workflow와 timing DOM 속성 제거; 보호 경로 diff 0; 표준 Linux Web이 정확한 후보 SHA에서 시작됨.",
+      "tests": [
+        "apps/web/features/platform/studio-erp-option-availability.unit.mjs",
+        "apps/web/features/platform/studio-option-policy.unit.mjs",
+        "apps/web/features/platform/studio-option-verdict.unit.mjs",
+        "apps/web/e2e/studio-domain-context.spec.mjs",
+        "apps/web/e2e/studio-click-response.spec.mjs",
+        "npm --workspace apps/web run test:boundary",
+        "npm --workspace apps/web run test:unit",
+        "npm --workspace apps/web run typecheck",
+        "표준 Linux Web workflow (게시 후 실행)"
+      ],
+      "commit": "f93328a50",
+      "status": "In Progress",
+      "unresolvedIssues": "비ERP Core 선택 회귀, ERP 최신 쿼리 선행·API 400·구조 Layout, 표준 CI의 정확한 SHA 및 원시 증거 확인이 남아 있다.",
+      "crossTrackFiles": [
+        {
+          "file": "apps/web/app/api/studio/option-availability/route.ts",
+          "ownerTrack": "Track A",
+          "reason": "축 후보를 현재 ERP Studio 요청에 하나씩 대입하여 Core probeDesign 결과를 반환한다."
+        },
+        {
+          "file": "apps/web/e2e/studio-click-response.spec.mjs",
+          "ownerTrack": "Track G",
+          "reason": "기존 ERP 첫 표시 및 W6B 목적 변경 RSC 응답의 5초 예산을 계속 검증한다."
+        },
+        {
+          "file": "apps/web/e2e/studio-domain-context.spec.mjs",
+          "ownerTrack": "Track G",
+          "reason": "비ERP 선택 이유 회귀와 ERP 390px 사용자 조작을 기존 도메인·Blueprint E2E에 보강한다."
+        },
+        {
+          "file": ".github/workflows/web.yml",
+          "ownerTrack": "Track G",
+          "reason": "임시 click-response 진단 job과 타이밍 중심 실행 분기를 제거하고 표준 Web gate를 사용한다."
         }
       ]
     }

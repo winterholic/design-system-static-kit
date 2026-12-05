@@ -37,6 +37,7 @@ import {compile} from '../src/compiler.mjs';
 import {spaceVars} from '../src/spacing.mjs';
 import {mediaCSS, renderMedia, MEDIA} from '../src/platform/data/media.mjs';
 import {stateCSS, renderState, STATE_PATTERNS} from '../src/platform/data/states.mjs';
+import {PURPOSES} from '../apps/web/features/platform/labels.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(process.argv[2] ?? join(root, 'site'));
@@ -119,6 +120,15 @@ for (const {kind, id, materials} of exploreComparisons) {
     target: {kind: 'assemble', request}, kind, id,
     title: '미리보기', html: r.value.candidates[0].value.standalone, size: EXPLORE_COMPARE_PREVIEW_SIZE,
   });
+}
+
+// Studio 목적 선택 카드의 기본 예시는 클릭 직전 스크롤로 노출된다. 이 네 페이지를
+// 요청과 같은 Core assemble 키로 미리 만들어 lazy 이미지가 클릭 응답과 Core CPU를 경합하지 않게 한다.
+for (const purpose of PURPOSES) {
+  const request = {purpose: purpose.id, candidates: 1};
+  const r = assembleDesign(request, {include: ['standalone']});
+  if (!r.ok || !r.value.candidates[0]) { skip('studio-purpose', purpose.id, errorText(r), {kind: 'assemble', request}); continue; }
+  await emit({target: {kind: 'assemble', request}, kind: 'studio-purpose', id: purpose.id, title: `${purpose.label} 미리보기`, html: r.value.candidates[0].value.standalone});
 }
 
 // Probe the four current refusal candidates against Core on every build. A candidate is cached only

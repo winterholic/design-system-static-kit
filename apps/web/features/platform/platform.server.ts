@@ -48,6 +48,9 @@ export const assembleComponents = (request: Record<string, unknown>): Envelope<C
   return result;
 };
 
+const domainContexts: Record<string, {id: string; label: string; purpose: string}> = service.DOMAIN_CONTEXTS;
+export const domainContextsForPurpose = (purpose: string) => Object.values(domainContexts).filter(domain => domain.purpose === purpose);
+
 export const recommend = (q: Record<string, unknown>) => call<RecommendValue>('recommendMaterials', q);
 export const proposeSets = (seeds: unknown) => call<ProposeValue>('proposeSubtokenSets', {seeds});
 export const matchPaletteSets = (palette: string) => call<ProposeValue>('proposeSubtokenSets', {palette});

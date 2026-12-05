@@ -17,6 +17,8 @@ export type SelectOption = {
   /** 같은 group 값을 가진 항목끼리 제목 아래에 묶는다. 처음 나온 순서를 따른다. */
   group?: string;
   hint?: string;
+  /** Core option verdict flow must preserve a structural prohibition. */
+  immutable?: boolean;
 };
 
 /** 좁은 화면(헤더 메뉴와 같은 720px)에서는 목록이 아래에서 올라오는 시트가 된다. */
@@ -44,8 +46,8 @@ function useNarrow(active: boolean) {
  * 열림: ↑↓ 이동, Home·End 처음·끝, PageUp·PageDown 열 칸 이동, Enter·Space 선택, Esc 닫기(선택 취소), Tab은 선택 없이 닫고 다음으로 넘어간다.
  * 초점은 열고 닫는 내내 버튼을 떠나지 않으므로 선택하거나 닫은 뒤에도 버튼에 남는다.
  */
-export function Select({label, hideLabel, hint, error, required, className, id, value, options, onChange, placeholder = '고르세요', disabled, ...rest}: FieldChrome & {
-  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; placeholder?: string; disabled?: boolean; 'data-field'?: string;
+export function Select({label, hideLabel, hint, error, required, className, id, value, options, onChange, onOpen, placeholder = '고르세요', disabled, ...rest}: FieldChrome & {
+  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; onOpen?: () => void; placeholder?: string; disabled?: boolean; 'data-field'?: string;
 }) {
   const ids = useFieldIds(id);
   const listId = `${ids.id}-list`, optId = (i: number) => `${ids.id}-opt-${i}`;
@@ -75,7 +77,8 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
     if (disabled || !options.length) return;
     setActive(at ?? (selected >= 0 ? selected : firstEnabled()));
     setOpen(true);
-  }, [disabled, options.length, selected, firstEnabled]);
+    onOpen?.();
+  }, [disabled, options.length, selected, firstEnabled, onOpen]);
   const close = useCallback(() => { setOpen(false); clearTimeout(typed.current.timer); typed.current.text = ''; }, []);
   const commit = (i: number) => {
     const o = options[i];

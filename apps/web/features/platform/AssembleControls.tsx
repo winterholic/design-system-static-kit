@@ -1,9 +1,10 @@
 'use client';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Button, Input, Select, type SelectOption} from '@/ui';
 import {CONTENT_FIELDS} from './assemble-state';
 import styles from './platform.module.css';
+import {optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict} from './studio-option-verdict.mjs';
 
 /** 조립 흐름의 컨트롤. 상태는 모두 주소 쿼리에 있고, 재료 교체는 push 라서 뒤로 가기가 직전 선택으로 되돌린다. */
 function useNav() {
@@ -20,9 +21,52 @@ function useNav() {
   };
 }
 
-export function SwapSelect({id, label, param, value, options, placeholder, hint, className}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string}) {
+export function SwapSelect({id, label, param, value, options, placeholder, hint, className, validateBeforeSelect = false}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string; validateBeforeSelect?: boolean}) {
   const nav = useNav();
-  return <Select id={id} label={label} hint={hint} value={value} options={options} placeholder={placeholder} onChange={v => nav.set({[param]: v || null})} className={className} />;
+  const params = useSearchParams();
+  const query = params.toString();
+  const scope = JSON.stringify({query, options: options.map(option => [option.value, option.label, option.disabled, option.reason, option.immutable])});
+  const sequence = useRef(0);
+  const active = useRef(false);
+  const latestScope = useRef(scope);
+  if (latestScope.current !== scope) {
+    latestScope.current = scope;
+    sequence.current++;
+    active.current = false;
+  }
+  const [verdict, setVerdict] = useState(() => validateBeforeSelect ? {...pendingOptionVerdict(options, 0), scope} : null);
+  const currentVerdict = validateBeforeSelect ? optionVerdictForScope(verdict, options, scope, sequence.current) : null;
+  useEffect(() => {
+    if (validateBeforeSelect) {
+      setVerdict(previous => previous?.scope === scope ? previous : {...pendingOptionVerdict(options, sequence.current), scope});
+    }
+  }, [validateBeforeSelect, scope]);
+  const validate = async () => {
+    if (!validateBeforeSelect || currentVerdict?.status === 'ready' || active.current) return;
+    const current = ++sequence.current;
+    active.current = true;
+    const pending = {...pendingOptionVerdict(options, current), scope};
+    setVerdict(pending);
+    try {
+      const response = await fetch('/api/studio/option-availability', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({query, param, values: options.filter(option => option.value).map(option => option.value)}),
+      });
+      if (!response.ok) throw new Error(`Core 판정 요청 실패 (${response.status})`);
+      const result = await response.json() as {results?: {value: string; ok: boolean; reason?: string}[]};
+      setVerdict(previous => previous?.scope === scope ? {...settleOptionVerdict(previous, current, result.results ?? null), scope} : previous);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.';
+      setVerdict(previous => previous?.scope === scope ? {...settleOptionVerdict(previous, current, null, message), scope} : previous);
+    } finally {
+      if (sequence.current === current) active.current = false;
+    }
+  };
+  const selectedOptions = validateBeforeSelect && currentVerdict ? currentVerdict.options : options;
+  const statusHint = currentVerdict?.status === 'pending' && currentVerdict.sequence > 0
+    ? '현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.'
+    : currentVerdict?.status === 'failed' ? 'Core 판정을 완료하지 못했습니다. 목록을 다시 열어 재시도하세요.' : hint;
+  return <Select id={id} label={label} hint={statusHint} value={value} options={selectedOptions} placeholder={placeholder} onOpen={validate} onChange={v => nav.set({[param]: v || null})} className={className} />;
 }
 
 export function BackButton() {
