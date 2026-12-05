@@ -13,8 +13,8 @@ export const studioForAxis = (axis: string, value: string) => (axis === 'mode' ?
 export const studioForPreset = (preset: string, template: string | null) => startUrl({catalogVersion: '2.6.0', ...(template ? {template} : {}), typeRoles: preset});
 
 /** 신규 플랫폼 타이포 시스템을 2.7.0 조립 흐름에서 선택한 상태로 연다. */
-export const studioForTypeSystem = (id: string, purpose = 'saas-landing', options: {domainContext?: string; mode?: 'light' | 'dark'} = {}) => {
+export const studioForTypeSystem = (id: string, purpose = 'saas-landing', options: {domainContext?: string; mode?: 'light' | 'dark'; scenario?: 'saas' | 'erp' | 'editorial' | 'commerce' | 'mobile'; device?: 390 | 1280} = {}) => {
   const type = id.replace(/^type-system:/, '');
   if (!/^[a-z0-9-]{1,64}$/.test(type)) return writeState({step: 'purpose'});
-  return writeState({purpose, type, ...(options.domainContext ? {domainContext: options.domainContext} : {}), ...(options.mode ? {mode: options.mode} : {}), step: 'swap'});
+  return writeState({purpose, type, ...(options.domainContext ? {domainContext: options.domainContext} : {}), ...(options.mode ? {mode: options.mode} : {}), ...(options.scenario ? {typeScenario: options.scenario} : {}), ...(options.device ? {device: options.device} : {}), step: 'swap'});
 };

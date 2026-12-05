@@ -2,9 +2,10 @@
 import type {AssembleRequest, PurposeFamily} from './types';
 import {PURPOSES} from './labels.mjs';
 import {patternOfLayout} from './material-library.mjs';
+import {SCENARIOS} from './type-scenarios.mjs';
 
 export type AssembleState = {
-  purpose: string | null; domainContext: string | null; style: string | null; palette: string | null; set: string | null; type: string | null; family: string | null;
+  purpose: string | null; domainContext: string | null; style: string | null; palette: string | null; set: string | null; type: string | null; family: string | null; typeScenario: keyof typeof SCENARIOS | null;
   mode: 'light' | 'dark' | null; step: Step;
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
@@ -99,6 +100,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
   return {
     purpose: PURPOSES.some(p => p.id === purpose) ? purpose : null,
     domainContext: pick(q, 'domainContext'),
+    typeScenario: Object.hasOwn(SCENARIOS, q.get('typeScenario') ?? '') ? q.get('typeScenario') as keyof typeof SCENARIOS : null,
     style: pick(q, 'style'), palette: registry ? (pick(q, 'palette') && registry.palettes.includes(`palette:${pick(q, 'palette')}`) ? pick(q, 'palette') : null) : pick(q, 'palette'),
     set: registry ? (pick(q, 'set') && registry.sets.includes(`subtoken-set:${pick(q, 'set')}`) ? pick(q, 'set') : null) : pick(q, 'set'),
     type: registry ? (pick(q, 'type') && registry.types.includes(`type-system:${pick(q, 'type')}`) ? pick(q, 'type') : null) : pick(q, 'type'), family: pick(q, 'family'),
@@ -122,6 +124,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
+  if (state.typeScenario && Object.hasOwn(SCENARIOS, state.typeScenario)) q.set('typeScenario', state.typeScenario);
   if (state.purposeComponent) q.set('pcid', state.purposeComponent);
   if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
@@ -157,6 +160,8 @@ export function writeState(state: Partial<AssembleState>): string {
 export function requestOf(state: AssembleState, candidates = 1): AssembleRequest | null {
   const content = contentRequest(state.purpose, state.content);
   if (!state.purpose) return null;
+  const scenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
+  const scenarioContent = scenario?.purpose === state.purpose ? scenario.content : {};
   return {
     purpose: state.purpose, candidates,
     ...(state.domainContext ? {domainContext: state.domainContext} : {}),
@@ -166,14 +171,14 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
     ...(state.type ? {typeSystem: `type-system:${state.type}`} : {}),
     ...(state.family ? {families: [`family:${state.family}`]} : {}),
     ...(state.mode ? {mode: state.mode} : {}),
-    ...(state.layout ? {pattern: patternOfLayout(state.layout)} : {}),
+    ...(state.layout ? {pattern: patternOfLayout(state.layout)} : scenario && 'pattern' in scenario ? {pattern: scenario.pattern} : {}),
     ...(state.surface ? {surface: `surface:${state.surface}`} : {}), ...(state.motion ? {motion: `motion:${state.motion}`} : {}),
     ...(state.background ? {background: `background:${state.background}`} : {}), ...(state.media ? {media: `media:${state.media}`} : {}),
     ...(state.spat ? {states: {[state.spat.split('.')[0]]: `state-pattern:${state.spat.slice(state.spat.indexOf('.') + 1)}`}} : {}),
     ...(state.state ? {states: {[state.state.split('-')[0]]: `state-pattern:${state.state}`}} : {}),
     ...(state.shell ? {shell: state.shell} : {}), ...(state.width ? {width: state.width} : {}), ...(state.density ? {density: state.density} : {}),
     ...(state.purposeComponent ? {components: [1, 2, 3].map(n => ({purpose: `purpose:${state.purposeComponent}`, id: `purpose-${n}`, ...(state.pvisual ? {family: `family:${state.pvisual}`} : {}), ...(Object.keys(state.pvariant).length ? {variant: state.pvariant} : {}), ...(Object.keys(state.pprops).length ? {props: state.pprops} : {}), content: state.pcontent}))} : state.component ? {components: [1, 2, 3].map(n => ({base: `base-component:${state.component}`, ...(state.cvisual ? {family: `family:${state.cvisual}`} : {}), content: {id: `c${n}`, title: `${state.ctitle ?? '카드'} ${n}`, body: `${state.ctitle ?? '카드'} ${n} 내용`}}))} : {}),
-    ...(content && Object.keys(content).length ? {content} : {}),
+    ...(Object.keys(scenarioContent).length || Object.keys(content).length ? {content: {...scenarioContent, ...content}} : {}),
   };
 }
 
