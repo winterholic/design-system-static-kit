@@ -19,7 +19,7 @@ const allTypeSystems = (() => {
   return items.map(item => item.id.slice('type-system:'.length));
 })();
 /** 시나리오의 같은 콘텐츠를 Core 가 받는 시스템. 시스템마다 허용 맥락이 달라 모든 시나리오를 받는 시스템은 없다. */
-const acceptedBy = scenario => allTypeSystems.filter(id => service.assembleDesign({purpose: SCENARIOS[scenario].purpose, content: SCENARIOS[scenario].content, typeSystem: `type-system:${id}`, mode: 'light', candidates: 1}).ok);
+const acceptedBy = scenario => allTypeSystems.filter(id => service.assembleDesign({purpose: SCENARIOS[scenario].purpose, ...(SCENARIOS[scenario].domainContext ? {domainContext: SCENARIOS[scenario].domainContext} : {}), ...(SCENARIOS[scenario].pattern ? {pattern: SCENARIOS[scenario].pattern} : {}), content: SCENARIOS[scenario].content, typeSystem: `type-system:${id}`, mode: 'light', candidates: 1}).ok);
 
 const noHorizontalOverflow = async page => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -335,6 +335,8 @@ for (const viewport of VIEWPORTS) {
         const requests = await page.locator('[data-testid=type-grid] li[data-system]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.dataset.request)));
         for (const request of requests) {
           expect(request.purpose).toBe(SCENARIOS[scenario].purpose);
+          if (SCENARIOS[scenario].domainContext) expect(request.domainContext).toBe(SCENARIOS[scenario].domainContext);
+          if (SCENARIOS[scenario].pattern) expect(request.pattern).toBe(SCENARIOS[scenario].pattern);
           expect(request.content).toEqual(SCENARIOS[scenario].content);
         }
         const docs = [];
@@ -417,6 +419,43 @@ for (const viewport of VIEWPORTS) {
       expect(docs['work-insight'].doc.markup, '다른 시스템이면 컴파일 결과가 다르다').not.toBe(docs['work-finance-banking'].doc.markup);
       expect(docs['work-insight'].doc.headingFont).not.toBe(docs['work-finance-banking'].doc.headingFont);
     });
+
+  test('모바일 비교: 등록된 목록 콘텐츠를 최소 두 서체로 렌더하고, 거부 이유·Studio 상태를 보존한다', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/materials/typography?with=mobile-friendly,mobile-app&scenario=mobile&width=390&mode=dark');
+    const grid = page.getByTestId('type-grid');
+    await expect(grid.locator('li[data-system]')).toHaveCount(2);
+    const signatures = [];
+    for (const id of ['mobile-friendly', 'mobile-app']) {
+      const card = grid.locator(`li[data-system="${id}"]`);
+      const request = JSON.parse(await card.getAttribute('data-request'));
+      expect(request).toMatchObject({purpose: 'work-dashboard', domainContext: 'mobile-app', pattern: 'pattern:mobile-navigation', content: SCENARIOS.mobile.content, typeSystem: `type-system:${id}`, mode: 'dark'});
+      const out = await compiled(page, request);
+      expect(out.text).toContain('북쪽 산책길');
+      signatures.push(out.headingFont);
+      await expect(card.getByRole('link', {name: '이 시스템으로 Studio 열기'})).toHaveAttribute('href', /purpose=work-dashboard.*domainContext=mobile-app.*mode=dark/);
+    }
+    expect(signatures[0]).not.toBe(signatures[1]);
+
+    await page.goto('/materials/typography?system=mobile-friendly&scenario=mobile&width=390&mode=dark');
+    const specimenLink = page.getByRole('link', {name: '이 시스템으로 Studio 열기'});
+    await expect(specimenLink).toHaveAttribute('href', /purpose=work-dashboard.*domainContext=mobile-app.*mode=dark/);
+    await specimenLink.click();
+    await expect(page.getByTestId('swap-preview')).toBeVisible();
+    await expect(page.getByTestId('swap-error')).toHaveCount(0);
+    const studioRequest = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+    expect(studioRequest).toMatchObject({purpose: 'work-dashboard', domainContext: 'mobile-app', typeSystem: 'type-system:mobile-friendly', mode: 'dark'});
+
+    const rejected = await page.context().newPage();
+    await rejected.goto('/materials/typography?with=doc-essay&scenario=mobile&width=390&mode=dark');
+    const rejectedCard = rejected.getByTestId('type-grid').locator('li[data-system="doc-essay"]');
+    const req = JSON.parse(await rejectedCard.getAttribute('data-request'));
+    const probe = service.assembleDesign(req);
+    expect(probe.ok).toBe(false);
+    await expect(rejectedCard.getByRole('status')).toContainText(probe.errors[0].message);
+    await expect(rejectedCard.getByTestId('type-compare-studio-unavailable')).toBeVisible();
+    await rejected.close();
+  });
   });
 }
 

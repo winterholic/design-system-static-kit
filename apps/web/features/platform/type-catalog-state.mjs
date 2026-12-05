@@ -17,6 +17,12 @@ export function toggleTypeSelection(selection, id) {
   return [...selection, id];
 }
 
+/** @param {URLSearchParams} params @returns {{mode: 'light' | 'dark'; explicit: boolean}} */
+export function typeCatalogMode(params) {
+  const mode = params.get('mode');
+  return {mode: mode === 'dark' ? 'dark' : 'light', explicit: mode === 'light' || mode === 'dark'};
+}
+
 export function typeCatalogHref(current, patch = {}) {
   const params = new URLSearchParams(current);
   for (const [key, value] of Object.entries(patch)) {
