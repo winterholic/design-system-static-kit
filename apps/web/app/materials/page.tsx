@@ -3,18 +3,26 @@ import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {colorView, overview} from '@/features/materials/materials.server';
 import {studioForColor} from '@/features/materials/studio-link';
-import {materials as platformMaterials} from '@/features/platform/platform.server';
 import {ButtonLink} from '@/ui';
 import styles from '@/features/materials/materials.module.css';
-import {materials, platformReady} from '@/features/platform/platform.server';
-import {SEED_ROLES} from '@/features/platform/labels';
+import {material, materials, platformReady} from '@/features/platform/platform.server';
 
 export const metadata = {title: 'Materials', description: '색, 타이포그래피, 간격·반경·깊이 같은 기초 재료를 한곳에서 찾아보고 Studio에서 바로 씁니다.'};
 
 export default function MaterialsPage() {
   const count = overview();
   const color = colorView();
-  const typeSystems = platformMaterials('type-system').length;
+  const typeSystems = materials('type-system').length;
+  const palettes = materials('palette');
+  const swatches = new Map<string, {id: string; color: string}>();
+  for (const palette of palettes) {
+    const group = palette.tags?.find(tag => tag.startsWith('group:'));
+    if (!group || swatches.has(group)) continue;
+    const detail = material(palette.id);
+    const license = (detail?.source as {license?: string} | undefined)?.license;
+    const color = detail?.seeds?.brand;
+    if (color && license && license !== 'unverified') swatches.set(group, {id: palette.id, color});
+  }
   return (
     <PageShell eyebrow="Materials" title="디자인을 이루는 재료 둘러보기" lead="화면은 코드로 정의한 재료만으로 조립됩니다. 색과 글자, 간격과 모서리 같은 기초 재료를 직접 확인하고, 마음에 드는 것을 Studio에서 바로 써 보세요.">
       <MaterialsNav current="overview" />
@@ -22,13 +30,15 @@ export default function MaterialsPage() {
         <ul className={`${styles.cards} ${styles.cardsWide}`} data-testid="platform-materials">
           <li className={styles.card}>
             <h2>팔레트와 서브토큰 세트</h2>
-            <p>팔레트 {materials('palette').length}개와 세트 {materials('subtoken-set').length}개를 나란히 비교하고, 내 색도 시험합니다.</p>
-            <div className={styles.strip} aria-hidden="true">{materials('palette').map(p => <span key={p.id} className={styles.stripChip} style={{background: p.seeds?.[SEED_ROLES[0][0]]}} />)}</div>
+            <p>팔레트 {palettes.length}개와 세트 {materials('subtoken-set').length}개를 나란히 비교하고, 내 색도 시험합니다.</p>
+            <div className={styles.strip} aria-hidden="true" data-testid="overview-palette-swatches">
+              {[...swatches.values()].map(({id, color}) => <span key={id} data-palette-id={id} className={styles.stripChip} style={{background: color}} />)}
+            </div>
             <div className={styles.cardLink}><ButtonLink href="/materials/palettes">팔레트 비교하기</ButtonLink></div>
           </li>
           <li className={styles.card}>
             <h2>타이포 시스템</h2>
-            <p>시스템 {platformMaterials('type-system').length}개를 같은 샘플로 나란히 놓고 모바일·데스크톱 크기로 봅니다.</p>
+            <p>시스템 {typeSystems}개를 같은 샘플로 나란히 놓고 모바일·데스크톱 크기로 봅니다.</p>
             <div className={styles.cardLink}><ButtonLink href="/materials/typography">글자 비교하기</ButtonLink></div>
           </li>
           <li className={styles.card}>

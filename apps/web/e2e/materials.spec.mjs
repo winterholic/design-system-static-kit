@@ -20,6 +20,27 @@ test('상단 메뉴에 Materials가 있고 개요에서 세 화면으로 이어�
   await expect(page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('link', {name: 'Materials'})).toHaveAttribute('aria-current', 'page');
 });
 
+test('Materials 개요는 계열마다 실제 Core 색 하나를 보여 주고 320px에서 팔레트 링크가 보인다', async ({page}) => {
+  const groups = new Map();
+  for (const row of listAllMaterials(service.listPlatformMaterials, 'palette')) {
+    const group = row.tags.find(tag => tag.startsWith('group:'));
+    if (!group || groups.has(group)) continue;
+    const detail = service.getPlatformMaterial({id: row.id}).value;
+    if (!detail?.seeds.brand || !detail.source?.license || detail.source.license === 'unverified') continue;
+    const channels = detail.seeds.brand.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16));
+    groups.set(group, [row.id, `rgb(${channels.join(', ')})`]);
+  }
+  expect(groups.size).toBe(10);
+
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/materials');
+  const swatches = page.getByTestId('overview-palette-swatches').locator('[data-palette-id]');
+  await expect(swatches).toHaveCount(groups.size);
+  const rendered = await swatches.evaluateAll(nodes => nodes.map(node => [node.dataset.paletteId, getComputedStyle(node).backgroundColor]));
+  expect(rendered).toEqual([...groups.values()]);
+  await expect(page.getByRole('link', {name: '팔레트 비교하기'})).toBeInViewport();
+});
+
 test.describe('색', () => {
   test('레거시 색 URL은 실제 Core 팔레트와 네 탭 작업대를 연다', async ({page}) => {
     await page.goto('/materials/color');
