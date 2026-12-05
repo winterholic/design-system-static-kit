@@ -2,7 +2,7 @@ import {PURPOSES, shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
 
 /** @typedef {import('./types').PurposeFamily} PurposeFamily */
-/** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280}} CQ */
+/** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string | boolean>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280}} CQ */
 /** @typedef {{visuals: string[], palettes: string[], sets: string[], types: string[]}} CQRegistry */
 /** @typedef {{assembleComponents: typeof import('./platform.server').assembleComponents, assembleDesign: typeof import('./platform.server').assembleDesign}} HandoffService */
 
@@ -29,7 +29,8 @@ const validStringArray = value => Array.isArray(value)
 export function readCQ(search = {}, family, registered) {
   const pickOf = (axes = {}, prefix) => Object.fromEntries(Object.entries(axes).map(([axis, values]) => {
     const asked = one(search[`${prefix}_${axis}`]);
-    return [axis, asked && values.includes(asked) ? asked : family.defaults?.[axis] ?? values[0]];
+    const selected = asked === null ? undefined : values.find(value => String(value) === asked);
+    return [axis, selected ?? family.defaults?.[axis] ?? values[0]];
   }));
   const content = {};
   for (const [field, spec] of Object.entries(family.content ?? {})) {
@@ -95,7 +96,7 @@ export function cqHref(base, family, cq, patch = {}) {
   const query = new URLSearchParams();
   if (next.visual !== 'soft') query.set('visual', next.visual);
   for (const axis of Object.keys(family.variants)) if (next.variant[axis] !== family.defaults[axis]) query.set(`v_${axis}`, next.variant[axis]);
-  for (const axis of Object.keys(family.props)) if (next.props[axis] !== family.defaults[axis]) query.set(`p_${axis}`, next.props[axis]);
+  for (const axis of Object.keys(family.props)) if (next.props[axis] !== family.defaults[axis]) query.set(`p_${axis}`, String(next.props[axis]));
   for (const [field, value] of Object.entries(next.content)) {
     const type = family.content[field]?.type;
     const arrayValue = type?.startsWith('string[]') && typeof value === 'string'

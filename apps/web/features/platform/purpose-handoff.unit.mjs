@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {evaluatePurposeStudioHandoff, readCQ, requestFor, contentOf} from './purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
@@ -664,13 +664,19 @@ test('bounded client cache and rapid selection transitions discard stale results
 test('explicit dense table Studio handoff retains one detail-slot placement through export', () => {
   const family = families.find(item => item.id === 'purpose:table.dense');
   assert.ok(family);
-  const cq = readCQ({visual: 'dense-enterprise', device: '390', v_zebra: 'off', c_title: '작업 대기열'}, family, registry);
+  const cq = readCQ({
+    visual: 'dense-enterprise', device: '390', v_zebra: 'off',
+    p_sortable: 'false', p_selectable: 'true', c_title: '작업 대기열',
+  }, family, registry);
+  assert.deepEqual(cq.props, {state: 'ready', sortable: false, selectable: true});
   const result = evaluatePurposeStudioHandoff({family, cq, service, registry});
   assert.equal(result.detailAccepted, true, result.handoffReason);
   assert.equal(result.allowed, true, result.handoffReason);
 
   const params = new URL(result.handoff.href, 'http://localhost').searchParams;
   assert.equal(params.get('pcslot'), 'detail');
+  assert.equal(params.get('pcp_sortable'), 'false');
+  assert.equal(params.get('pcp_selectable'), 'true');
   let state = readState(params, registry);
   assert.equal(state.device, 390);
   for (const step of ['compare', 'swap', 'content', 'export']) {
@@ -681,7 +687,7 @@ test('explicit dense table Studio handoff retains one detail-slot placement thro
     assert.equal(request.pattern, 'dashboard-grid');
     assert.deepEqual(request.components, [{
       purpose: 'purpose:table.dense', id: 'purpose-1', slot: 'detail',
-      family: 'family:dense-enterprise', variant: cq.variant, props: {state: cq.props.state}, content: contentOf(family, cq),
+      family: 'family:dense-enterprise', variant: cq.variant, props: cq.props, content: contentOf(family, cq),
     }]);
   }
 
@@ -692,14 +698,34 @@ test('explicit dense table Studio handoff retains one detail-slot placement thro
   assert.equal(table.length, 1);
   assert.equal(table[0].uid, 'purpose-1');
   assert.equal(table[0].variant.zebra, 'off');
-  assert.equal(table[0].props.state, 'ready');
-  assert.match(output.standalone, /data-sort="job"/);
+  assert.deepEqual(table[0].props, {state: 'ready', sortable: false, selectable: true});
+  const tableHtml = output.standalone.slice(output.standalone.indexOf('data-purpose="table.dense"'));
+  assert.doesNotMatch(tableHtml, /<button\b/, 'sortable=false emits no table sort button');
+  assert.match(tableHtml, /<input type="checkbox"[^>]*data-select-row=/, 'selectable=true keeps row selection controls');
   assert.match(output.standalone, /작업 대기열/);
   assert.match(output.standalone, /data-purpose="table\.dense"/);
   const replay = service.compileBlueprint(output.blueprint, {include: ['html', 'css']});
   assert.equal(replay.ok, true, JSON.stringify(replay.errors));
   assert.equal(replay.value.html, output.standalone);
   assert.equal(replay.value.css, output.css);
+});
+
+test('purpose detail query preserves registered native boolean props and rejects malformed values', () => {
+  const family = families.find(item => item.id === 'purpose:table.dense');
+  assert.ok(family);
+  const selected = readCQ({visual: 'dense-enterprise', p_sortable: 'false', p_selectable: 'true'}, family, registry);
+  assert.deepEqual(selected.props, {state: 'ready', sortable: false, selectable: true});
+
+  const href = cqHref('/components/purpose/table/dense', family, selected);
+  const query = new URL(href, 'http://localhost').searchParams;
+  assert.equal(query.get('p_sortable'), 'false');
+  assert.equal(query.get('p_selectable'), 'true');
+  const restored = readCQ(Object.fromEntries(query), family, registry);
+  assert.deepEqual(restored.props, selected.props);
+  assert.deepEqual(requestFor(family, restored).items[0].props, selected.props);
+
+  const invalid = readCQ({visual: 'dense-enterprise', p_sortable: 'no', p_selectable: '1'}, family, registry);
+  assert.deepEqual(invalid.props, {state: 'ready', sortable: true, selectable: false});
 });
 
 test('an existing purpose link without an explicit slot still requests three unslotted instances', () => {

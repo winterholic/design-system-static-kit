@@ -11,7 +11,7 @@ export type AssembleState = {
   component: string | null; cvisual: string | null; ctitle: string | null;
   /** Purpose detail selection passed through Studio to Core components[]. */
   purposeComponent: string | null; purposeSlot: string | null; pvisual: string | null;
-  pvariant: Record<string, string>; pprops: Record<string, string>; pcontent: Record<string, unknown>; pcontentIssues: string[];
+  pvariant: Record<string, string>; pprops: Record<string, string | boolean>; pcontent: Record<string, unknown>; pcontentIssues: string[];
   shell: string | null; width: string | null; density: string | null; device: 390 | 1280;
   /** 선택된 Core 레이아웃과 상태 패턴. URL에서 복원해 조립 요청에 그대로 전달한다. */
   layout: string | null; state: string | null;
@@ -31,9 +31,11 @@ const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const PURPOSE_CONTENT_VALUE_LIMIT = 2000;
 const PURPOSE_CONTENT_URL_LIMIT = 12000;
 const pick = (q: URLSearchParams, key: string) => { const v = q.get(key); return v && ID.test(v) ? v : null; };
-const readAxes = (q: URLSearchParams, prefix: string, axes: Record<string, string[]>) => Object.fromEntries(Object.entries(axes).flatMap(([axis, values]) => {
-  const v = q.get(`${prefix}${axis}`);
-  return v && values.includes(v) ? [[axis, v]] : [];
+const readAxes = <T extends string | boolean>(q: URLSearchParams, prefix: string, axes: Record<string, T[]>) => Object.fromEntries(Object.entries(axes).flatMap(([axis, values]) => {
+  const raw = q.get(`${prefix}${axis}`);
+  if (raw === null) return [];
+  const value = values.find(candidate => String(candidate) === raw);
+  return value === undefined ? [] : [[axis, value]];
 }));
 export type PurposeHandoffRegistry = {families: PurposeFamily[]; visuals: string[]; palettes: string[]; sets: string[]; types: string[]};
 
@@ -134,7 +136,7 @@ export function writeState(state: Partial<AssembleState>): string {
   if (state.device === 390) q.set('device', '390');
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
   for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
-  for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, v);
+  for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, String(v));
   const contentErrors: string[] = [...(state.pcontentIssues ?? [])];
   for (const [field, v] of Object.entries(state.pcontent ?? {})) {
     let encoded: string;
@@ -208,7 +210,7 @@ export function purposeDetailHref(state: AssembleState, purposeFamily?: PurposeF
   const q = new URLSearchParams();
   if (state.pvisual) q.set('visual', state.pvisual);
   for (const [axis, value] of Object.entries(state.pvariant)) q.set(`v_${axis}`, value);
-  for (const [axis, value] of Object.entries(state.pprops)) q.set(`p_${axis}`, value);
+  for (const [axis, value] of Object.entries(state.pprops)) q.set(`p_${axis}`, String(value));
   for (const [field, value] of Object.entries(state.pcontent)) {
     const type = purposeFamily?.content[field]?.type;
     if (type === 'string') q.set(`c_${field}`, typeof value === 'string' ? value : JSON.stringify(value));

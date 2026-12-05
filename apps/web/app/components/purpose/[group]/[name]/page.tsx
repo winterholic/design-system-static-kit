@@ -35,7 +35,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   // 선택지 판정: 값 하나씩 바꿔 서비스에 시험 렌더하고, 거부되면 비활성과 이유를 보인다(조합이 금지된 값도 여기서 걸린다).
   const visualOk = Object.fromEntries(VISUALS.map(v => [v, probe(fam, cq, {visual: v})]));
   const variantOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, variant: {...c.variant, [axis]: value}}));
-  const propOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
+  const propOk = (axis: string, value: string | boolean) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
   const setFit = recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []});
   const setBlocked = new Map((setFit.ok ? setFit.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]));
   const typeProbe = (id: string) => probe(fam, cq, {type: shortId(id)});
@@ -72,7 +72,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           ))}
           {Object.entries(fam.props).map(([axis, values]) => (
             <section key={axis} aria-label={`속성 ${axis}`}><h2 className={styles.ctlTitle}>{AXIS_LABEL[axis] ?? axis}</h2>
-              <ul className={styles.chips} data-axis={`p_${axis}`}>{values.map(v => chip(v, here({props: {...cq.props, [axis]: v}}), cq.props[axis] === v, propOk(axis, v)))}</ul></section>
+              <ul className={styles.chips} data-axis={`p_${axis}`}>{values.map(v => chip(String(v), here({props: {...cq.props, [axis]: v}}), cq.props[axis] === v, propOk(axis, v)))}</ul></section>
           ))}
           <section aria-labelledby="c-materials"><h2 id="c-materials" className={styles.ctlTitle}>색과 서체</h2>
             <QuerySelect id="q-palette" label="팔레트" param="palette" value={cq.palette ?? ''} placeholder="맥락 기본" resets={['set']} options={palettes.map(p => ({value: shortId(p.id), label: p.label}))} />

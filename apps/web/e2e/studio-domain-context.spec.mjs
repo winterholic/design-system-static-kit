@@ -340,12 +340,33 @@ test('390px ERP palette retries a failed visible verdict after closing and reope
 
 test('Studio opens, restores and exports the dense table detail placement', async ({page, request}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/components/purpose/table/dense?visual=dense-enterprise&device=390');
+  await page.goto('/components/purpose/table/dense?visual=dense-enterprise&device=390&p_sortable=false&p_selectable=true');
+  const sortableChoice = page.locator('[data-axis="p_sortable"]');
+  const selectableChoice = page.locator('[data-axis="p_selectable"]');
+  await expect(sortableChoice.getByRole('link', {name: 'false', exact: true})).toBeVisible();
+  await expect(sortableChoice.getByRole('link', {name: 'false', exact: true})).toHaveAttribute('aria-current', 'true');
+  await expect(selectableChoice.getByRole('link', {name: 'true', exact: true})).toBeVisible();
+  await expect(selectableChoice.getByRole('link', {name: 'true', exact: true})).toHaveAttribute('aria-current', 'true');
   await page.getByTestId('to-assemble').click();
   await expect(page.getByTestId('candidates')).toBeVisible();
   expect(new URL(page.url()).searchParams.get('pcslot')).toBe('detail');
+  expect(new URL(page.url()).searchParams.get('pcp_sortable')).toBe('false');
+  expect(new URL(page.url()).searchParams.get('pcp_selectable')).toBe('true');
   await page.getByTestId('candidates').getByRole('link', {name: '이 후보로 계속'}).first().click();
   await expect(page.getByTestId('swap-preview')).toBeVisible();
+  const palette = page.locator('#s-palette');
+  await palette.click();
+  const oceanPalette = page.locator('[data-select-popup="s-palette"] [data-value="ocean-cool"]');
+  await expect(oceanPalette).not.toHaveAttribute('aria-disabled', 'true');
+  await oceanPalette.click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('palette')).toBe('ocean-cool');
+  const swappedParams = new URL(page.url()).searchParams;
+  expect(swappedParams.get('pcp_sortable')).toBe('false');
+  expect(swappedParams.get('pcp_selectable')).toBe('true');
+  await page.reload();
+  await expect(page.getByTestId('swap-preview')).toBeVisible();
+  const restoredRequest = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
+  expect(restoredRequest.components[0].props).toEqual({state: 'ready', sortable: false, selectable: true});
   await page.getByRole('link', {name: '콘텐츠 수정으로'}).click();
   const preview = page.getByTestId('content-preview');
   await expect(preview).toBeVisible();
@@ -356,9 +377,13 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   await expect(preview).toBeVisible();
   const studioRequest = JSON.parse(await preview.getAttribute('data-request'));
   expect(studioRequest.pattern).toBe('dashboard-grid');
+  expect(studioRequest.palette).toBe('palette:ocean-cool');
   expect(studioRequest.content.title).toBe('배치 검증 대시보드');
   expect(studioRequest.components).toHaveLength(1);
-  expect(studioRequest.components[0]).toMatchObject({id: 'purpose-1', purpose: 'purpose:table.dense', slot: 'detail', family: 'family:dense-enterprise'});
+  expect(studioRequest.components[0]).toMatchObject({
+    id: 'purpose-1', purpose: 'purpose:table.dense', slot: 'detail', family: 'family:dense-enterprise',
+    props: {state: 'ready', sortable: false, selectable: true},
+  });
 
   await page.getByRole('link', {name: '내보내기로'}).click();
   const downloads = page.getByTestId('downloads');
@@ -372,9 +397,13 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   const table = blueprint.materials.purposes.filter(item => item.id === 'purpose:table.dense');
   expect(table).toHaveLength(1);
   expect(table[0].uid).toBe('purpose-1');
+  expect(table[0].props).toEqual({state: 'ready', sortable: false, selectable: true});
   const replay = compileBlueprint(blueprint, {include: ['html']});
   expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
   const html = await htmlResponse.text();
   expect(html).toContain('data-purpose="table.dense"');
+  const tableHtml = html.slice(html.indexOf('data-purpose="table.dense"'));
+  expect(tableHtml).not.toMatch(/<button\b/);
+  expect(tableHtml).toMatch(/<input type="checkbox"[^>]*data-select-row=/);
   expect(html).toBe(replay.value.html);
 });

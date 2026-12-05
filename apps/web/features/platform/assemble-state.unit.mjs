@@ -88,6 +88,23 @@ test('purpose-family handoff URL retains the registered purpose component choice
   assert.equal(request.mode, 'dark');
 });
 
+test('Studio restores registered native boolean purpose props into its Core request', () => {
+  const family = service.getPlatformMaterial({id: 'purpose:table.dense'}).value;
+  const registry = {...purposeRegistry, families: [...purposeRegistry.families, family]};
+  const source = new URLSearchParams('purpose=work-dashboard&layout=dashboard-grid&pcid=table.dense&pcvisual=dense-enterprise&pcslot=detail&pcp_sortable=false&pcp_selectable=true');
+  const restored = readState(new URL(writeState(readState(source, registry)), 'http://localhost').searchParams, registry);
+  assert.deepEqual(restored.pprops, {sortable: false, selectable: true});
+  const request = requestOf(restored, 1);
+  assert.deepEqual(request.components, [{
+    purpose: 'purpose:table.dense', id: 'purpose-1', slot: 'detail', family: 'family:dense-enterprise',
+    props: {sortable: false, selectable: true}, content: {},
+  }]);
+
+  const invalid = readState(new URLSearchParams('purpose=work-dashboard&pcid=table.dense&pcp_sortable=no&pcp_selectable=1'), registry);
+  assert.deepEqual(invalid.pprops, {});
+  assert.equal(Object.hasOwn(requestOf(invalid, 1).components[0], 'props'), false);
+});
+
 test('purpose handoff uses Core purpose outputs and Blueprint round-trip for KPI and enterprise pricing', () => {
   for (const search of [
     'purpose=work-dashboard&pcid=card.kpi&pcvisual=bold&pcv_layout=stacked&pcv_trend=spark&pcp_size=medium&pcp_behavior=static&pcp_state=default&pc_label=활성%20사용자&pc_value=12%2C400&pc_delta=%2B8%25',

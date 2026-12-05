@@ -27,11 +27,11 @@ export type RecommendValue = {kind: string; ranked: Ranked[]; blocked: {id: stri
 
 export type PurposeFamily = {
   id: string; group: string; label: string; purpose: string; contexts: string[]; children: string[];
-  variants: Record<string, string[]>; props: Record<string, string[]>; defaults: Record<string, string>;
+  variants: Record<string, string[]>; props: Record<string, (string | boolean)[]>; defaults: Record<string, string | boolean>;
   content: Record<string, {required?: boolean; type: string}>; states: string[];
   forbidden: {id: string; when: Record<string, unknown>; why: string}[];
   responsive: {strategy: string; behavior: string}; a11y: {role: string; keyboard: string};
-  example: {variant: Record<string, string>; props: Record<string, string>; content: Record<string, unknown>};
+  example: {variant: Record<string, string>; props: Record<string, string | boolean>; content: Record<string, unknown>};
 };
 export type PurposeList = {items: PurposeFamily[]; groups: string[]; visuals: {id: string; label: string}[]};
 
