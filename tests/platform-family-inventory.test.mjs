@@ -45,15 +45,23 @@ test('classification values are the three the plan defines, and the counts match
   const counts = classificationCounts();
   assert.equal(counts.independent + counts.variant + counts.composite, items.length);
   assert.match(doc, new RegExp(`집계: 독립 재료 ${counts.independent} · 변형 ${counts.variant} · 복합 패턴 ${counts.composite} = ${items.length}개 요구행`));
-  const rows = [...doc.matchAll(/^\| `(req:comp:[^`]+)` \| (.+?) \| (독립 재료|변형|복합 패턴) \| (\S+) \| (\S+) \|/gm)];
+  const rows = [...doc.matchAll(/^\| `(req:comp:[^`]+)` \| (.+?) \| §6\.4 (.+?) \| (독립 재료|변형|복합 패턴) \| (\S+) \| (\S+) \| (.+?) \| (.+?) \|$/gm)];
   assert.equal(rows.length, items.length);
-  for (const [, id, name, label, coverage, status] of rows) {
+  const materialsById = new Map(manifest.materials.map(material => [material.id, material]));
+  for (const [, id, name, _section, label, coverage, status, materialIds, evidence] of rows) {
     const m = comps.find(r => r.id === id);
     assert.ok(m, id);
     assert.equal(label, CLASSIFICATION_LABEL[COMPONENT_CLASSIFICATION[id.slice('req:comp:'.length)]], `${id} label`);
     assert.equal(name, m.name, `${id} name`);
     assert.equal(coverage, m.coverage, `${id} coverage follows the Manifest`);
     assert.equal(status, m.status, `${id} status follows the Manifest`);
+    assert.equal(materialIds, m.materialIds.join(', '), `${id} links the Manifest material rows`);
+    for (const materialId of m.materialIds) {
+      const material = materialsById.get(materialId);
+      assert.ok(material, `${id} material exists`);
+      assert.ok(evidence.includes(material.rendererEntry ?? 'renderer 미지정'), `${id} names its renderer path`);
+      assert.ok(evidence.includes(material.evidence?.probe?.method ?? material.blockedBy), `${id} names its probe or blocker`);
+    }
   }
   assert.equal(renderDoc(doc, manifest), doc, 'the document table is exactly what the generator writes (run docs/platform/evidence/components/build.mjs)');
 });

@@ -5,7 +5,7 @@
  * central family index; registration is discovered from the owned family
  * modules by the platform entry point.
  */
-import {BASE_COMPONENTS} from '../data/base-components.mjs';
+import {BASE_COMPONENTS, BASE_IMPLEMENTATIONS} from '../data/base-components.mjs';
 import {CARD_FAMILIES} from './card.mjs';
 import {BUTTON_FAMILIES} from './button.mjs';
 import {NAVIGATION_FAMILIES} from './navigation.mjs';
@@ -23,6 +23,29 @@ import {COMPONENT_CLASSIFICATION} from './inventory.mjs';
 import {ACTION_CSS, ACTION_RUNTIME, withButtonAttrs, menuTriggerAttrs, renderMenuPanel} from './action.mjs';
 import {COMMERCE_SPECS, COMMERCE_COMPONENTS, COMMERCE_COMPONENT_BY_ID, renderCommerceComponent, COMMERCE_COMPONENT_CSS, COMMERCE_COMPONENT_RUNTIME, COMMERCE_CONTRACTS} from './commerce.mjs';
 import {LAYOUT_COMPONENTS, LAYOUT_CSS, LAYOUT_RUNTIME, renderLayoutComponent} from './layout.mjs';
+import {renderButton as Renderer0_renderButton} from '../../materials/button.mjs';
+import {renderInput as Renderer1_renderInput} from '../../materials/input.mjs';
+import {renderCard as Renderer2_renderCard} from '../../materials/card.mjs';
+import {renderNavigation as Renderer3_renderNavigation} from '../../materials/navigation.mjs';
+import {renderModal as Renderer4_renderModal} from '../../materials/modal.mjs';
+import {renderTabs as Renderer5_renderTabs} from '../../materials/tabs.mjs';
+import {renderTooltip as Renderer6_renderTooltip} from '../../materials/tooltip.mjs';
+import {renderFeedback as Renderer7_renderFeedback} from '../../materials/feedback.mjs';
+import {renderSelectControl as Renderer8_renderSelectControl} from '../../materials/select.mjs';
+import {renderDataTable as Renderer9_renderDataTable} from '../../materials/table.mjs';
+import {renderCardKpi as Renderer10_renderCardKpi, renderCardProduct as Renderer10_renderCardProduct, renderCardArticle as Renderer10_renderCardArticle, renderCardFeature as Renderer10_renderCardFeature, renderCardProfile as Renderer10_renderCardProfile, renderCardPricing as Renderer10_renderCardPricing, renderCardStatus as Renderer10_renderCardStatus, renderCardGallery as Renderer10_renderCardGallery} from './card.mjs';
+import {renderCardComparison as Renderer11_renderCardComparison, renderCardNotification as Renderer11_renderCardNotification, renderCardActivity as Renderer11_renderCardActivity, renderCardIntegration as Renderer11_renderCardIntegration, renderCardReview as Renderer11_renderCardReview, renderCardSelection as Renderer11_renderCardSelection, renderCardDashboardWidget as Renderer11_renderCardDashboardWidget, renderCardFinancialAsset as Renderer11_renderCardFinancialAsset} from './card-extra.mjs';
+import {renderButtonPrimary as Renderer12_renderButtonPrimary, renderButtonSecondary as Renderer12_renderButtonSecondary, renderButtonEmphasis as Renderer12_renderButtonEmphasis, renderButtonDestructive as Renderer12_renderButtonDestructive, renderButtonIcon as Renderer12_renderButtonIcon, renderButtonLoading as Renderer12_renderButtonLoading, renderButtonToggle as Renderer12_renderButtonToggle, renderButtonSplit as Renderer12_renderButtonSplit, renderButtonMenu as Renderer12_renderButtonMenu, renderButtonFab as Renderer12_renderButtonFab, renderButtonCopy as Renderer12_renderButtonCopy, renderButtonClose as Renderer12_renderButtonClose} from './button.mjs';
+import {renderNavigationSidebar as Renderer13_renderNavigationSidebar, renderNavigationTopbar as Renderer13_renderNavigationTopbar, renderNavigationTabs as Renderer13_renderNavigationTabs, renderNavigationBottom as Renderer13_renderNavigationBottom} from './navigation.mjs';
+import {renderFormSearch as Renderer14_renderFormSearch, renderFormAuth as Renderer14_renderFormAuth, renderFormSettings as Renderer14_renderFormSettings, renderFormFilter as Renderer14_renderFormFilter, renderFormGroup as Renderer14_renderFormGroup} from './form.mjs';
+import {renderFormControl as Renderer15_renderFormControl} from './form-controls.mjs';
+import {renderTableBusiness as Renderer16_renderTableBusiness, renderTableAnalytic as Renderer16_renderTableAnalytic, renderTableDense as Renderer16_renderTableDense} from './table.mjs';
+import {renderFilterable as Renderer17_renderFilterable, renderExpandable as Renderer17_renderExpandable, renderGrouped as Renderer17_renderGrouped, renderTree as Renderer17_renderTree, renderInspector as Renderer17_renderInspector, renderLogViewer as Renderer17_renderLogViewer, renderDiff as Renderer17_renderDiff} from './data-display.mjs';
+import {renderFeedbackConfirm as Renderer18_renderFeedbackConfirm, renderFeedbackError as Renderer18_renderFeedbackError, renderFeedbackWarning as Renderer18_renderFeedbackWarning, renderFeedbackProgress as Renderer18_renderFeedbackProgress, renderFeedbackResult as Renderer18_renderFeedbackResult} from './feedback.mjs';
+import {renderStatusBadge as Renderer19_renderStatusBadge, renderAvatar as Renderer19_renderAvatar, renderAvatarGroup as Renderer19_renderAvatarGroup, renderAccordion as Renderer19_renderAccordion, renderCollapsible as Renderer19_renderCollapsible, renderCounter as Renderer19_renderCounter, renderNotificationIndicator as Renderer19_renderNotificationIndicator, renderKeyboardShortcut as Renderer19_renderKeyboardShortcut, renderMetadataRow as Renderer19_renderMetadataRow, renderStatComparison as Renderer19_renderStatComparison, renderResponsiveImage as Renderer19_renderResponsiveImage, renderCarousel as Renderer19_renderCarousel, renderAudioPlayer as Renderer19_renderAudioPlayer, renderFilePreview as Renderer19_renderFilePreview, renderImageComparison as Renderer19_renderImageComparison, renderFigureCaption as Renderer19_renderFigureCaption} from './info-media.mjs';
+import {renderCollapsibleSidebar as Renderer20_renderCollapsibleSidebar, renderNavigationDrawer as Renderer20_renderNavigationDrawer, renderCommandMenu as Renderer20_renderCommandMenu, renderContextMenu as Renderer20_renderContextMenu, renderDrawer as Renderer20_renderDrawer, renderPopover as Renderer20_renderPopover, renderDropdownMenu as Renderer20_renderDropdownMenu, renderContextualHelp as Renderer20_renderContextualHelp, renderCallout as Renderer20_renderCallout, renderCircularProgress as Renderer20_renderCircularProgress, renderLoadingOverlay as Renderer20_renderLoadingOverlay, renderStatusIndicator as Renderer20_renderStatusIndicator} from './ehi.mjs';
+import {renderWorkPattern as Renderer21_renderWorkPattern} from './work-patterns.mjs';
+import {renderMobileActionSheet as Renderer22_renderMobileActionSheet, renderMobileListCell as Renderer22_renderMobileListCell, renderMobileFullScreenDialog as Renderer22_renderMobileFullScreenDialog, renderMobileFilterPanel as Renderer22_renderMobileFilterPanel, renderMobileStickyAction as Renderer22_renderMobileStickyAction, renderMobileSafeArea as Renderer22_renderMobileSafeArea} from './mobile.mjs';
 
 export {COMMERCE_SPECS, COMMERCE_COMPONENTS, COMMERCE_COMPONENT_BY_ID, renderCommerceComponent, COMMERCE_COMPONENT_CSS, COMMERCE_COMPONENT_RUNTIME, COMMERCE_CONTRACTS};
 export {LAYOUT_COMPONENTS, LAYOUT_CSS, LAYOUT_RUNTIME, renderLayoutComponent};
@@ -83,19 +106,41 @@ const PURPOSE_REQUIREMENT = Object.freeze({
   'purpose:mobile.sticky-action': 'o-09-sticky-bottom-action', 'purpose:mobile.safe-area': 'o-10-safe-area-container',
 });
 
-const normalizeBase = m => defineComponentContract({id: m.id, componentType: m.id.slice('base-component:'.length), layer: 'Base', purpose: m.label,
-  contexts: ['any'], structure: `base material ${m.id}`, slots: ['content'], props: {sourceContract: m.contract},
-  content: {label: {type: 'string', required: false}}, appearance: ['default'], sizes: ['xs', 'sm', 'md', 'lg', 'xl'],
-  states: ['default', 'hover', 'focus', 'active', 'disabled'], tokens: [], parents: ['slot:main', 'slot:header', 'slot:footer'],
-  children: [], renderer: m.render, blueprint: {field: 'components', id: m.id}, tests: ['tests/platform-family-base.test.mjs'],
-  unsupported: {states: [{value: 'loading', reason: '상태 지원은 해당 기반 재료의 source contract에 한정한다.'}]} });
-const normalizePurpose = f => defineComponentContract({id: f.id, componentType: PURPOSE_COMPONENT_TYPE[f.id] ?? PURPOSE_REQUIREMENT[f.id] ?? f.id, layer: COMPONENT_CLASSIFICATION[PURPOSE_REQUIREMENT[f.id]] === 'composite' ? 'Composite' : 'Purpose', purpose: f.purpose,
-  contexts: f.contexts, structure: f.label, slots: Object.keys(f.content), props: {...f.variants, ...f.props},
-  content: f.content, appearance: ['family visual recipe'], sizes: ['small', 'medium', 'large'], density: ['compact', 'comfortable', 'spacious'],
-  states: f.states, transitions: f.interactions, events: f.interactions, tokens: f.tokens ?? [], parents: f.parents,
-  children: f.children, responsive: f.responsive, accessibility: f.a11y, forbidden: f.forbidden,
-  examples: [f.example], usage: f.purpose, renderer: f.entry, blueprint: {field: 'materials.purposes', id: f.id},
-  tests: ['tests/platform-family-purpose.test.mjs'], unsupported: {states: []} });
+const normalizeBase = m => {
+  const source = BASE_IMPLEMENTATIONS[m.id].contract;
+  const material = BASE_IMPLEMENTATIONS[m.id].material;
+  const unsupported = {features: material.tags.filter(tag => tag.startsWith('unsupported:')).map(tag => ({
+    value: tag.slice('unsupported:'.length), reason: `${m.contract} source material explicitly records this feature as unsupported.`,
+  }))};
+  if (material.structure.children === null) unsupported.children = [{value: 'child allowlist', reason: `${m.contract} source material has structure.children=null, so it declares no closed child allowlist.`}];
+  for (const [axis, field] of [['appearance', 'appearance'], ['sizes', 'size'], ['density', 'density']]) {
+    if (!Object.hasOwn(source.axes, field)) unsupported[axis] = [{value: axis, reason: `${m.contract}의 source contract에 ${field} 축이 없다.`}];
+  }
+  return defineComponentContract({id: m.id, componentType: m.id.slice('base-component:'.length), layer: 'Base', purpose: m.label,
+    contexts: material.contexts, structure: `source contract ${m.contract}`, slots: source.inputFields,
+    props: {axes: source.axes, defaults: source.defaults},
+    content: Object.fromEntries(source.inputFields.map(name => [name, {type: 'source-defined', required: material.ext.required.includes(name)}])),
+    appearance: source.axes.appearance ?? [], sizes: source.axes.size ?? [], density: source.axes.density ?? [],
+    states: source.states, transitions: source.transitions, events: [], tokens: material.tokens,
+    parents: material.structure.parents, children: material.structure.children?.allowed ?? [],
+    responsive: material.responsive, accessibility: material.a11y, forbidden: source.forbidden,
+    examples: material.examples, usage: `${m.contract} material contract를 따른다.`, renderer: m.render,
+    blueprint: {field: 'components', id: m.id}, tests: ['tests/platform-family-base.test.mjs'], unsupported});
+};
+const normalizePurpose = f => {
+  const axis = name => f.variants[name] ?? f.props[name] ?? [];
+  const unsupported = {states: []};
+  for (const name of ['appearance', 'size', 'density']) if (!axis(name).length) unsupported[name === 'size' ? 'sizes' : name] = [{
+    value: name, reason: name === 'appearance' ? '외형은 독립 visual family 축으로 선택하며 목적 패밀리는 appearance 변형을 선언하지 않는다.' : `목적 패밀리 ${f.id}의 variants/props 원천에 ${name} 축이 없다.`,
+  }];
+  return defineComponentContract({id: f.id, componentType: PURPOSE_COMPONENT_TYPE[f.id] ?? PURPOSE_REQUIREMENT[f.id] ?? f.id, layer: COMPONENT_CLASSIFICATION[PURPOSE_REQUIREMENT[f.id]] === 'composite' ? 'Composite' : 'Purpose', purpose: f.purpose,
+    contexts: f.contexts, structure: f.label, slots: Object.keys(f.content), props: {...f.variants, ...f.props},
+    content: f.content, appearance: axis('appearance'), sizes: axis('size'), density: axis('density'),
+    states: f.states, transitions: f.interactions, events: f.interactions, tokens: f.tokens ?? [], parents: f.parents,
+    children: f.children, responsive: f.responsive, accessibility: f.a11y, forbidden: f.forbidden,
+    examples: [f.example], usage: f.purpose, renderer: f.entry, blueprint: {field: 'materials.purposes', id: f.id},
+    tests: ['tests/platform-family-purpose.test.mjs'], unsupported });
+};
 
 export const COMPONENT_CONTRACTS = Object.freeze([
   ...BASE_COMPONENTS.map(normalizeBase),
@@ -117,6 +162,10 @@ export function validateComponentContracts(contracts = ALL_COMPONENT_CONTRACTS) 
       if (!c[key] || typeof c[key] !== 'object' || Array.isArray(c[key])) errors.push({path: `${root}.${key}`, message: `${key} must be an object`});
     }
     if (typeof c.componentType !== 'string' || !c.componentType) errors.push({path: `${root}.componentType`, message: 'componentType must be a non-empty string'});
+    if (typeof c.purpose !== 'string' || !c.purpose.trim()) errors.push({path: `${root}.purpose`, message: 'purpose must be a non-empty string'});
+    if (Array.isArray(c.examples) && (c.examples.length === 0 || c.examples.some(example => !example || typeof example !== 'object' || Array.isArray(example) || !Object.keys(example).length))) {
+      errors.push({path: `${root}.examples`, message: 'examples must contain at least one non-empty object'});
+    }
     for (const [axis, entries] of Object.entries(c.unsupported ?? {})) {
       if (!Array.isArray(entries)) { errors.push({path: `${root}.unsupported.${axis}`, message: 'unsupported entries must be an array of {value, reason}'}); continue; }
       entries.forEach((entry, n) => {
@@ -124,10 +173,45 @@ export function validateComponentContracts(contracts = ALL_COMPONENT_CONTRACTS) 
       });
     }
     if (typeof c.renderer?.module !== 'string' || typeof c.renderer?.export !== 'string') errors.push({path: `${root}.renderer`, message: 'renderer module/export required'});
+    else {
+      const exports = RENDERER_MODULE_EXPORTS[c.renderer.module];
+      if (!exports) errors.push({path: `${root}.renderer.module`, message: `renderer module is not registered: ${c.renderer.module}`});
+      else if (typeof exports[c.renderer.export] !== 'function') errors.push({path: `${root}.renderer.export`, message: `renderer export is not callable: ${c.renderer.module}#${c.renderer.export}`});
+    }
     if (typeof c.blueprint?.field !== 'string') errors.push({path: `${root}.blueprint`, message: 'blueprint connection required'});
   });
   return errors;
 }
+
+// Static ESM namespaces verify declared paths and callable exports without runtime filesystem lookup.
+const RENDERER_MODULE_EXPORTS = Object.freeze({
+  'src/materials/button.mjs': {renderButton: Renderer0_renderButton},
+  'src/materials/input.mjs': {renderInput: Renderer1_renderInput},
+  'src/materials/card.mjs': {renderCard: Renderer2_renderCard},
+  'src/materials/navigation.mjs': {renderNavigation: Renderer3_renderNavigation},
+  'src/materials/modal.mjs': {renderModal: Renderer4_renderModal},
+  'src/materials/tabs.mjs': {renderTabs: Renderer5_renderTabs},
+  'src/materials/tooltip.mjs': {renderTooltip: Renderer6_renderTooltip},
+  'src/materials/feedback.mjs': {renderFeedback: Renderer7_renderFeedback},
+  'src/materials/select.mjs': {renderSelectControl: Renderer8_renderSelectControl},
+  'src/materials/table.mjs': {renderDataTable: Renderer9_renderDataTable},
+  'src/platform/families/card.mjs': {renderCardKpi: Renderer10_renderCardKpi, renderCardProduct: Renderer10_renderCardProduct, renderCardArticle: Renderer10_renderCardArticle, renderCardFeature: Renderer10_renderCardFeature, renderCardProfile: Renderer10_renderCardProfile, renderCardPricing: Renderer10_renderCardPricing, renderCardStatus: Renderer10_renderCardStatus, renderCardGallery: Renderer10_renderCardGallery},
+  'src/platform/families/card-extra.mjs': {renderCardComparison: Renderer11_renderCardComparison, renderCardNotification: Renderer11_renderCardNotification, renderCardActivity: Renderer11_renderCardActivity, renderCardIntegration: Renderer11_renderCardIntegration, renderCardReview: Renderer11_renderCardReview, renderCardSelection: Renderer11_renderCardSelection, renderCardDashboardWidget: Renderer11_renderCardDashboardWidget, renderCardFinancialAsset: Renderer11_renderCardFinancialAsset},
+  'src/platform/families/button.mjs': {renderButtonPrimary: Renderer12_renderButtonPrimary, renderButtonSecondary: Renderer12_renderButtonSecondary, renderButtonEmphasis: Renderer12_renderButtonEmphasis, renderButtonDestructive: Renderer12_renderButtonDestructive, renderButtonIcon: Renderer12_renderButtonIcon, renderButtonLoading: Renderer12_renderButtonLoading, renderButtonToggle: Renderer12_renderButtonToggle, renderButtonSplit: Renderer12_renderButtonSplit, renderButtonMenu: Renderer12_renderButtonMenu, renderButtonFab: Renderer12_renderButtonFab, renderButtonCopy: Renderer12_renderButtonCopy, renderButtonClose: Renderer12_renderButtonClose},
+  'src/platform/families/navigation.mjs': {renderNavigationSidebar: Renderer13_renderNavigationSidebar, renderNavigationTopbar: Renderer13_renderNavigationTopbar, renderNavigationTabs: Renderer13_renderNavigationTabs, renderNavigationBottom: Renderer13_renderNavigationBottom},
+  'src/platform/families/form.mjs': {renderFormSearch: Renderer14_renderFormSearch, renderFormAuth: Renderer14_renderFormAuth, renderFormSettings: Renderer14_renderFormSettings, renderFormFilter: Renderer14_renderFormFilter, renderFormGroup: Renderer14_renderFormGroup},
+  'src/platform/families/form-controls.mjs': {renderFormControl: Renderer15_renderFormControl},
+  'src/platform/families/table.mjs': {renderTableBusiness: Renderer16_renderTableBusiness, renderTableAnalytic: Renderer16_renderTableAnalytic, renderTableDense: Renderer16_renderTableDense},
+  'src/platform/families/data-display.mjs': {renderFilterable: Renderer17_renderFilterable, renderExpandable: Renderer17_renderExpandable, renderGrouped: Renderer17_renderGrouped, renderTree: Renderer17_renderTree, renderInspector: Renderer17_renderInspector, renderLogViewer: Renderer17_renderLogViewer, renderDiff: Renderer17_renderDiff},
+  'src/platform/families/feedback.mjs': {renderFeedbackConfirm: Renderer18_renderFeedbackConfirm, renderFeedbackError: Renderer18_renderFeedbackError, renderFeedbackWarning: Renderer18_renderFeedbackWarning, renderFeedbackProgress: Renderer18_renderFeedbackProgress, renderFeedbackResult: Renderer18_renderFeedbackResult},
+  'src/platform/families/info-media.mjs': {renderStatusBadge: Renderer19_renderStatusBadge, renderAvatar: Renderer19_renderAvatar, renderAvatarGroup: Renderer19_renderAvatarGroup, renderAccordion: Renderer19_renderAccordion, renderCollapsible: Renderer19_renderCollapsible, renderCounter: Renderer19_renderCounter, renderNotificationIndicator: Renderer19_renderNotificationIndicator, renderKeyboardShortcut: Renderer19_renderKeyboardShortcut, renderMetadataRow: Renderer19_renderMetadataRow, renderStatComparison: Renderer19_renderStatComparison, renderResponsiveImage: Renderer19_renderResponsiveImage, renderCarousel: Renderer19_renderCarousel, renderAudioPlayer: Renderer19_renderAudioPlayer, renderFilePreview: Renderer19_renderFilePreview, renderImageComparison: Renderer19_renderImageComparison, renderFigureCaption: Renderer19_renderFigureCaption},
+  'src/platform/families/ehi.mjs': {renderCollapsibleSidebar: Renderer20_renderCollapsibleSidebar, renderNavigationDrawer: Renderer20_renderNavigationDrawer, renderCommandMenu: Renderer20_renderCommandMenu, renderContextMenu: Renderer20_renderContextMenu, renderDrawer: Renderer20_renderDrawer, renderPopover: Renderer20_renderPopover, renderDropdownMenu: Renderer20_renderDropdownMenu, renderContextualHelp: Renderer20_renderContextualHelp, renderCallout: Renderer20_renderCallout, renderCircularProgress: Renderer20_renderCircularProgress, renderLoadingOverlay: Renderer20_renderLoadingOverlay, renderStatusIndicator: Renderer20_renderStatusIndicator},
+  'src/platform/families/work-patterns.mjs': {renderWorkPattern: Renderer21_renderWorkPattern},
+  'src/platform/families/mobile.mjs': {renderMobileActionSheet: Renderer22_renderMobileActionSheet, renderMobileListCell: Renderer22_renderMobileListCell, renderMobileFullScreenDialog: Renderer22_renderMobileFullScreenDialog, renderMobileFilterPanel: Renderer22_renderMobileFilterPanel, renderMobileStickyAction: Renderer22_renderMobileStickyAction, renderMobileSafeArea: Renderer22_renderMobileSafeArea},
+  'src/platform/families/contracts.mjs': {renderActionComponent},
+  'src/platform/families/commerce.mjs': {renderCommerceComponent},
+  'src/platform/families/layout.mjs': {renderLayoutComponent},
+});
 
 const SIZE_MAP = Object.freeze({xs: 'compact', sm: 'small', md: 'medium', lg: 'large', xl: 'large'});
 const APPEARANCE_MAP = Object.freeze({solid: 'solid', outline: 'outline', soft: 'soft', ghost: 'ghost', link: 'link', elevated: 'solid', destructive: 'solid'});

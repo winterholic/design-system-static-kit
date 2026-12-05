@@ -893,15 +893,35 @@
         "src/platform/families/button.mjs",
         "src/platform/families/form.mjs",
         "src/platform/families/feedback.mjs",
-        "src/platform/families/navigation.mjs"
+        "src/platform/families/navigation.mjs",
+        "src/platform/families/work-patterns.mjs",
+        "src/platform/families/contracts.mjs",
+        "tests/platform-family-contract.test.mjs"
       ],
-      "completionCriteria": "32개 등록 목적 패밀리를 120종 이상으로 확장하되 의미 없는 분할로 숫자를 채우지 않는다(REQUEST §6.2). Manifest `byKind.purpose-family.distinctOutputs`가 `registered`와 같아야 한다. 실제 슬롯 배치 및 Blueprint 왕복 검증 통과",
+      "completionCriteria": "목적·복합 패밀리 등록 125행의 고유 출력 125개와 고유 componentType 120종(목적 100행/95종, 복합 25행/25종)을 유지한다. Manifest `byKind.purpose-family.distinctOutputs`가 `registered`와 같아야 한다. 전체 등록 패밀리의 실제 페이지 슬롯 배치 및 Blueprint 왕복 증거가 있어야 Verified로 올린다.",
       "tests": [
         "tests/platform-family-purpose.test.mjs"
       ],
       "commit": null,
       "status": "Pending",
-      "unresolvedIssues": null
+      "unresolvedIssues": "Manifest는 purpose-family 125 registered / 125 distinctOutputs, Studio 49 verified / 76 catalog-visible(no-studio-choice)를 기록한다. tests/platform-family-purpose.test.mjs는 목적×시각 패밀리의 assembleFamilies 슬롯 자식 및 출력 검사를 수행한다. Blueprint 왕복 테스트는 action/card-data/info-media/work-patterns/commerce/layout의 기존 대상에 한정되며 등록 125종 전체의 실제 페이지 슬롯 배치와 Blueprint 왕복 완료 증거는 아직 없어 Pending 유지.",
+      "crossTrackFiles": [
+        {
+          "file": "docs/platform/evidence/components/build.mjs",
+          "owner": "Track G",
+          "reason": "§6.2 inventory 표에 §6.4 계약 구역과 Manifest renderer/probe/hash 및 blocker 연결을 생성"
+        },
+        {
+          "file": "tests/platform-family-inventory.test.mjs",
+          "owner": "Track G",
+          "reason": "생성된 207행의 재료·renderer·probe 근거 연결을 Manifest와 대조"
+        },
+        {
+          "file": "docs/platform/components.md",
+          "owner": "Track G",
+          "reason": "components inventory 문서의 생성 표 및 수량·검증 경계 설명 갱신"
+        }
+      ]
     },
     {
       "taskId": "TASK-TRD-03",

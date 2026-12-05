@@ -17,18 +17,38 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const DOC = resolve(ROOT, 'docs/platform/components.md');
 export const BEGIN = '<!-- inventory-table:begin -->', END = '<!-- inventory-table:end -->';
 
+const CONTRACT_SECTION_64 = Object.freeze({
+  A: 'Button', B: 'Input', C: 'Select / Combobox', E: 'Navigation', F: 'Card', G: 'Table',
+  H: 'Modal / Drawer / Popover', I: 'Feedback', L: 'Composition', M: 'Composition',
+});
+
+function evidenceCell(requirement, materialsById) {
+  return (requirement.materialIds ?? []).map(id => {
+    const material = materialsById.get(id);
+    if (!material) throw new Error(`${requirement.id} references absent Manifest material ${id}`);
+    const probe = material.evidence?.probe;
+    const renderer = material.rendererEntry ?? 'renderer 미지정';
+    const run = probe?.ran ? (probe.ok ? `probe OK: ${probe.method}` : `probe 실패: ${probe.method}`) : `probe 미실행: ${probe?.method ?? material.blockedBy ?? '근거 없음'}`;
+    const hash = material.evidence?.outputHash ? `hash ${material.evidence.outputHash}` : 'hash 없음';
+    const blocked = material.blockedBy ? `blockedBy ${material.blockedBy}` : '';
+    return `${id}: ${renderer}; ${run}; ${hash}${blocked ? `; ${blocked}` : ''}`;
+  }).join('<br>') || '연결 재료 없음';
+}
+
 export function inventoryMarkdown(manifest) {
   const rows = manifest.requirements.filter(r => r.id.startsWith('req:comp:'));
+  const materialsById = new Map(manifest.materials.map(material => [material.id, material]));
   const counts = classificationCounts(), missing = rows.filter(r => r.status === 'missing').length;
   const lines = [
     `집계: 독립 재료 ${counts.independent} · 변형 ${counts.variant} · 복합 패턴 ${counts.composite} = ${rows.length}개 요구행. 현재 Manifest missing: ${missing}.`,
     '',
-    '| 요구 ID | 이름 | 분류 | 현재 coverage | 상태 | 기존 재료 ID |', '|---|---|---|---|---|---|',
+    '| 요구 ID | 이름 | §6.4 기준 | 분류 | 현재 coverage | 상태 | 기존 재료 ID | renderer · 실행 증거 |', '|---|---|---|---|---|---|---|---|',
   ];
   for (const r of rows) {
-    const key = r.id.slice('req:comp:'.length), cls = COMPONENT_CLASSIFICATION[key];
+    const key = r.id.slice('req:comp:'.length), section = r.section?.slice(-1), cls = COMPONENT_CLASSIFICATION[key];
     if (!cls) throw new Error(`분류표에 없는 요구 항목: ${r.id}`);
-    lines.push(`| \`${r.id}\` | ${r.name} | ${CLASSIFICATION_LABEL[cls]} | ${r.coverage} | ${r.status} | ${r.materialIds?.length ? r.materialIds.join(', ') : '—'} |`);
+    const contractSection = CONTRACT_SECTION_64[section] ?? '기타 컴포넌트';
+    lines.push(`| \`${r.id}\` | ${r.name} | §6.4 ${contractSection} | ${CLASSIFICATION_LABEL[cls]} | ${r.coverage} | ${r.status} | ${r.materialIds?.length ? r.materialIds.join(', ') : '—'} | ${evidenceCell(r, materialsById)} |`);
   }
   return lines.join('\n');
 }
