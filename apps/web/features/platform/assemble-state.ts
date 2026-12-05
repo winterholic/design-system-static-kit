@@ -124,7 +124,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
-  if (state.typeScenario && Object.hasOwn(SCENARIOS, state.typeScenario)) q.set('typeScenario', state.typeScenario);
+  if (state.typeScenario && Object.hasOwn(SCENARIOS, state.typeScenario) && SCENARIOS[state.typeScenario].purpose === state.purpose) q.set('typeScenario', state.typeScenario);
   if (state.purposeComponent) q.set('pcid', state.purposeComponent);
   if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
@@ -160,8 +160,9 @@ export function writeState(state: Partial<AssembleState>): string {
 export function requestOf(state: AssembleState, candidates = 1): AssembleRequest | null {
   const content = contentRequest(state.purpose, state.content);
   if (!state.purpose) return null;
-  const scenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
-  const scenarioContent = scenario?.purpose === state.purpose ? scenario.content : {};
+  const selectedScenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
+  const scenario = selectedScenario?.purpose === state.purpose ? selectedScenario : null;
+  const scenarioContent = scenario?.content ?? {};
   return {
     purpose: state.purpose, candidates,
     ...(state.domainContext ? {domainContext: state.domainContext} : {}),
@@ -239,4 +240,10 @@ export function contentRequest(purpose: string | null, edited: Record<string, st
   if (edited.title) out.title = edited.title;
   if (edited.lead) out[purpose === 'editorial-docs' ? 'lead' : 'description'] = edited.lead;
   return out;
+}
+
+/** Purpose changes invalidate the typography example's purpose-bound sample and pattern. */
+export function changePurpose(state: AssembleState, purpose: string): AssembleState {
+  if (state.purpose === purpose) return state;
+  return {...state, purpose, domainContext: null, type: null, typeScenario: null};
 }

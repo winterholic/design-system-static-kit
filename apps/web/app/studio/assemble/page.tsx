@@ -3,7 +3,7 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
-import {STEPS, STEP_LABEL, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
+import {STEPS, STEP_LABEL, changePurpose, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
 import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
@@ -101,7 +101,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
   const pending = state.pending ? purposeOf(state.pending) : null;
   if (pending) {
     // 사용자가 고친 콘텐츠가 있을 때 페이지 유형을 바꾸면 무엇이 바뀌고 내 문구가 남는지를 먼저 보여 준다.
-    const fixed = repair({...state, purpose: pending.id, domainContext: null, pending: null});
+    const fixed = repair({...changePurpose(state, pending.id), pending: null});
     const next = fixed.state;
     const out = assembleDesign({...requestOf(next)!, candidates: 1});
     const html = out.ok ? out.value.candidates[0].value.html : '';
@@ -129,7 +129,8 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
       <ul className={styles.grid} data-cols="3" data-testid="purpose-grid">
         {PURPOSES.map(p => {
           const request: AssembleRequest = {purpose: p.id, candidates: 1};
-          const go = edited && state.purpose && state.purpose !== p.id ? here({pending: p.id}) : writeState({...state, purpose: p.id, style: null, step: 'direction', pending: null, ...(state.purpose && state.purpose !== p.id ? {type: null, domainContext: null} : {})});
+          const next = changePurpose(state, p.id);
+          const go = edited && state.purpose && state.purpose !== p.id ? here({pending: p.id}) : writeState({...next, style: null, step: 'direction', pending: null});
           return (
             <li key={p.id} className={styles.cell} data-purpose={p.id}>
               <Thumb src={renderSrc(request)} preview={{kind: 'assemble', request}} title={`${p.label} 예시`} />
@@ -323,7 +324,7 @@ function ContentStep({state}: {state: AssembleState}) {
       <div className={styles.split}>
         <div className={styles.controls}><AssembleContentForm values={state.content} /></div>
         <div className={styles.stage}>
-          {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
+          {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
           <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>
         </div>
       </div>
