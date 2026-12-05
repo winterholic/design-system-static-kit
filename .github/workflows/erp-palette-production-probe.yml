@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 12
     env:
       # Fill both values in this diagnostic workflow commit after product deployment is confirmed.
-      ERP_EXPECTED_PRODUCT_SHA: ''
-      ERP_EXPECTED_BUILD_ID: ''
+      ERP_EXPECTED_PRODUCT_SHA: 'dca08893f649bed53b5a98e416c3459acbdb2c87'
+      ERP_EXPECTED_BUILD_ID: '1f639f9ae376cfc0e7ca5f81e03fa754'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
