@@ -94,6 +94,7 @@ export const HINTS = {
   TABLE_COLUMNS: 'data-table의 열 정의가 재료 계약과 맞지 않습니다. 열 id를 유일하게 하고 hideBelow는 responsive가 priority일 때 첫 열이 아닌 열에만, 열 sortable은 표 sortable이 yes일 때만 쓰세요.',
   TABLE_ROWS: 'data-table의 행이 열과 맞지 않습니다. 모든 행은 열 id마다 값을 갖고(없으면 null) 열이 아닌 키를 쓰지 않으며, empty·loading·error 상태에는 행을 두지 않습니다.',
   ONE_OF: '허용되는 값의 형태(문자열·숫자·불리언·null) 중 하나로 고치세요. 객체·배열은 표 셀에 쓸 수 없습니다.',
+  NOT: '오류에 표시된 필드의 값을 스키마에서 허용하는 값으로 바꾸세요.',
   BOOLEAN: 'true 또는 false로 고치세요.',
   NULL: 'null이 필요한 자리입니다.',
   FIELD_OPTIONS: 'options는 select·radio 필드에서만 씁니다. 필드 종류를 바꾸거나 options를 지우세요.',

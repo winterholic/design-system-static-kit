@@ -934,6 +934,7 @@
         "tests/platform-family-contract.test.mjs",
         "src/catalog/materials-field.mjs",
         "src/validate.mjs",
+        "src/service/errors.mjs",
         "src/platform/render.mjs",
         "tests/platform-purpose-form-blueprint.test.mjs",
         "tests/platform-work-patterns-blueprint.test.mjs",
@@ -943,7 +944,8 @@
       "tests": [
         "tests/platform-family-purpose.test.mjs",
         "tests/platform-purpose-form-blueprint.test.mjs",
-        "tests/platform-work-patterns-blueprint.test.mjs"
+        "tests/platform-work-patterns-blueprint.test.mjs",
+        "tests/service-contract.test.mjs"
       ],
       "commit": null,
       "status": "Implemented",
@@ -973,6 +975,11 @@
           "file": "src/validate.mjs",
           "owner": "고정 출력 영역",
           "reason": "DEC-005 범위에서 목적 폼 URL·앵커 및 구조 스키마 검사"
+        },
+        {
+          "file": "src/service/errors.mjs",
+          "owner": "Track A",
+          "reason": "목적 폼 스키마가 사용하는 NOT 검증 코드에 공통 수정 안내를 추가"
         },
         {
           "file": "src/platform/render.mjs",
