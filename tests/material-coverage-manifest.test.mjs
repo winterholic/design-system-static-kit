@@ -474,6 +474,44 @@ test('five domain-context-only typography systems retain real Core assembly evid
   }
 });
 
+test('Studio assembly distinguishes the six page layouts from the other eighteen layouts', () => {
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const layouts = manifest.materials.filter(material => material.kind === 'layout');
+  const supported = {
+    'layout:commerce-grid': ['commerce-listing', 'commerce'],
+    'layout:dashboard-grid': ['dashboard-grid', 'work-dashboard'],
+    'layout:documentation-layout': ['docs-reference', 'editorial-docs'],
+    'layout:editorial-layout': ['editorial-article', 'editorial-docs'],
+    'layout:product-detail-layout': ['commerce-detail', 'commerce'],
+    'layout:settings-layout': ['admin-settings', 'work-dashboard'],
+  };
+
+  assert.equal(layouts.length, 24);
+  assert.deepEqual(
+    layouts.filter(layout => layout.studioAssemblable).map(layout => layout.id).sort(),
+    Object.keys(supported).sort(),
+  );
+  for (const layout of layouts) {
+    const expected = supported[layout.id];
+    assert.equal(layout.evidence.probe.method, 'assembleLayout(specimen)', layout.id);
+    if (!expected) {
+      assert.deepEqual(layout.studioSurfaces, [], layout.id);
+      assert.equal(layout.evidence.studioProbe, undefined, layout.id);
+      continue;
+    }
+    const [pattern, purpose] = expected;
+    const proof = layout.evidence.studioProbe;
+    assert.deepEqual(layout.studioSurfaces, ['web:/studio/assemble#swap-layout'], layout.id);
+    assert.deepEqual(
+      {method: proof?.method, ok: proof?.ok, pattern: proof?.pattern, purpose: proof?.purpose},
+      {method: 'assembleDesign', ok: true, pattern, purpose},
+      layout.id,
+    );
+    assert.ok(proof.htmlBytes > 0, layout.id);
+    assert.match(proof.outputHash, /^[0-9a-f]{16}$/, layout.id);
+  }
+});
+
 test('isolated negative input: validates object shapes in the version, variant/state, and quality information groups', () => {
   const source = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   const cases = [

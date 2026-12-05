@@ -39,7 +39,7 @@ import {LEGACY_VARIANT_MAP} from '../src/platform/families/legacy-map.mjs';
 import {COMMERCE_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import * as service from '../src/service/index.mjs';
 import * as edit from '../src/edit/index.mjs';
-import {listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
+import {LAYOUT_PAGE_PATTERN, listAllMaterials} from '../apps/web/features/platform/material-library.mjs';
 import {platformSectionParallel} from './platform/platform-baseline.mjs';
 import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
@@ -754,6 +754,8 @@ function buildSurfaces() {
     {id: 'web:/studio#insert-parts', role: 'studio', files: ['apps/web/features/studio/components/StructurePanel.tsx'], needs: ['addPlacements'], ids: () => [...studioParts]},
     {id: 'web:/studio/assemble#swap', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx'], needs: ["materials('palette')", "materials('subtoken-set')", "materials('type-system')", "materials('family')", "materials('surface')", "materials('motion')", "materials('background')", "materials('media')", "materials('axis-value')"],
       ids: () => [...['palette', 'subtoken-set', 'type-system', 'family', 'surface', 'motion', 'background', 'media'].flatMap(platformList), ...ofKind('axis-value').filter(a => ['shell', 'width', 'density'].includes(a.axis)).map(a => a.id)].filter(probeOk)},
+    {id: 'web:/studio/assemble#swap-layout', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ["materials('layout')", 'LAYOUT_PAGE_PATTERN', "choiceRequest('layout', id)", 'patternOfLayout(state.layout)'],
+      ids: () => platformList('layout').filter(id => probes.get(id)?.studioProbe?.ok === true)},
     {id: 'web:/studio/assemble#direction', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx'], needs: ["recommend({kind: 'style-context'", 'slice(0, 6)'], ids: () => [...directionStyles].filter(probeOk)},
     {id: 'web:/studio/assemble#state-patterns', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['spat', 'state-pattern'], ids: () => platformList('state-pattern').filter(probeOk)},
     {id: 'web:/materials/styles#studio-link', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx'], needs: ['Studio에서 쓰기', 'probe.ok', 'writeState'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media'].flatMap(platformList).filter(probeOk)},
@@ -828,6 +830,24 @@ function assembleProbe(rec, kind) {
   return {method: 'assembleDesign', ran: true, ok: false, reason: last};
 }
 const AXIS_FIELDS = ['shell', 'typography', 'density', 'radius', 'control', 'elevation', 'motion', 'icon', 'ornament', 'backdrop', 'width', 'scale', 'weight', 'footer', 'mode'];
+
+// Studio selects the reused page pattern. Keep this proof separate from the layout specimen and its output hash.
+function studioLayoutProbe(id) {
+  const layout = id.slice('layout:'.length);
+  if (!Object.hasOwn(LAYOUT_PAGE_PATTERN, layout)) return null;
+  const pattern = LAYOUT_PAGE_PATTERN[layout];
+  const proof = {method: 'assembleDesign', pattern};
+  for (const purpose of PURPOSE_IDS.filter(purpose => PURPOSES[purpose].patterns.includes(pattern))) {
+    const result = service.assembleDesign({purpose, pattern, candidates: 1}, {include: ['html', 'css']});
+    if (!ok(result)) continue;
+    const output = result.value.candidates[0]?.value;
+    const applied = result.value.decisions.some(d => d.slot === 'layout.pattern' && d.id === pattern && d.source === 'intent');
+    if (applied && output?.html) {
+      return {...proof, purpose, ok: true, htmlBytes: Buffer.byteLength(output.html), outputHash: sha(output.html + output.css)};
+    }
+  }
+  return {...proof, ok: false};
+}
 
 /** 레이아웃: 슬롯 계약을 모두 채운 표본(실제 목적 패밀리 렌더)을 assembleLayout으로 조립한다. 관계 그래프(layout × 목적 패밀리 × 밀도)를 거친 결과만 렌더로 센다. */
 function layoutProbe(rec) {
@@ -1007,7 +1027,10 @@ function probeOf(entity) {
       const p = contract ? componentProbe(contract.record) : {method: 'compileBlueprint', ran: false, ok: false, reason: '계약 기록 없음'};
       return {...p, method: `${p.method} via ${record.contract}`, placeable: baseIsPlaceable(record.id)};
     }
-    if (kind === 'layout') return layoutProbe(record);
+    if (kind === 'layout') {
+      const studioProbe = studioLayoutProbe(record.id);
+      return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {})};
+    }
     if (kind === 'layout-component') return layoutComponentProbe(record);
     return assembleProbe(record, kind);
   }
@@ -1147,6 +1170,7 @@ for (const [id, entity] of [...entities.entries()].sort(([a], [b]) => (a < b ? -
     evidence: {
       definition: defPath, renderer: rendererEntry,
       probe: {method: probe.method, ran: probe.ran, ok: probe.ok, ...(probe.purpose ? {purpose: probe.purpose, mode: probe.mode} : {}), ...(probe.domainContext ? {domainContext: probe.domainContext} : {}), ...(probe.visual ? {visual: probe.visual} : {}), ...(probe.reason ? {reason: probe.reason} : {}), ...(probe.qualityOk !== undefined ? {qualityOk: probe.qualityOk} : {})},
+      ...(probe.studioProbe ? {studioProbe: probe.studioProbe} : {}),
       outputHash: probe.outputHash ?? null, duplicateOutputOf: duplicatesOf(id),
     },
   });

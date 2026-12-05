@@ -157,6 +157,15 @@
         "proven": true,
         "materials": 330
       },
+      "web:/studio/assemble#swap-layout": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/assemble/page.tsx",
+          "apps/web/features/platform/assemble-state.ts"
+        ],
+        "proven": true,
+        "materials": 6
+      },
       "web:/studio/assemble#direction": {
         "role": "studio",
         "files": [
@@ -238,9 +247,9 @@
         "metadata-only": 0,
         "defined": 0,
         "renderable": 25,
-        "catalog-visible": 127,
+        "catalog-visible": 121,
         "assemblable": 1,
-        "verified": 253
+        "verified": 259
       },
       "breakdown": {
         "components": {
@@ -370,9 +379,9 @@
         "metadata-only": 427,
         "defined": 21,
         "renderable": 332,
-        "catalog-visible": 247,
+        "catalog-visible": 241,
         "assemblable": 4,
-        "verified": 710
+        "verified": 716
       },
       "registeredByRegistry": {
         "platform": 642,
@@ -472,10 +481,11 @@
       "layout": {
         "registered": 24,
         "actualMaterial": 24,
-        "assemblableVerified": 0,
+        "assemblableVerified": 6,
         "distinctOutputs": 24,
         "byStatus": {
-          "catalog-visible": 24
+          "catalog-visible": 18,
+          "verified": 6
         }
       },
       "layout-component": {
@@ -4654,7 +4664,7 @@
       "section": "§9.2",
       "name": "Dashboard Grid",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:dashboard-grid"
       ]
@@ -4674,7 +4684,7 @@
       "section": "§9.2",
       "name": "Editorial Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:editorial-layout"
       ]
@@ -4714,7 +4724,7 @@
       "section": "§9.2",
       "name": "Product Detail Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:product-detail-layout"
       ]
@@ -4724,7 +4734,7 @@
       "section": "§9.2",
       "name": "Commerce Grid",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:commerce-grid"
       ]
@@ -4734,7 +4744,7 @@
       "section": "§9.2",
       "name": "Settings Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:settings-layout"
       ]
@@ -4744,7 +4754,7 @@
       "section": "§9.2",
       "name": "Documentation Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:documentation-layout"
       ]
@@ -46909,8 +46919,8 @@
       "requirementIds": [
         "req:layout:18-commerce-grid"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46933,8 +46943,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -46968,6 +46980,14 @@
           "ok": true,
           "qualityOk": true
         },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "commerce-listing",
+          "purpose": "commerce",
+          "ok": true,
+          "htmlBytes": 20361,
+          "outputHash": "16ec087aa8b7e39a"
+        },
         "outputHash": "ec88d8c4ddd2ff39",
         "duplicateOutputOf": []
       }
@@ -46981,8 +47001,8 @@
       "requirementIds": [
         "req:layout:11-dashboard-grid"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47005,8 +47025,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47040,6 +47062,14 @@
           "ok": true,
           "qualityOk": true
         },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "dashboard-grid",
+          "purpose": "work-dashboard",
+          "ok": true,
+          "htmlBytes": 5076,
+          "outputHash": "1b256a9e04c382cb"
+        },
         "outputHash": "d85b429738b25932",
         "duplicateOutputOf": []
       }
@@ -47053,8 +47083,8 @@
       "requirementIds": [
         "req:layout:20-documentation-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47077,8 +47107,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47111,6 +47143,14 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "docs-reference",
+          "purpose": "editorial-docs",
+          "ok": true,
+          "htmlBytes": 17973,
+          "outputHash": "c1005b9459ef3233"
         },
         "outputHash": "41f05c34df715b94",
         "duplicateOutputOf": []
@@ -47191,8 +47231,8 @@
       "requirementIds": [
         "req:layout:13-editorial-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47215,8 +47255,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47249,6 +47291,14 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "editorial-article",
+          "purpose": "editorial-docs",
+          "ok": true,
+          "htmlBytes": 4704,
+          "outputHash": "4f21e5112ea6d51e"
         },
         "outputHash": "eac232ca22644235",
         "duplicateOutputOf": []
@@ -47840,8 +47890,8 @@
       "requirementIds": [
         "req:layout:17-product-detail-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47864,8 +47914,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47899,6 +47951,14 @@
           "ok": true,
           "qualityOk": true
         },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "commerce-detail",
+          "purpose": "commerce",
+          "ok": true,
+          "htmlBytes": 14021,
+          "outputHash": "a06af5aac876b8bb"
+        },
         "outputHash": "60a3839eb4d3a311",
         "duplicateOutputOf": []
       }
@@ -47912,8 +47972,8 @@
       "requirementIds": [
         "req:layout:19-settings-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47936,8 +47996,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#swap-layout"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47970,6 +48032,14 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "studioProbe": {
+          "method": "assembleDesign",
+          "pattern": "admin-settings",
+          "purpose": "work-dashboard",
+          "ok": true,
+          "htmlBytes": 6947,
+          "outputHash": "30f23fe5c6f09b0f"
         },
         "outputHash": "b5251cc3ff817739",
         "duplicateOutputOf": []
