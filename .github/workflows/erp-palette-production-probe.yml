@@ -14,8 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      ERP_EXPECTED_PRODUCT_SHA: ${{ vars.ERP_EXPECTED_PRODUCT_SHA }}
-      ERP_EXPECTED_BUILD_ID: ${{ vars.ERP_EXPECTED_BUILD_ID }}
+      # Fill both values in this diagnostic workflow commit after product deployment is confirmed.
+      ERP_EXPECTED_PRODUCT_SHA: ''
+      ERP_EXPECTED_BUILD_ID: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

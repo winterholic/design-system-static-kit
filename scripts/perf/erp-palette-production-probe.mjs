@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-import {validateKeyboardFollowup, validateVisibleBatch} from './erp-palette-visible-probe-validation.mjs';
+import {validateKeyboardFollowup, validateRequestTimings, validateVisibleBatch} from './erp-palette-visible-probe-validation.mjs';
 
 const origin = 'https://design-system-static-kit.vercel.app';
 const query = 'purpose=work-dashboard&step=swap&domainContext=erp&device=390';
@@ -66,7 +66,7 @@ function instrument({endpoint}) {
   };
   const snapshot = options => options.map(option => ({
     value: option.dataset.value,
-    disabled: option.getAttribute('aria-disabled') === 'true',
+    ariaDisabled: option.getAttribute('aria-disabled'),
     title: option.title || undefined,
     label: option.querySelector('span span')?.textContent,
   }));
@@ -86,7 +86,7 @@ function instrument({endpoint}) {
       mark('listVisible', {
         optionCount: options.length,
         pendingCount: domOptions.filter(option => option.title === pendingLabel).length,
-        enabledCount: domOptions.filter(option => !option.disabled).length,
+        enabledCount: domOptions.filter(option => option.ariaDisabled !== 'true').length,
         popupRect: rect.toJSON(), domOptions,
       });
       requestAnimationFrame(() => mark('firstFrameWithList'));
@@ -162,7 +162,8 @@ function resourceFor(resourceEntries, id) {
 
 try {
   assert.match(expected.gitCommitSha ?? '', /^[a-f0-9]{40}$/i, 'ERP_EXPECTED_PRODUCT_SHA must be a full 40-character commit SHA configured independently of this diagnostic ref');
-  assert(expected.buildId, 'ERP_EXPECTED_BUILD_ID must be configured independently of this diagnostic ref');
+  assert.equal(typeof expected.buildId, 'string', 'ERP_EXPECTED_BUILD_ID must be a non-empty string configured independently of this diagnostic ref');
+  assert(expected.buildId.trim().length > 0 && !/[\r\n]/.test(expected.buildId), 'ERP_EXPECTED_BUILD_ID must be a non-empty single-line value configured independently of this diagnostic ref');
   browser = await chromium.launch();
   evidence.chromium = browser.version();
   context = await browser.newContext({viewport});
@@ -255,7 +256,7 @@ try {
   }, lastValue, {timeout: 30_000});
   const followupDom = await page.locator(`[data-select-popup="s-palette"] [role="option"][data-value="${lastValue}"]`).evaluate(option => ({
     value: option.dataset.value,
-    disabled: option.getAttribute('aria-disabled') === 'true',
+    ariaDisabled: option.getAttribute('aria-disabled'),
     title: option.title || undefined,
   }));
   evidence.keyboardFollowup = {
@@ -268,7 +269,8 @@ try {
     domOption: followupDom,
     checked: validateKeyboardFollowup({targetValue: lastValue, result: followupResult, option: followupDom}),
     domObservedAt: await page.evaluate(() => performance.now()),
-    firstActivationStillEnabled: await page.locator(`[data-select-popup="s-palette"] [role="option"][data-value="${firstActivation.value}"]`).getAttribute('aria-disabled') === 'false',
+    firstActivationStillEnabled: await page.locator(`[data-select-popup="s-palette"] [role="option"][data-value="${firstActivation.value}"]`).count() === 1 &&
+      await page.locator(`[data-select-popup="s-palette"] [role="option"][data-value="${firstActivation.value}"]`).getAttribute('aria-disabled') !== 'true',
   };
   assert(evidence.keyboardFollowup.requestValues.includes(lastValue));
   assert.equal(evidence.keyboardFollowup.firstActivationStillEnabled, true);
@@ -291,7 +293,8 @@ try {
   assert(firstFrame.at >= list.at);
 
   const resourceEntries = clock.resourceEntries;
-  assert.equal(resourceEntries.length, requests.length, 'each captured palette request must have one Timing resource entry');
+  validateRequestTimings({requests, resourceEntries, throughRequestId: batch.id});
+  validateRequestTimings({requests, resourceEntries, throughRequestId: followupResponse.id});
   const firstResource = resourceFor(resourceEntries, batch.id);
   assert(firstResource, `missing Timing resource entry for ${batch.id}`);
   assert.equal(firstResource.initiatorType, 'fetch');
@@ -312,24 +315,12 @@ try {
     assert(request.values.length > 0 && request.values.length <= 12, `${request.id} exceeded the 12-option batch limit`);
     assert.equal(request.query, query);
   }
-  for (let index = 1; index < beforeActivationRequests.length; index++) {
-    const previous = resourceFor(resourceEntries, beforeActivationRequests[index - 1].id);
-    const current = resourceFor(resourceEntries, beforeActivationRequests[index].id);
-    assert(previous && current, 'serial batch order requires a Timing resource for every request');
-    assert(previous.responseEnd <= current.requestStart, `${beforeActivationRequests[index].id} overlapped its previous batch`);
-  }
-  const throughKeyboardRequest = requests.filter(request => Number(request.id.slice(8)) <= Number(followupResponse.id.slice(8)));
+  const throughKeyboardRequests = requests.filter(request => Number(request.id.slice(8)) <= Number(followupResponse.id.slice(8)));
   const throughKeyboardResponses = responses.filter(response => Number(response.id.slice(8)) <= Number(followupResponse.id.slice(8)));
   assert.equal(throughKeyboardRequests.length, throughKeyboardResponses.length, 'each request through keyboard End must have completed');
   for (const request of throughKeyboardRequests) {
     assert(request.values.length > 0 && request.values.length <= 12, `${request.id} exceeded the 12-option batch limit`);
     assert.equal(request.query, query);
-  }
-  for (let index = 1; index < throughKeyboardRequests.length; index++) {
-    const previous = resourceFor(resourceEntries, throughKeyboardRequests[index - 1].id);
-    const current = resourceFor(resourceEntries, throughKeyboardRequests[index].id);
-    assert(previous && current, 'sequential visible batches require a Timing resource for every request');
-    assert(previous.responseEnd <= current.requestStart, `${throughKeyboardRequests[index].id} overlapped its previous batch`);
   }
   const elapsed = time => Math.round((time - click.at) * 1000) / 1000;
   const keyElapsed = time => Math.round((time - keyboardStartedAt) * 1000) / 1000;
