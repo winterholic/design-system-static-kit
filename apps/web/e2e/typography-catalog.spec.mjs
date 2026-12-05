@@ -235,6 +235,10 @@ for (const viewport of VIEWPORTS) {
       await expect(figures).toHaveCount(2);
       await expect(figures.nth(0).locator('figcaption')).toContainText('390px');
       await expect(figures.nth(1).locator('figcaption')).toContainText('1280px');
+      await expect(figures.locator('[data-preview="static"]')).toHaveCount(2);
+      for (const image of await figures.locator('img').all()) {
+        await expect(image).toHaveAttribute('src', /^\/previews\/[a-f0-9]{32}\.svg$/);
+      }
       await paintedImages(page, '[class*=typeViewportCompare] img');
       const widths = await figures.locator('img').evaluateAll(nodes => nodes.map(img => ({w: img.getAttribute('width'), h: img.getAttribute('height')})));
       expect(widths).toEqual([{w: '390', h: '844'}, {w: '1280', h: '800'}]);

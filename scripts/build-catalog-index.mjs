@@ -5,7 +5,7 @@
 //   site/catalog-index.json, site/catalog-chunks/<category>.json, site/search-index.json   경량 카탈로그 인덱스(LightCatalogIndex)
 // 화면(HTML·CSS)은 직접 만들지 않는다. 대상 목록과 문서를 만드는 절차는 웹 화면이 쓰는 apps/web/lib/api/preview-recipes.mjs 를 그대로 쓰고,
 // 어떤 재료·변형을 만들지는 레지스트리와 카탈로그를 읽어 정한다(재료가 늘면 인덱스와 미리보기가 같이 늘어난다).
-// 전수 생성이 아니다: 대표 디자인 + 부품 기본 렌더 + 사례 + 목적 패밀리 기본 예시 + 타이포 시스템 기본 샘플(라이트·데스크톱)만 만든다.
+// 전수 생성이 아니다: 대표 디자인, 부품 기본 렌더, 사례, 목적 패밀리 기본 예시, 타이포 시스템 기본 샘플과 대표 Specimen만 만든다.
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -22,6 +22,7 @@ import {formatDesignId, resetArgs} from '../apps/web/features/explore/id.ts';
 import {PLATFORM_CASES} from '../apps/web/features/platform/cases.ts';
 import {patternOfLayout} from '../apps/web/features/platform/material-library.mjs';
 import {SAMPLES} from '../apps/web/features/platform/samples.ts';
+import {SCENARIOS} from '../apps/web/features/platform/type-scenarios.mjs';
 import {caseRequest, purposeRequest, typeRequest, allPlatformMaterials} from './lib/preview-requests.mjs';
 import {w5ExploreLayoutRefusal} from './lib/explore-layout-refusal.mjs';
 import {CATALOG_CATEGORIES, classifyCatalogMaterial} from '../apps/web/features/components/catalog-model.mjs';
@@ -175,6 +176,18 @@ for (const row of allPlatformMaterials('type-system')) {
   // 이 샘플의 맥락과 맞지 않는 시스템은 웹도 사유 문구만 보이고 미리보기를 요청하지 않는다.
   if (!r.ok || !r.value.candidates[0]) { skip('type-system', row.id, errorText(r), {kind: 'assemble', request}); continue; }
   await emit({target: {kind: 'assemble', request}, kind: 'type-system', id: row.id, title: `${row.label} ${SAMPLES.doc.label} 샘플`, html: r.value.candidates[0].value.standalone});
+}
+
+// The fixed light work-insight Specimen uses the default ERP sample at both display widths.
+const {purpose: specimenPurpose, content: specimenContent} = SCENARIOS.erp;
+const specimenRequest = {purpose: specimenPurpose, content: specimenContent, typeSystem: 'type-system:work-insight', mode: 'light', candidates: 1};
+const specimen = assembleDesign(specimenRequest, {include: ['standalone']});
+if (!specimen.ok || !specimen.value.candidates[0]) throw new Error(`work-insight Specimen: ${errorText(specimen)}`);
+for (const size of [{width: 390, height: 844}, WIDE]) {
+  await emit({
+    target: {kind: 'assemble', request: specimenRequest}, kind: 'type-specimen', id: specimenRequest.typeSystem,
+    title: '미리보기', html: specimen.value.candidates[0].value.standalone, size,
+  });
 }
 
 // 4b. 카탈로그 목록 카드가 쓰는 나머지 재료의 대표 렌더. 모두 실제 렌더러·조립기의 출력이고 손으로 만든 그림은 없다.

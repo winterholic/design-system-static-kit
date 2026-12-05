@@ -11,6 +11,7 @@ import {w5ExploreLayoutRefusal} from '../scripts/lib/explore-layout-refusal.mjs'
 import {toPreviewSvg} from '../apps/web/lib/api/preview-svg.mjs';
 import {assembleDesign} from '../src/service/index.mjs';
 import {LAYOUT_PAGE_PATTERN} from '../apps/web/features/platform/material-library.mjs';
+import {SCENARIOS} from '../apps/web/features/platform/type-scenarios.mjs';
 
 // 웹의 순수 TS(assemble-state.ts 는 확장자 없는 상대 import 를 쓴다)를 Studio 단위 시험과 같은 로더로 읽는다.
 register('../apps/web/features/studio/node-ts-loader.mjs', import.meta.url);
@@ -133,5 +134,22 @@ test('Explore 업무 대시보드의 기본 비교 미리보기는 정확한 Cor
     assert.equal(readFileSync(new URL(`../site${preview.path}`, import.meta.url), 'utf8'), svg);
     const edited = {...request, content: {title: '나만의 대시보드'}};
     assert.equal(manifest.items[previewKeyOf({...target, request: edited})], undefined);
+  }
+});
+
+test('work-insight’s fixed responsive Specimen previews match Core at both widths', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
+  const {purpose, content} = SCENARIOS.erp;
+  const request = {purpose, content, typeSystem: 'type-system:work-insight', mode: 'light', candidates: 1};
+  const result = assembleDesign(request, {include: ['standalone']});
+  assert.equal(result.ok, true);
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    const key = previewKeyOf({kind: 'assemble', request, width});
+    const preview = manifest.items[key];
+    assert.ok(preview, `work-insight ${width}px: fixed Specimen preview is registered`);
+    assert.equal(preview.height, height);
+    assert.equal(preview.path, `/previews/${key}.svg`);
+    const svg = toPreviewSvg(result.value.candidates[0].value.standalone, {width, height, title: '미리보기'});
+    assert.equal(readFileSync(new URL(`../site${preview.path}`, import.meta.url), 'utf8'), svg);
   }
 });

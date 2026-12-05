@@ -1635,11 +1635,17 @@
         "apps/web/features/platform/type-scenarios.mjs",
         "scripts/layout-quality/run.mjs",
         "apps/web/e2e/layout-quality.exemptions.mjs",
-        "apps/web/app/explore/materials/page.tsx"
+        "apps/web/app/explore/materials/page.tsx",
+        "scripts/build-catalog-index.mjs",
+        "tests/platform-preview-parity.test.mjs",
+        "site/previews/previews-data.json",
+        "site/previews/ebcdb80136936d7ed15b0bd182241b25.svg",
+        "site/previews/dab6760edb42fbb22b74e6ea87d37fea.svg"
       ],
       "completionCriteria": "전체 41개 카탈로그(24개 페이지, URL 검색/계열 복원), 상세 27 역할 및 Core 컴파일 버튼·입력·표, 최대 4개 선택형 비교와 URL 복원, 선택 타이포의 Studio Blueprint/내보내기 반영, 390/1280 e2e 명세, Node·웹 빌드·coverage·generated 검증",
       "tests": [
         "node --test apps/web/features/platform/type-catalog-state.unit.mjs",
+        "node --test tests/platform-preview-parity.test.mjs (work-insight 기본 Specimen 390px·1280px Core SVG 바이트 대조)",
         "node --test tests/platform-type-presentation.test.mjs tests/platform-material-selection.test.mjs",
         "WEB_PORT=<빈 포트> npm --workspace apps/web run test:e2e -- typography-catalog.spec.mjs materials.spec.mjs catalog-lists.spec.mjs --repeat-each=2 (390px·1280px)",
         "npm run verify",
@@ -1696,6 +1702,31 @@
           "file": "apps/web/app/materials/page.tsx",
           "owner": "Track F",
           "reason": "Materials 개요의 옛 네 프리셋 진입 카드를 제거. Foundations 영역은 수정하지 않음"
+        },
+        {
+          "file": "scripts/build-catalog-index.mjs",
+          "owner": "Track G",
+          "reason": "work-insight 기본 라이트 Specimen의 390px·1280px Core 출력을 기존 파이프라인에서 사전 생성"
+        },
+        {
+          "file": "tests/platform-preview-parity.test.mjs",
+          "owner": "Track G",
+          "reason": "두 폭의 캐시 키 및 Core SVG와 생성 파일의 바이트 일치 검증"
+        },
+        {
+          "file": "site/previews/previews-data.json",
+          "owner": "Track G (generated output)",
+          "reason": "두 폭의 생성물과 Core 요청 키를 등록"
+        },
+        {
+          "file": "site/previews/ebcdb80136936d7ed15b0bd182241b25.svg",
+          "owner": "Track G (generated output)",
+          "reason": "390px 대표 Specimen의 실제 Core 결과"
+        },
+        {
+          "file": "site/previews/dab6760edb42fbb22b74e6ea87d37fea.svg",
+          "owner": "Track G (generated output)",
+          "reason": "1280px 대표 Specimen의 실제 Core 결과"
         },
         {
           "file": "scripts/layout-quality/run.mjs",

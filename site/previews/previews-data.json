@@ -2,7 +2,7 @@
   "schemaVersion": "previews/1.0",
   "engineVersion": "0.9.0/1.3.0",
   "catalogVersion": "2.4.0",
-  "totalPreviews": 1922,
+  "totalPreviews": 1924,
   "skipped": [
     {
       "kind": "explore-layout-refusal",
@@ -19380,6 +19380,18 @@
       "height": 360,
       "htmlHash": "24e3315a912d8efcb1acd8358c521f71"
     },
+    "dab6760edb42fbb22b74e6ea87d37fea": {
+      "kind": "type-specimen",
+      "id": "type-system:work-insight",
+      "ids": [
+        "type-specimen:type-system:work-insight"
+      ],
+      "path": "/previews/dab6760edb42fbb22b74e6ea87d37fea.svg",
+      "title": "미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "88d24ae798e9efcc223fafe879359590"
+    },
     "daba38c78987015dc8488ad610c55d39": {
       "kind": "purpose-family",
       "id": "purpose:form.color",
@@ -21215,6 +21227,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "6fc0634ee7a2d82c3d8d561502eac5c6"
+    },
+    "ebcdb80136936d7ed15b0bd182241b25": {
+      "kind": "type-specimen",
+      "id": "type-system:work-insight",
+      "ids": [
+        "type-specimen:type-system:work-insight"
+      ],
+      "path": "/previews/ebcdb80136936d7ed15b0bd182241b25.svg",
+      "title": "미리보기",
+      "width": 390,
+      "height": 844,
+      "htmlHash": "88d24ae798e9efcc223fafe879359590"
     },
     "ebd9a2a0c1f0bdd4e21e643c2d636c27": {
       "kind": "purpose-family",
