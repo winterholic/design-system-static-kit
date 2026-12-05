@@ -41,6 +41,13 @@ export function validateBlueprint(input) {
       v.slice(0, Math.max(s.maxItems, 40)).forEach((x, i) => value(x, s.items, `${path}[${i}]`)); return;
     }
     if (s.oneOf) {
+      const discriminator = s['x-discriminator'];
+      if (discriminator && input.catalogVersion === MATERIALS_SINCE_FIELD.since && plain(v)) {
+        const tag = v[discriminator];
+        // These closed branches have distinct tags. Keep their field errors instead of the union error.
+        const branch = typeof tag === 'string' && s.oneOf.find(option => option.properties?.[discriminator]?.const === tag);
+        if (branch) { value(v, branch, path); return; }
+      }
       const mark = errors.length;
       for (const branch of s.oneOf) { value(v, branch, path); if (errors.length === mark) return; errors.length = mark; }
       error(path, 'ONE_OF', '허용되는 형태(문자열·숫자·불리언·null) 중 하나여야 합니다.'); return;

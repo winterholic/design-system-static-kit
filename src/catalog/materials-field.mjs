@@ -25,7 +25,7 @@ const TWO = {oneOf: [...ONE.oneOf, arr(ONE, 0, 40), {type: 'object', properties:
 const OPEN = inner => ({type: 'object', properties: {}, additionalProperties: inner});
 const FORM_OPTIONS = arr(obj({value: str(120, 0), label: str(160)}, ['value', 'label']), 2, 24);
 const FORM_VALUE = str(500, 0);
-const SETTINGS_FIELD = {oneOf: [
+const SETTINGS_FIELD = {'x-discriminator': 'type', oneOf: [
   obj({type: {const: 'input'}, label: str(120), kind: en('text', 'email', 'password', 'number', 'search', 'multiline'), value: FORM_VALUE, hint: str(240, 0), placeholder: str(160, 0), required: {type: 'boolean'}}, ['type', 'label']),
   obj({type: {const: 'select'}, label: str(120), value: str(120, 0), placeholder: str(160, 0), options: FORM_OPTIONS, required: {type: 'boolean'}}, ['type', 'label', 'options']),
 ]};
@@ -56,7 +56,7 @@ export function materialsSchema() {
       palette: MATERIAL_ID, subtokenSet: MATERIAL_ID, typeSystem: MATERIAL_ID, styleContext: MATERIAL_ID,
       families: {type: 'object', properties: {}, additionalProperties: MATERIAL_ID},
       surface: MATERIAL_ID, motion: MATERIAL_ID, background: MATERIAL_ID, media: MATERIAL_ID,
-      purposes: arr({oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),
+      purposes: arr({'x-discriminator': 'id', oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),
       states: arr(obj({id: MATERIAL_ID, title: str(100), body: str(300), details: str(120), action: obj({label: str(80), href: str(300, 1)}, ['label'])}, ['id']), 0, 12),
     }, ['palette', 'subtokenSet', 'typeSystem']),
     description: '2.7.0부터 플랫폼 조립 재료를 id로 고릅니다. 이 필드가 있으면 색은 palette × subtokenSet, 서체는 typeSystem으로만 정해집니다(colorPalette·typeRoles·profile과 함께 쓸 수 없고, palette 필드는 색에 쓰이지 않습니다).',

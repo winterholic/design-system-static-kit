@@ -969,12 +969,12 @@
         {
           "file": "src/catalog/materials-field.mjs",
           "owner": "고정 출력 영역",
-          "reason": "DEC-005에 따른 2.7.0 opt-in 목적 폼 자료 구조의 필드·한도 계약"
+          "reason": "DEC-005에 따른 2.7.0 opt-in 목적 폼 자료 구조의 필드·한도 계약과 폼 종류별 오류 분기"
         },
         {
           "file": "src/validate.mjs",
           "owner": "고정 출력 영역",
-          "reason": "DEC-005 범위에서 목적 폼 URL·앵커 및 구조 스키마 검사"
+          "reason": "DEC-005 범위에서 목적 폼 URL·앵커 및 구조 스키마 검사와 2.7.0 오류의 필드 경로 보존"
         },
         {
           "file": "src/service/errors.mjs",

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assembleComponents, assembleDesign, compileBlueprint} from '../src/service/index.mjs';
+import {assembleComponents, assembleDesign, compileBlueprint, validateBlueprint} from '../src/service/index.mjs';
 import {getPurposeFamily} from '../src/platform/families/index.mjs';
 
 const VISUAL = 'family:quiet';
@@ -96,6 +96,35 @@ test('2.7.0 form content rejects unknown fields, unsupported selections, and exc
   generic.materials.purposes[0].content = {label: '중첩', value: '1', nested: {one: {two: {three: '값'}}}};
   const excessiveDepth = compile(generic);
   assert.equal(excessiveDepth.ok, false);
+});
+
+test('2.7.0 rejects malformed purpose forms at the fields the author can fix', () => {
+  const settings = blueprintWith('purpose:form.settings');
+  settings.materials.purposes[0].content.sections[0].fields[0].kind = 'date';
+  settings.materials.purposes[1].content.action = [];
+  const settingsVerdict = validateBlueprint(settings);
+  assert.equal(settingsVerdict.ok, false);
+  assert.deepEqual(settingsVerdict.errors.map(({code, path}) => [code, path]), [
+    ['ENUM', '$.materials.purposes[0].content.sections[0].fields[0].kind'],
+    ['STRING', '$.materials.purposes[1].content.action'],
+    ['URL', '$.materials.purposes[1].content.action'],
+  ]);
+
+  const filter = blueprintWith('purpose:form.filter');
+  delete filter.materials.purposes[0].content.fields;
+  const filterVerdict = validateBlueprint(filter);
+  assert.equal(filterVerdict.ok, false);
+  assert.deepEqual(filterVerdict.errors.map(({code, path}) => [code, path]), [
+    ['REQUIRED', '$.materials.purposes[0].content.fields'],
+  ]);
+
+  filter.catalogVersion = '2.6.0';
+  const legacyVerdict = validateBlueprint(filter);
+  assert.equal(legacyVerdict.ok, false);
+  assert.deepEqual(legacyVerdict.errors.map(({code, path}) => [code, path]), [
+    ['ONE_OF', '$.materials.purposes[0]'],
+    ['VERSION_FIELD', '$.materials'],
+  ]);
 });
 
 test('settings multiline input renders as textarea in direct assembly and Blueprint round-trip', () => {
