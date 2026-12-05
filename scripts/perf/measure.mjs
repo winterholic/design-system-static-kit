@@ -42,6 +42,7 @@ function parseCli() {
       vercelCommit: {type: 'string'},
       pages: {type: 'string'},
       viewports: {type: 'string'},
+      studioContinuousEditOnly: {type: 'boolean', default: false},
     },
     strict: false,
     allowPositionals: true,
@@ -57,6 +58,7 @@ function parseCli() {
     vercelCommit: values.vercelCommit ?? null,
     pageFilter: values.pages ? values.pages.split(',') : null,
     viewportFilter: values.viewports ? values.viewports.split(',') : null,
+    studioContinuousEditOnly: values.studioContinuousEditOnly,
   };
 }
 
@@ -170,116 +172,160 @@ const INTERACTION_SELECTOR = [
  * 3. 75ms 디바운스로 인한 컴파일 억제 및 최신 결과 반영 검증
  * 4. 동일/기존 팔레트 재적용 시 LRU 캐시 히트로 인한 추가 컴파일 0회 검증
  */
-async function runStudioContinuousEditScenario(page, baseUrl) {
+async function runStudioContinuousEditScenario(page, baseUrl, viewport) {
+  const template = 'dashboard-overview';
+  const scenario = 'Studio 연속 편집 (팔레트 10회 연속 변경)';
   try {
-    await page.goto(`${baseUrl}/studio?template=dashboard-overview`, {waitUntil: 'networkidle', timeout: 30000});
+    const url = new URL('/studio', baseUrl);
+    url.searchParams.set('template', template);
+    if (viewport) {
+      url.searchParams.set('pane', 'preview');
+      url.searchParams.set('device', String(viewport.width));
+    }
+    const response = await page.goto(url.href, {waitUntil: 'domcontentloaded', timeout: 30000});
+    if (!response?.ok()) return {scenario, template, error: 'Studio HTTP ' + response?.status()};
     await page.waitForSelector('[data-phase="ready"]', {timeout: 15000});
-    // 측정 훅은 DSK_STUDIO_PROBE=1 로 빌드한 번들에만 있다(운영 빌드에는 없다). 없으면 이유를 남기고 이 시나리오만 건너뛴다.
-    const hooked = await page.waitForFunction(() => window.__studio_api !== undefined && typeof window.__studio_compile_count === 'number', {timeout: 10000}).then(() => true, () => false);
-    if (!hooked) return {scenario: 'Studio 연속 편집 (팔레트 10회 연속 변경)', skipped: '측정 훅이 없다(운영 빌드). DSK_STUDIO_PROBE=1 로 다시 빌드한 서버를 측정해야 한다.'};
-    await page.waitForTimeout(300);
+    const hooked = await page.waitForFunction(() => window.__studio_api !== undefined &&
+      typeof window.__studio_compile_count === 'number', {timeout: 10000}).then(() => true, () => false);
+    if (!hooked) return {scenario, template, skipped: '측정 훅이 없다. DSK_STUDIO_PROBE=1 측정 빌드가 필요하다.'};
 
-    const compileCountBefore = await page.evaluate(() => window.__studio_compile_count);
+    const measurement = await page.evaluate(async () => {
+      const PALETTE_EDITS = 10;
+      const INTERVAL_MS = 15;
+      const DEBOUNCE_MS = 75;
+      const snapshot = () => {
+        const {state, catalog} = window.__studio_api;
+        const doc = state.document.doc;
+        const preview = state.session.lastValid;
+        const frame = document.querySelector('[data-testid="preview-frame"]');
+        return {
+          palette: doc?.palette ?? null,
+          previewPalette: preview?.doc?.palette ?? null,
+          previewMatches: Boolean(preview?.html && preview.doc === doc && frame?.srcdoc === preview.html),
+          previewDevice: state.view.device,
+          compiles: window.__studio_compile_count,
+          catalogReady: Boolean(catalog),
+          problems: [...state.session.compileErrors, ...(state.session.error?.errors ?? [])],
+        };
+      };
+      const waitForPreview = async (palette) => {
+        const started = performance.now();
+        while (performance.now() - started < 12000) {
+          const seen = snapshot();
+          if (seen.palette === palette && seen.previewPalette === palette && seen.previewMatches && seen.catalogReady) return seen;
+          await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+        throw new Error('예상 팔레트의 미리보기 미반영: ' + JSON.stringify({palette, observed: snapshot()}));
+      };
+      const signature = async (value) => {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+        return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      };
+      const setPalette = (palette) => window.__studio_api.edit({kind: 'setPalette', palette});
+      const step = async (palette) => {
+        const before = snapshot();
+        const started = performance.now();
+        setPalette(palette);
+        const updated = await waitForPreview(palette);
+        const previewLatencyMs = performance.now() - started;
+        const {lastValid} = window.__studio_api.state.session;
+        const [documentSha256, previewSha256] = await Promise.all([
+          signature(JSON.stringify(lastValid.doc)), signature(lastValid.html),
+        ]);
+        await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 2));
+        const settled = snapshot();
+        return {expected: palette, before, updated, settled, previewLatencyMs,
+          additionalCompiles: settled.compiles - before.compiles, documentSha256, previewSha256};
+      };
 
-    // 디자인 탭 첫 열림 지연: 클릭부터 소재 선택 패널이 DOM에 나타날 때까지(지연 로딩 청크 내려받기와 첫 판정 포함).
-    const designTabOpenMs = await page.evaluate(async () => {
-      const tab = [...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent?.trim() === '디자인');
-      if (!tab) return null;
-      const t0 = performance.now();
-      tab.click();
-      while (!document.querySelector('[data-testid="material-choices"]') && performance.now() - t0 < 5000) {
-        await new Promise((r) => requestAnimationFrame(r));
+      const output = {editsRequested: PALETTE_EDITS, intervalBetweenEditsMs: INTERVAL_MS, debounceThresholdMs: DEBOUNCE_MS};
+      try {
+        const initial = await waitForPreview(snapshot().palette);
+        output.initial = initial;
+        const {state, catalog} = window.__studio_api;
+        const preferred = catalog.themes.find(theme => theme.id === state.document.doc.theme)?.palettes ?? [];
+        const available = [...new Set([...preferred, ...catalog.palettes.map(item => item.id)])]
+          .filter(palette => palette !== initial.palette);
+        if (available.length < 7) throw new Error('별도의 준비·편집·콜드 팔레트가 부족하다.');
+
+        const [warm, a, b, c, d, e, cold] = available;
+        const burst = [a, b, c, d, e, a, b, c, d, e];
+        output.prewarmed = await step(warm);
+        if (output.prewarmed.additionalCompiles < 1) throw new Error('재방문 팔레트의 실제 선행 컴파일을 확인하지 못했다.');
+
+        output.compileCountBefore = snapshot().compiles;
+        const started = performance.now();
+        output.edits = [];
+        for (const [index, palette] of burst.entries()) {
+          const atMs = performance.now() - started;
+          const previousPalette = snapshot().palette;
+          setPalette(palette);
+          output.edits.push({index: index + 1, palette, atMs, previousPalette});
+          if (index < burst.length - 1) await new Promise(resolve => setTimeout(resolve, INTERVAL_MS));
+        }
+        output.editDurationMs = performance.now() - started;
+        output.lastEdit = {expected: burst.at(-1), actual: await waitForPreview(burst.at(-1))};
+        await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 2));
+        output.lastEdit.settled = snapshot();
+        output.compileCountAfter = output.lastEdit.settled.compiles;
+        output.compilesTriggered = output.compileCountAfter - output.compileCountBefore;
+        output.compilesSuppressed = Math.max(0, PALETTE_EDITS - output.compilesTriggered);
+        output.suppressionRatePercent = Math.round(output.compilesSuppressed * 100 / PALETTE_EDITS);
+
+        output.cold = await step(cold);
+        output.editToPreviewMs = output.cold.previewLatencyMs;
+        output.cacheRevisit = await step(warm);
+        output.cacheRevisit.sameInput = output.prewarmed.documentSha256 === output.cacheRevisit.documentSha256;
+        output.cacheRevisit.samePreview = output.prewarmed.previewSha256 === output.cacheRevisit.previewSha256;
+        output.cacheRevisit.cacheHit = output.cacheRevisit.sameInput && output.cacheRevisit.samePreview &&
+          output.cacheRevisit.additionalCompiles === 0;
+      } catch (error) {
+        output.error = String(error);
+        output.observedAtError = snapshot();
       }
-      return document.querySelector('[data-testid="material-choices"]') ? Math.round(performance.now() - t0) : null;
+      return output;
     });
-    await page.waitForTimeout(100);
+    return {scenario, template, httpStatus: response.status(), ...measurement};
+  } catch (error) {
+    return {scenario, template, error: String(error)};
+  }
+}
 
-    // 10회 연속 팔레트 변경 (15ms 간격 - 75ms 디바운스보다 짧음)
-    const editTrace = await page.evaluate(async () => {
-      const api = window.__studio_api;
-      const catalogPalettes = (api?.catalog?.palettes || []).map((p) => p.id);
-      const testPalettes = catalogPalettes.length >= 3
-        ? catalogPalettes.slice(0, 5)
-        : ['nordic-frost', 'ocean-breeze', 'slate-minimal'];
-
-      const start = performance.now();
-      const records = [];
-      for (let i = 0; i < 10; i++) {
-        const palette = testPalettes[i % testPalettes.length];
-        const t0 = performance.now();
-        api.edit({kind: 'setPalette', palette});
-        records.push({step: i + 1, palette, timeMs: Math.round(t0 - start)});
-        if (i < 9) {
-          await new Promise((r) => setTimeout(r, 15));
+async function measureStudioContinuousEdits(cli) {
+  if (new URL(cli.baseUrl).hostname !== '127.0.0.1') throw new Error('Studio 측정 훅은 Linux 진단의 루프백 서버에서만 사용한다.');
+  const browser = await chromium.launch({headless: true});
+  const samples = [];
+  const targetViewports = VIEWPORTS.filter(v => !cli.viewportFilter || cli.viewportFilter.includes(v.id));
+  try {
+    for (const viewport of targetViewports) {
+      for (let repetition = 1; repetition <= cli.runs; repetition++) {
+        const {width, height, isMobile} = viewport;
+        const context = await browser.newContext({viewport: {width, height}, isMobile});
+        try {
+          const page = await context.newPage();
+          const result = await runStudioContinuousEditScenario(page, cli.baseUrl, viewport);
+          const settled = result.lastEdit?.settled;
+          const validEditSequence = result.edits?.length === 10 &&
+            result.edits.slice(1).every((edit, i) => edit.atMs > result.edits[i].atMs && edit.palette !== result.edits[i].palette);
+          const meetsTargets = Boolean(validEditSequence && settled?.palette === result.lastEdit.expected &&
+            settled.previewPalette === result.lastEdit.expected && settled.previewMatches && settled.previewDevice === width &&
+            result.compilesTriggered > 0 && result.compilesTriggered <= 2 && result.cold?.additionalCompiles === 1 &&
+            result.cold.previewLatencyMs > 0 && result.cacheRevisit?.cacheHit && result.cacheRevisit.previewLatencyMs > 0);
+          samples.push({viewport: {width, height}, repetition, meetsTargets, ...result});
+          console.log(JSON.stringify(samples.at(-1)));
+        } finally {
+          await context.close();
         }
       }
-      return {durationMs: Math.round(performance.now() - start), records};
-    });
-
-    // 디바운스(75ms) + 컴파일 완료 안정화 대기
-    await page.waitForTimeout(350);
-
-    const compileCountAfter = await page.evaluate(() => window.__studio_compile_count);
-    const compilesTriggered = compileCountAfter - compileCountBefore;
-    const editsRequested = 10;
-    const compilesSuppressed = Math.max(0, editsRequested - compilesTriggered);
-
-    // 편집 한 번이 미리보기 HTML에 반영되기까지의 지연. 아직 컴파일하지 않은 팔레트(cold)와 이미 컴파일한 팔레트(revisit)를 따로 잰다.
-    const previewLatency = (palette) => page.evaluate(async (target) => {
-      const api = window.__studio_api;
-      const html = () => window.__studio_api?.state?.session?.lastValid?.html;
-      const before = html();
-      const t0 = performance.now();
-      api.edit({kind: 'setPalette', palette: target});
-      while (html() === before && performance.now() - t0 < 700) await new Promise((r) => requestAnimationFrame(r));
-      return html() === before ? null : Math.round(performance.now() - t0);
-    }, palette);
-    const allPalettes = await page.evaluate(() => (window.__studio_api?.catalog?.palettes || []).map((p) => p.id));
-    let editToPreviewMs = null;
-    for (const candidate of allPalettes.slice(5, 25)) {
-      editToPreviewMs = await previewLatency(candidate);
-      if (editToPreviewMs !== null) break;
     }
-    await page.waitForTimeout(200);
-
-    // 캐시 재사용 검증: 이미 컴파일된 팔레트로 재변경 시 컴파일이 추가 발생하지 않아야 함
-    const countBeforeCache = await page.evaluate(() => window.__studio_compile_count);
-    const cacheStart = Date.now();
-    const revisitToPreviewMs = await previewLatency(allPalettes[0] || 'nordic-frost');
-    await page.waitForTimeout(200);
-    const countAfterCache = await page.evaluate(() => window.__studio_compile_count);
-    const cacheAdditionalCompiles = countAfterCache - countBeforeCache;
-    const cacheDurationMs = Date.now() - cacheStart;
-
-    return {
-      scenario: 'Studio 연속 편집 (팔레트 10회 연속 변경)',
-      template: 'dashboard-overview',
-      editsRequested,
-      intervalBetweenEditsMs: 15,
-      debounceThresholdMs: 75,
-      compileCountBefore,
-      compileCountAfter,
-      compilesTriggered,
-      compilesSuppressed,
-      suppressionRatePercent: Math.round((compilesSuppressed / editsRequested) * 100),
-      editDurationMs: editTrace.durationMs,
-      settleDelayMs: 350,
-      totalDurationMs: editTrace.durationMs + 350,
-      designTabOpenMs,
-      editToPreviewMs,
-      cacheRevisit: {
-        additionalCompiles: cacheAdditionalCompiles,
-        cacheHit: cacheAdditionalCompiles === 0,
-        durationMs: cacheDurationMs,
-        previewLatencyMs: revisitToPreviewMs,
-      },
-    };
-  } catch (err) {
-    return {
-      scenario: 'Studio 연속 편집 (팔레트 10회 연속 변경)',
-      error: err.message,
-    };
+  } finally {
+    await browser.close();
+    const payload = {environment: 'linux-probe-build', baseUrl: cli.baseUrl, browser: browser.version(),
+      node: process.version, measuredAt: new Date().toISOString(), samples};
+    await mkdir(dirname(cli.outPath), {recursive: true});
+    await writeFile(cli.outPath, JSON.stringify(payload, null, 2) + '\n');
   }
+  if (!samples.length || samples.some(sample => !sample.meetsTargets)) process.exitCode = 1;
 }
 
 async function measureSingleRun(browser, baseUrl, pageSpec, viewport, runIndex) {
@@ -719,6 +765,7 @@ async function measureEnvironment(browser, baseUrl, envName, runs, filters = {})
 
 async function main() {
   const cli = parseCli();
+  if (cli.studioContinuousEditOnly) return measureStudioContinuousEdits(cli);
 
   console.log(`성능 기준선 측정 시작`);
   console.log(`로컬 대상 URL: ${cli.baseUrl}`);

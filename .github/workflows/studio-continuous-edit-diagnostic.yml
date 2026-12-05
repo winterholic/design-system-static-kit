@@ -1,0 +1,70 @@
+name: Studio continuous edit diagnostic
+on:
+  push:
+    branches: [diagnostics/studio-continuous-edit-20261205]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DSK_STUDIO_PROBE: '1'
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+      PRODUCT_SHA: e952155cb930e63bfe4975f6113ef13c9f2e9b47
+      PROBE_URL: http://127.0.0.1:4310
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify isolated product source and install Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          git diff --name-only HEAD^ HEAD > evidence/diagnostic-paths.txt
+          diff -u <(printf '%s\n' .github/workflows/studio-continuous-edit-diagnostic.yml scripts/perf/measure.mjs) evidence/diagnostic-paths.txt
+          node --check scripts/perf/measure.mjs
+          npm ci
+          npx playwright install --with-deps chromium
+          jq -n --arg product "$PRODUCT_SHA" --arg head "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg runner "$RUNNER_OS/$RUNNER_ARCH" --arg node "$(node --version)" --arg playwright "$(npx playwright --version)" '{productSha:$product,headSha:$head,runId:$run,runner:$runner,node:$node,playwright:$playwright}' > evidence/runtime.json
+
+      - name: Build the probe and measure only Studio continuous edits
+        run: |
+          set -euo pipefail
+          npm run web:build 2>&1 | tee evidence/build.log
+          npm --workspace apps/web run start -- -H 127.0.0.1 -p 4310 > evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..45}; do
+            if curl -fsS --max-time 2 "$PROBE_URL/api/version" > evidence/version-before.json; then
+              break
+            fi
+            kill -0 "$server_pid"
+            sleep 1
+          done
+          jq -e --arg sha "$GITHUB_SHA" '.commitSha == $sha and .gitCommitSha == $sha and .buildId != null' evidence/version-before.json
+          test_status=0
+          WEB_REUSE=1 npm --workspace apps/web run test:e2e -- e2e/studio-probe.spec.mjs 2>&1 | tee evidence/studio-probe-test.log || test_status=$?
+          measurement_status=0
+          node scripts/perf/measure.mjs --studioContinuousEditOnly --url "$PROBE_URL" --runs 3 --out evidence/studio-continuous-edits.json || measurement_status=$?
+          curl -fsS --max-time 5 "$PROBE_URL/api/version" > evidence/version-after.json
+          cmp evidence/version-before.json evidence/version-after.json
+          test "$test_status" -eq 0
+          test "$measurement_status" -eq 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-continuous-edit-diagnostic
+          path: |
+            evidence/
+            apps/web/test-results/
+          if-no-files-found: error
+          retention-days: 14
