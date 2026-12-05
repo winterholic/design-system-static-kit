@@ -9,7 +9,7 @@ import {
 } from '../src/service/index.mjs';
 import {createBlueprint} from '../src/catalog/index.mjs';
 import {platformEnv} from '../src/platform/compile.mjs';
-import {mcpConnect, rest, root, OPERATIONS} from './channel-support.mjs';
+import {mcpConnect, rest, root, OPERATIONS, sha256} from './channel-support.mjs';
 import {buildOpenApi} from '../apps/web/lib/api/openapi.mjs';
 import {TOOLS} from '../apps/web/lib/api/mcp.mjs';
 import {PURPOSE_FAMILY_IDS} from '../src/platform/families/index.mjs';
@@ -139,6 +139,42 @@ test('materials: listMaterials, getMaterial, the platform queries, recommend and
   const profile = {profile: 'erp'};
   assert.equal((await rest('POST', '/api/v1/assemble-blueprint', {body: profile})).text, json(assembleBlueprint(profile)));
   assert.equal(json(await mcp('assemble_blueprint', profile)), json(assembleBlueprint(profile)));
+});
+
+test('platform material details preserve default bytes and expose structural edges on request', async () => {
+  const baseline = [
+    ['base-component:card-surface', '6d841e9d35fdfb491767353db8404e1dc3c1d6ec4fb5bddeb46b0c3b1873464b'],
+    ['family:quiet', '07de6e8e58d2c4e25f70748782e60e4b3d79544477fa27f4f7e5b1f5a3b4a7f1'],
+    ['purpose:table.dense', '60127cce727a250492ffc8d187522ee21a8ea6be443bc3f773da3729089af0ce'],
+  ];
+  for (const [id, expectedDigest] of baseline) {
+    const path = '/api/v1/platform/materials/' + id;
+    const original = json(getPlatformMaterial({id}));
+    assert.equal(sha256(original), expectedDigest, id);
+    assert.equal((await rest('GET', path)).text, original);
+    assert.equal(json(await mcp('get_platform_material', {id})), original);
+    assert.equal((await rest('GET', path + '?includeStructural=false')).text, original);
+  }
+
+  for (const [id, direction, type, target] of [
+    ['base-component:card-surface', 'from', 'depends-on', 'base-component:button-control'],
+    ['base-component:button-control', 'to', 'depends-on', 'base-component:card-surface'],
+    ['family:quiet', 'from', 'composes', 'base-component:button-control'],
+  ]) {
+    const args = {id, includeStructural: true};
+    const core = getPlatformMaterial(args);
+    assert.equal(core.ok, true, JSON.stringify(core.errors));
+    assert.ok(core.value.edges[direction].some(edge => edge.type === type &&
+      edge[direction === 'from' ? 'to' : 'from'] === target));
+    const viaRest = await rest('GET', '/api/v1/platform/materials/' + id + '?includeStructural=true');
+    assert.equal(viaRest.status, 200);
+    assert.equal(viaRest.text, json(core));
+    assert.equal(json(await mcp('get_platform_material', args)), json(core));
+  }
+
+  const bad = await rest('GET', '/api/v1/platform/materials/family:quiet?includeStructural=true&includeStructural=false');
+  assert.equal(bad.status, 400);
+  assert.equal(bad.json.errors[0].path, '$args.includeStructural');
 });
 
 test('purpose-family records are discoverable and recommendable through the service, REST and MCP', async () => {

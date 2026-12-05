@@ -101,8 +101,8 @@ export const TOOLS = [
   },
   {
     name: 'get_platform_material', title: '플랫폼 재료 한 장과 관계', run: 'getPlatformMaterial',
-    description: '플랫폼 재료 id(예 palette:static-kit)로 전체 기록과 나가고 들어오는 관계(edges, 이유 포함)를 받는다.',
-    input: loose({id: z.string().optional(), catalogVersion}), output: envelopeOf(anyObject), cost: 0,
+    description: '플랫폼 재료 id(예 palette:static-kit)로 전체 기록과 나가고 들어오는 관계(edges, 이유 포함)를 받는다. includeStructural이 true면 기반 의존과 패밀리 구성 관계를 포함한다.',
+    input: loose({id: z.string().optional(), includeStructural: z.boolean().optional(), catalogVersion}), output: envelopeOf(anyObject), cost: 0,
   },
   {
     name: 'propose_subtoken_sets', title: '사용자 색 시드로 서브토큰 세트 제안', run: 'proposeSubtokenSets',

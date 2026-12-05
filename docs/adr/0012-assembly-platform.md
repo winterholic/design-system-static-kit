@@ -156,6 +156,13 @@ ADR 0011 레지스트리(`catalogRegistry`)는 "무엇이 등록됐는가"를 �
 - `score(candidate, selectedIds, ctx)`: 추천용 점수.
 - `evaluate(ids, ctx)`: 묶음 전체의 조합 유효성.
 
+**구조 관계**는 등록된 재료의 기존 필드에서 읽는다.
+
+- `depends-on`은 `base-component.dependencies`의 기존 컴포넌트 ID를 등록된 기반 컴포넌트 ID에 연결한다.
+- `composes`는 시각 패밀리를 `family.members`의 기반 컴포넌트에 연결한다.
+- 그래프의 양방향 조회에서 구조 관계를 볼 수 있다. 추천 점수, 호환성 판정, 적용된 정책 관계는 기존 선언과 계산 검사로 결정한다.
+- Core 서비스 및 MCP의 `get_platform_material`은 `includeStructural: true`, REST 재료 상세는 `?includeStructural=true`로 구조 관계를 포함한다. 기본 조회는 기존 선언 관계를 제공한다.
+
 **개별 속성 유효성과 조합 유효성의 구분**
 
 - 개별: id가 등록됐는가, 종류가 맞는가, 맥락이 맞는가, 축 값이 계약 안인가. `P_ATTR_*`로 보고한다.

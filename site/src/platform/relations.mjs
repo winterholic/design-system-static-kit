@@ -1,14 +1,16 @@
 /**
  * 관계 그래프(ADR 0012 §5). 재료 사이의 호환 여부·우선순위·이유·조건·금지·의존을 한곳에서 읽는다.
  *
- * 관계는 두 가지다.
+ * 관계는 세 가지다.
  *   선언 관계(edge)  재료 기록의 relations에 적는다. {type, to, priority, reason, when?, evidence?}
+ *   구조 관계(edge)  기반 의존과 패밀리 구성에서 읽는 탐색용 관계다.
  *   계산 관계(check) 값을 계산해야 알 수 있는 호환성. defineCheck로 정의하고 그래프에 넘긴다(예: 팔레트×서브토큰 대비 게이트)
  *
  * 개별 속성 유효성(id가 등록됐는가, 값이 계약 축 안인가)은 레지스트리·파이프라인 1~3단계가 보고,
  * 조합 유효성(함께 쓸 수 있는가)은 이 파일의 evaluate가 본다. 두 결과는 진단 코드 접두로 구분한다(P_ATTR_* / P_REL_*·P_CHECK_*).
  */
-import {CLOSED_PAIRS} from './contract.mjs';
+import {CLOSED_PAIRS, EDGE_TYPES} from './contract.mjs';
+import {baseIdOf} from './data/base-components.mjs';
 import {resolveContextFilter, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
@@ -47,9 +49,36 @@ export const edgeApplies = (edge, ctx = {}) => Object.entries(edge.when ?? {}).e
 });
 
 const MAX_CACHED_CHECKS = 65536;
+const declared = edge => Object.hasOwn(EDGE_TYPES, edge.type);
+
+function structuralEdges(registry, material) {
+  const isBase = id => registry.get(id)?.kind === 'base-component';
+  if (material.kind === 'base-component') {
+    const targets = (material.dependencies ?? []).map(id =>
+      typeof id === 'string' && id.startsWith('component:') ? baseIdOf(id) : id);
+    return [...new Set(targets)]
+      .filter(isBase)
+      .map(to => ({type: 'depends-on', to, priority: 0, reason: `${material.id}의 기반 구현이 ${to}에 의존한다`}));
+  }
+  if (material.kind === 'family') {
+    return Object.keys(material.members ?? {})
+      .filter(isBase)
+      .map(to => ({type: 'composes', to, priority: 0, reason: `${to}는 ${material.id}의 구성원이다`}));
+  }
+  return [];
+}
+
+function visibleEdges(edges, {type, ctx, includeStructural = true}) {
+  return edges.filter(edge => (!type || edge.type === type) && (!ctx || edgeApplies(edge, ctx)) &&
+    (includeStructural || declared(edge)));
+}
 
 export function createRelationGraph(registry, {checks = []} = {}) {
-  const all = registry.list().flatMap(m => m.relations.map(e => Object.freeze({from: m.id, ...e})));
+  const records = registry.list();
+  const all = [
+    ...records.flatMap(m => m.relations.map(e => Object.freeze({from: m.id, ...e}))),
+    ...records.flatMap(m => structuralEdges(registry, m).map(e => Object.freeze({from: m.id, ...e}))),
+  ];
   const byFrom = new Map(), byTo = new Map(), byPair = new Map();
   const add = (map, key, edge) => {
     if (!map.has(key)) map.set(key, []);
@@ -71,11 +100,11 @@ export function createRelationGraph(registry, {checks = []} = {}) {
     checks: () => [...checks],
     edges: () => [...all],
     /** id에서 나가는 관계. type을 주면 그 종류만. */
-    from: (id, {type, ctx} = {}) => (byFrom.get(id) ?? []).filter(e => (!type || e.type === type) && (!ctx || edgeApplies(e, ctx))),
+    from: (id, options = {}) => visibleEdges(byFrom.get(id) ?? [], options),
     /** id로 들어오는 관계. */
-    to: (id, {type, ctx} = {}) => (byTo.get(id) ?? []).filter(e => (!type || e.type === type) && (!ctx || edgeApplies(e, ctx))),
+    to: (id, options = {}) => visibleEdges(byTo.get(id) ?? [], options),
     /** 두 재료 사이의 관계(양방향). ctx를 주면 조건이 맞는 것만. */
-    between: (a, b, ctx) => (byPair.get(a)?.get(b) ?? []).filter(e => !ctx || edgeApplies(e, ctx)),
+    between: (a, b, ctx) => visibleEdges(byPair.get(a)?.get(b) ?? [], {ctx}),
 
     /** 계산 관계 실행. 두 재료의 종류 쌍에 맞는 check만 돈다. [{check, a, b, ok, reason, detail}] */
     runChecks(a, b, ctx = {}) {
@@ -119,13 +148,14 @@ export function createRelationGraph(registry, {checks = []} = {}) {
      */
     evaluate(ids, ctx = {}) {
       const set = [...new Set(ids)].sort(), violations = [], applied = [], results = [];
-      for (const id of set) for (const e of graph.from(id, {ctx})) {
-        if (e.type === 'requires') { applied.push(e); if (!set.includes(e.to)) violations.push({code: 'P_REL_REQUIRES', from: id, to: e.to, reason: e.reason}); }
+      for (const id of set) for (const e of graph.from(id, {type: 'requires', ctx})) {
+        applied.push(e);
+        if (!set.includes(e.to)) violations.push({code: 'P_REL_REQUIRES', from: id, to: e.to, reason: e.reason});
       }
       for (let i = 0; i < set.length; i++) for (let j = i + 1; j < set.length; j++) {
         const [a, b] = [set[i], set[j]];
         const edges = graph.between(a, b, ctx);
-        applied.push(...edges.filter(e => e.type !== 'requires'));
+        applied.push(...edges.filter(e => e.type !== 'requires' && declared(e)));
         for (const e of edges) if (e.type === 'forbids') violations.push({code: 'P_REL_FORBIDS', from: e.from, to: e.to, reason: e.reason});
         const rs = graph.runChecks(a, b, ctx);
         results.push(...rs);

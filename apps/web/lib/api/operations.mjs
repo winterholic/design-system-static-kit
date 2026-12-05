@@ -184,8 +184,18 @@ export const OPERATIONS = [
   },
   {
     id: 'getPlatformMaterial', method: 'GET', path: '/api/v1/platform/materials/{id}', summary: '플랫폼 재료 한 장과 관계',
-    parameters: [{name: 'id', in: 'path', required: true, schema: {type: 'string'}, description: '재료 id(예 palette:static-kit)'}],
-    parse: ({url, params}) => { const {args} = queryToArgs(url); const e = forbid(args, 'id'); if (e) return {reject: e}; args.id = params.id; return {args}; },
+    parameters: [
+      {name: 'id', in: 'path', required: true, schema: {type: 'string'}, description: '재료 id(예 palette:static-kit)'},
+      {name: 'includeStructural', in: 'query', schema: {type: 'boolean', default: false}, description: '기반 의존과 패밀리 구성 관계도 포함한다.'},
+    ],
+    parse: ({url, params}) => {
+      const {args} = queryToArgs(url);
+      const e = forbid(args, 'id');
+      if (e) return {reject: e};
+      args.id = params.id;
+      if (args.includeStructural === 'true' || args.includeStructural === 'false') args.includeStructural = args.includeStructural === 'true';
+      return {args};
+    },
     call: args => getPlatformMaterial(args),
   },
   {

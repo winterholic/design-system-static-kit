@@ -2,7 +2,7 @@
  * 플랫폼 재료 질의·추천·호환성 조회(ADR 0012 §9.6). 조립(assembleDesign)이 쓰는 같은 레지스트리와 관계 그래프를 읽기 전용으로 연다.
  *
  *   listPlatformMaterials({kind?, context?, tag?, query?, fields?, limit?, cursor?})  등록된 플랫폼 재료 목록(요약)과 종류별 개수
- *   getPlatformMaterial({id})                                                        재료 한 장의 전체 기록과 나가고 들어오는 관계(근거 포함)
+ *   getPlatformMaterial({id, includeStructural?})                                                        재료 한 장의 전체 기록과 나가고 들어오는 관계(근거 포함)
  *   recommendMaterials({kind, context?, mode?, density?, styleContext?, selected?, fit?})  후보를 점수 순으로(ranked)와 막힌 후보와 이유(blocked)
  *   checkCompatibility({ids, context?, mode?, density?})                             재료 묶음의 호환성: ok, 위반(code·reason), 적용된 관계, 계산 관계 결과
  *
@@ -68,13 +68,15 @@ export function listPlatformMaterials(q = {}) {
 export function getPlatformMaterial(q) {
   return guard(() => {
     if (!isPlain(q)) return fail([badRequest('$args', '조회 인자는 객체여야 합니다.', '예: {id: "palette:static-kit"}')]);
-    const badKey = checkKeys(q, ['id'], '$args');
+    const badKey = checkKeys(q, ['id', 'includeStructural'], '$args');
     if (badKey) return fail([badKey]);
     if (typeof q.id !== 'string' || !q.id) return fail([badRequest('$args.id', 'id가 필요합니다.', 'listPlatformMaterials로 재료 id를 조회하세요.')]);
+    if (q.includeStructural !== undefined && typeof q.includeStructural !== 'boolean') return fail([badRequest('$args.includeStructural', 'includeStructural은 불리언이어야 합니다.')]);
     const {registry, graph} = platformEnv(), m = registry.get(q.id);
     if (!m) return fail([unknown('$args.id', q.id)]);
     const {render, styles, ...record} = m;
-    return ok(jsonClone({...record, ...(render ? {render} : {}), ...(styles ? {styles} : {}), edges: {from: graph.from(m.id), to: graph.to(m.id)}}));
+    const options = {includeStructural: q.includeStructural === true};
+    return ok(jsonClone({...record, ...(render ? {render} : {}), ...(styles ? {styles} : {}), edges: {from: graph.from(m.id, options), to: graph.to(m.id, options)}}));
   });
 }
 
