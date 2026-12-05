@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {expect,test} from '@playwright/test';
 import * as core from '@winterholic/design-system-static-kit/service';
+import {listAllMaterials} from '../features/platform/material-library.mjs';
 
 test('selected palette detail shows original candidates, color traits, context, rights and role mapping',async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -22,6 +23,22 @@ test('selected palette detail shows original candidates, color traits, context, 
 });
 
 test('palette library searches and filters 210 records with 24 visible cards and URL-restored pagination',async({page})=>{
+  const corePalettes=listAllMaterials(core.listPlatformMaterials,'palette').map(row=>{
+    const detail=core.getPlatformMaterial({id:row.id});
+    const metadata=core.getPaletteMetadata({id:row.id});
+    if(!detail.ok||!metadata.ok) throw new Error(`Core palette lookup failed: ${row.id}`);
+    return {...detail.value,saturation:metadata.value.saturation.class};
+  });
+  const composite=corePalettes.filter(p=>{
+    const text=`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase();
+    const group=p.tags?.find(t=>t.startsWith('group:'))?.slice(6)??p.tags?.find(t=>t.startsWith('family:'))?.slice(7)??'other';
+    return text.includes('blue')&&group==='blue-cyan'&&p.tone==='mid'&&(p.contexts??[]).includes('any');
+  });
+  const balancedCoreIds=composite.filter(p=>p.saturation==='balanced').map(p=>p.id.replace(/^palette:/,''));
+  const vividCoreIds=composite.filter(p=>p.saturation==='vivid').map(p=>p.id.replace(/^palette:/,''));
+  expect(corePalettes).toHaveLength(210);
+  expect(balancedCoreIds).toHaveLength(20);
+  expect(vividCoreIds).toHaveLength(0);
   await page.setViewportSize({width:390,height:844});
   await page.goto('/materials/palettes?tab=library&q=blue&group=blue-cyan&tone=mid&saturation=vivid&context=any&page=1');
   await expect(page.getByLabel('검색')).toHaveValue('blue');
@@ -30,11 +47,20 @@ test('palette library searches and filters 210 records with 24 visible cards and
   await expect(page.getByLabel('채도')).toHaveValue('vivid');
   await expect(page.getByLabel('사용 맥락')).toHaveValue('any');
   const restoredCount=await page.getByTestId('palette-list').locator(':scope > li').count();
-  expect(restoredCount).toBeGreaterThan(0);
-  expect(restoredCount).toBeLessThanOrEqual(24);
+  expect(restoredCount).toBe(0);
+  await expect(page.getByText('조건에 맞는 팔레트가 없습니다.')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('검색')).toHaveValue('blue');
+  await expect(page.getByLabel('채도')).toHaveValue('vivid');
   await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(restoredCount);
+  await page.getByLabel('채도').selectOption('balanced');
+  await expect(page).toHaveURL(/q=blue.*group=blue-cyan.*tone=mid.*saturation=balanced.*context=any/);
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(20);
+  await expect(page.getByTestId('palette-list').locator(':scope > li > a[data-palette]').first()).toHaveAttribute('data-palette',balancedCoreIds[0]);
+  expect(await page.getByTestId('palette-list').locator(':scope > li > a[data-palette]').evaluateAll(links=>links.map(link=>link.getAttribute('data-palette')))).toEqual(balancedCoreIds);
+  await page.reload();
+  await expect(page.getByLabel('채도')).toHaveValue('balanced');
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(20);
   await page.goto('/materials/palettes');
   await expect(page.getByRole('tab',{name:'팔레트 라이브러리'})).toHaveAttribute('aria-selected','true');
   await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
