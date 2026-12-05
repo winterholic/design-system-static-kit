@@ -192,42 +192,57 @@ test('390px ERP option verdicts wait for the full current query, explain rejects
   expect(unknownValue.status()).toBe(400);
 });
 
-test('ERP palette list opens before the full Core verdict batch completes', async ({page}) => {
+test('ERP palette checks visible rows first and later rows on keyboard navigation', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=erp&device=390');
-  let releaseBatch;
-  let signalBatch;
-  const enteredBatch = new Promise(resolve => { signalBatch = resolve; });
-  const batchGate = new Promise(resolve => { releaseBatch = resolve; });
-  let batch;
+  let releaseFirst;
+  const firstGate = new Promise(resolve => { releaseFirst = resolve; });
+  const requests = [];
   await page.route('**/api/studio/option-availability', async route => {
     const body = route.request().postDataJSON();
     if (body.param === 'palette') {
-      batch = body;
-      signalBatch();
-      await batchGate;
+      requests.push(body);
+      if (requests.length === 1) await firstGate;
     }
     await route.continue();
   });
 
-  const started = performance.now();
-  await page.locator('#s-palette').click();
-  await enteredBatch;
-  await expect(page.locator('[data-select-popup="s-palette"]')).toBeVisible();
-  const listVisibleMs = performance.now() - started;
-  expect(batch.values.length).toBeGreaterThan(100);
-  const paletteOptions = page.locator('[data-select-popup="s-palette"] [role="option"][data-value]');
-  await expect(paletteOptions).toHaveCount(batch.values.length);
-  await expect(paletteOptions.first()).toHaveAttribute('aria-disabled', 'true');
+  const trigger = page.locator('#s-palette');
+  const popup = page.locator('[data-select-popup="s-palette"]');
+  const rows = popup.locator('[role="option"][data-value]:not([data-value=""])');
+  await trigger.click();
+  try {
+    await expect(rows).toHaveCount(210);
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0].values.length).toBeGreaterThan(0);
+    expect(requests[0].values.length).toBeLessThanOrEqual(12);
+    await expect(rows.first()).toHaveAttribute('aria-disabled', 'true');
+    await expect(rows.last()).toHaveAttribute('aria-disabled', 'true');
+  } finally {
+    releaseFirst();
+  }
 
-  const responsePromise = page.waitForResponse(response => response.url().includes('/api/studio/option-availability') && response.request().postDataJSON().param === 'palette');
-  const batchStarted = performance.now();
-  releaseBatch();
-  const response = await responsePromise;
-  const batchMs = performance.now() - batchStarted;
-  expect(response.status()).toBe(200);
-  await expect.poll(() => paletteOptions.evaluateAll(nodes => nodes.every(node => node.getAttribute('title') !== 'Core 조합 판정 대기'))).toBe(true);
-  await expect.poll(() => paletteOptions.evaluateAll(nodes => nodes.some(node => node.getAttribute('aria-disabled') !== 'true'))).toBe(true);
-  const selectionReadyMs = performance.now() - started;
-  console.log(`ERP palette: ${batch.values.length} full-state Core candidates; list visible ${listVisibleMs.toFixed(1)}ms, response batch ${batchMs.toFixed(1)}ms, first choice enabled ${selectionReadyMs.toFixed(1)}ms.`);
+  await expect(rows.first()).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(rows.last()).toHaveAttribute('title', 'Core 조합 판정 대기');
+  const middle = rows.nth(100);
+  const middleValue = await middle.getAttribute('data-value');
+  await middle.evaluate(node => node.scrollIntoView({block: 'center'}));
+  await expect.poll(() => requests.some(batch => batch.values.includes(middleValue))).toBe(true);
+  await expect(middle).not.toHaveAttribute('aria-disabled', 'true');
+
+  const lastValue = await rows.last().getAttribute('data-value');
+  await trigger.press('End');
+  await expect.poll(() => requests.some(batch => batch.values.includes(lastValue))).toBe(true);
+  await expect(rows.last()).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(rows.first()).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(rows).toHaveCount(210);
+  for (const batch of requests) {
+    const query = new URLSearchParams(batch.query);
+    expect(query.get('domainContext')).toBe('erp');
+    expect(query.get('device')).toBe('390');
+    expect(batch.values.length).toBeLessThanOrEqual(12);
+  }
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await expect.poll(() => new URL(page.url()).searchParams.get('palette')).toBe(lastValue);
 });

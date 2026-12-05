@@ -153,3 +153,27 @@ test('work-insight’s fixed responsive Specimen previews match Core at both wid
     assert.equal(readFileSync(new URL(`../site${preview.path}`, import.meta.url), 'utf8'), svg);
   }
 });
+
+test('the fixed light ERP comparison reuses Core SVGs and exact refusals at the request key', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../site/previews/previews-data.json', import.meta.url), 'utf8'));
+  const {purpose, content} = SCENARIOS.erp;
+  for (const id of ['tech-erp', 'doc-essay', 'mkt-launch']) {
+    const request = {purpose, content, typeSystem: `type-system:${id}`, mode: 'light', candidates: 1};
+    const result = assembleDesign(request, {include: ['standalone']});
+    assert.equal(result.ok, id === 'tech-erp');
+    const key = previewKeyOf({kind: 'assemble', request, width: 1280});
+    if (!result.ok) {
+      assert.equal(manifest.skipped.find(item => item.key === key)?.reason, result.errors.map(error => error.message).join(' '));
+      continue;
+    }
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const target = {kind: 'assemble', request, width};
+      const preview = manifest.items[previewKeyOf(target)];
+      assert.ok(preview, `${id} ${width}px is prebuilt`);
+      const expected = toPreviewSvg(result.value.candidates[0].value.standalone, {width, height, title: '미리보기'});
+      assert.equal(readFileSync(new URL(`../site${preview.path}`, import.meta.url), 'utf8'), expected);
+      assert.equal(manifest.items[previewKeyOf({...target, request: {...request, mode: 'dark'}})], undefined);
+      assert.equal(manifest.items[previewKeyOf({...target, request: {...request, content: {title: '사용자 제목'}}})], undefined);
+    }
+  }
+});

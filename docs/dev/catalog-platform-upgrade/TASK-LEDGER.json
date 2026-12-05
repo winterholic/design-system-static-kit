@@ -379,6 +379,41 @@
       "unresolvedIssues": "최신 검증 HEAD e4c4baad에서 웹 단위 80/80(공개 service 계약 버전 변경 시 cache miss, 동일 버전 재사용·디바운스·in-flight dedupe 포함), 일반 빌드 정적 번들 39개에서 probe hook 문자열 0, DSK_STUDIO_PROBE=1 빌드 39개 중 1개에서 두 훅 이름을 확인했다. approved ttakkari_browser는 목록 URL·화면을 확인했으나 window hook 값은 직접 읽지 못했다. 전체 npm run verify의 유일한 실패는 원격 main의 resizable-panel Chromium test가 Codex nested worker sandbox 권한 오류로 브라우저를 띄우지 못한 환경 문제다. 조립 결과 공유 한계는 남고 A3 성능 JSON의 source SHA도 미기록이므로 Verified로 올리지 않는다.",
       "crossTrackFiles": [
         {
+          "file": "apps/web/features/platform/AssembleControls.tsx",
+          "owner": "Track F",
+          "reason": "ERP 팔레트의 가시 범위 Core 판정과 현재 URL 상태를 연결한다."
+        },
+        {
+          "file": "apps/web/features/platform/studio-option-verdict.mjs",
+          "owner": "Track F",
+          "reason": "ERP 판정 순서와 분할 응답 병합을 처리한다."
+        },
+        {
+          "file": "apps/web/features/platform/studio-option-verdict.unit.mjs",
+          "owner": "Track F",
+          "reason": "미검증 잠금, 판정 병합, 차례 및 실패 재시도를 검사한다."
+        },
+        {
+          "file": "apps/web/ui/Select.tsx",
+          "owner": "Track F",
+          "reason": "팝업에서 현재 보이는 옵션을 ERP Studio에 전달한다."
+        },
+        {
+          "file": "apps/web/e2e/studio-domain-context.spec.mjs",
+          "owner": "Track G",
+          "reason": "390px ERP 팔레트의 첫 요청, 스크롤 및 키보드 선택을 확인한다."
+        },
+        {
+          "file": "apps/web/e2e/typography-catalog.spec.mjs",
+          "owner": "Track G",
+          "reason": "ERP 고정 비교의 두 폭에서 Core 정적 SVG와 거절 이유를 확인한다."
+        },
+        {
+          "file": "tests/platform-preview-parity.test.mjs",
+          "owner": "Track G",
+          "reason": "ERP 고정 비교 생성물과 Core SVG 및 거절 응답의 일치를 검사한다."
+        },
+        {
           "file": "apps/web/features/studio/StudioApp.tsx",
           "owner": "Track F",
           "reason": "미리보기 컴파일을 컴파일 관리자로 교체한다. A3: 측정 훅 두 개를 STUDIO_PROBE 로 감싼다"

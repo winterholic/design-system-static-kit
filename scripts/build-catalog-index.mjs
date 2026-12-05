@@ -190,6 +190,22 @@ for (const size of [{width: 390, height: 844}, WIDE]) {
   });
 }
 
+// Fixed public ERP comparison. The same versioned request key serves both
+// the Core verdict and the SVG lookup. A refused system has no SVG.
+for (const typeSystem of ['type-system:tech-erp', 'type-system:doc-essay', 'type-system:mkt-launch']) {
+  const request = {...specimenRequest, typeSystem};
+  const target = {kind: 'assemble', request};
+  const result = assembleDesign(request, {include: ['standalone']});
+  if (!result.ok) {
+    skip('type-compare', typeSystem, errorText(result), target);
+    continue;
+  }
+  for (const size of [{width: 390, height: 844}, WIDE]) {
+    await emit({target, kind: 'type-compare', id: typeSystem, title: '미리보기',
+      html: result.value.candidates[0].value.standalone, size});
+  }
+}
+
 // 4b. 카탈로그 목록 카드가 쓰는 나머지 재료의 대표 렌더. 모두 실제 렌더러·조립기의 출력이고 손으로 만든 그림은 없다.
 //   chart-preset      renderChartPreset(차트 SVG + 접근성 표) + 컴파일된 카탈로그 차트 CSS
 //   layout            assembleSpecimen(슬롯을 채운 표본, 관계 그래프를 거친 조립)

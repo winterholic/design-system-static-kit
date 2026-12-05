@@ -356,6 +356,23 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByTestId('type-compare')).toContainText('모바일 390');
     });
 
+    test('ERP 기본 비교는 두 폭에서 정적 Core 미리보기와 거절 이유를 사용한다', async ({page}) => {
+      for (const width of [390, 1280]) {
+        await page.goto(`/materials/typography?scenario=erp&with=work-insight,tech-erp,doc-essay,mkt-launch&width=${width}`);
+        const grid = page.getByTestId('type-grid');
+        for (const id of ['work-insight', 'tech-erp']) {
+          const image = grid.locator(`[data-system="${id}"] img`);
+          await expect(image).toHaveAttribute('src', /^\/previews\/.+\.svg$/);
+          await expect(image).toHaveAttribute('width', String(width));
+        }
+        for (const id of ['doc-essay', 'mkt-launch']) {
+          const cell = grid.locator(`[data-system="${id}"]`);
+          await expect(cell.getByRole('status')).toContainText(`type-system:${id}는 dashboard 맥락용이 아닙니다`);
+          await expect(cell.locator('img')).toHaveCount(0);
+        }
+      }
+    });
+
     test('비교 모드: Core 가 받지 않는 조합은 이유를 보이고 깨진 Studio 링크를 만들지 않는다', async ({page}) => {
       const accepted = acceptedBy('erp').slice(0, 2);
       const rejected = allTypeSystems.filter(id => !acceptedBy('erp').includes(id)).slice(0, 2);

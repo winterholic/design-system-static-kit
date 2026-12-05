@@ -2,7 +2,7 @@
   "schemaVersion": "previews/1.0",
   "engineVersion": "0.9.0/1.3.0",
   "catalogVersion": "2.4.0",
-  "totalPreviews": 1924,
+  "totalPreviews": 1926,
   "skipped": [
     {
       "kind": "explore-layout-refusal",
@@ -213,6 +213,18 @@
       "id": "type-system:work-product-soft",
       "key": "57613621aba5992de166923a147b3768",
       "reason": "type-system:work-product-soft는 article 맥락용이 아닙니다(general, form, community, settings)"
+    },
+    {
+      "kind": "type-compare",
+      "id": "type-system:doc-essay",
+      "key": "f6052d6d3c4787497051cddeab64de73",
+      "reason": "type-system:doc-essay는 dashboard 맥락용이 아닙니다(article, blog, docs, community)"
+    },
+    {
+      "kind": "type-compare",
+      "id": "type-system:mkt-launch",
+      "key": "249698805e1843d704ca3b82a2181ba6",
+      "reason": "type-system:mkt-launch는 dashboard 맥락용이 아닙니다(landing, pricing, auth, general)"
     }
   ],
   "items": {
@@ -4955,6 +4967,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "073f9beb1ec8fd5cdaccc88275d164c8"
+    },
+    "36ff62f42b812724c88bca14458bf761": {
+      "kind": "type-compare",
+      "id": "type-system:tech-erp",
+      "ids": [
+        "type-compare:type-system:tech-erp"
+      ],
+      "path": "/previews/36ff62f42b812724c88bca14458bf761.svg",
+      "title": "미리보기",
+      "width": 390,
+      "height": 844,
+      "htmlHash": "40e71e3aff1f064a832d69b187281de8"
     },
     "3721b568718bd3d0f9744769718a6406": {
       "kind": "purpose-family",
@@ -20459,6 +20483,18 @@
       "width": 1280,
       "height": 800,
       "htmlHash": "0b1a717ec56b0b7aedc6e7f6ad4d4b80"
+    },
+    "e4c5e648c6ccaaa08c4383cec9ad8510": {
+      "kind": "type-compare",
+      "id": "type-system:tech-erp",
+      "ids": [
+        "type-compare:type-system:tech-erp"
+      ],
+      "path": "/previews/e4c5e648c6ccaaa08c4383cec9ad8510.svg",
+      "title": "미리보기",
+      "width": 1280,
+      "height": 800,
+      "htmlHash": "40e71e3aff1f064a832d69b187281de8"
     },
     "e4d4ab3629df8ab05076b448d5c7d69e": {
       "kind": "purpose-family",

@@ -28,3 +28,61 @@ test('ERP option verdict failures and out-of-order responses never enable unveri
   assert.equal(failed.status, 'failed');
   assert.ok(failed.options.slice(1).every(option => option.disabled && option.reason === '서버 오류'));
 });
+
+test('visible ERP batches enable only checked values and retain other verdicts', async () => {
+  const {settleVisibleOptionVerdict} = await import('./studio-option-verdict.mjs');
+  const pending = pendingOptionVerdict(options, 7);
+  const first = settleVisibleOptionVerdict(pending, ['sidebar'], [{value: 'sidebar', ok: true}]);
+  assert.equal(first.options[1].reason, 'Core 조합 판정 대기');
+  assert.equal(first.options[1].disabled, true);
+  assert.equal(first.options[2].disabled, false);
+  const bad = settleVisibleOptionVerdict(first, ['centered'], [{value: 'sidebar', ok: true}]);
+  assert.equal(bad.status, 'failed');
+  assert.equal(bad.options[1].disabled, true);
+  assert.equal(bad.options[2], first.options[2]);
+  const resolved = settleVisibleOptionVerdict(bad, ['centered'], [{value: 'centered', ok: false, reason: '금지 조합'}]);
+  assert.equal(resolved.options[1].reason, '금지 조합');
+  assert.equal(resolved.options[2], first.options[2]);
+});
+
+test('ERP viewport changes prioritize the new visible values and keep batches serial', async () => {
+  const {createVisibleOptionQueue} = await import('./studio-option-verdict.mjs');
+  const queue = createVisibleOptionQueue();
+  const values = Array.from({length: 210}, (_, i) => String(i));
+  const calls = [];
+  let release;
+  const load = async batch => {
+    calls.push(batch);
+    if (calls.length === 1) await new Promise(resolve => { release = resolve; });
+    return true;
+  };
+  const first = queue.show(values.slice(0, 20), load);
+  assert.deepEqual(calls, [values.slice(0, 12)]);
+  await queue.show(values.slice(-4), load);
+  assert.equal(calls.length, 1);
+  release();
+  await first;
+  assert.deepEqual(calls, [values.slice(0, 12), values.slice(-4)]);
+  await queue.show(values.slice(-4), load);
+  assert.equal(calls.length, 2, 'checked choices do not rerun');
+  for (let i = 0; i < values.length; i += 15) {
+    await queue.show(values.slice(i, i + 15), load);
+  }
+  assert.deepEqual(calls.flat().sort(), values.toSorted());
+});
+
+test('a failed visible ERP batch retries on reopening without a request loop', async () => {
+  const {createVisibleOptionQueue} = await import('./studio-option-verdict.mjs');
+  const queue = createVisibleOptionQueue();
+  const calls = [];
+  const load = async batch => {
+    calls.push(batch);
+    return calls.length > 1;
+  };
+  await queue.show(['sidebar'], load);
+  await queue.show(['sidebar'], load);
+  assert.deepEqual(calls, [['sidebar']]);
+  queue.reopen();
+  await queue.show(['sidebar'], load);
+  assert.deepEqual(calls, [['sidebar'], ['sidebar']]);
+});

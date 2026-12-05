@@ -46,8 +46,8 @@ function useNarrow(active: boolean) {
  * 열림: ↑↓ 이동, Home·End 처음·끝, PageUp·PageDown 열 칸 이동, Enter·Space 선택, Esc 닫기(선택 취소), Tab은 선택 없이 닫고 다음으로 넘어간다.
  * 초점은 열고 닫는 내내 버튼을 떠나지 않으므로 선택하거나 닫은 뒤에도 버튼에 남는다.
  */
-export function Select({label, hideLabel, hint, error, required, className, id, value, options, onChange, onOpen, placeholder = '고르세요', disabled, ...rest}: FieldChrome & {
-  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; onOpen?: () => void; placeholder?: string; disabled?: boolean; 'data-field'?: string;
+export function Select({label, hideLabel, hint, error, required, className, id, value, options, onChange, onOpen, onOptionsInView, placeholder = '고르세요', disabled, ...rest}: FieldChrome & {
+  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; onOpen?: () => void; onOptionsInView?: (values: string[]) => void; placeholder?: string; disabled?: boolean; 'data-field'?: string;
 }) {
   const ids = useFieldIds(id);
   const listId = `${ids.id}-list`, optId = (i: number) => `${ids.id}-opt-${i}`;
@@ -58,6 +58,37 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   const listRef = useRef<HTMLDivElement>(null);
   const typed = useRef({text: '', timer: 0 as unknown as ReturnType<typeof setTimeout>});
   const narrow = useNarrow(open);
+  const inView = useRef<string[]>([]);
+  const reportInView = useRef(onOptionsInView);
+  const observedValues = onOptionsInView ? options.map(option => option.value).join('\0') : '';
+  const observePopup = Boolean(onOptionsInView && open && placement);
+
+  useEffect(() => {
+    reportInView.current = onOptionsInView;
+    if (inView.current.length) onOptionsInView?.(inView.current);
+  }, [onOptionsInView]);
+
+  useEffect(() => {
+    if (!observePopup) return;
+    const root = listRef.current?.querySelector('[role="listbox"]');
+    if (!root) return;
+    const rows = [...root.querySelectorAll<HTMLElement>('[role="option"][data-value]:not([data-value=""])')];
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.01) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      inView.current = rows.filter(row => visible.has(row)).map(row => row.dataset.value!);
+      reportInView.current?.(inView.current);
+    }, {root, threshold: 0.01});
+    rows.forEach(row => observer.observe(row));
+    return () => {
+      observer.disconnect();
+      inView.current = [];
+      reportInView.current?.([]);
+    };
+  }, [observePopup, observedValues]);
 
   const selected = options.findIndex(o => o.value === value);
   const shown = selected >= 0 ? options[selected].label : value !== '' ? value : null;
@@ -104,8 +135,12 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
     };
     place();
     window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+    const placeOnScroll = (event: Event) => {
+      if (event.target instanceof Node && listRef.current?.contains(event.target)) return;
+      place();
+    };
+    window.addEventListener('scroll', placeOnScroll, true);
+    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', placeOnScroll, true); };
   }, [open, narrow]);
 
   useEffect(() => {
