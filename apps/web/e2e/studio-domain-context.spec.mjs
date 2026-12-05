@@ -159,7 +159,7 @@ test('390px ERP option verdicts wait for the full current query, explain rejects
   expect(new URLSearchParams(freshBody.query).get('width')).toBe('full');
   const freshlyPending = page.locator('[data-select-popup="s-shell"] [data-value="centered"]');
   await expect(freshlyPending).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByText('현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.')).toBeVisible();
+  await expect(page.locator('#s-shell-hint')).toHaveText('현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.');
   const freshResponsePromise = page.waitForResponse(response => response.url().includes('/api/studio/option-availability') && response.request().postDataJSON().param === 'shell' && response.request().postDataJSON().query.includes('width=full'));
   releaseFresh();
   expect((await freshResponsePromise).status()).toBe(200);
