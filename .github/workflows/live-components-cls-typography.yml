@@ -1,0 +1,95 @@
+name: Live Components CLS and typography
+
+on:
+  push:
+    branches: [diagnostics/live-components-cls-typography-ea4e101-20261205]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      VERCEL_URL: https://design-system-static-kit.vercel.app
+      PRODUCT_SHA: ea4e1012b11f9a0522ef2660400e07f6ab893280
+      PRODUCT_BUILD: 1a93c380334a86dd5a9883388e3b49fc
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+      CLS_ARGS: --runs 3 --pages components --viewports desktop-1280 --viewportHeight 900 --skipAuxiliary
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check the focused measurement plan
+        run: |
+          mkdir -p evidence
+          read -r -a cls_args <<< "$CLS_ARGS"
+          node scripts/perf/measure.mjs "${cls_args[@]}" --printPlan > evidence/cls-plan.json
+          jq -e '.runs == 3 and .skipAuxiliary and [.pages[].path] == ["/components"] and [.viewports[] | [.width, .height]] == [[1280, 900]]' evidence/cls-plan.json
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check scripts/perf/measure-interaction-followup.mjs
+
+      - name: Install Linux Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          jq -n --arg run "$GITHUB_RUN_ID" --arg head "$GITHUB_SHA" --arg runner "$RUNNER_OS/$RUNNER_ARCH" --arg node "$(node --version)" --arg playwright "$(npx playwright --version)" '{runId:$run,headSha:$head,runner:$runner,node:$node,playwright:$playwright}' > evidence/runtime.json
+
+      - name: Pin live Vercel version before measurement
+        run: |
+          status=$(curl -fsS --max-time 30 -D evidence/version-before.headers -o evidence/version-before.json -w '%{http_code}' "$VERCEL_URL/api/version")
+          test "$status" = 200
+          jq -e --arg sha "$PRODUCT_SHA" --arg build "$PRODUCT_BUILD" '.gitCommitSha == $sha and .commitSha == $sha and .buildId == $build' evidence/version-before.json
+
+      - name: Measure three Components CLS samples at 1280x900
+        run: |
+          read -r -a cls_args <<< "$CLS_ARGS"
+          node scripts/perf/measure.mjs --url "$VERCEL_URL" --env public-vercel-alias --out evidence/components-cls.json "${cls_args[@]}"
+
+      - name: Measure three typography comparisons at each viewport
+        run: node scripts/perf/measure-interaction-followup.mjs --url "$VERCEL_URL" --env public-vercel-alias --sha "$PRODUCT_SHA" --buildId "$PRODUCT_BUILD" --out evidence/typography-comparison.json
+
+      - name: Pin live Vercel version after measurement
+        if: always()
+        run: |
+          test -s evidence/version-before.json
+          status=$(curl -fsS --max-time 30 -D evidence/version-after.headers -o evidence/version-after.json -w '%{http_code}' "$VERCEL_URL/api/version")
+          test "$status" = 200
+          jq -e --arg sha "$PRODUCT_SHA" --arg build "$PRODUCT_BUILD" '.gitCommitSha == $sha and .commitSha == $sha and .buildId == $build' evidence/version-after.json
+          diff -u <(jq -S . evidence/version-before.json) <(jq -S . evidence/version-after.json)
+
+      - name: Check sample coverage
+        run: |
+          jq -e --arg url "$VERCEL_URL" '
+            .environments.local as $run |
+            $run.baseUrl == $url and $run.environment == "public-vercel-alias" and
+            ($run.pages | length) == 1 and
+            ($run.pages[0] | .path == "/components" and .width == 1280 and .height == 900 and
+              ([.runs[].run] == [1, 2, 3]) and
+              all(.runs[]; .status == 200 and (.cls | type) == "number"))
+          ' evidence/components-cls.json
+          jq -e --arg url "$VERCEL_URL" --arg sha "$PRODUCT_SHA" --arg build "$PRODUCT_BUILD" '
+            .identity.baseUrl == $url and .identity.environment == "public-vercel-alias" and
+            (.identity.versionEndpoint | .status == 200 and .body.gitCommitSha == $sha and .body.commitSha == $sha and .body.buildId == $build) and
+            .methodology.operations == ["typographyComparison"] and
+            ([.rows[] | [.viewport, .repetition]] == [["390x844",1],["390x844",2],["390x844",3],["1280x800",1],["1280x800",2],["1280x800",3]]) and
+            all(.rows[]; .operation == "typographyComparison" and .status == "success" and (.durationMs | type) == "number" and .details.resultRows == 4)
+          ' evidence/typography-comparison.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-components-cls-typography
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
