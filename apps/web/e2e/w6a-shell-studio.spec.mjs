@@ -28,7 +28,7 @@ for (const width of [390, 1280]) {
 
     test('제품 가치와 완성 디자인이 중심이고 내부 규약·CLI는 메인에 없다', async ({page}) => {
       await page.goto('/');
-      await expect(page.getByRole('heading', {level: 1})).toContainText('마음에 드는 디자인을 고르고');
+      await expect(page.getByRole('heading', {level: 1})).toContainText('디자인을 고르고, 재료를 조합하고');
       // 진입: 디자인, 재료, 부품, Studio
       for (const [name, href] of [['디자인 둘러보기', '/explore'], ['Studio에서 만들기', '/studio']]) await expect(page.getByRole('link', {name, exact: true})).toHaveAttribute('href', href);
       for (const href of ['/materials', '/components']) await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
@@ -120,8 +120,10 @@ test.describe('Docs 분리와 옛 주소 보존', () => {
 test.describe('Explore: 완성 조립 사례 중심', () => {
   test('카드는 사람이 읽는 조립 요약을 보이고 내부 값은 상세의 접힌 구성 값에만 있다', async ({page}) => {
     await page.goto('/explore');
-    await expect(page.getByRole('heading', {level: 1})).toContainText('완성된 디자인');
+    await expect(page.getByRole('heading', {level: 1})).toContainText('디자인 탐색');
+    await page.getByRole('navigation', {name: 'Explore 탐색 방식'}).getByRole('link', {name: '조립 사례'}).click();
     const featured = page.getByRole('region', {name: /같은 페이지, 다른 재료/});
+    await expect(featured).toBeVisible();
     expect(await featured.locator('li').count()).toBeGreaterThanOrEqual(3);
     const list = await page.locator('main').innerText();
     expect(list).toMatch(/팔레트|모드/);

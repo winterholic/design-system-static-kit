@@ -508,7 +508,7 @@ test.describe('Materials: 기타 재료와 타이포 비교', () => {
     expect(await (await request.get(staticSrc)).text()).toBe(toPreviewSvg(designOf(req).standalone, {width: 1280, height: 800, title: item.title}));
     await expect(grid.locator('li[data-system="work-console"] [role="status"]')).toContainText('Core가 이 조합을 허용하지 않습니다.');
     // 카탈로그에서 두 시스템을 직접 선택하고 같은 에디토리얼 입력으로 Core 출력을 대조한다.
-    await page.goto('/materials/typography');
+    await page.goto('/materials/typography?view=compare');
     const choices = page.getByRole('list', {name: '타이포 시스템 선택'});
     const essayChoice = choices.getByRole('link', {name: '+ 에세이'});
     await expect(essayChoice).toBeVisible();

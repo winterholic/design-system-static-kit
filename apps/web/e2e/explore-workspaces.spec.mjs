@@ -10,7 +10,7 @@ test('Explore browse modes isolate gallery and actual registered groups',async({
   const id=await group.getAttribute('data-group');
   await group.getByRole('link').click();
   await expect(page).toHaveURL(/view=types/);
-  expect(new URL(page.url()).searchParams.get('type')).toBe(id);
+  await expect.poll(() => new URL(page.url()).searchParams.get('type')).toBe(id);
   await expect(page.locator('ul[aria-labelledby="explore-all"] > li').first()).toBeVisible();
   await expect(page.getByTestId('explore-groups')).toHaveCount(0);
   await page.goBack();
