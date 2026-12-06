@@ -109,3 +109,24 @@ test('bubble coordinates respect explicit axes and marker area stays proportiona
   assert.ok(wide[1][0] < narrow[1][0]);
   assert.ok(Math.abs(narrow[0][2] / narrow[1][2] - .01) < .001);
 });
+
+test('extended cartesian charts render scroll in a keyboard-focusable 600px plot', () => {
+  const kinds = ['grouped-bar', 'normalized-stacked-bar', 'multi-line', 'step-line', 'stacked-area', 'combination', 'bubble'];
+  for (const kind of kinds) {
+    const preset = chartPresetMaterials.find(m => m.ext.chartKind === kind);
+    const html = renderChartPreset(preset.id, {responsive: 'scroll'});
+    assert.equal(typeof html, 'string', kind);
+    assert.match(html, /data-responsive="scroll"/, kind);
+    assert.match(html, /class="kit-chart-scroll" data-layout-scroll tabindex="0"/, kind);
+    assert.match(html, /viewBox="0 0 600 \d+"/, kind);
+  }
+  const gauge = renderChartPreset('chart-preset:finance-gauge-risk', {responsive: 'scroll'});
+  assert.ok(gauge.errors.some(e => e.code === 'CHART_OPTION'));
+});
+test('extended chart attributes reflect grid and explicit single-series legend', () => {
+  const pie = renderChartPreset('chart-preset:marketing-channel-pie');
+  assert.match(pie, /data-grid="none"/);
+  const step = renderChartPreset('chart-preset:finance-step-rate', {legend: 'right'});
+  assert.match(step, /data-legend="right"/);
+  assert.match(step, /class="kit-legend"/);
+});

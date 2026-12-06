@@ -1,6 +1,6 @@
 import {chartPresetMaterials} from '../materials/chart-presets.mjs';
 import {renderChart} from './chart.mjs';
-import {chartDiagnostics, levelsOf, seriesField, niceStep, tickPlan, fitText, textWidth} from '../catalog/chart-rules.mjs';
+import {chartDiagnostics, levelsOf, seriesField, niceStep, tickPlan, fitText, textWidth, CHART_W, CHART_W_SCROLL, PLATFORM_CHART_SCROLL_KINDS, chartOptions} from '../catalog/chart-rules.mjs';
 import {num, seg, txt, xText, marker, DASH, gridOf, pickLabels, legendItems, fmtTick} from './chart-kit.mjs';
 
 const byId = new Map(chartPresetMaterials.map(material => [material.id, material]));
@@ -59,6 +59,7 @@ export function validateChartPresetData(kind, chart) {
   }
   // Subsequent semantic checks assume the shape and numeric fields are valid.
   if (errors.length) return errors;
+  if (EXTENDED_KINDS.has(kind) && chart.responsive === 'scroll' && !PLATFORM_CHART_SCROLL_KINDS.includes(kind)) add('CHART_OPTION', `${kind}은 가로 스크롤을 지원하지 않습니다.`);
   if (kind === 'calendar-heatmap' && series.some(item => !Array.isArray(item.values) || item.values.length !== 7)) add('CHART_SHAPE', 'calendar-heatmap의 각 주는 7일의 값이 필요합니다.');
   if (['grouped-bar', 'normalized-stacked-bar', 'stacked-bar', 'stacked-area', 'pie', 'treemap', 'radar', 'progress-chart', 'calendar-heatmap', 'heatmap'].includes(kind) && series.some(item => item.values?.some(value => value < 0))) add('CHART_DOMAIN', `${kind}은 음수 값을 허용하지 않습니다.`);
   if (percentTotals.has(kind) && series.length === 1 && series[0]?.values?.length && Math.abs(sum(series[0].values) - 100) > 1e-6) add('CHART_TOTAL', `${kind}의 비중 합계는 100%여야 합니다.`);
@@ -200,10 +201,10 @@ function tagValues(out, n, items) {
 }
 
 /** 범주 x 값 y 축 틀: 격자, 눈금 라벨, 기준선, 범주 라벨. 라벨이 칸보다 길면 tickPlan이 건너뛰거나 줄인다(전체 이름은 데이터 표에 있다). */
-function cartesianFrame(n, {H, scale, labels, right = 12, rightTicks = null}) {
+function cartesianFrame(n, {W = CHART_W, H, scale, labels, right = 12, rightTicks = null}) {
   const showX = n.axis?.showX !== 'no', showY = n.axis?.showY !== 'no', grid = gridOf(n);
   const tickW = Math.max(0, ...scale.ticks.map(t => textWidth(fmtTick(t))));
-  const g = {W: 360, H, left: showY ? clamp(tickW + 16, 40, 80) : 12, right, top: 18, bottom: showX ? 34 : 12};
+  const g = {W, H, left: showY ? clamp(tickW + 16, 40, 80) : 12, right, top: 18, bottom: showX ? 34 : 12};
   g.pw = g.W - g.left - g.right; g.ph = H - g.top - g.bottom; g.slot = g.pw / Math.max(1, labels.length);
   g.X = i => g.left + g.slot * (i + .5);
   g.Y = v => g.top + g.ph - ((v - scale.lo) / scale.span) * g.ph;
@@ -215,7 +216,7 @@ function cartesianFrame(n, {H, scale, labels, right = 12, rightTicks = null}) {
   if (grid === 'vertical' || grid === 'both') for (let i = 0; i <= labels.length; i++) out.push(seg(g.left + g.slot * i, g.top, g.left + g.slot * i, g.top + g.ph));
   out.push(seg(g.left, g.Y(scale.lo < 0 && scale.hi > 0 ? 0 : scale.lo), g.left + g.pw, g.Y(scale.lo < 0 && scale.hi > 0 ? 0 : scale.lo), 'ch-axis'));
   if (showX) { const plan = tickPlan(labels, g.slot); labels.forEach((_, i) => { if (plan.shown[i] !== null) out.push(xText(g, g.X(i), plan.shown[i], H - 10)); }); }
-  if (rightTicks) for (const tick of rightTicks.ticks) out.push(txt(g.left + g.pw + 7, g.top + g.ph - ((tick - rightTicks.lo) / rightTicks.span) * g.ph + 4.5, fmtTick(tick), {anchor: 'start'}));
+  if (showY && rightTicks) for (const tick of rightTicks.ticks) out.push(txt(g.left + g.pw + 7, g.top + g.ph - ((tick - rightTicks.lo) / rightTicks.span) * g.ph + 4.5, fmtTick(tick), {anchor: 'start'}));
   return {g, out};
 }
 
@@ -225,13 +226,14 @@ const seriesLegend = (series, suffix = () => '') => legendItems(series.map((item
 export function renderExtendedChart(n, id) {
   const cats = n.categories ?? [], series = n.series ?? [], unit = n.unit ?? '';
   const compact = n.density === 'compact', mode = n.legend ?? 'auto';
-  const out = []; let H = compact ? 180 : 220, W = 360, viewBox = null, legend = '', svgClass = '';
+  const scroll = n.responsive === 'scroll' && PLATFORM_CHART_SCROLL_KINDS.includes(n.kind);
+  const out = []; let H = compact ? 180 : 220, W = scroll ? CHART_W_SCROLL : CHART_W, viewBox = null, legend = '', svgClass = '';
   const stacked = n.kind === 'stacked-area' ? cats.map((_, i) => sum(series.map(item => item.values[i]))) : null;
   switch (n.kind) {
     case 'grouped-bar': case 'normalized-stacked-bar': {
       const normalized = n.kind === 'normalized-stacked-bar';
       const scale = normalized ? {lo: 0, hi: 100, span: 100, ticks: [0, 25, 50, 75, 100]} : niceScale(series.flatMap(item => item.values), {axis: n.axis});
-      const {g, out: frame} = cartesianFrame(n, {H, scale, labels: cats});
+      const {g, out: frame} = cartesianFrame(n, {W, H, scale, labels: cats});
       out.push(...frame);
       const bw = normalized ? g.slot * .64 : Math.min(24, g.slot * .72 / series.length), tags = [];
       cats.forEach((label, ci) => {
@@ -249,7 +251,7 @@ export function renderExtendedChart(n, id) {
     }
     case 'multi-line': case 'step-line': {
       const scale = niceScale(series.flatMap(item => item.values), {axis: n.axis});
-      const {g, out: frame} = cartesianFrame(n, {H, scale, labels: cats});
+      const {g, out: frame} = cartesianFrame(n, {W, H, scale, labels: cats});
       out.push(...frame);
       series.forEach((item, si) => {
         const pts = item.values.map((value, i) => [g.X(i), g.Y(value)]);
@@ -258,11 +260,11 @@ export function renderExtendedChart(n, id) {
         pts.forEach((p, i) => out.push(`<g class="ch-point" style="color:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${item.values[i]}${unit ? ` ${escape(unit)}` : ''}</title>${marker(si, p[0], p[1], (si % 6) + 1)}</g>`));
         if (series.length === 1 || n.labels === 'last') tagValues(out, n, pts.map((p, i) => ({v: item.values[i], x: p[0], y: p[1] - 8})));
       });
-      legend = series.length > 1 ? seriesLegend(series) : ''; break;
+      legend = series.length > 1 || mode === 'bottom' || mode === 'right' ? seriesLegend(series) : ''; break;
     }
     case 'stacked-area': {
       const scale = niceScale(stacked, {axis: n.axis});
-      const {g, out: frame} = cartesianFrame(n, {H, scale, labels: cats});
+      const {g, out: frame} = cartesianFrame(n, {W, H, scale, labels: cats});
       out.push(...frame);
       let below = cats.map(() => 0);
       series.forEach((item, si) => {
@@ -378,7 +380,7 @@ export function renderExtendedChart(n, id) {
       const bars = series.filter(item => item.mark === 'bar'), lines = series.filter(item => item.mark === 'line');
       const left = niceScale(bars.flatMap(item => item.values), {axis: n.axis}), right = niceScale(lines.flatMap(item => item.values));
       const rightW = Math.max(...right.ticks.map(t => textWidth(fmtTick(t)))) + 14;
-      const {g, out: frame} = cartesianFrame(n, {H, scale: left, labels: cats, right: clamp(rightW + 6, 30, 60), rightTicks: right});
+      const {g, out: frame} = cartesianFrame(n, {W, H, scale: left, labels: cats, right: n.axis?.showY === 'no' ? 12 : clamp(rightW + 6, 30, 60), rightTicks: right});
       out.push(...frame);
       const bw = Math.min(26, g.slot * .6 / Math.max(1, bars.length)), tags = [];
       series.forEach((item, si) => {
@@ -425,12 +427,13 @@ export function renderExtendedChart(n, id) {
   const title = escape(n.title), description = escape(`${n.caption} · ${n.series.map(item => item.name).join(', ')} · ${n.unit ?? ''}`);
   const svg = `<svg${svgClass ? ` class="${svgClass}"` : ''} viewBox="${viewBox ?? `0 0 ${W} ${H}`}" role="img" aria-labelledby="${id}-t ${id}-d" focusable="false" data-renderer-kind="${n.kind}"><title id="${id}-t">${title}</title><desc id="${id}-d">${description}</desc>${out.join('')}</svg>`;
   const shownLegend = mode === 'none' ? '' : legend, position = !shownLegend ? 'none' : mode === 'right' ? 'right' : 'bottom';
+  const plot = scroll ? `<div class="kit-chart-scroll" data-layout-scroll tabindex="0" role="group" aria-label="${title} 차트, 가로로 스크롤">${svg}</div>` : svg;
   const rows = n.kind === 'box-plot' ? series.map((item, i) => `<tr><th scope="row">${escape(cats[i])}</th><td>${['min', 'q1', 'median', 'q3', 'max'].map(key => `${key} ${item.quartiles[key]}`).join(' · ')}</td></tr>`)
     : pointKinds.has(n.kind) ? series.flatMap(item => item.points.map(point => `<tr><th scope="row">${escape(item.name)}</th><td>x ${point.x}, y ${point.y}${n.kind === 'bubble' ? `, 크기 ${point.size}` : ''}</td></tr>`))
       : series.flatMap(item => item.values?.map((value, i) => `<tr><th scope="row">${escape(cats[i])}</th><td>${escape(item.name)}${item.mark ? ` (${item.mark === 'line' ? '선' : '막대'})` : ''}: ${value}${n.kind === 'pie' ? '%' : n.unit ? ` ${escape(n.unit)}` : ''}</td></tr>`) ?? []);
   if (n.kind === 'bullet') rows.push(`<tr><th scope="row">${escape(cats[0])}</th><td>목표: ${series[0].target}${n.unit ? ` ${escape(n.unit)}` : ''}</td></tr>`);
   const table = `<details class="kit-chart-data"><summary>데이터 표 보기</summary><table><thead><tr><th scope="col">${escape(n.xLabel ?? '항목')}</th><th scope="col">${escape(n.yLabel ?? '값')}</th></tr></thead><tbody>${rows.join('')}</tbody></table></details>`;
-  return `<figure class="kit-chart" data-kind="${n.kind}" data-chart="2.6" data-type="${escape(n.dataType)}" data-grid="${gridOf(n)}" data-labels="${n.labels ?? 'none'}" data-legend="${position}" data-density="${n.density ?? 'comfortable'}" data-responsive="fit"><figcaption><strong>${title}</strong><span>${escape(n.caption)} · 단위 ${escape(n.unit ?? '')}</span></figcaption><div class="kit-chart-body">${svg}${shownLegend}</div>${table}</figure>`;
+  return `<figure class="kit-chart" data-kind="${n.kind}" data-chart="2.6" data-type="${escape(n.dataType)}" data-grid="${chartOptions(n).grid}" data-labels="${n.labels ?? 'none'}" data-legend="${position}" data-density="${n.density ?? 'comfortable'}" data-responsive="${scroll ? 'scroll' : 'fit'}"><figcaption><strong>${title}</strong><span>${escape(n.caption)} · 단위 ${escape(n.unit ?? '')}</span></figcaption><div class="kit-chart-body">${plot}${shownLegend}</div>${table}</figure>`;
 }
 
 /**

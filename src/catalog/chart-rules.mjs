@@ -47,7 +47,8 @@ const LABEL_MODES = {
   sparkline: ['last'], heatmap: ['values'], histogram: ['values', 'extremes'], waterfall: ['values'], funnel: ['values'],
 };
 const COMPACT_KINDS = ['bar', 'bars-h', 'stacked-bar', 'line', 'area', 'scatter', 'sparkline', 'heatmap', 'histogram', 'candlestick', 'ohlc', 'waterfall', 'funnel'];
-const SCROLL_KINDS = ['bar', 'stacked-bar', 'line', 'area', 'scatter', 'heatmap', 'histogram', 'candlestick', 'ohlc', 'waterfall'];
+export const PLATFORM_CHART_SCROLL_KINDS = Object.freeze(['grouped-bar', 'normalized-stacked-bar', 'multi-line', 'step-line', 'stacked-area', 'combination', 'bubble']);
+const SCROLL_KINDS = ['bar', 'stacked-bar', 'line', 'area', 'scatter', 'heatmap', 'histogram', 'candlestick', 'ohlc', 'waterfall', ...PLATFORM_CHART_SCROLL_KINDS];
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -342,14 +343,14 @@ export function chartDiagnostics(n) {
  */
 export function chartOptions(n) {
   const k = n.kind, S = Array.isArray(n.series) ? n.series : [], showX = n.axis?.showX !== 'no', showY = n.axis?.showY !== 'no';
-  const gridless = ['donut', 'sparkline', 'heatmap', 'funnel'].includes(k), legendMode = n.legend ?? 'auto';
-  const listed = k === 'donut' || k === 'heatmap' || CHART_FORM_KINDS.includes(k) && k !== 'funnel' && k !== 'histogram';
+  const gridless = ['donut', 'sparkline', 'heatmap', 'funnel', 'pie', 'treemap', 'gauge', 'bullet', 'calendar-heatmap', 'progress-chart'].includes(k), legendMode = n.legend ?? 'auto';
+  const listed = ['donut', 'heatmap', 'pie', 'treemap', 'bubble', 'bullet', 'box-plot', 'calendar-heatmap', 'radar'].includes(k) || CHART_FORM_KINDS.includes(k) && k !== 'funnel' && k !== 'histogram';
   const legend = legendMode === 'none' ? 'none' : legendMode === 'right' ? 'right' : legendMode === 'bottom' ? 'bottom' : listed || (k !== 'sparkline' && S.length > 1) ? 'bottom' : 'none';
   return {
     grid: gridless ? 'none' : n.grid ?? (k === 'scatter' ? 'both' : k === 'bars-h' ? 'vertical' : 'horizontal'),
     labels: n.labels ?? 'none', legend, density: n.density ?? 'comfortable',
     responsive: n.responsive === 'scroll' && SCROLL_KINDS.includes(k) ? 'scroll' : 'fit',
-    axes: k === 'donut' || k === 'sparkline' || k === 'funnel' ? 'omitted' : `${showX ? 'x' : ''}${showY ? 'y' : ''}` || 'none',
+    axes: ['donut', 'sparkline', 'funnel', 'pie', 'treemap', 'radar', 'gauge', 'bullet', 'calendar-heatmap', 'progress-chart'].includes(k) ? 'omitted' : `${showX ? 'x' : ''}${showY ? 'y' : ''}` || 'none',
     series: S.length, dataType: n.dataType ?? 'unspecified',
   };
 }
