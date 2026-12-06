@@ -225,3 +225,38 @@ test('body fallback does not silently turn a floating button into an inline cont
   assert.equal(result.ok, false);
   assert.ok(result.errors.some(error => error.code === 'P_PAGE_SLOT'));
 });
+
+
+test('explicit dashboard work tools share an aside with the requested chart and survive Blueprint replay', () => {
+  const family = getPurposeFamily('purpose:work.search-toolbar');
+  const request = {purpose: 'work-dashboard', pattern: 'dashboard-grid', candidates: 1,
+    content: {charts: [{kind: 'bar', title: '주간 작업 집계', categories: ['월', '화'], series: [{name: '완료', values: [3, 5]}]}]},
+    components: [{purpose: family.id, family: 'family:quiet', slot: 'insights', id: 'workspace-search', variant: family.example.variant, props: family.example.props, content: family.example.content}]};
+  const result = assembleDesign(request, {include: ['html', 'standalone', 'css', 'blueprint']});
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  const out = result.value.candidates[0].value;
+  assert.match(out.standalone, /주간 작업 집계/);
+  assert.match(out.standalone, /data-purpose="work\.search-toolbar"/);
+  assert.equal(out.blueprint.materials.purposes.filter(p => p.uid === 'workspace-search').length, 1);
+  const aside = out.blueprint.tree.children.find(node => node.type === 'aside');
+  assert.ok(aside.children.some(node => node.type === 'chart' && node.title === '주간 작업 집계'));
+  assert.ok(aside.children.some(node => node.type === 'section' && node.children.some(child => child.type === 'metric' && /^platform-purpose-/.test(child.label))));
+  const replay = compileBlueprint(JSON.parse(JSON.stringify(out.blueprint)), {include: ['html', 'css']});
+  assert.equal(replay.ok, true, JSON.stringify(replay.errors));
+  assert.equal(replay.value.html, out.standalone);
+  assert.equal(replay.value.css, out.css);
+});
+
+test('explicit ERP filter form keeps the existing order table and rejects header placement', () => {
+  const family = getPurposeFamily('purpose:form.filter');
+  const component = {purpose: family.id, family: 'family:quiet', slot: 'work', id: 'order-filter', variant: family.example.variant, props: family.example.props, content: family.example.content};
+  const request = {purpose: 'work-dashboard', pattern: 'erp-workspace', candidates: 1, components: [component]};
+  const result = assembleDesign(request, {include: ['html', 'blueprint']});
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  const out = result.value.candidates[0].value;
+  assert.match(out.html, /data-purpose="form\.filter"/);
+  assert.match(out.html, /주문 목록/);
+  const invalid = assembleDesign({...request, components: [{...component, slot: 'header'}]});
+  assert.equal(invalid.ok, false);
+  assert.ok(invalid.errors.some(error => error.code === 'P_PAGE_SLOT'));
+});

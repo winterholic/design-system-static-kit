@@ -231,7 +231,7 @@ function fillSkeletonFor(ctx, ids) {
   for (const id of ids) {
     const s = ctx.slot(id);
     const explicitlyFilled = ctx.intent.components.some(c => c.slot === id && !(
-      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && explicitSectionFit(s, getPurposeFamily(c.purpose))
+      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && (explicitSectionFit(s, getPurposeFamily(c.purpose)) || explicitWorkspaceFit(ctx, s, getPurposeFamily(c.purpose)))
     ));
     if (s && !s.nodes.length && s.min > 0 && !explicitlyFilled) ctx.put(id, ctx.skeletonOf(id), 'skeleton', '콘텐츠가 없어 템플릿 뼈대의 내용을 쓴다');
   }
@@ -635,6 +635,50 @@ const sectionPurposeGroups = new Set(['card', 'form', 'info', 'media', 'table', 
 const explicitSectionFit = (slot, purpose) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
   && purpose && (sectionPurposeGroups.has(purpose.group) || (purpose.group === 'button' && purpose.parents.includes('slot:main') && !['purpose:button.fab'].includes(purpose.id))) && canHold('section', 'metric'));
 
+// Work tools can occupy the existing supporting-layout region without replacing
+// the page's chart, list or table. This is an opt-in explicit placement only.
+function explicitWorkspaceFit(ctx, slot, purpose) {
+  const supportedSlot = (ctx.patternId === 'dashboard-grid' && slot.id === 'insights')
+    || (ctx.patternId === 'erp-workspace' && slot.id === 'work');
+  return Boolean(supportedSlot && slot.accepts.includes('aside') && purpose
+    && ['form', 'work', 'button'].includes(purpose.group)
+    && purpose.parents.includes('slot:main') && purpose.id !== 'purpose:button.fab'
+    && canHold('aside', 'section') && canHold('section', 'metric'));
+}
+
+/** Place tools in a real registered aside/section; keep existing content and the
+ * slot's top-level capacity unchanged. Never add filler just to reach two children. */
+function placeWorkspaceTools(ctx, slot, list) {
+  const additions = list.map(it => ({$component: it.i}));
+  const section = children => ({type: 'section', title: '작업 도구', children});
+  if (additions.length > 12) return false;
+  // Optional dashboard insights has no default content in an empty request.
+  // Use the pattern's actual chart/list skeleton as the host, not fabricated cells.
+  const nodes = slot.nodes.length ? slot.nodes : ctx.skeletonOf(slot.id);
+  if (nodes.length > slot.max) return false;
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (node.type === 'aside' && Array.isArray(node.children) && node.children.length === 2) {
+      const side = node.children[1];
+      if (side.type === 'section' && side.children.length + additions.length <= 12) {
+        node.children[1] = {...side, children: [...side.children, ...additions]};
+      } else if (additions.length < 12 && canHold('section', side.type) && side.type !== 'section') {
+        node.children[1] = section([...additions, side]);
+      } else continue;
+      slot.nodes = nodes;
+      slot.source = slot.source ?? 'component';
+      return true;
+    }
+    if (node.type && canHold('aside', node.type)) {
+      nodes[i] = {type: 'aside', side: 'end', size: 'wide', label: '작업 도구', children: [node, section(additions)]};
+      slot.nodes = nodes;
+      slot.source = slot.source ?? 'component';
+      return true;
+    }
+  }
+  return false;
+}
+
 /** 요청한 컴포넌트와 자동 승격 대상을 슬롯에 놓는다. 마커 {$component: 번호}가 격자 자식으로 들어가고 후보마다 노드로 바뀐다. */
 function placeComponents(ctx, requested) {
   const items = requested.map((c, i) => ({c, i, path: `$.components[${i}]`}));
@@ -647,25 +691,34 @@ function placeComponents(ctx, requested) {
     if (purpose && !purpose.contexts.includes('any') && !purpose.contexts.includes(pageType)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.purpose`, `${purpose.id}는 ${pageType} 페이지용이 아닙니다(어울리는 페이지 유형: ${purpose.contexts.join(', ')})`, purpose.contexts); continue; }
     if (!purpose && !baseIsPlaceable(it.c.base)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.base`, `${it.c.base}는 페이지 노드로 놓을 수 없습니다(노드 문법에 없는 컴포넌트). 놓을 수 있는 컴포넌트: ${placeableBases(ctx).join(', ')}`, placeableBases(ctx)); continue; }
     const fits = ctx.slots.filter(s => s.id !== 'header' && slotFit(s, type));
-    let slot, section = false;
+    let slot, section = false, workspace = false;
     if (it.c.slot !== undefined) {
       slot = ctx.slot(it.c.slot);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `패턴 ${ctx.patternId}에 슬롯 ${it.c.slot}가 없습니다`, ctx.slots.map(s => s.id)); continue; }
       if (!slotFit(slot, type)) {
         if (explicitSectionFit(slot, purpose)) section = true;
+        else if (explicitWorkspaceFit(ctx, slot, purpose)) workspace = true;
         else { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${fits.map(s => s.id).join(', ') || '없음'}`, fits.map(s => s.id)); continue; }
       }
     } else {
       slot = fits.at(-1);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.base`, `패턴 ${ctx.patternId}에는 ${type}을 받는 슬롯이 없습니다`, ctx.pattern.slots.map(s => s.id)); continue; }
     }
-    const fit = section ? 'section' : slotFit(slot, type);
+    const fit = section ? 'section' : workspace ? 'workspace-tools' : slotFit(slot, type);
     const key = JSON.stringify([slot.id, fit]);
     if (!groups.has(key)) groups.set(key, {slotId: slot.id, fit, list: []});
     groups.get(key).list.push({...it, type});
   }
   for (const {slotId, fit, list} of groups.values()) {
     const slot = ctx.slot(slotId), marker = n => ({$component: n});
+    if (fit === 'workspace-tools') {
+      if (!placeWorkspaceTools(ctx, slot, list)) {
+        ctx.fail('P_PAGE_SLOT', '$.components', `슬롯 ${slot.id}에 기존 콘텐츠를 유지하며 작업 도구를 배치할 수 없습니다(최대 12개 부품)`);
+        continue;
+      }
+      ctx.note(`${slot.id}.workspace-tools`, String(list.length), `기존 콘텐츠와 작업 도구 ${list.length}개를 보조 영역에 배치`);
+      continue;
+    }
     if (fit === 'section') {
       // Append to the last suitable existing content section when possible.
       // Otherwise use one bounded section rather than one top-level node per item.

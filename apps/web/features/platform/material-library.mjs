@@ -55,8 +55,8 @@ const PLACEMENT_CONTEXT = Object.freeze({
 });
 const PREFERRED_SLOTS = Object.freeze({
   table: ['detail', 'work', 'panels', 'body', 'info', 'sections'],
-  form: ['panels', 'sections', 'body', 'info', 'work', 'detail'],
-  work: ['detail', 'work', 'panels', 'insights', 'kpis'],
+  form: ['panels', 'insights', 'sections', 'body', 'info', 'work', 'detail'],
+  work: ['insights', 'detail', 'work', 'panels', 'kpis'],
   card: ['kpis', 'catalog', 'sections', 'insights', 'body', 'info'],
 });
 
