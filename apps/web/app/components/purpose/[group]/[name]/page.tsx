@@ -117,7 +117,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
 
       {active === 'variants' ? <><h2 className="section-title">시각 패밀리 비교</h2>
       <p className={styles.meta}>같은 콘텐츠와 재료에서 시각 패밀리만 변경합니다. 지원되지 않는 조합은 Core의 이유를 표시합니다.</p>
-      <ul className={`${styles.grid} ${specimenStyles.specimenGrid}`} data-geometry={geometry} data-testid="visual-compare">
+      <ul className={specimenStyles.specimenGrid} data-geometry={geometry} data-testid="visual-compare">
         {VISUALS.map(v => {
           const ok = visualOk[v];
           return (
@@ -131,7 +131,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {['variants', 'states', 'sizes'].includes(active) ? <>
         {purposeSpecimens(fam, active).map(group => <section key={`${group.source}-${group.axis}`}>
           <h2 className="section-title">{AXIS_LABEL[group.axis] ?? group.axis}</h2>
-          <ul className={`${styles.grid} ${specimenStyles.specimenGrid}`} data-geometry={geometry}>{group.values.map((value: string | boolean) => {
+          <ul className={specimenStyles.specimenGrid} data-geometry={geometry}>{group.values.map((value: string | boolean) => {
             const selected = group.source === 'variant' ? {...cq, variant: {...cq.variant, [group.axis]: String(value)}} : {...cq, props: {...cq.props, [group.axis]: value}};
             const verdict = probe(fam, selected, {});
             return <li className={styles.cell} key={String(value)}><h3>{String(value)}</h3>{verdict.ok ? <><Thumb src={renderSrc(requestFor(fam, selected), {kind: 'components'})} title={`${fam.label} ${group.axis} ${value}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /><Link href={purposeTabHref(cqHref(base, fam, selected), 'playground')} prefetch={false}>Playground에서 사용</Link></> : <p className="note">{verdict.reason}</p>}</li>;

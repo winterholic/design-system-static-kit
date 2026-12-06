@@ -140,7 +140,7 @@
 .specimenHeader { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .specimenHeader h3, .specimenHeader p { margin: 0; }
 .specimenHeader p { color: var(--color-muted); font-size: var(--text-sm); }
-.specimenGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.specimenGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; list-style: none; margin: 0; padding: 0; }
 .specimenCell { min-width: 0; border: 1px solid var(--color-line); border-radius: var(--radius); padding: var(--space-3); display: grid; align-content: start; gap: var(--space-3); }
 .specimenCell h4 { margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .specimenCell > button { justify-self: start; }

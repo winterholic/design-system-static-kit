@@ -2,8 +2,8 @@ import {visibleSlice} from './detail-model.mjs';
 
 export function specimenGeometry(id, group = '') {
   const key = String(id) + ' ' + String(group);
-  if (/chart|table|layout|navigation|workflow|toolbar|sidebar|dashboard|list|tree|kanban|grid/i.test(key)) return 'wide';
   if (/mobile|bottom-sheet|action-sheet/i.test(key)) return 'mobile';
+  if (/chart|table|layout|navigation|workflow|toolbar|sidebar|dashboard|list|tree|kanban|grid/i.test(key)) return 'wide';
   if (/button|badge|chip|avatar|icon|divider|counter|switch|checkbox|radio/i.test(key)) return 'compact';
   if (/input|select|search|calendar|date|slider|rating/i.test(key)) return 'control';
   return 'card';

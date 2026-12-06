@@ -5,7 +5,7 @@ import {Button} from '@/ui';
 import {specimenPage} from './specimen-model.mjs';
 import styles from './components.module.css';
 
-type Specimen = {id: string; label: string; render: () => ReactNode; select?: () => void};
+type Specimen = {id: string; label: string; render: () => ReactNode};
 export function SpecimenGallery({rows, geometry, label}: {rows: Specimen[]; geometry: string; label: string}) {
   const [page, setPage] = useState(0);
   const slice = specimenPage(rows, page, geometry);
@@ -15,7 +15,6 @@ export function SpecimenGallery({rows, geometry, label}: {rows: Specimen[]; geom
       {slice.items.map((row: Specimen) => <article key={row.id} className={styles.specimenCell} data-specimen={row.id}>
         <h4>{row.label}</h4>
         {row.render()}
-        {row.select ? <Button variant="secondary" onClick={row.select}>Playground에서 사용</Button> : null}
       </article>)}
     </div>
     {slice.total > slice.end - slice.start ? <div className={styles.pager}>

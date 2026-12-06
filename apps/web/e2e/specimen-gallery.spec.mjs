@@ -7,7 +7,7 @@ test('button variants show a bounded real comparison and can open a selected spe
   await expect(gallery.locator('[data-specimen]').first()).toBeVisible();
   expect(await gallery.locator('[data-specimen]').count()).toBeLessThanOrEqual(4);
   await expect(gallery.locator('iframe').first()).toBeVisible();
-  await gallery.locator('[data-specimen]').first().getByRole('button',{name:'Playground에서 사용'}).click();
+  await gallery.getByRole('button',{name:'Playground에서 사용'}).first().click();
   await expect(page).toHaveURL(/tab=playground/);
   await expect(page.locator('iframe[title="button-control 컴파일 미리보기"]')).toBeVisible();
   await expect(gallery).toHaveCount(0);

@@ -53,7 +53,7 @@ function renderHref(type: string, selection: Selection) {
   return `/components/${type}/render${query.size ? `?${query}` : ''}`;
 }
 
-function Preview({type, selection, width, onVerdict, label, height = 420}: {type: string; selection: Selection; width: number | '100%'; onVerdict?: (verdict: RenderVerdict) => void; label?: string; height?: number}) {
+function Preview({type, selection, width, onVerdict, label, height = 420, onChoose}: {type: string; selection: Selection; width: number | '100%'; onVerdict?: (verdict: RenderVerdict) => void; label?: string; height?: number; onChoose?: () => void}) {
   const src = renderHref(type, selection);
   const [verdict, setVerdict] = useState<RenderVerdict | null>(null);
   const currentVerdict = isCurrentRenderVerdict(verdict, src) ? verdict : null;
@@ -97,7 +97,7 @@ function Preview({type, selection, width, onVerdict, label, height = 420}: {type
   return currentVerdict && !currentVerdict.ok
     ? <p className={styles.note} data-testid="core-preview-diagnostic" role="status">렌더되지 않았습니다. Core 검증 결과: {currentVerdict.reason}</p>
     // key 로 새 iframe 을 만든다. 같은 iframe 의 src 를 바꾸면 부모 세션 히스토리에 항목이 늘어 뒤로 가기가 iframe 만 되돌린다.
-    : previewUrl ? <iframe key={src} title={label ?? `${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height, marginInline: width === 390 ? 'auto' : undefined}} /> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
+    : previewUrl ? <><iframe key={src} title={label ?? `${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height, marginInline: width === 390 ? 'auto' : undefined}} />{currentVerdict?.ok && onChoose ? <Button variant="secondary" onClick={onChoose}>Playground에서 사용</Button> : null}</> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
 }
 
 function AxisControl({axis, label = AXIS_LABELS[axis], options, value, disabledReason, onChange}: {axis: string; label?: string; options: (string | number | boolean | PlaygroundOption)[]; value: string; disabledReason?: string; onChange: (value: string) => void}) {
@@ -209,8 +209,8 @@ export function ComponentDetailTabs({view, note}: Props) {
   const specimenRows = chosenGroup ? chosenGroup.values.map(value => {
     const chosen: Selection = chosenGroup.source === 'path' ? {variant: String(value)} : {...selection, [variantKey(chosenGroup.axis)]: value};
     return {id: String(value), label: String(value), render: () => <Preview type={view.type} selection={chosen}
-      label={view.label + ' · ' + chosenGroup.axis + ' · ' + value} width="100%" height={geometry === 'compact' ? 220 : geometry === 'control' ? 300 : 420} />,
-      select: chosenGroup.source === 'axis' && tabs.some(tab => tab.id === 'playground') ? () => updateUrl('playground', chosen) : undefined};
+      label={view.label + ' · ' + chosenGroup.axis + ' · ' + value} width="100%" height={geometry === 'compact' ? 220 : geometry === 'control' ? 300 : 420}
+      onChoose={chosenGroup.source === 'axis' && tabs.some(tab => tab.id === 'playground') ? () => updateUrl('playground', chosen) : undefined} />};
   }) : [];
   const comparison = chosenGroup ? <>
     {groups.length > 1 ? <label className={styles.variantField}>비교할 변형 축<select value={chosenGroup.axis} onChange={event => setSpecimenAxis(event.target.value)}>
