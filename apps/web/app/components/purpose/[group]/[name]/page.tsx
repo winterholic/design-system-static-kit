@@ -3,6 +3,8 @@ import {notFound} from 'next/navigation';
 import {Suspense} from 'react';
 import {PageShell} from '@/shell/PageShell';
 import {PurposeDetailNav} from '@/features/components/PurposeDetailNav';
+import {specimenGeometry} from '@/features/components/specimen-model.mjs';
+import specimenStyles from '@/features/components/components.module.css';
 import {purposeDetailTabs, purposeDetailTab, purposeTabHref, purposeSpecimens} from '@/features/components/purpose-detail-model.mjs';
 import type {CQ} from '@/features/platform/component-view-state';
 import {Thumb} from '@/features/explore/Thumb';
@@ -37,6 +39,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const active = purposeDetailTab(typeof sp.tab === 'string' ? sp.tab : null, fam);
   const tabs = purposeDetailTabs(fam).map(tab => ({...tab, href: purposeTabHref(cqHref(base, fam, cq), tab.id)}));
   const here = (patch: Partial<CQ> = {}) => purposeTabHref(cqHref(base, fam, cq, patch), active);
+  const geometry = specimenGeometry(fam.id, fam.group);
   const editor = active === 'playground';
   const preview = editor || active === 'overview';
 
@@ -113,13 +116,14 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {active === 'overview' ? <><h2 className="section-title">컴포넌트 개요</h2><p>{fam.purpose}</p><p>사용 맥락: {fam.contexts.join(', ')}</p><p>반응형: {fam.responsive.behavior}</p><p><Link href={purposeTabHref(cqHref(base, fam, cq), 'playground')} prefetch={false}>Playground에서 직접 편집하기</Link></p></> : null}
 
       {active === 'variants' ? <><h2 className="section-title">시각 패밀리 비교</h2>
-      <ul className={styles.grid} data-cols="3" data-testid="visual-compare">
+      <p className={styles.meta}>같은 콘텐츠와 재료에서 시각 패밀리만 변경합니다. 지원되지 않는 조합은 Core의 이유를 표시합니다.</p>
+      <ul className={`${styles.grid} ${specimenStyles.specimenGrid}`} data-geometry={geometry} data-testid="visual-compare">
         {VISUALS.map(v => {
           const ok = visualOk[v];
           return (
             <li key={v} className={styles.cell} data-visual={v}>
               <h3>{VISUAL_LABEL[v] ?? v}</h3>
-              {ok.ok ? <Thumb src={renderSrc(requestFor(fam, cq, v), {kind: 'components'})} title={`${fam.label} ${v}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /> : <p className="note" role="status">{ok.reason}</p>}
+              {ok.ok ? <><Thumb src={renderSrc(requestFor(fam, cq, v), {kind: 'components'})} title={`${fam.label} ${v}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /><Link href={purposeTabHref(cqHref(base, fam, cq, {visual: v}), 'playground')} prefetch={false}>Playground에서 사용</Link></> : <p className="note" role="status">{ok.reason}</p>}
             </li>
           );
         })}
@@ -127,10 +131,10 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {['variants', 'states', 'sizes'].includes(active) ? <>
         {purposeSpecimens(fam, active).map(group => <section key={`${group.source}-${group.axis}`}>
           <h2 className="section-title">{AXIS_LABEL[group.axis] ?? group.axis}</h2>
-          <ul className={styles.grid} data-cols="2">{group.values.map((value: string | boolean) => {
+          <ul className={`${styles.grid} ${specimenStyles.specimenGrid}`} data-geometry={geometry}>{group.values.map((value: string | boolean) => {
             const selected = group.source === 'variant' ? {...cq, variant: {...cq.variant, [group.axis]: String(value)}} : {...cq, props: {...cq.props, [group.axis]: value}};
             const verdict = probe(fam, selected, {});
-            return <li className={styles.cell} key={String(value)}><h3>{String(value)}</h3>{verdict.ok ? <Thumb src={renderSrc(requestFor(fam, selected), {kind: 'components'})} title={`${fam.label} ${group.axis} ${value}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /> : <p className="note">{verdict.reason}</p>}</li>;
+            return <li className={styles.cell} key={String(value)}><h3>{String(value)}</h3>{verdict.ok ? <><Thumb src={renderSrc(requestFor(fam, selected), {kind: 'components'})} title={`${fam.label} ${group.axis} ${value}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /><Link href={purposeTabHref(cqHref(base, fam, selected), 'playground')} prefetch={false}>Playground에서 사용</Link></> : <p className="note">{verdict.reason}</p>}</li>;
           })}</ul>
         </section>)}
         {active === 'states' && fam.states.length ? <p className={styles.meta}>등록된 상태 계약: {fam.states.join(', ')}. 위에서 실제 렌더 축으로 지원되는 상태만 전시합니다.</p> : null}

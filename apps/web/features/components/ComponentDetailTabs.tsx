@@ -6,6 +6,8 @@ import {Button, ButtonLink} from '@/ui';
 import {startUrl} from '@/features/studio/url';
 import {PLAYGROUND_KEYS, variantKey} from '@/lib/api/variant-keys.mjs';
 import {CopyBlock} from './CopyBlock';
+import {SpecimenGallery} from './SpecimenGallery';
+import {legacySpecimenGroups, specimenGeometry} from './specimen-model.mjs';
 import {buildTabs, exportedSources, isCurrentRenderVerdict, playgroundAxes, renderResponseVerdict} from './detail-model.mjs';
 import type {ComponentView} from './spec.server';
 import type {PlaygroundOption} from './playground.server';
@@ -51,7 +53,7 @@ function renderHref(type: string, selection: Selection) {
   return `/components/${type}/render${query.size ? `?${query}` : ''}`;
 }
 
-function Preview({type, selection, width, onVerdict}: {type: string; selection: Selection; width: number | '100%'; onVerdict: (verdict: RenderVerdict) => void}) {
+function Preview({type, selection, width, onVerdict, label, height = 420}: {type: string; selection: Selection; width: number | '100%'; onVerdict?: (verdict: RenderVerdict) => void; label?: string; height?: number}) {
   const src = renderHref(type, selection);
   const [verdict, setVerdict] = useState<RenderVerdict | null>(null);
   const currentVerdict = isCurrentRenderVerdict(verdict, src) ? verdict : null;
@@ -59,9 +61,10 @@ function Preview({type, selection, width, onVerdict}: {type: string; selection: 
   useEffect(() => {
     let live = true;
     let objectUrl: string | null = null;
+    const controller = new AbortController();
     setVerdict(null);
     setPreviewUrl(null);
-    fetch(src, {cache: 'no-store'}).then(async response => {
+    fetch(src, {cache: 'no-store', signal: controller.signal}).then(async response => {
       const body = await response.text();
       const next = renderResponseVerdict({
         requestUrl: src,
@@ -74,7 +77,7 @@ function Preview({type, selection, width, onVerdict}: {type: string; selection: 
       });
       if (!live) return;
       setVerdict(next);
-      onVerdict(next);
+      onVerdict?.(next);
       if (next.ok) {
         objectUrl = URL.createObjectURL(new Blob([body], {type: response.headers.get('content-type') ?? 'text/html'}));
         setPreviewUrl(objectUrl);
@@ -83,17 +86,18 @@ function Preview({type, selection, width, onVerdict}: {type: string; selection: 
       if (!live) return;
       const failed = {src, ok: false, reason: error instanceof Error ? error.message : 'Core 선택 검증 결과를 가져오지 못했습니다.'};
       setVerdict(failed);
-      onVerdict(failed);
+      onVerdict?.(failed);
     });
     return () => {
       live = false;
+      controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [src, onVerdict]);
   return currentVerdict && !currentVerdict.ok
     ? <p className={styles.note} data-testid="core-preview-diagnostic" role="status">렌더되지 않았습니다. Core 검증 결과: {currentVerdict.reason}</p>
     // key 로 새 iframe 을 만든다. 같은 iframe 의 src 를 바꾸면 부모 세션 히스토리에 항목이 늘어 뒤로 가기가 iframe 만 되돌린다.
-    : previewUrl ? <iframe key={src} title={`${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height: 420, marginInline: width === 390 ? 'auto' : undefined}} /> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
+    : previewUrl ? <iframe key={src} title={label ?? `${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height, marginInline: width === 390 ? 'auto' : undefined}} /> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
 }
 
 function AxisControl({axis, label = AXIS_LABELS[axis], options, value, disabledReason, onChange}: {axis: string; label?: string; options: (string | number | boolean | PlaygroundOption)[]; value: string; disabledReason?: string; onChange: (value: string) => void}) {
@@ -124,7 +128,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   useEffect(() => setDraftContent(null), [search]);
   const selection: Selection = draftContent === null ? urlSelection : {...urlSelection, exampleText: draftContent};
   const [axisOptions, setAxisOptions] = useState(view.playground.axes);
-  const [variantIndex, setVariantIndex] = useState(0);
+  const [specimenAxis, setSpecimenAxis] = useState('');
   const [renderVerdict, setRenderVerdict] = useState<RenderVerdict | null>(null);
   const [exportResult, setExportResult] = useState<{html: string; css: string; tokens: string; blueprint: string} | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -132,7 +136,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   const availabilityRequest = JSON.stringify({palette: selection.palette, subtokenSet: selection.subtokenSet, visualFamily: selection.visualFamily, typeSystem: selection.typeSystem, density: selection.density, mode: selection.mode});
 
   useEffect(() => {
-    if (view.detail) return;
+    if (view.detail || activeTab !== 'playground') return;
     let live = true;
     const query = new URLSearchParams({selection: availabilityRequest});
     fetch(`/components/${view.type}/availability?${query}`, {cache: 'no-store'}).then(async response => {
@@ -141,7 +145,7 @@ export function ComponentDetailTabs({view, note}: Props) {
       if (live && result.axes) setAxisOptions(result.axes);
     }).catch(() => {});
     return () => { live = false; };
-  }, [availabilityRequest, view.type, view.detail]);
+  }, [availabilityRequest, view.type, view.detail, activeTab]);
 
   useEffect(() => {
     if (activeTab !== 'code') return;
@@ -199,15 +203,21 @@ export function ComponentDetailTabs({view, note}: Props) {
   };
 
   const stateValues = view.material?.states.values ?? [];
-  // Variants 는 외형 축을 우선한다. 외형 축이 없는 재료(select-control 의 mode 등)는 크기·상태가 아닌 첫 변형 축을 비교한다.
-  const appearanceGroup = view.variantGroups.find(group => /appearance|style|visual/i.test(group.name)) ?? view.variantGroups.find(group => !/size|state/i.test(group.name));
-  const variants = appearanceGroup ? appearanceGroup.values.map(value => ({id: String(value), ok: true})) : view.variants;
-  const selectedVariant = variants[Math.min(variantIndex, Math.max(0, variants.length - 1))];
-  const variantSelection: Selection = appearanceGroup && selectedVariant
-    ? {...selection, [variantKey(appearanceGroup.name)]: selectedVariant.id}
-    : selectedVariant ? {variant: selectedVariant.id} : {};
-  const sizeGroup = view.variantGroups.find(group => /size/i.test(group.name));
-  const stateGroup = view.variantGroups.find(group => /state/i.test(group.name));
+  const geometry = specimenGeometry(view.type, view.group);
+  const groups: {axis: string; values: (string | number | boolean)[]; source: string}[] = legacySpecimenGroups(view, activeTab);
+  const chosenGroup = groups.find(group => group.axis === specimenAxis) ?? groups[0];
+  const specimenRows = chosenGroup ? chosenGroup.values.map(value => {
+    const chosen: Selection = chosenGroup.source === 'path' ? {variant: String(value)} : {...selection, [variantKey(chosenGroup.axis)]: value};
+    return {id: String(value), label: String(value), render: () => <Preview type={view.type} selection={chosen}
+      label={view.label + ' · ' + chosenGroup.axis + ' · ' + value} width="100%" height={geometry === 'compact' ? 220 : geometry === 'control' ? 300 : 420} />,
+      select: chosenGroup.source === 'axis' && tabs.some(tab => tab.id === 'playground') ? () => updateUrl('playground', chosen) : undefined};
+  }) : [];
+  const comparison = chosenGroup ? <>
+    {groups.length > 1 ? <label className={styles.variantField}>비교할 변형 축<select value={chosenGroup.axis} onChange={event => setSpecimenAxis(event.target.value)}>
+      {groups.map(group => <option key={group.axis} value={group.axis}>{AXIS_LABELS[group.axis] ?? group.axis}</option>)}
+    </select></label> : null}
+    <SpecimenGallery key={activeTab + ':' + chosenGroup.axis} rows={specimenRows} geometry={geometry} label={AXIS_LABELS[chosenGroup.axis] ?? chosenGroup.axis} />
+  </> : <p className={styles.note}>이 탭에 실제 렌더 가능한 변형 축이 등록되어 있지 않습니다.</p>;
   const axisConfig = (axis: string) => {
     const group = PLAYGROUND_KEYS.includes(axis) ? undefined : view.variantGroups.find(item => item.name.toLowerCase() === axis.toLowerCase());
     if (axis === 'viewport') return {options: ['390', '1280'], key: 'viewport', reason: undefined};
@@ -251,21 +261,14 @@ export function ComponentDetailTabs({view, note}: Props) {
           <tbody>{view.fields.map(field => <tr key={field.name}><th scope="row"><code>{field.name}</code></th><td>{field.required ? '필수' : '선택'}</td><td><code>{field.kind}</code></td><td><div className={styles.values}>{field.detail.map(detail => <code key={detail}>{detail}</code>)}</div></td></tr>)}</tbody>
         </table></div> : <p>이 부품은 자식만 받고 자체 속성이 없습니다.</p>}
       </> : null}
-      {activeTab === 'variants' ? <>
-        <h2 className="section-title">Variants</h2>
-        {variants.length ? <><p>{selectedVariant?.id ?? '지원 변형 없음'} · {variantIndex + 1}/{variants.length}</p>{selectedVariant ? renderPreview(variantSelection) : null}<div className={styles.pager}>
-          <Button variant="secondary" disabled={variantIndex === 0} onClick={() => setVariantIndex(i => Math.max(0, i - 1))}>이전 변형</Button>
-          <Button variant="secondary" disabled={variantIndex >= variants.length - 1} onClick={() => setVariantIndex(i => Math.min(variants.length - 1, i + 1))}>다음 변형</Button>
-        </div></> : <p>외형 변형이 등록되어 있지 않습니다.</p>}
-      </> : null}
-      {activeTab === 'states' ? <>
-        <h2 className="section-title">States</h2><div className={styles.variantGroups}>{stateValues.map(state => <Button key={state} variant="secondary" aria-pressed={selection.state === state} disabled={stateGroup ? !stateGroup.values.some(value => String(value) === state) : state !== 'default'} title={(stateGroup ? !stateGroup.values.some(value => String(value) === state) : state !== 'default') ? '렌더 변형으로 지원되지 않는 상태입니다.' : undefined} onClick={() => stateGroup && updateSelection(variantKey(stateGroup.name), state)}>{state}</Button>)}</div>
-        {stateGroup ? renderPreview({...selection, [variantKey(stateGroup.name)]: selection[variantKey(stateGroup.name)] ?? stateGroup.defaultValue}) : <p className={styles.note}>선언된 상태 전이는 아래 계약을 따릅니다. 이 부품의 렌더 계약에 상태 축이 없어 상태 미리보기는 제한됩니다.</p>}
-        <ul className={styles.transitions}>{(view.material?.states.transitions ?? []).map((transition, index) => <li key={index}><code>{transition.from} → {transition.to}</code> · {transition.trigger}</li>)}</ul>
-      </> : null}
-      {activeTab === 'sizes' ? <>
-        <h2 className="section-title">Sizes</h2>
-        {sizeGroup ? <><div className={styles.variantGroups}>{sizeGroup.values.map(size => <Button key={String(size)} variant="secondary" aria-pressed={String(selection[variantKey(sizeGroup.name)]) === String(size)} onClick={() => updateSelection(variantKey(sizeGroup.name), String(size))}>{String(size)}</Button>)}</div>{renderPreview({...selection, [variantKey(sizeGroup.name)]: selection[variantKey(sizeGroup.name)] ?? sizeGroup.defaultValue})}</> : <p>크기 축이 등록되어 있지 않습니다.</p>}
+      {['variants', 'states', 'sizes'].includes(activeTab) ? <>
+        <h2 className="section-title">{tabs.find(tab => tab.id === activeTab)?.label}</h2>
+        <p className={styles.note}>같은 재료와 콘텐츠를 유지하고 한 축만 변경한 실제 Core 렌더입니다. 지원하지 않는 조합은 이유를 표시합니다.</p>
+        {comparison}
+        {activeTab === 'states' ? <>
+          {stateValues.length ? <p className={styles.note}>등록된 상태 계약: {stateValues.join(', ')}</p> : null}
+          <ul className={styles.transitions}>{(view.material?.states.transitions ?? []).map((transition, index) => <li key={index}><code>{transition.from} → {transition.to}</code> · {transition.trigger}</li>)}</ul>
+        </> : null}
       </> : null}
       {activeTab === 'playground' ? <>
         <h2 className="section-title">Playground</h2>

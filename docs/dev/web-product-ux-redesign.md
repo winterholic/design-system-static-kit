@@ -22,3 +22,9 @@ This package changes the component list, not all of the above. CI/browser valida
 - Adopt the existing detail tab vocabulary for purpose families. Keep legacy direct links opening Playground, preserve normalized selection in tab URLs and browser history. Overview, Variants, States, Sizes, Code, Accessibility and Composition now mount only when requested; unsupported size/state tabs are hidden. Tokens remain unadvertised until a real selected token export contract is available.
 - Move full visual-family comparison and HTML/code downloads out of the initial editor. Compare registered variant/state/size values through exact Core verdicts and real render endpoints; keep rejected values and reasons visible. Playground and Composition retain verified Studio handoff. No new renderer or bypass.
 - Add tab unit tests and browser test, migrate the existing W6-b exact byte comparison to explicit tabs. CI remains required. Further refinement: bounded specimen paging, type-specific geometry, selected token export and legacy detail interaction alignment.
+
+## Phase 3 — real specimen comparison (2026-12-06)
+
+- Legacy detail Variants/States/Sizes now show bounded live Core comparisons (2 wide/mobile or 4 other specimens per page) on a selected registered axis; other axis values and content stay fixed. Valid choices can open Playground; diagnostics remain authoritative. Density is reachable under Sizes. Abort superseded preview fetches and request broad availability only in Playground.
+- Purpose family comparisons use the same geometry classification and offer links preserving each compared selection. Existing complete visual-family list remains lazy SVG; per-axis purpose paging and chart-specific multi-data examples are still follow-up work. No fabricated render, compiler change or validation relaxation.
+- Add unit and browser coverage; run results pending. Previous Web runs were superseded, so no full green CI claim.

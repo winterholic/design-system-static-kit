@@ -76,7 +76,7 @@ export function buildTabs(view) {
   const material = view?.material;
   const hasVariants = Boolean(view?.variants?.length || view?.variantGroups?.length);
   const hasStates = Boolean(material?.states?.values?.length);
-  const hasSizes = Boolean(view?.variantGroups?.some(group => /size/i.test(group.name)) || Object.keys(material?.variants ?? {}).some(name => /size/i.test(name)));
+  const hasSizes = Boolean(view?.variantGroups?.some(group => /size|density/i.test(group.name)) || Object.keys(material?.variants ?? {}).some(name => /size|density/i.test(name)));
   const hasTokens = Boolean(material?.tokens?.length);
   const hasComposition = Boolean(view?.parents?.length || view?.children?.allowed?.length || view?.related?.length || view?.pageTypes?.requiredBy?.length || view?.pageTypes?.forbiddenIn?.length);
   return DETAIL_TABS.filter(tab => tab.id === 'overview'
