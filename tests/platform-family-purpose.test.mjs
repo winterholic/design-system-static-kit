@@ -192,3 +192,36 @@ const EXPECTED_REJECTIONS = [
   'purpose:card.selection × family:editorial', 'purpose:card.selection × family:soft',
   'purpose:card.selection × family:elevated-material', 'purpose:card.selection × family:tonal-layered',
 ];
+
+
+test('explicit body slots assemble ordinary purpose buttons without changing legacy auto placement', () => {
+  const family = getPurposeFamily('purpose:button.primary');
+  const component = {purpose: family.id, family: 'family:quiet', id: 'body-action', variant: family.example.variant, props: family.example.props, content: {...family.example.content, label: '변경 저장'}};
+  const base = {purpose: 'saas-landing', pattern: 'marketing-landing', candidates: 1};
+  const implicit = assembleDesign({...base, components: [component]});
+  assert.equal(implicit.ok, false);
+  assert.ok(implicit.errors.some(error => error.code === 'P_PAGE_SLOT'));
+  const explicit = assembleDesign({...base, components: [{...component, slot: 'sections'}]}, {include: ['html', 'blueprint', 'standalone', 'css']});
+  assert.equal(explicit.ok, true, JSON.stringify(explicit.errors));
+  const output = explicit.value.candidates[0].value;
+  assert.match(output.standalone, /data-purpose="button\.primary"/);
+  assert.match(output.standalone, /변경 저장/);
+  assert.equal(output.blueprint.materials.purposes.filter(p => p.uid === 'body-action').length, 1);
+  assert.ok(output.blueprint.tree.children.some(node => node.type === 'section' && node.children.some(child => child.type === 'metric' && /^platform-purpose-/.test(child.label))));
+  const replay = compileBlueprint(JSON.parse(JSON.stringify(output.blueprint)), {include: ['html', 'css']});
+  assert.equal(replay.ok, true, JSON.stringify(replay.errors));
+  assert.equal(replay.value.html, output.standalone);
+  assert.equal(replay.value.css, output.css);
+  const header = assembleDesign({...base, components: [{...component, slot: 'header'}]});
+  assert.equal(header.ok, false);
+  assert.ok(header.errors.some(error => error.code === 'P_PAGE_SLOT'));
+});
+
+test('body fallback does not silently turn a floating button into an inline control', () => {
+  const family = getPurposeFamily('purpose:button.fab');
+  const result = assembleDesign({purpose: 'saas-landing', pattern: 'marketing-landing', candidates: 1, components: [{
+    purpose: family.id, family: 'family:quiet', slot: 'sections', ...family.example,
+  }]});
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(error => error.code === 'P_PAGE_SLOT'));
+});

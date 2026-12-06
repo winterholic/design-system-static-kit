@@ -633,7 +633,7 @@ function slotFit(slot, type) {
 // Never apply this fallback to implicit placement, header/chrome or overlay groups.
 const sectionPurposeGroups = new Set(['card', 'form', 'info', 'media', 'table', 'work']);
 const explicitSectionFit = (slot, purpose) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
-  && purpose && sectionPurposeGroups.has(purpose.group) && canHold('section', 'metric'));
+  && purpose && (sectionPurposeGroups.has(purpose.group) || (purpose.group === 'button' && purpose.parents.includes('slot:main') && !['purpose:button.fab'].includes(purpose.id))) && canHold('section', 'metric'));
 
 /** 요청한 컴포넌트와 자동 승격 대상을 슬롯에 놓는다. 마커 {$component: 번호}가 격자 자식으로 들어가고 후보마다 노드로 바뀐다. */
 function placeComponents(ctx, requested) {
