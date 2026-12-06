@@ -25,3 +25,12 @@ test('explicit dashboard supporting region accepts inline information', () => {
   assert.ok(result.ok, JSON.stringify(result.errors));
   assert.ok(result.value.candidates[0].value.blueprint.materials.purposes.some(p => p.id === item.purpose));
 });
+
+test('single implicit dashboard purpose card can reuse a legal grid instead of requiring a second item', () => {
+  const item = component('purpose:card.status');
+  const result = run([item], {content: {kpis: [{label: 'A', value: '1'}, {label: 'B', value: '2'}]}});
+  assert.ok(result.ok, JSON.stringify(result.errors));
+  const value = result.value.candidates[0].value;
+  assert.ok(value.blueprint.materials.purposes.some(p => p.id === item.purpose));
+  assert.match(value.standalone, /data-purpose="card.status"/);
+});

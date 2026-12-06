@@ -86,7 +86,7 @@ for (const family of families) {
 }
 const byGroup = Object.fromEntries(unique(rows.map(row => row.group)).map(group => {
   const items = rows.filter(row => row.group === group);
-  return [group, {tested: items.length, planned: items.filter(row => row.planned).length, verified: items.filter(row => row.verified).length}];
+  return [group, {tested: items.length, planned: items.filter(row => row.planned).length, verified: planOnly ? null : items.filter(row => row.verified).length}];
 }));
 const planned = rows.filter(row => row.planned).length, verified = rows.filter(row => row.verified).length;
 console.log(JSON.stringify({
@@ -94,4 +94,4 @@ console.log(JSON.stringify({
   planned, verified: planOnly ? null : verified, placementBlocked: rows.length - planned,
   executionBlocked: planOnly ? null : planned - verified, byGroup, rows,
 }, null, 2));
-if (args.includes('--strict') && (planOnly ? planned : verified) !== rows.length) process.exitCode = 1;
+if (args.includes('--strict') && ((planOnly ? planned : verified) !== rows.length || (!planOnly && allRoutes && rows.some(row => row.routes.some(route => route.execution && !route.execution.ok))))) process.exitCode = 1;

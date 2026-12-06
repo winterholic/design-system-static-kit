@@ -718,9 +718,20 @@ function placeComponents(ctx, requested) {
       }
     } else {
       slot = fits.at(-1);
+      // A lone purpose card cannot create a legal two-cell grid. Prefer an
+      // existing grid or direct host before the generic section/aside fallback.
+      if (purpose && items.length === 1 && slot && slotFit(slot, type) === 'grid' && !slot.nodes.some(n => n.type === 'grid' && n.children.length < GRID_MAX)) {
+        slot = fits.findLast(s => slotFit(s, type) === 'direct' && s.nodes.length < s.max || slotFit(s, type) === 'grid' && s.nodes.some(n => n.type === 'grid' && n.children.length < GRID_MAX)) ?? null;
+      }
       if (!slot && sectionFits.length) { slot = sectionFits.at(-1); section = true; }
       if (!slot && workspaceFits.length) { slot = workspaceFits.at(-1); workspace = true; }
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.${purpose ? 'purpose' : 'base'}`, `패턴 ${ctx.patternId}에는 ${type}을 받는 슬롯이 없습니다`, alternatives); continue; }
+    }
+    // Explicit single-item requests keep the chosen slot; where it also
+    // accepts a section or supporting layout, no invented second cell is needed.
+    if (purpose && items.length === 1 && !section && !workspace && slotFit(slot, type) === 'grid' && !slot.nodes.some(n => n.type === 'grid' && n.children.length < GRID_MAX)) {
+      if (explicitSectionFit(slot, purpose, it.c)) section = true;
+      else if (explicitWorkspaceFit(ctx, slot, purpose, it.c)) workspace = true;
     }
     const fit = section ? 'section' : workspace ? 'workspace-tools' : slotFit(slot, type);
     const key = JSON.stringify([slot.id, fit]);
