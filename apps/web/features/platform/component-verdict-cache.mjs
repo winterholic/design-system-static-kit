@@ -6,7 +6,7 @@ export function createComponentVerdictCache({maxEntries = 2048, maxBytes = 2 * 1
   const record = (key, envelope) => {
     const verdict = envelope.ok ? {ok: true} : {ok: false, reason: envelope.errors.map(error => error.message).join(' ')};
     // Missing service is a deployment failure, not a deterministic compatibility rejection.
-    if (envelope.ok || !envelope.errors.some(error => error.code === 'SERVICE_MISSING' || error.code === 'INTERNAL_ERROR')) cache.set(key, verdict);
+    if (envelope.ok || !envelope.errors.some(error => error.code === 'SERVICE_MISSING' || error.code === 'INTERNAL')) cache.set(key, verdict);
     return verdict;
   };
   return {

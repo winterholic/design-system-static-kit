@@ -5,6 +5,7 @@ import {recordCompile} from '@/features/perf/counter.server';
 import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
 import {createCatalogReadCache} from './catalog-read-cache.mjs';
 import {createComponentVerdictCache} from './component-verdict-cache.mjs';
+import {createRecentAssemblyCache} from './recent-assembly-cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {listAllMaterials} from './material-library.mjs';
@@ -14,6 +15,7 @@ import {listAllMaterials} from './material-library.mjs';
 const mod = service as unknown as Record<string, ((arg?: any, opts?: any) => any) | undefined>;
 const NEEDED = ['assembleDesign', 'assembleComponents', 'listPlatformMaterials', 'getPlatformMaterial', 'getTypographySpecimen', 'recommendMaterials', 'proposeSubtokenSets', 'getSubtokenColorDetail', 'getPaletteMetadata'] as const;
 const WEB_INCLUDE = ['html', 'css', 'tokens', 'manifest', 'blueprint', 'script', 'standalone'] as const;
+const recentAssemblies = createRecentAssemblyCache();
 const missing = () => NEEDED.filter(name => typeof mod[name] !== 'function');
 
 export const platformReady = () => missing().length === 0;
@@ -32,10 +34,12 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
   const key = previewKeyOf({kind: 'assemble', request: request as Record<string, any>, width: null});
   const hit = previewCache.get(key) as Envelope<AssembleValue> | undefined;
   if (hit) return hit;
+  const recent = recentAssemblies.take(key) as Envelope<AssembleValue> | undefined;
+  if (recent?.ok) { previewCache.set(key, recent); return recent; }
   recordCompile('assembleDesign');
   const result = call<AssembleValue>('assembleDesign', request, {include: WEB_INCLUDE});
   if (result.ok) previewCache.set(key, result);
-  else probeCache.set(key, {ok: false, reason: result.errors.map(error => error.message).join(' ')});
+  else if (!result.errors.some(error => error.code === 'INTERNAL' || error.code === 'SERVICE_MISSING')) probeCache.set(key, {ok: false, reason: result.errors.map(error => error.message).join(' ')});
   return result;
 };
 
@@ -152,11 +156,12 @@ export function typographyControls(typeSystem: string, contexts: string[]): Typo
 }
 
 /** 선택지 시험용 조립: 거부 여부와 이유만 남기고(본문은 버린다) 같은 요청은 서버 프로세스 안의 상한 있는 캐시를 거친다. */
-export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; reason: string} {
+export function probeDesign(request: AssembleRequest, {retainOutput = false} = {}): {ok: true} | {ok: false; reason: string} {
   const req = {...request, candidates: 1} as Record<string, unknown>;
   const key = previewKeyOf({kind: 'assemble', request: req as Record<string, any>, width: null});
   const hit = probeCache.get(key) as {ok: true} | {ok: false; reason: string} | undefined;
   if (hit) return hit;
+  if (recentAssemblies.get(key)?.ok) return {ok: true};
   // The exact full request may already have gone through the preview path during this render.
   // Reuse only a success stored under the same versioned full-request key.
   const preview = previewCache.get(key) as Envelope<AssembleValue> | undefined;
@@ -172,8 +177,11 @@ export function probeDesign(request: AssembleRequest): {ok: true} | {ok: false; 
     return known;
   }
   recordCompile('assembleDesign');
-  const r = call<AssembleValue>('assembleDesign', req, {include: []});
+  // Core already renders the candidate before applying include. Retain complete
+  // output only for a live interactive cache miss; ordinary probes stay compact.
+  const r = call<AssembleValue>('assembleDesign', req, {include: retainOutput ? WEB_INCLUDE : []});
+  if (retainOutput && r.ok) recentAssemblies.record(key, r);
   const out = r.ok ? {ok: true as const} : {ok: false as const, reason: r.errors.map(e => e.message).join(' ')};
-  probeCache.set(key, out);
+  if (r.ok || !r.errors.some(error => error.code === 'INTERNAL' || error.code === 'SERVICE_MISSING')) probeCache.set(key, out);
   return out;
 }

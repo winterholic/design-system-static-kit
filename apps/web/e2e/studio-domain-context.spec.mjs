@@ -125,7 +125,7 @@ test('390px ERP option verdicts wait for the full current query, explain rejects
   await held;
   expect(firstBody).toMatchObject({param: 'shell'});
   expect(new URLSearchParams(firstBody.query).get('domainContext')).toBe('erp');
-  expect(new URLSearchParams(firstBody.query).get('device')).toBe('390');
+  expect(new URLSearchParams(firstBody.query).has('device')).toBe(false); // viewport is not a Core request field
   expect(firstBody.values).toContain('centered');
   expect(firstBody.values).toContain('sidebar');
   const pendingSidebar = page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]');
@@ -245,7 +245,7 @@ test('ERP palette checks visible rows first and later rows on keyboard navigatio
   for (const batch of requests) {
     const query = new URLSearchParams(batch.query);
     expect(query.get('domainContext')).toBe('erp');
-    expect(query.get('device')).toBe('390');
+    expect(query.has('device')).toBe(false); // viewport is not a Core request field
     expect(batch.values.length).toBeLessThanOrEqual(12);
   }
   await expect(trigger).toBeFocused();

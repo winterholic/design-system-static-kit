@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {readState, requestOf, withQueryChoice} from '@/features/platform/assemble-state';
+import {readState, requestOf, withQueryChoice, purposeContentReady} from '@/features/platform/assemble-state';
 import {material, materials, probeDesign, purposeFamilies} from '@/features/platform/platform.server';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {shortId} from '@/features/platform/labels';
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     sets: materials('subtoken-set').map(item => item.id),
     types: materials('type-system').map(item => item.id),
   });
-  if (!state.purpose || state.step !== 'swap') {
+  if (!state.purpose || state.step !== 'swap' || !purposeContentReady(state)) {
     return NextResponse.json({error: 'Studio 재료 선택 단계에서만 사용할 수 있습니다.'}, {status: 400});
   }
   const results = (body.values as string[]).map(value => {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     const next = withQueryChoice(state, body.param as string, value);
     const candidate = requestOf(next, 1);
     if (!candidate) return {value, ok: false, reason: '현재 Studio 요청을 만들 수 없습니다.'};
-    const verdict = probeDesign(candidate);
+    const verdict = probeDesign(candidate, {retainOutput: true});
     return verdict.ok ? {value, ok: true} : {value, ok: false, reason: verdict.reason};
   });
   return NextResponse.json({results}, {headers: {'cache-control': 'private, no-store'}});
