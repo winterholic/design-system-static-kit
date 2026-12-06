@@ -2,6 +2,7 @@
 // 바이트를 만들지 않고 복사만 한다. site/는 루트 verify(check-generated)가 새 빌드와 바이트 동일함을 보증한다.
 import {cp, mkdir, rm, readdir} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
+import {writePaletteIndex} from './generate-palette-index.mjs';
 
 const web = resolve(import.meta.dirname, '..');
 const site = resolve(web, '../../site');
@@ -20,4 +21,5 @@ for (const f of (await readdir(join(site, 'docs'))).filter(f => f.endsWith('.htm
 await cp(join(site, 'combos/render.html'), join(out, 'combos/render.html'));
 for (const single of ['catalog-index.json', 'search-index.json']) await cp(join(site, single), join(out, single));
 await cp(fontAssets, join(out, 'fonts'), {recursive: true});
+await writePaletteIndex(out);
 console.log(`SYNCED ${trees.join(', ')}, docs/*.html, combos/render.html, catalog-index.json, fonts → apps/web/public`);

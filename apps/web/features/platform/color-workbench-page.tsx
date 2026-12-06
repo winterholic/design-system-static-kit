@@ -1,4 +1,8 @@
 import {PageShell} from '@/shell/PageShell';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {ENGINE_VERSION, CATALOG_VERSION} from '@/lib/api/preview-keys.mjs';
+import {projectPaletteLibrary, verifiedPaletteIndex} from './palette-library-index.mjs';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, paletteMetadata, assembleDesign} from './platform.server';
 import {first, shortId, readMode, PURPOSES} from './labels';
@@ -18,19 +22,24 @@ let libraryCache: {sets: Material[]; rows: Material[]; value: Material[]} | unde
 function paletteLibrary(setRows: Material[]): Material[] {
   const paletteRows = materials('palette');
   if (libraryCache?.sets === setRows && libraryCache.rows === paletteRows) return libraryCache.value;
-  let complete = true;
-  const palettes = paletteRows.flatMap(row => {
-    const detail = material(row.id);
-    if (!detail) { complete = false; return []; }
-    const metadata = paletteMetadata(detail.id);
-    if (!metadata.ok) complete = false;
-    return [{
-      id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,
-      saturation:metadata.ok ? metadata.value.saturation.class : undefined,
-      seeds:detail.seeds,source:detail.source,
-    }];
-  }) as Material[];
-  if (complete && paletteRows.length && setRows.length) libraryCache = {sets:setRows, rows:paletteRows, value:palettes};
+  // sync-static generates this projection from the same Core before every build.
+  // Explicit file tracing includes it in deployment; direct dev or missing files
+  // fall back to live Core without inventing or dropping materials.
+  const expected = {engineVersion: ENGINE_VERSION, catalogVersion: CATALOG_VERSION,
+    paletteIds: paletteRows.map(row => row.id), setIds: setRows.map(row => row.id)};
+  for (const root of [process.cwd(), join(process.cwd(), 'apps/web')]) {
+    try {
+      const index = JSON.parse(readFileSync(join(root, 'public/palette-library-index.json'), 'utf8'));
+      const value = verifiedPaletteIndex(index, expected) as Material[] | null;
+      if (value && value.length && setRows.length) {
+        libraryCache = {sets:setRows, rows:paletteRows, value};
+        return value;
+      }
+    } catch { /* missing generated data: live fallback */ }
+  }
+  const {complete, palettes: projected} = projectPaletteLibrary(paletteRows, setRows, material, paletteMetadata);
+  const palettes = projected as Material[];
+  if (complete) libraryCache = {sets:setRows, rows:paletteRows, value:palettes};
   return palettes;
 }
 

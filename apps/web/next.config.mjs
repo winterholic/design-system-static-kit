@@ -54,6 +54,7 @@ const legacyDocs = DOCS_REDIRECTS.flatMap(({from, to}) => [from, `${from}/`].map
 export default {
   turbopack: {root: repoRoot},
   outputFileTracingRoot: repoRoot,
+  outputFileTracingIncludes: {'/materials/**/*': ['./public/palette-library-index.json']},
   poweredByHeader: false,
   experimental: {caseSensitiveRoutes: true},
   // Studio 측정 훅 스위치(features/studio/probe.ts). 항상 '0' 또는 '1' 로 박아 넣어서 운영 빌드의 번들에서 훅 코드가 접혀 사라지게 한다.

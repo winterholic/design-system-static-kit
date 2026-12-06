@@ -27,10 +27,10 @@ export function TypeCompare({query}: {query: TypeQuery}) {
     <p className="prose">최대 네 시스템만 렌더링합니다. 선택과 보기 조건은 주소에 저장되어 뒤로 가기와 공유 링크에서 복원됩니다.</p>
     <div className={styles.toolbar}>
       <div className={`${styles.seg} ${styles.typeSeg}`} role="group" aria-label="비교할 콘텐츠">
-        {(Object.keys(SCENARIOS) as ScenarioId[]).map(id => <Link key={id} href={change({scenario: id})} className={styles.segItem} aria-current={id === query.scenario ? 'true' : undefined}>{SCENARIOS[id].label}</Link>)}
+        {(Object.keys(SCENARIOS) as ScenarioId[]).map(id => <Link key={id} prefetch={false} href={change({scenario: id})} className={styles.segItem} aria-current={id === query.scenario ? 'true' : undefined}>{SCENARIOS[id].label}</Link>)}
       </div>
       <div className={`${styles.seg} ${styles.typeSeg}`} role="group" aria-label="비교 화면 폭">
-        {WIDTHS.map(item => <Link key={item.id} href={change({width: String(item.id)})} className={styles.segItem} aria-current={item.id === query.width ? 'true' : undefined}>{item.label}</Link>)}
+        {WIDTHS.map(item => <Link key={item.id} prefetch={false} href={change({width: String(item.id)})} className={styles.segItem} aria-current={item.id === query.width ? 'true' : undefined}>{item.label}</Link>)}
       </div>
     </div>
     <p className={styles.meta} aria-live="polite">현재 {query.with.length}/4개 선택 · {scenario.label} · {width.label}</p>
@@ -40,7 +40,7 @@ export function TypeCompare({query}: {query: TypeQuery}) {
         const next = toggleTypeSelection(query.with, id);
         return <li key={type.id}>{atLimit
           ? <button className={styles.chipsDisabled} type="button" disabled aria-label={`${type.label}, 네 개 선택 한도에 도달해 선택할 수 없음`}>{type.label}</button>
-          : <Link href={change({with: next.join(',')})} aria-current={active ? 'true' : undefined} aria-pressed={active}>{active ? '✓ ' : '+ '}{type.label}</Link>}
+          : <Link prefetch={false} href={change({with: next.join(',')})} aria-current={active ? 'true' : undefined} aria-pressed={active}>{active ? '✓ ' : '+ '}{type.label}</Link>}
         </li>;
       })}
     </ul>

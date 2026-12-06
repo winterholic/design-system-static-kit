@@ -21,3 +21,9 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 - Studio SwapStep no longer synchronously assembles candidate options for set, type, family, style, layout, component, surface, motion, background, media, state, shell, width, or density in non-ERP contexts. The full selected request still assembles normally. The API accepts every valid Studio swap purpose, preserves structural prohibitions, and uses the same Core probe. Unchecked options remain disabled and are labeled as pending rather than rejected.
 - Non-palette option lists use sequential batches of at most 12 on open. A scope change stops issuing further batches and aborts outstanding HTTP requests. Browser tests explicitly wait for verdict completion before comparing exact Core parity. ERP palette visibility queue remains unchanged; the non-ERP palette path is deliberately preserved pending its own viewport parity work.
 - Performance and CI results remain unmeasured in this editing environment. No verification thresholds are relaxed.
+
+## Build-time palette index (pass 3)
+
+- The existing web sync step generates a compact palette-library index directly from Core, using the same projection as the live fallback. Production reads validate engine/catalog versions and registry identity/order before using it; incomplete files fall back to live Core. The build fails if the generated projection is incomplete. No user content is included. File tracing includes the artifact for materials routes.
+- TypeCompare scenario, viewport and selection links do not prefetch speculative dynamic Core comparisons. The chosen comparison still uses the same request and validation.
+- Added parity and invalid-index tests. The preceding Web run 47628307431 reported 209 passing, two existing purpose-handoff failures (Pricing device and button.close cached/live parity); browser execution remains blocked until those are resolved. No measured speedup is claimed.
