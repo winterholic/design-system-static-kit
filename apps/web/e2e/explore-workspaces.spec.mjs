@@ -1,0 +1,28 @@
+import {expect,test} from '@playwright/test';
+test('Explore browse modes isolate gallery and actual registered groups',async({page})=>{
+  await page.goto('/explore');
+  const nav=page.getByRole('navigation',{name:'Explore 탐색 방식'});
+  await expect(page.locator('ul[aria-labelledby="explore-all"] > li').first()).toBeVisible();
+  await expect(page.getByTestId('platform-cases')).toHaveCount(0);
+  await nav.getByRole('link',{name:'페이지 유형',exact:true}).click();
+  await expect(page.getByTestId('explore-groups')).toBeVisible();
+  const group=page.getByTestId('explore-groups').locator('[data-group]').first();
+  const id=await group.getAttribute('data-group');
+  await group.getByRole('link').click();
+  await expect(page).toHaveURL(/view=types/);
+  expect(new URL(page.url()).searchParams.get('type')).toBe(id);
+  await expect(page.locator('ul[aria-labelledby="explore-all"] > li').first()).toBeVisible();
+  await expect(page.getByTestId('explore-groups')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByTestId('explore-groups')).toBeVisible();
+  await nav.getByRole('link',{name:'스타일',exact:true}).click();
+  await expect(page).toHaveURL(/view=styles/);
+  await expect(page.getByTestId('explore-groups')).toBeVisible();
+  await nav.getByRole('link',{name:'조립 사례'}).click();
+  await expect(page.getByTestId('platform-cases')).toBeVisible();
+  await expect(page.locator('ul[aria-labelledby="explore-all"]')).toHaveCount(0);
+  await nav.getByRole('link',{name:'재료 비교'}).click();
+  await expect(page.getByTestId('compare-results')).toBeVisible();
+  await expect(page.getByRole('group',{name:'비교할 조건'})).toBeVisible();
+  await expect(page.getByRole('group',{name:/공통 재료/})).toBeVisible();
+});

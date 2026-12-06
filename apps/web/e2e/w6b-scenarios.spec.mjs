@@ -470,7 +470,7 @@ for (const width of [390, 1280]) {
 
 test.describe('Explore 플랫폼 조립 사례', () => {
   test('네 가지 페이지 유형이 서로 다른 재료로 조립되어 Studio 로 이어진다', async ({page, request}) => {
-    await page.goto('/explore');
+    await page.goto('/explore?view=cases');
     const cases = page.getByTestId('platform-cases').locator('li[data-case]');
     expect(await cases.count()).toBeGreaterThanOrEqual(4);
     const purposes = new Set();

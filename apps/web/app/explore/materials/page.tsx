@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
+import {ExploreNav} from '@/features/explore/ExploreNav';
 import {Thumb} from '@/features/explore/Thumb';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {readState, requestOf, withMaterialChoice, writeState, type AssembleState} from '@/features/platform/assemble-state';
@@ -103,15 +104,19 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
     return {option, request, probe, studio: probe?.ok ? writeState({...stateFor(state, selectedAxis, value, sampleMode), step: selectedAxis.kind === 'chart-preset' ? 'content' : 'swap'}) : null};
   });
   return <PageShell eyebrow="Explore · Materials" title="재료 조합 비교" lead="등록된 재료를 골라 같은 페이지 목적에 적용합니다. 비교 결과는 Core 조립·검증을 거친 선택 두 개만 보여 줍니다.">
-    <p><Link href="/explore">완성 디자인 목록으로 돌아가기</Link></p>
+    <ExploreNav active="compare" />
     <form method="get" action="/explore/materials" className={styles.materialFilters} aria-label="재료 필터와 비교 조건">
+      <fieldset className={styles.comparePrimary}><legend>비교할 조건</legend>
       <Field name="purpose" label="페이지 목적" value={state.purpose ?? 'saas-landing'} options={PURPOSES.map(p => ({value: p.id, label: p.label}))} />
-      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choices(axis)} includeAuto />)}
-      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choices(axes.find(axis => axis.key === 'mode')!)} includeAuto />
       <Field name="compare" label="비교할 축" value={selectedAxis.key} options={axes.map(axis => ({value: axis.key, label: axis.label}))} />
       {selectedAxis.kind === 'chart-preset' ? <Field name="chartSample" label="차트 데이터" value={sampleMode} options={[{value: 'common', label: '동일한 월별 매출'}, {value: 'preset', label: '프리셋별 등록 예제'}]} /> : null}
       <Field name="left" label="왼쪽 재료" value={leftValue} options={options} />
       <Field name="right" label="오른쪽 재료" value={rightValue} options={options} />
+      </fieldset>
+      <fieldset className={styles.compareFixed}><legend>공통 재료 · 두 화면에 동일하게 적용</legend>
+      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choices(axis)} includeAuto />)}
+      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choices(axes.find(axis => axis.key === 'mode')!)} includeAuto />
+      </fieldset>
       <button className={styles.chipLink} type="submit">조건 적용하고 비교</button>
     </form>
     <p className={`${styles.meta} ${styles.materialNote}`}>필터 값은 주소에 기록되어 새로고침·공유 링크에서도 복원됩니다. 비교 축은 같은 이름의 필터보다 우선합니다. 현재 목적: {PURPOSES.find(p => p.id === state.purpose)?.label}. 비교할 수 없는 재료는 선택 목록에서 비활성이며 이유가 붙습니다.</p>

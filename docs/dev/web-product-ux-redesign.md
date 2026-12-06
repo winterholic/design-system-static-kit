@@ -35,3 +35,9 @@ This package changes the component list, not all of the above. CI/browser valida
 - Color set comparison places the selected actual Core assembly above the 25-set inventory, exposes the next token/Studio actions only on successful assembly, and moves detailed palette metadata below the comparison. Selection summary includes palette, set and mode. No changes to palette matching, role tokens or export bytes.
 - Typography provides explicit catalog/specimen/compare URL workspaces. New specimen links mount only the specimen; compare mounts only the comparison; catalog uses a lightweight selection summary. Existing URLs without view that carry system/with retain combined legacy behavior for compatibility. Catalog filtering retains comparison/system/webfont state.
 - Unit and browser regression coverage added; CI pending. Remaining: user visual walkthrough and more detailed type-specific specimen design, token-layer lazy mounting, custom color handoff expansion.
+
+## Phase 5 — Explore browse intents (2026-12-06)
+
+- Default gallery shows the 24-item complete-design catalog without unrelated case/featured sections. Explicit page-type and style workspaces group all curated records with counts and real static representative previews; opening a group filters the same catalog, retaining URL/pagination. Platform assembly examples and same-template curated variants have their own case workspace.
+- Connect the existing 17-axis material comparison through shared navigation; group its primary controls and fixed material conditions without changing request, verdict, chart sample or Studio contracts. Keep original detail URLs and default filter routes.
+- Add unit/browser coverage and migrate the existing platform-case handoff test to its new workspace. No performance improvement claimed before production measurement; comparison option probing and comparison visual refinement remain follow-up.

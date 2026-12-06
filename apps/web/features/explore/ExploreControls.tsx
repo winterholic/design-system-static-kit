@@ -1,8 +1,9 @@
 'use client';
 
-import {usePathname, useRouter, useSearchParams} from 'next/navigation';
+import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {EMPTY_QUERY, SORTS, readQuery, writeQuery, type ExploreQuery} from './list-query';
+import {readExploreView, exploreViewHref} from './explore-workspace.mjs';
 import {Button, Input, Select} from '@/ui';
 import styles from './controls.module.css';
 
@@ -19,7 +20,6 @@ export type Options = {
  */
 export function ExploreControls({options, total}: {options: Options; total: number}) {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
   const allowed = {types: options.types.map(t => t.id), styles: options.styles.map(s => s.id), themes: options.themes.map(t => t.id)};
   const query = readQuery(params, allowed);
@@ -34,7 +34,7 @@ export function ExploreControls({options, total}: {options: Options; total: numb
 
   const go = (next: ExploreQuery) => {
     const qs = writeQuery(next);
-    router.replace(qs ? `${pathname}?${qs}` : pathname, {scroll: false});
+    router.replace(exploreViewHref(readExploreView(params.get('view')), qs), {scroll: false});
   };
   const change = (patch: Partial<ExploreQuery>) => go({...query, ...patch, page: 1});
 
@@ -59,7 +59,7 @@ export function ExploreControls({options, total}: {options: Options; total: numb
       <Select label="스타일" value={query.style} options={styleOptions} onChange={value => change({style: value, theme: !value || currentThemeStyle === value ? query.theme : ''})} />
       <Select label="테마" value={query.theme} options={themeOptions} onChange={value => change({theme: value})} />
       <Select label="정렬" value={query.sort} options={sortOptions} onChange={value => change({sort: value as ExploreQuery['sort']})} />
-      <Button onClick={() => { clearTimeout(timer.current); sent.current = ''; setText(''); router.replace(pathname, {scroll: false}); }} disabled={!active && !text}>초기화</Button>
+      <Button onClick={() => { clearTimeout(timer.current); sent.current = ''; setText(''); router.replace(exploreViewHref(readExploreView(params.get('view'))), {scroll: false}); }} disabled={!active && !text}>초기화</Button>
       <p className={styles.count} role="status" aria-live="polite">{total}개</p>
     </form>
   );

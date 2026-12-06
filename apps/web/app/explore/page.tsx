@@ -2,6 +2,8 @@ import Link from 'next/link';
 import {Suspense} from 'react';
 import {PageShell} from '@/shell/PageShell';
 import {ExploreControls, type Options} from '@/features/explore/ExploreControls';
+import {ExploreNav} from '@/features/explore/ExploreNav';
+import {readExploreView, exploreViewHref, exploreGroups} from '@/features/explore/explore-workspace.mjs';
 import {Thumb} from '@/features/explore/Thumb';
 import {designTarget} from '@/features/explore/previews.server';
 import {curatedDesigns, type Design} from '@/features/explore/designs.server';
@@ -45,16 +47,31 @@ export default async function ExplorePage({searchParams}: Props) {
   const query = readQuery({get: name => first(sp[name])}, {types: options.types.map(t => t.id), styles: options.styles.map(s => s.id), themes: options.themes.map(t => t.id)});
   const found = filterRows(designs, query);
   const view = paginate(found, query.page);
-  const href = (page: number) => { const qs = writeQuery({...query, page}); return qs ? `/explore?${qs}` : '/explore'; };
+  const workspace = readExploreView(first(sp.view));
+  const href = (page: number) => exploreViewHref(workspace, writeQuery({...query, page}));
+  const groupOverview = workspace === 'types' && !query.type || workspace === 'styles' && !query.style;
+  const groups = groupOverview ? exploreGroups(designs, workspace) : [];
+  const gallery = workspace !== 'cases' && !groupOverview;
 
-  const unfiltered = !query.q && !query.type && !query.style && !query.theme && query.page === 1;
-  const featured = unfiltered ? designs.filter(d => d.template === FEATURED_TEMPLATE).slice(0, 4) : [];
+  const featured = workspace === 'cases' ? designs.filter(d => d.template === FEATURED_TEMPLATE).slice(0, 4) : [];
   const modeLabel = (mode: string) => (mode === 'dark' ? '다크' : mode === 'light' ? '라이트' : '자동');
 
   return (
-    <PageShell eyebrow="Explore" title="완성된 디자인 둘러보기" lead={`페이지 유형, 테마, 팔레트, 모드를 조립해 Core가 컴파일한 완성 화면 ${designs.length}개입니다. 마음에 드는 화면을 열어 구성을 보고 Studio에서 이어 편집하세요.`}>
-      <p><Link href="/explore/materials" className={styles.badge}>신규 재료를 직접 골라 비교하기</Link></p>
-      {unfiltered && platformReady() ? <PlatformCases /> : null}
+    <PageShell eyebrow="Explore" title="디자인 탐색" lead={`페이지 구조를 찾거나 스타일을 비교하고, Core가 컴파일한 완성 화면 ${designs.length}개에서 Studio 편집으로 이어갈 수 있습니다.`}>
+      <ExploreNav active={workspace} availableCases={platformReady()} />
+      {groupOverview ? <section aria-labelledby="explore-groups" data-testid="explore-groups">
+        <h2 className="section-title" id="explore-groups">{workspace === 'types' ? '어떤 화면을 만들고 싶으세요?' : '어떤 분위기를 찾으세요?'}</h2>
+        <p className={styles.featuredLead}>대표 미리보기는 등록된 실제 디자인입니다. 그룹을 열면 해당 조건의 모든 사례를 볼 수 있습니다.</p>
+        <ul className={styles.grid}>
+          {groups.map((group: {id:string;label:string;count:number;representative:Design}) => <li key={group.id} className={styles.card} data-group={group.id} data-count={group.count}>
+            <Link href={exploreViewHref(workspace, writeQuery({...query, q:'', type:workspace==='types'?group.id:'', style:workspace==='styles'?group.id:'', theme:'', page:1}))} prefetch={false} className={styles.link}>
+              <Thumb src={`/explore/${group.representative.id}/render`} preview={designTarget(group.representative)} title={group.label + ' 대표 디자인'} />
+              <h3 className={styles.title}>{group.label}</h3><p className={styles.meta}>{group.count}개 완성 디자인 · 사례 보기</p>
+            </Link>
+          </li>)}
+        </ul>
+      </section> : null}
+      {workspace === 'cases' && platformReady() ? <PlatformCases /> : null}
       {featured.length ? (
         <section aria-labelledby="explore-featured" className={styles.featured}>
           <h2 className="section-title" id="explore-featured">같은 페이지, 다른 재료로 조립한 사례</h2>
@@ -72,7 +89,11 @@ export default async function ExplorePage({searchParams}: Props) {
           </ul>
         </section>
       ) : null}
-      <h2 className="section-title" id="explore-all">모든 완성 디자인</h2>
+      {gallery ? <>
+      <div className={styles.galleryHeading}>
+        <h2 className="section-title" id="explore-all">{workspace === 'types' ? options.types.find(t=>t.id===query.type)?.label : workspace === 'styles' ? options.styles.find(t=>t.id===query.style)?.label : '모든 완성 디자인'}</h2>
+        {workspace !== 'gallery' ? <Link href={exploreViewHref(workspace)} prefetch={false}>전체 {workspace==='types'?'페이지 유형':'스타일'} 보기</Link> : null}
+      </div>
       <Suspense fallback={<div aria-label="검색 조건 준비 중" />}>
         <ExploreControls options={options} total={found.length} />
       </Suspense>
@@ -93,7 +114,7 @@ export default async function ExplorePage({searchParams}: Props) {
       ) : (
         <div className={styles.empty}>
           <p>조건에 맞는 디자인이 없습니다.</p>
-          <ButtonLink href="/explore" variant="secondary">필터 초기화</ButtonLink>
+          <ButtonLink href={exploreViewHref(workspace)} variant="secondary">필터 초기화</ButtonLink>
         </div>
       )}
       {view.pages > 1 ? (
@@ -103,6 +124,7 @@ export default async function ExplorePage({searchParams}: Props) {
           <Link href={href(view.page + 1)} aria-disabled={view.page === view.pages} tabIndex={view.page === view.pages ? -1 : undefined} rel="next" prefetch={false}>다음</Link>
         </nav>
       ) : null}
+      </> : null}
       <p className={styles.aside}>
         컴파일러가 들어 있는 단일 파일을 내려받아 오프라인에서 쓰려면 <a href="/gallery/index.html">오프라인 갤러리</a>를 여세요.
       </p>
