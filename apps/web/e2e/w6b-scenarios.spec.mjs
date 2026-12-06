@@ -378,8 +378,18 @@ for (const width of [390, 1280]) {
       await expect(page.getByTestId('assemble-pending')).toContainText(/P_PURPOSE_COMBO/);
       await expect(page.getByTestId('to-assemble')).toHaveCount(0);
 
-      // 아이콘 버튼은 실제 페이지 슬롯이 받지 않으므로 Core 거절 근거를 보여 준다
+      // 아이콘 버튼의 기본 도구 모음은 현재 Core에서 대시보드에 배치할 수 있다.
       await page.goto('/components/purpose/button/icon');
+      const iconHandoff = page.getByTestId('to-assemble');
+      await expect(iconHandoff).toHaveAttribute('href', /purpose=work-dashboard.*pcid=button.icon/);
+      await iconHandoff.click();
+      await expect(page.getByTestId('candidates')).toBeVisible();
+      const iconSrc = await srcOf(page.getByTestId('candidates').locator('li').first());
+      const iconReq = JSON.parse(Buffer.from(new URL(iconSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
+      expect(iconReq.components.every(item => item.purpose === 'purpose:button.icon')).toBe(true);
+      await expectSameBytes(request, iconSrc, designOf(iconReq).standalone);
+      // FAB은 기존 baseline에서 실제 P_PAGE_SLOT 거부를 가진 별도 컴포넌트다.
+      await page.goto('/components/purpose/button/fab');
       await expect(page.getByTestId('assemble-pending')).toContainText(/P_PAGE_SLOT/);
       await expect(page.getByTestId('to-assemble')).toHaveCount(0);
     });

@@ -78,3 +78,9 @@ export function singlePlacementCandidates(family) {
     .filter(item => family.contexts.includes('any') || family.contexts.includes(PLACEMENT_CONTEXT[item.layout]))
     .sort((a, b) => (family.group === 'mobile' ? Number(b.domainContext === 'mobile-app') - Number(a.domainContext === 'mobile-app') : 0) || rank(a.slot) - rank(b.slot));
 }
+
+/** ADR 0011 chart presets belong to the public material catalog, not the
+ * ADR 0012 platform registry. Never use one as a fallback for arbitrary kinds. */
+export function materialReadService(kind) {
+  return kind === 'chart-preset' ? {list: 'listMaterials', detail: 'getMaterial'} : {list: 'listPlatformMaterials', detail: 'getPlatformMaterial'};
+}

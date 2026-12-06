@@ -59,7 +59,7 @@ export function homeMaterials() {
   const typeSamples = ['tech-erp','doc-essay'].flatMap(id => {
     const row = typographySpecimen('type-system:' + id);
     const role = row?.roles?.['heading-2'];
-    return row && role ? [{id,label:String(row.label),style:{fontFamily:String(role.fontFamily),fontSize:String(role.size),fontWeight:Number(role.weight),lineHeight:Number(role.lineHeight),letterSpacing:`${role.trackingEm ?? 0}em`}}] : [];
+    return row && role ? [{id,label:String(row.label),style:{fontFamily:String(role.fontFamily),fontSize:role.size,fontWeight:role.weight,lineHeight:role.lineHeight,letterSpacing:`${role.trackingEm ?? 0}em`}}] : [];
   });
   return {paletteSamples,typeSamples,palettes:materials('palette').length,sets:materials('subtoken-set').length,types:materials('type-system').length,charts:materials('chart-preset').length,layouts:materials('layout').length,families:materials('family').length};
 }

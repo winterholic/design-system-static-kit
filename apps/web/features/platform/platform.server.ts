@@ -8,7 +8,7 @@ import {createComponentVerdictCache} from './component-verdict-cache.mjs';
 import {createRecentAssemblyCache} from './recent-assembly-cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
-import {listAllMaterials} from './material-library.mjs';
+import {listAllMaterials, materialReadService} from './material-library.mjs';
 
 // 조립 플랫폼 서비스 함수는 Core 서비스 진입점에서 이름으로 찾는다.
 // 웹은 src/platform 을 직접 import 하지 않는다(boundary.check.mjs). 함수가 없을 때 대신 만들어 내는 값도 없다.
@@ -105,7 +105,8 @@ const detailCache: any = new LruCache(1000);
 export function materials(kind: string): Material[] {
   const hit = cache.get(kind);
   if (hit) return hit;
-  const items = listAllMaterials(query => call<{items: Material[]; nextCursor: string | null}>('listPlatformMaterials', query), kind);
+  const source = materialReadService(kind);
+  const items = listAllMaterials(query => call<{items: Material[]; nextCursor: string | null}>(source.list, query), kind);
   if (items.length) cache.set(kind, items);
   return items;
 }
@@ -114,7 +115,8 @@ export function materials(kind: string): Material[] {
 export function material(id: string): Material | undefined {
   const hit = detailCache.get(id);
   if (hit) return hit;
-  const r = call<Material>('getPlatformMaterial', {id});
+  const source = materialReadService(id.split(':', 1)[0]);
+  const r = call<Material>(source.detail, {id});
   if (!r.ok) return undefined;
   detailCache.set(id, r.value);
   return r.value;
