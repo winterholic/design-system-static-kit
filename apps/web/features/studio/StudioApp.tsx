@@ -357,7 +357,7 @@ export function StudioApp({assembleEnabled = false}: {assembleEnabled?: boolean}
       <div className={styles.studio} data-phase={phase} data-pane={view.pane} data-compile-count={compileCount} data-testid="studio-root">
         {phase === 'loading' ? <p className={styles.loading} role="status">Studio를 여는 중입니다…</p> : (
           <>
-            <Toolbar />
+            <Toolbar assembleEnabled={assembleEnabled} />
             <Banners />
             {phase === 'start' ? <StartScreen assembleEnabled={assembleEnabled} /> : (
               <Suspense fallback={<div className={styles.loadingPanel}><p className={styles.muted}>작업대를 불러오는 중입니다…</p></div>}>
