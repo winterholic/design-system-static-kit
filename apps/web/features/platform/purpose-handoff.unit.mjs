@@ -268,7 +268,7 @@ test('a second Pricing request is served while a cold Core handoff is still eval
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    const pendingAvailability = fetch(`${base}/availability?visual=${cq.visual}`);
+    const pendingAvailability = fetch(`${base}/availability?visual=${cq.visual}&device=${cq.device}`);
     await started;
     const pricing = await fetch(`${base}/pricing-rsc`);
     assert.equal(pricing.status, 200);

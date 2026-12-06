@@ -3,6 +3,9 @@ import {MAX_REQUEST_TOKEN, decodeRequest} from '@/features/platform/render-url';
 import type {AssembleRequest} from '@/features/platform/types';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {toPreviewSvg} from '@/lib/api/preview-svg.mjs';
+import {createSvgResponseCache} from '@/lib/api/svg-response-cache.mjs';
+
+const svgCache = createSvgResponseCache();
 
 // 요청(JSON)을 Core 서비스에 그대로 넘기고 value.standalone 을 바이트 그대로 돌려준다(웹이 CSS·HTML 을 만들지 않는다).
 // 이 경로는 사용자가 고른 조합·입력한 콘텐츠를 컴파일한다. 그래서 공개 CDN 캐시를 허용하지 않는다(CONTRACTS §5.3, REQUEST §3.3):
@@ -33,7 +36,7 @@ function etagOf(kind: 'assemble' | 'components', body: Record<string, unknown>, 
 function respond(v: Parts, q: URLSearchParams, etag: string, size: Size) {
   const part = q.get('part') ?? 'standalone';
   const [body, type, name] = part === 'svg'
-    ? [toPreviewSvg(v.standalone, size), 'image/svg+xml; charset=utf-8', 'preview.svg']
+    ? [svgCache.render(etag, () => toPreviewSvg(v.standalone, size)), 'image/svg+xml; charset=utf-8', 'preview.svg']
     : PART[part as keyof typeof PART](v);
   return new Response(body, {
     headers: {

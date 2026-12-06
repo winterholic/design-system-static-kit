@@ -27,3 +27,10 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 - The existing web sync step generates a compact palette-library index directly from Core, using the same projection as the live fallback. Production reads validate engine/catalog versions and registry identity/order before using it; incomplete files fall back to live Core. The build fails if the generated projection is incomplete. No user content is included. File tracing includes the artifact for materials routes.
 - TypeCompare scenario, viewport and selection links do not prefetch speculative dynamic Core comparisons. The chosen comparison still uses the same request and validation.
 - Added parity and invalid-index tests. The preceding Web run 47628307431 reported 209 passing, two existing purpose-handoff failures (Pricing device and button.close cached/live parity); browser execution remains blocked until those are resolved. No measured speedup is claimed.
+
+## CI diagnosis and SVG reuse (pass 4)
+
+- Corrected the concurrent Pricing availability test's HTTP query to carry the same 390px device as its live Core comparator. No assertion was removed.
+- Removed the families module's import through its own platform barrel, which caused a top-level initialization cycle in the purpose audit's import order.
+- Memoize the dynamic SVG serialization under the existing full request/candidate/viewport ETag, using a 128-entry, 16 MiB bounded process-local cache. Still validate Core assembly first, preserve bytes and private HTTP caching.
+- Downloaded verified material-coverage artifact 15979285482 from run 47628307433: it contains 125 generated handoff records, 102 allowed (previous committed data 49). The full generated coverage and handoff files are not yet committed here; the exact drift check and live parity test remain mandatory. Regenerate using `npm run coverage:materials` and `npm run build`, review and commit the generated outputs. No new end-to-end pass is claimed.
