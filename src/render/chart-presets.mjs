@@ -23,9 +23,10 @@ export function validateChartPresetData(kind, chart) {
   const material = chartPresetMaterials.find(m => m.ext.chartKind === kind);
   if (!material) return [{code: 'CHART_KIND', message: `지원하지 않는 차트 유형: ${kind}`}];
   if (!chart || typeof chart !== 'object' || Array.isArray(chart)) return [{code: 'CHART_SHAPE', message: '차트 데이터는 객체여야 합니다.'}];
-    const {minimumSeries = 1} = material.ext.options.dataSchema;
+  const {minimumSeries = 1} = material.ext.options.dataSchema;
   const series = Array.isArray(chart.series) ? chart.series : [];
   const categories = Array.isArray(chart.categories) ? chart.categories : [];
+  if (!Array.isArray(chart.series) || series.some(item => !item || typeof item !== 'object' || Array.isArray(item) || typeof item.name !== 'string' || !item.name.trim())) return [{code: 'CHART_SHAPE', message: '계열은 이름을 가진 객체의 배열이어야 합니다.'}];
   if (series.length < minimumSeries) add('CHART_SHAPE', `${kind}은 계열 ${minimumSeries}개 이상이 필요합니다.`);
   if (kind === 'sparkline' && series.length !== 1) add('CHART_SHAPE', 'sparkline은 계열 하나만 허용합니다.');
   if (singleSeries.has(kind) && series.length > 1) add('CHART_SHAPE', `${kind}은 계열 하나만 그립니다. 둘째 계열의 값이 사라지므로 거부합니다.`);
@@ -56,6 +57,8 @@ export function validateChartPresetData(kind, chart) {
     if (!Array.isArray(candles) || candles.length !== categories.length || candles.some(c => !['open', 'high', 'low', 'close'].every(key => finite(c?.[key])))) add('CHART_SHAPE', `${kind} 계열 ${i + 1}에 범주별 OHLC 값이 필요합니다.`);
     else if (candles.some(c => c.low > Math.min(c.open, c.close) || c.high < Math.max(c.open, c.close) || c.low > c.high)) add('CHART_ORDER', `${kind}의 각 캔들은 low ≤ open·close ≤ high여야 합니다.`);
   }
+  // Subsequent semantic checks assume the shape and numeric fields are valid.
+  if (errors.length) return errors;
   if (kind === 'calendar-heatmap' && series.some(item => !Array.isArray(item.values) || item.values.length !== 7)) add('CHART_SHAPE', 'calendar-heatmap의 각 주는 7일의 값이 필요합니다.');
   if (['grouped-bar', 'normalized-stacked-bar', 'stacked-bar', 'stacked-area', 'pie', 'treemap', 'radar', 'progress-chart', 'calendar-heatmap', 'heatmap'].includes(kind) && series.some(item => item.values?.some(value => value < 0))) add('CHART_DOMAIN', `${kind}은 음수 값을 허용하지 않습니다.`);
   if (percentTotals.has(kind) && series.length === 1 && series[0]?.values?.length && Math.abs(sum(series[0].values) - 100) > 1e-6) add('CHART_TOTAL', `${kind}의 비중 합계는 100%여야 합니다.`);
@@ -74,16 +77,16 @@ export function validateChartPresetData(kind, chart) {
   if (['gauge', 'progress-chart'].includes(kind) && series.some(item => item.values?.some(value => value < 0 || value > 100))) add('CHART_DOMAIN', `${kind} 값은 0~100 범위여야 합니다.`);
   if (kind === 'bullet' && !finite(series[0]?.target)) add('CHART_SHAPE', 'bullet은 비교 기준 target 숫자가 필요합니다.');
   if (kind === 'bullet' && finite(series[0]?.target) && (series[0].target < 0 || series[0].target > 100 || series[0].values?.[0] > 100 || series[0].values?.[0] < 0)) add('CHART_DOMAIN', 'bullet 실적과 목표는 0~100 범위여야 합니다.');
-  if (kind === 'combination' && (!series.some(item => item.mark === 'bar') || !series.some(item => item.mark === 'line'))) add('CHART_SHAPE', 'combination은 bar와 line 계열을 모두 가져야 합니다.');
+  if (kind === 'combination' && (series.some(item => !['bar', 'line'].includes(item.mark)) || !series.some(item => item.mark === 'bar') || !series.some(item => item.mark === 'line'))) add('CHART_SHAPE', 'combination은 모든 계열에 bar 또는 line을 지정하고 두 종류를 모두 가져야 합니다.');
   if (kind === 'radar' && series.some(item => item.values?.some(value => value < 0 || value > 100))) add('CHART_DOMAIN', 'radar 값은 공통 0~100 척도여야 합니다.');
   if (zeroBaseline.has(kind) && chart.axis && finite(chart.axis.min) && chart.axis.min !== 0) add('CHART_BASELINE', `${kind}의 값 길이·면적 축은 0에서 시작해야 합니다.`);
   if ((zeroBaseline.has(kind) || axisClipKinds.has(kind)) && chart.axis && finite(chart.axis.max)) {
     // 누적 면적은 계열 값의 합이 그려지는 높이다. 개별 값만 보면 합이 축 최댓값을 넘어도 통과한다.
-    const values = kind === 'stacked-area' ? categories.map((_, i) => sum(series.map(item => item.values?.[i] ?? 0))) : series.flatMap(item => Array.isArray(item.values) ? item.values : []);
+    const values = kind === 'stacked-area' ? categories.map((_, i) => sum(series.map(item => item.values?.[i] ?? 0))) : (kind === 'combination' ? series.filter(item => item.mark === 'bar') : series).flatMap(item => Array.isArray(item.values) ? item.values : []);
     if (values.some(value => value > chart.axis.max)) add('CHART_AXIS', '축 최댓값이 입력 값을 잘라냅니다.');
   }
-  if (axisClipKinds.has(kind) && chart.axis && finite(chart.axis.min) && series.some(item => Array.isArray(item.values) && item.values.some(value => value < chart.axis.min))) add('CHART_AXIS', '축 최솟값이 입력 값을 잘라냅니다.');
-  if (axisClipKinds.has(kind) && chart.axis && finite(chart.axis.min) && finite(chart.axis.max) && chart.axis.min >= chart.axis.max) add('CHART_AXIS', '축 범위는 min보다 max가 커야 합니다.');
+  if ((axisClipKinds.has(kind) || kind === 'combination') && chart.axis && finite(chart.axis.min) && series.some(item => (kind !== 'combination' || item.mark === 'bar') && Array.isArray(item.values) && item.values.some(value => value < chart.axis.min))) add('CHART_AXIS', '축 최솟값이 입력 값을 잘라냅니다.');
+  if ((zeroBaseline.has(kind) || axisClipKinds.has(kind)) && chart.axis && finite(chart.axis.min) && finite(chart.axis.max) && chart.axis.min >= chart.axis.max) add('CHART_AXIS', '축 범위는 min보다 max가 커야 합니다.');
   return errors;
 }
 
@@ -225,7 +228,7 @@ export function renderExtendedChart(n, id) {
       cats.forEach((label, ci) => {
         let running = 0;
         series.forEach((item, si) => {
-          const value = item.values[ci], h = Math.max(1, value / scale.span * g.ph);
+          const value = item.values[ci], h = value / scale.span * g.ph;
           const bx = normalized ? g.left + ci * g.slot + (g.slot - bw) / 2 : g.X(ci) + (si - (series.length - 1) / 2) * bw - bw / 2;
           const by = normalized ? g.Y(running + value) : g.Y(value);
           out.push(`<rect data-series="${si}" x="${num(bx)}" y="${num(by)}" width="${num(bw)}" height="${num(h)}" rx="2" class="ch-bar" style="fill:${COLOR(si)}"><title>${escape(label)} · ${escape(item.name)}: ${value}${unit ? ` ${escape(unit)}` : ''}</title></rect>`);
@@ -268,7 +271,8 @@ export function renderExtendedChart(n, id) {
       values.forEach((value, i) => {
         const span = value / 100 * 2 * Math.PI, next = angle + span, mid = angle + span / 2;
         const point = (a, radius = r) => `${num(cx + radius * Math.cos(a))} ${num(cy + radius * Math.sin(a))}`;
-        const d = value >= 100 - 1e-9 ? `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx - .01} ${cy - r}Z` : `M${cx} ${cy}L${point(angle)}A${r} ${r} 0 ${span > Math.PI ? 1 : 0} 1 ${point(next)}Z`;
+        if (value === 0) return;
+        const d = value >= 100 - 1e-9 ? `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx} ${cy + r}A${r} ${r} 0 1 1 ${cx} ${cy - r}Z` : `M${cx} ${cy}L${point(angle)}A${r} ${r} 0 ${span > Math.PI ? 1 : 0} 1 ${point(next)}Z`;
         out.push(`<path data-slice="${i}" d="${d}" class="ch-slice" style="fill:${COLOR(i)}"><title>${escape(cats[i])} ${value}%</title></path>`);
         if (value >= 7) out.push(`<text x="${num(cx + r * .62 * Math.cos(mid))}" y="${num(cy + r * .62 * Math.sin(mid) + 4.5)}" text-anchor="middle" class="ch-v" style="fill:var(--kit-surface)">${fmtTick(value)}%</text>`);
         angle = next;
@@ -371,7 +375,7 @@ export function renderExtendedChart(n, id) {
       series.forEach((item, si) => {
         if (item.mark === 'bar') {
           const bi = bars.indexOf(item);
-          item.values.forEach((value, i) => { const bx = g.X(i) + (bi - (bars.length - 1) / 2) * bw - bw / 2; out.push(`<rect data-series="${si}" x="${num(bx)}" y="${num(g.Y(value))}" width="${num(bw)}" height="${num(Math.max(1, g.Y(left.lo) - g.Y(value)))}" rx="2" class="ch-bar" style="fill:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${value}</title></rect>`); tags.push({v: value, x: bx + bw / 2, y: g.Y(value) - 4}); });
+          item.values.forEach((value, i) => { const bx = g.X(i) + (bi - (bars.length - 1) / 2) * bw - bw / 2; out.push(`<rect data-series="${si}" x="${num(bx)}" y="${num(Math.min(g.Y(0), g.Y(value)))}" width="${num(bw)}" height="${num(Math.abs(g.Y(0) - g.Y(value)))}" rx="2" class="ch-bar" style="fill:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${value}</title></rect>`); tags.push({v: value, x: bx + bw / 2, y: g.Y(value) - 4}); });
         }
       });
       tagValues(out, n, tags);
@@ -403,7 +407,7 @@ export function renderExtendedChart(n, id) {
         const y = 10 + i * rowH;
         out.push(txt(left, y + 14, fitText(cats[i], labelW - 6), {anchor: 'start', cls: 'ch-v'}),
           `<rect x="${trackX}" y="${y}" width="${trackW}" height="18" rx="9" fill="var(--kit-border)"/>`,
-          value > 0 ? `<rect data-series="${i}" x="${trackX}" y="${y}" width="${num(Math.max(18, trackW * value / 100))}" height="18" rx="9" fill="${COLOR(i)}"><title>${escape(cats[i])}: ${value}%</title></rect>` : '',
+          value > 0 ? `<rect data-series="${i}" x="${trackX}" y="${y}" width="${num(trackW * value / 100)}" height="18" rx="9" fill="${COLOR(i)}"><title>${escape(cats[i])}: ${value}%</title></rect>` : '',
           txt(W - 6, y + 14, `${fmtTick(value)}%`, {anchor: 'end', cls: 'ch-v'}));
       }); break;
     }
@@ -433,10 +437,10 @@ export function renderChartPreset(id, data = {}, {colorRoles = false} = {}) {
     const html = renderExtendedChart(chart, `preset-${id.replace(/[^a-z0-9-]/gi, '-')}`);
     return colorRoles ? applyChartColorRoles(html, chart.kind) : html;
   }
-  const errors = checkData(chart);
-  if (errors.length) return {errors};
   const contractErrors = validateChartPresetData(chart.kind, chart);
   if (contractErrors.length) return {errors: contractErrors};
+  const errors = checkData(chart);
+  if (errors.length) return {errors};
   const html = renderChart(chart, `preset-${id.replace(/[^a-z0-9-]/gi, '-')}`);
   return colorRoles ? applyChartColorRoles(html, chart.kind) : html;
 }

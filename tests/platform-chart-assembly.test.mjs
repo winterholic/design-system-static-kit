@@ -4,6 +4,7 @@ import {assembleDesign, compileBlueprint, getSchema} from '../src/service/index.
 import {validateBlueprint} from '../src/validate.mjs';
 import {chartPresetMaterials} from '../src/materials/chart-presets.mjs';
 import {CHART_PLATFORM_KINDS} from '../src/catalog/chart-rules.mjs';
+import {renderExtendedChart, validateChartPresetData, renderChartPreset} from '../src/render/chart-presets.mjs';
 import {blueprintSchema} from '../src/catalog.mjs';
 
 const request = charts => ({purpose: 'work-dashboard', pattern: 'dashboard-grid', candidates: 1, content: {charts}});
@@ -53,4 +54,44 @@ test('page chart options survive the planner and malformed inputs receive diagno
     assert.equal(bad.ok, false, JSON.stringify(charts));
     assert.ok(bad.errors.some(e => e.code === 'P_PAGE_CHART'), JSON.stringify(bad.errors));
   }
+});
+
+test('chart contract returns diagnostics instead of throwing on malformed series', () => {
+  for (const series of [[null], [1], [{name: 'A', values: {}}], [{name: 'A', values: ['bad']}], [{name: 'A', values: [1]}, null]]) {
+    const errors = validateChartPresetData('progress-chart', {categories: ['A'], series});
+    assert.ok(errors.length, JSON.stringify(series));
+  }
+  const malformed = renderChartPreset('chart-preset:finance-monthly-close', {series: [null]});
+  assert.ok(malformed.errors.length);
+});
+test('combination chart validates and draws independent axes and signed bars', () => {
+  const chart = {kind: 'combination', title: 'Dual', categories: ['A', 'B'], series: [
+    {name: 'Bars', mark: 'bar', values: [0, 5]},
+    {name: 'Line', mark: 'line', values: [1000, 2000]},
+  ], axis: {min: 0, max: 10}};
+  assert.deepEqual(validateChartPresetData(chart.kind, chart), []);
+  const invalid = structuredClone(chart);
+  invalid.series.push({name: 'Unknown', mark: 'other', values: [1, 2]});
+  assert.ok(validateChartPresetData(chart.kind, invalid).some(e => e.code === 'CHART_SHAPE'));
+  const negative = structuredClone(chart);
+  negative.series[0].values[0] = -5;
+  assert.ok(validateChartPresetData(chart.kind, negative).some(e => e.code === 'CHART_AXIS'));
+  delete negative.axis;
+  assert.deepEqual(validateChartPresetData(chart.kind, negative), []);
+  const signed = renderExtendedChart(negative, 'dual');
+  assert.match(signed, /data-series="0"[^>]*height="[1-9][0-9.]*"/);
+  const zero = renderExtendedChart(chart, 'zero');
+  assert.match(zero, /data-series="0"[^>]*height="0"/);
+});
+test('zero chart marks and small progress values preserve actual proportions', () => {
+  const chart = {kind: 'progress-chart', title: 'Progress', categories: ['A', 'B'], series: [{name: 'Actual', values: [1, 100]}]};
+  const html = renderExtendedChart(chart, 'progress');
+  const widths = [...html.matchAll(/data-series="\d+"[^>]*width="([\d.]+)"/g)].map(m => Number(m[1]));
+  assert.equal(widths.length, 2);
+  assert.ok(Math.abs(widths[0] / widths[1] - .01) < .001);
+  const grouped = renderExtendedChart({kind: 'grouped-bar', categories: ['A'], series: [{name: 'A', values: [0]}, {name: 'B', values: [10]}]}, 'grouped');
+  assert.match(grouped, /data-series="0"[^>]*height="0"/);
+  const pie = renderExtendedChart({kind: 'pie', categories: ['A', 'B'], series: [{name: 'A', values: [100, 0]}]}, 'pie');
+  assert.equal((pie.match(/data-slice=/g) ?? []).length, 1);
+  assert.match(pie, /A100 100 0 1 1 120 220A100 100 0 1 1 120 20Z/);
 });

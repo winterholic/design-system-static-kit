@@ -134,3 +134,9 @@ REST(`POST /api/v1/assemble` 외)와 MCP(`assemble_design` 외)는 같은 함수
 
 거부: 없는 id(`P_ATTR_UNKNOWN`), 종류·상태 불일치(`P_ATTR_KIND`), 맥락 불일치(`P_ATTR_CONTEXT`), 스타일 맥락이 금지한 값(`P_REL_STYLE_FORBID`), 축 금지(`P_REL_FORBIDS`, 예: light 모드의 글로우 표면은 X05), 자리에 맞지 않는 배치(`P_PAGE_STATE_LAYOUT`).
 
+
+### 차트 데이터 정확성 (8차)
+
+- 확장 차트의 계열 형태 오류는 예외 대신 `CHART_SHAPE` 진단으로 반환한다. 복합 차트의 명시적 값 축은 막대 계열에만 적용되며 선 계열은 독립 오른쪽 축을 사용한다. 모든 계열에는 `bar` 또는 `line` 표시가 필요하다.
+- 그룹/누적 막대의 0값은 높이 0, 진행률의 채움 너비는 실제 비율, 원형 차트의 0값은 면적 없이 표현한다. 복합 차트의 음수 막대는 0 기준선 아래에 표시한다.
+- 회귀 검사는 `tests/platform-chart-assembly.test.mjs`에 추가했다. 전체 44개 실측 수치는 별도 감사 스크립트로 확인해야 한다.
