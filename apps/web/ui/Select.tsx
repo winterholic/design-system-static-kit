@@ -1,5 +1,5 @@
 'use client';
-import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent} from 'react';
+import {memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {Field, describedBy, useFieldIds, type FieldChrome} from './Field';
 import {cx} from './cx';
@@ -22,6 +22,21 @@ export type SelectOption = {
   /** Pending/failed transport is distinct from an actual Core rejection. */
   verdictState?: string;
 };
+
+// Memoized rows isolate hover/focus updates and partial Core verdict changes.
+const SelectRow = memo(function SelectRow({option:o,index,id,active,selected,onActivate,onCommit}: {
+  option:SelectOption; index:number; id:string; active:boolean; selected:boolean; onActivate:(i:number)=>void; onCommit:(i:number)=>void;
+}) {
+  return (<div id={id} role="option" aria-selected={selected} aria-disabled={o.disabled || undefined} data-value={o.value} data-option-verdict={o.verdictState}
+                className={cx(styles.option, active && styles.activeOption, o.disabled && styles.disabledOption)} title={o.reason}
+                onMouseMove={() => {if (!active) onActivate(index);}} onMouseDown={e => e.preventDefault()} onClick={() => onCommit(index)}>
+                <span className={styles.optionText}>
+                  <span>{o.label}</span>
+                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>{o.verdictState === 'pending' ? '확인 대기' : o.verdictState === 'failed' ? '확인 실패 · 다시 열기' : '쓸 수 없음'}{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
+                </span>
+                {selected ? <span className={styles.tick} aria-hidden="true" /> : null}
+              </div>);
+});
 
 /** 좁은 화면(헤더 메뉴와 같은 720px)에서는 목록이 아래에서 올라오는 시트가 된다. */
 const NARROW = '(max-width: 719px)';
@@ -120,6 +135,11 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
     if (o.value !== value) onChange(o.value);
     triggerRef.current?.focus();
   };
+
+  // Stable row handler reads the last committed selection/option state.
+  const commitRef = useRef(commit);
+  useLayoutEffect(() => {commitRef.current = commit;});
+  const commitRow = useCallback((index:number) => commitRef.current(index), []);
 
   // 목록 위치. 아래 공간이 모자라면 위로 연다. 스크롤·크기 변화 때 다시 잰다.
   useLayoutEffect(() => {
@@ -226,17 +246,8 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
         <div id={listId} role="listbox" aria-labelledby={ids.labelId} className={styles.list}>
           {groups.map((g, gi) => {
             const gid = `${ids.id}-grp-${gi}`;
-            const rows = g.items.map(({option: o, index: i}) => (
-              <div key={o.value} id={optId(i)} role="option" aria-selected={i === selected} aria-disabled={o.disabled || undefined} data-value={o.value} data-option-verdict={o.verdictState}
-                className={cx(styles.option, i === active && styles.activeOption, o.disabled && styles.disabledOption)} title={o.reason}
-                onMouseMove={() => active !== i && setActive(i)} onMouseDown={e => e.preventDefault()} onClick={() => commit(i)}>
-                <span className={styles.optionText}>
-                  <span>{o.label}</span>
-                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>{o.verdictState === 'pending' ? '확인 대기' : o.verdictState === 'failed' ? '확인 실패 · 다시 열기' : '쓸 수 없음'}{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
-                </span>
-                {i === selected ? <span className={styles.tick} aria-hidden="true" /> : null}
-              </div>
-            ));
+            const rows = g.items.map(({option, index}) => <SelectRow key={option.value} option={option} index={index}
+              id={optId(index)} active={index === active} selected={index === selected} onActivate={setActive} onCommit={commitRow} />);
             return g.name ? <div key={gid} role="group" aria-labelledby={gid}><div id={gid} className={styles.groupHead}>{g.name}</div>{rows}</div> : <div key={gid} role="presentation">{rows}</div>;
           })}
         </div>

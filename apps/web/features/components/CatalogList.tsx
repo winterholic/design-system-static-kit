@@ -1,10 +1,11 @@
 'use client';
 
-import {useEffect, useState, type FormEvent} from 'react';
+import {useEffect, useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {CATALOG_CATEGORIES, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
+import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
 import {studioForChartPreset} from '../materials/studio-link';
 import styles from './components.module.css';
 
@@ -24,6 +25,8 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState(q);
   const [error, setError] = useState('');
+  const payloadCache = useRef(createCatalogPayloadCache()).current;
+  const categoryCount = counts[category] ?? 0;
   const activeFamily = familyOptions.some(option => option.id === family) ? family : 'family:soft';
 
   useEffect(() => setSearchValue(q), [q]);
@@ -31,22 +34,23 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    const categoryPages = Math.max(1, Math.ceil((counts[category] ?? 0) / 24));
+    const categoryPages = Math.max(1, Math.ceil(categoryCount / 24));
     const requestedPage = q ? page : Math.min(page, categoryPages);
     const source = q
-      ? fetch('/search-index.json', {signal: controller.signal}).then(r => {
+      ? payloadCache.read('/search-index.json', () => fetch('/search-index.json', {signal: controller.signal}).then(r => {
           if (!r.ok) throw new Error('검색 색인을 불러오지 못했습니다.');
           return r.json();
-        }).then((materials: Material[]) => {
+        }), controller.signal).then((materials: Material[]) => {
           const found = filterCatalogMaterials(materials, {category, q});
           const pages = Math.max(1, Math.ceil(found.length / 24));
           return {materials: found, itemCount: found.length, page: Math.min(requestedPage, pages), pages} as Chunk;
         })
-      : fetch(`/catalog-chunks/${category}-${requestedPage}.json`, {signal: controller.signal}).then(r => {
+      : payloadCache.read(`/catalog-chunks/${category}-${requestedPage}.json`, () => fetch(`/catalog-chunks/${category}-${requestedPage}.json`, {signal: controller.signal}).then(r => {
           if (!r.ok) throw new Error('카테고리 청크를 불러오지 못했습니다.');
           return r.json() as Promise<Chunk>;
-        });
+        }), controller.signal) as Promise<Chunk>;
     source.then(chunk => {
+      if (controller.signal.aborted) return;
       const start = (chunk.page - 1) * 24;
       const materials = q ? chunk.materials.slice(start, start + 24) : chunk.materials;
       setRows(materials);
@@ -54,7 +58,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
       setPages(chunk.pages);
       setLoading(false);
     }).catch(reason => {
-      if (reason.name === 'AbortError') return;
+      if (controller.signal.aborted || reason.name === 'AbortError') return;
       setError(reason.message ?? '카탈로그를 불러오지 못했습니다.');
       setRows([]);
       setTotal(0);
@@ -62,7 +66,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
       setLoading(false);
     });
     return () => controller.abort();
-  }, [category, q, page, counts]);
+  }, [category, q, page, categoryCount, payloadCache]);
 
   const categoryLabel = CATALOG_CATEGORIES.find(item => item.id === category)?.label ?? '전체';
   const route = (next: {category?: string; q?: string; page?: number; family?: string}) => {
@@ -82,7 +86,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
     event.preventDefault();
     route({q: searchValue.trim(), page: 1});
   };
-  const changeFamily = (value: string) => route({family: value});
+  const changeFamily = (value: string) => route({family: value, page});
 
   return (
     <section className={styles.catalog} data-first-page-pending={loading && category === 'all' && !q && page === 1 ? 'true' : undefined}>
