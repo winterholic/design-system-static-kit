@@ -42,7 +42,7 @@ export function getCachedPurposeStudioHandoffBaseline({family, cq, registry}) {
   const currentCq = cq ?? defaultCq;
   const cached = baselineModule?.HANDOFF_BASELINE?.[family.id];
 
-  if (cached
+  if (!currentCq.placement && cached
     && baselineModule.HANDOFF_BASELINE_VERSION === engineVersion
     && baselineModule.HANDOFF_CATALOG_VERSION === catalogVersion
     && cached.materialVersion === (family.supportedVersions?.materialVersion ?? family.version ?? '1.0.0')

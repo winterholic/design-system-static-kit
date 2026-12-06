@@ -1,7 +1,7 @@
 // 조립 흐름의 상태 = 조립 요청의 짧은 표기. 주소(쿼리)와 요청(재료 id 접두)을 오간다. Materials·Components 의 "Studio에서 쓰기" 가 같은 표기를 쓴다.
 import type {AssembleRequest, PurposeFamily} from './types';
 import {PURPOSES} from './labels.mjs';
-import {patternOfLayout} from './material-library.mjs';
+import {patternOfLayout, purposePlacementOf} from './material-library.mjs';
 import {SCENARIOS} from './type-scenarios.mjs';
 
 export type AssembleState = {
@@ -222,6 +222,10 @@ export function purposeDetailHref(state: AssembleState, purposeFamily?: PurposeF
   if (state.type) q.set('type', state.type);
   if (state.mode) q.set('mode', state.mode);
   if (state.device === 390) q.set('device', '390');
+  if (state.purpose && state.layout && state.purposeSlot) {
+    const placement = purposePlacementOf([state.purpose, patternOfLayout(state.layout), state.purposeSlot].join(':'));
+    if (placement) q.set('placement', placement.id);
+  }
   const query = q.toString();
   return `/components/purpose/${group}/${name}${query ? `?${query}` : ''}`;
 }

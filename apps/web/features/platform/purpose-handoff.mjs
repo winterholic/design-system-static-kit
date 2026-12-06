@@ -1,8 +1,9 @@
 import {PURPOSES, shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
+import {purposePlacementOf} from './material-library.mjs';
 
 /** @typedef {import('./types').PurposeFamily} PurposeFamily */
-/** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string | boolean>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280}} CQ */
+/** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string | boolean>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280, placement?: string | null}} CQ */
 /** @typedef {{visuals: string[], palettes: string[], sets: string[], types: string[]}} CQRegistry */
 /** @typedef {{assembleComponents: typeof import('./platform.server').assembleComponents, assembleDesign: typeof import('./platform.server').assembleDesign}} HandoffService */
 
@@ -54,6 +55,7 @@ export function readCQ(search = {}, family, registered) {
     }
   }
   const visual = one(search.visual);
+  const placement = one(search.placement);
   const palette = one(search.palette), set = one(search.set), type = one(search.type);
   return {
     visual: visual && VISUALS.includes(visual) && (!registered || registered.visuals.includes(`family:${visual}`)) ? visual : 'soft',
@@ -62,6 +64,7 @@ export function readCQ(search = {}, family, registered) {
     set: set && SAFE.test(set) && (!registered || registered.sets.includes(`subtoken-set:${set}`)) ? set : null,
     type: type && SAFE.test(type) && (!registered || registered.types.includes(`type-system:${type}`)) ? type : null,
     mode: one(search.mode) === 'dark' ? 'dark' : 'light', device: one(search.device) === '390' ? 390 : 1280,
+    ...(placement ? {placement: placement.length <= 100 ? placement : 'invalid'} : {}),
   };
 }
 
@@ -110,6 +113,7 @@ export function cqHref(base, family, cq, patch = {}) {
   if (next.type) query.set('type', next.type);
   if (next.mode !== 'light') query.set('mode', next.mode);
   if (next.device !== 1280) query.set('device', String(next.device));
+  if (next.placement) query.set('placement', next.placement);
   const serialized = query.toString();
   return serialized ? `${base}?${serialized}` : base;
 }
@@ -148,12 +152,22 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
     const result = request ? service.assembleDesign(request) : null;
     return {pagePurpose, href, request, normalized, result};
   };
-  const handoffAttempts = pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
+  // Explicit placement requests one instance at precisely the chosen location.
+  // Never silently substitute an automatic destination when that request fails.
+  const target = currentCq.placement ? purposePlacementOf(currentCq.placement) : null;
+  const targetPurpose = target && PURPOSES.find(purpose => purpose.id === target.purpose);
+  if (currentCq.placement && (!target || !targetPurpose)) {
+    return {allowed: false, detailAccepted: true, detailCore, handoff: null,
+      handoffFailure: null, handoffReason: '등록되지 않은 페이지 배치 위치입니다. 배치 위치를 다시 선택하세요.', handoffAttempts: []};
+  }
+  const handoffAttempts = target && targetPurpose
+    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot})]
+    : pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
   /** @param {ReturnType<typeof checkHandoff>} attempt */
   const accepted = attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0;
   let handoff = handoffAttempts.find(accepted);
   // A dense table variant can occupy the dashboard's single detail slot.
-  if (!handoff && family.id === 'purpose:table.dense' && currentCq.visual === 'dense-enterprise') {
+  if (!currentCq.placement && !handoff && family.id === 'purpose:table.dense' && currentCq.visual === 'dense-enterprise') {
     const dashboard = pagePurposes.find(pagePurpose => pagePurpose.id === 'work-dashboard');
     if (dashboard) {
       const attempt = checkHandoff(dashboard, {layout: 'dashboard-grid', purposeSlot: 'detail', device: currentCq.device});

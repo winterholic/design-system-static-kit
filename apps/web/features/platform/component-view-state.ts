@@ -11,7 +11,7 @@ import {
 // Pure TypeScript boundary; parsing and handoff behavior live in the shared runtime module.
 export type CQ = {
   visual: string; variant: Record<string, string>; props: Record<string, string | boolean>; content: Record<string, unknown>;
-  palette: string | null; set: string | null; type: string | null; mode: 'light' | 'dark'; device: 390 | 1280;
+  palette: string | null; set: string | null; type: string | null; mode: 'light' | 'dark'; device: 390 | 1280; placement?: string | null;
 };
 
 export const VISUALS: readonly string[] = sharedVisuals;

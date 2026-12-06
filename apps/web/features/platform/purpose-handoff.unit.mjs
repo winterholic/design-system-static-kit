@@ -774,3 +774,37 @@ test('default purpose handoff preserves mobile preview through the cached link a
   assert.equal(back.searchParams.get('device'), '390');
   assert.equal(readCQ(Object.fromEntries(back.searchParams), family, registry).device, 390);
 });
+
+
+test('explicit dense table placement is checked independently of the automatic baseline', () => {
+  const family = families.find(item => item.id === 'purpose:table.dense');
+  const placement = 'work-dashboard:dashboard-grid:detail';
+  const cq = readCQ({visual: 'dense-enterprise', placement, device: '390', p_sortable: 'false', p_selectable: 'true'}, family, registry);
+  const detail = new URL(cqHref('/components/purpose/table/dense', family, cq), 'http://localhost');
+  assert.equal(detail.searchParams.get('placement'), placement);
+  assert.equal(getCachedPurposeStudioHandoffBaseline({family, cq, registry}).hit, false);
+  const evaluated = evaluatePurposeStudioHandoff({family, cq, service, registry});
+  assert.equal(evaluated.allowed, true, evaluated.handoffReason);
+  assert.equal(evaluated.handoffAttempts.length, 1);
+  const state = evaluated.handoff.normalized;
+  assert.equal(state.device, 390);
+  assert.equal(state.purposeSlot, 'detail');
+  assert.equal(requestOf(state).components.length, 1);
+  assert.equal(requestOf(state).components[0].slot, 'detail');
+  assert.match(evaluated.handoff.result.value.candidates[0].value.html, /data-purpose="table\.dense"/);
+  const restored = new URL(purposeDetailHref(state, family), 'http://localhost');
+  assert.equal(restored.searchParams.get('placement'), placement);
+  assert.equal(readCQ(Object.fromEntries(restored.searchParams), family, registry).placement, placement);
+});
+
+test('an explicit unknown placement never falls back to an automatic successful handoff', () => {
+  const family = families.find(item => item.id === 'purpose:card.pricing');
+  const cq = readCQ({placement: 'work-dashboard:dashboard-grid:header'}, family, registry);
+  assert.equal(getCachedPurposeStudioHandoffBaseline({family, cq, registry}).hit, false);
+  const evaluated = evaluatePurposeStudioHandoff({family, cq, service, registry});
+  assert.equal(evaluated.detailAccepted, true);
+  assert.equal(evaluated.allowed, false);
+  assert.equal(evaluated.handoff, null);
+  assert.equal(evaluated.handoffAttempts.length, 0);
+  assert.match(evaluated.handoffReason, /등록되지 않은/);
+});
