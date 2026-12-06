@@ -34,7 +34,8 @@
     "layouts:measure": "node scripts/layouts/measure.mjs",
     "layouts:doc": "node scripts/layouts/doc.mjs --write",
     "test:layout": "node --test tests/layout-quality.test.mjs && playwright test e2e/layout-quality.spec.mjs",
-    "perf": "node scripts/perf/measure.mjs"
+    "perf": "node scripts/perf/measure.mjs",
+    "audit:purpose-pages": "node scripts/audit-page-purpose-components.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1"
