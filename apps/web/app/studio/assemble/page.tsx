@@ -37,6 +37,7 @@ function repair(state: AssembleState, onProbe?: (elapsedMs: number) => void): {s
   const dropped: {what: string; reason: string}[] = [];
   let cur = state;
   for (const key of ['type', 'set', 'palette', 'family', 'layout', 'component', 'state', 'surface', 'motion', 'background', 'media', 'style', 'shell', 'width', 'density'] as const) {
+    if (!cur[key]) continue; // Removing an absent choice cannot change the Core request.
     const req = requestOf(cur);
     if (!req) break;
     const started = Date.now();

@@ -3,6 +3,7 @@ import * as service from '@winterholic/design-system-static-kit/service';
 import type {AssembleRequest, AssembleValue, ColorDetailValue, Envelope, Material, PaletteMetadata, ProposeValue, PurposeList, RecommendValue} from './types';
 import {recordCompile} from '@/features/perf/counter.server';
 import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
+import {createCatalogReadCache} from './catalog-read-cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {listAllMaterials} from './material-library.mjs';
@@ -51,18 +52,24 @@ export const assembleComponents = (request: Record<string, unknown>): Envelope<C
 const domainContexts: Record<string, {id: string; label: string; purpose: string}> = service.DOMAIN_CONTEXTS;
 export const domainContextsForPurpose = (purpose: string) => Object.values(domainContexts).filter(domain => domain.purpose === purpose);
 
-export const recommend = (q: Record<string, unknown>) => call<RecommendValue>('recommendMaterials', q);
+// Immutable Core catalog reads: process-local, bounded, and keyed by the full request.
+// Never share user-authored page content through a public cache.
+const catalogReads = createCatalogReadCache();
+function catalogRead<T>(name: string, arg: unknown): Envelope<T> {
+  return catalogReads.read(name, arg, () => call<T>(name, arg)) as Envelope<T>;
+}
+export const recommend = (q: Record<string, unknown>) => catalogRead<RecommendValue>('recommendMaterials', q);
 export const proposeSets = (seeds: unknown) => call<ProposeValue>('proposeSubtokenSets', {seeds});
-export const matchPaletteSets = (palette: string) => call<ProposeValue>('proposeSubtokenSets', {palette});
-export const selectedColorDetail = (palette: string, set: string, mode: 'light' | 'dark') => call<ColorDetailValue>('getSubtokenColorDetail', {palette, set, mode});
+export const matchPaletteSets = (palette: string) => catalogRead<ProposeValue>('proposeSubtokenSets', {palette});
+export const selectedColorDetail = (palette: string, set: string, mode: 'light' | 'dark') => catalogRead<ColorDetailValue>('getSubtokenColorDetail', {palette, set, mode});
 /** Core 분류를 재사용한다. 목록은 saturation.class만 투영하고, 전체 응답은 선택 팔레트 상세에서만 렌더링한다. */
-export const paletteMetadata = (id: string) => call<PaletteMetadata>('getPaletteMetadata', {id});
+export const paletteMetadata = (id: string) => catalogRead<PaletteMetadata>('getPaletteMetadata', {id});
 
 /** Purpose-family definitions share the public family material registry; visual-family records are not coerced into purpose definitions. */
 export function purposeFamilies(group?: string): Envelope<PurposeList> {
-  const purposes = call<{items: Material[]}>('listPlatformMaterials', {kind: 'purpose-family', limit: 200});
+  const purposes = catalogRead<{items: Material[]}>('listPlatformMaterials', {kind: 'purpose-family', limit: 200});
   if (!purposes.ok) return purposes;
-  const families = call<{items: Material[]}>('listPlatformMaterials', {kind: 'family', limit: 200});
+  const families = catalogRead<{items: Material[]}>('listPlatformMaterials', {kind: 'family', limit: 200});
   if (!families.ok) return families;
   const items: PurposeList['items'] = [];
   for (const row of purposes.value.items) {
@@ -99,7 +106,7 @@ export function material(id: string): Material | undefined {
 
 /** Core의 역할 변수를 가진 Specimen 자료. 이 조회는 컴파일하지 않는다. webfonts 를 켜면 서체 짝의 웹폰트를 스택 앞에 붙인 역할과 @font-face 를 함께 준다. */
 export function typographySpecimen(id: string, options: {webfonts?: boolean} = {}): any | undefined {
-  const r = call<any>('getTypographySpecimen', {id, ...(options.webfonts ? {webfonts: true} : {})});
+  const r = catalogRead<any>('getTypographySpecimen', {id, ...(options.webfonts ? {webfonts: true} : {})});
   return r.ok ? r.value : undefined;
 }
 

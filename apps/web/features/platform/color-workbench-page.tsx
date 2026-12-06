@@ -11,19 +11,34 @@ export type ColorEntry = 'color' | 'palettes' | 'custom' | 'detail';
 export const COLOR_PATHS = {color:'/materials/color', palettes:'/materials/palettes', custom:'/materials/palettes/custom'} as const;
 type Query = Record<string, string | string[] | undefined>;
 
+// Catalog records are immutable for a deployment. Cache the narrow list projection,
+// not the selected palette, user seed input, or rendered page. A failed lookup
+// must be retried rather than permanently publishing an incomplete catalog.
+let libraryCache: {sets: Material[]; rows: Material[]; value: Material[]} | undefined;
+function paletteLibrary(setRows: Material[]): Material[] {
+  const paletteRows = materials('palette');
+  if (libraryCache?.sets === setRows && libraryCache.rows === paletteRows) return libraryCache.value;
+  let complete = true;
+  const palettes = paletteRows.flatMap(row => {
+    const detail = material(row.id);
+    if (!detail) { complete = false; return []; }
+    const metadata = paletteMetadata(detail.id);
+    if (!metadata.ok) complete = false;
+    return [{
+      id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,
+      saturation:metadata.ok ? metadata.value.saturation.class : undefined,
+      seeds:detail.seeds,source:detail.source,
+    }];
+  }) as Material[];
+  if (complete && paletteRows.length && setRows.length) libraryCache = {sets:setRows, rows:paletteRows, value:palettes};
+  return palettes;
+}
+
 export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:overridePath}: {entry:ColorEntry; searchParams:Promise<Query>; paletteId?:string; path?:string}) {
   const query = await searchParams;
   if (!platformReady()) return <PageShell eyebrow="Materials · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
   const setRows = materials('subtoken-set');
-  const paletteRows = materials('palette');
-  const palettes = paletteRows.map(row => material(row.id)).filter(Boolean).map((detail:any) => {
-    const metadata = paletteMetadata(detail.id);
-    return {
-      id:detail.id,kind:detail.kind,label:detail.label,tags:detail.tags,contexts:preferredPaletteContexts(detail.relations,setRows,detail.contexts),tone:detail.tone,
-      saturation:metadata?.ok ? metadata.value.saturation.class : undefined,
-      seeds:detail.seeds,source:detail.source,
-    };
-  }) as Material[];
+  const palettes = paletteLibrary(setRows);
   const activeTab = readColorWorkbenchTab(entry, first(query.tab));
   const rawPalette = entry === 'detail' ? paletteId ?? '' : first(query.palette) ?? (entry === 'color' ? 'static-kit' : '');
   const paletteKey = rawPalette.startsWith('palette:') ? rawPalette : `palette:${rawPalette}`;
