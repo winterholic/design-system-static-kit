@@ -207,7 +207,7 @@
           "apps/web/features/platform/assemble-state.ts"
         ],
         "proven": true,
-        "materials": 50
+        "materials": 103
       }
     },
     "channelProof": {
@@ -247,9 +247,9 @@
         "metadata-only": 0,
         "defined": 0,
         "renderable": 25,
-        "catalog-visible": 121,
+        "catalog-visible": 77,
         "assemblable": 1,
-        "verified": 259
+        "verified": 303
       },
       "breakdown": {
         "components": {
@@ -379,9 +379,9 @@
         "metadata-only": 427,
         "defined": 21,
         "renderable": 332,
-        "catalog-visible": 241,
+        "catalog-visible": 188,
         "assemblable": 4,
-        "verified": 716
+        "verified": 769
       },
       "registeredByRegistry": {
         "platform": 642,
@@ -573,11 +573,11 @@
       "purpose-family": {
         "registered": 125,
         "actualMaterial": 125,
-        "assemblableVerified": 49,
+        "assemblableVerified": 102,
         "distinctOutputs": 125,
         "byStatus": {
-          "catalog-visible": 76,
-          "verified": 49
+          "catalog-visible": 23,
+          "verified": 102
         }
       },
       "recipe": {
@@ -878,7 +878,7 @@
       "section": "§6.2 A",
       "name": "Icon Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.icon"
       ]
@@ -902,7 +902,7 @@
       "section": "§6.2 A",
       "name": "Toggle Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.toggle"
       ]
@@ -912,7 +912,7 @@
       "section": "§6.2 A",
       "name": "Split Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.split"
       ]
@@ -922,7 +922,7 @@
       "section": "§6.2 A",
       "name": "Menu Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.menu"
       ]
@@ -966,7 +966,7 @@
       "section": "§6.2 A",
       "name": "Copy Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.copy"
       ]
@@ -976,7 +976,7 @@
       "section": "§6.2 A",
       "name": "Close Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.close"
       ]
@@ -986,7 +986,7 @@
       "section": "§6.2 A",
       "name": "Loading Action Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.loading"
       ]
@@ -1020,7 +1020,7 @@
       "section": "§6.2 B",
       "name": "Search Input",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.search"
       ]
@@ -1058,7 +1058,7 @@
       "section": "§6.2 B",
       "name": "Currency Input",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.currency"
       ]
@@ -1082,7 +1082,7 @@
       "section": "§6.2 B",
       "name": "Phone Input",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.input-kind"
       ],
@@ -1096,7 +1096,7 @@
       "section": "§6.2 B",
       "name": "URL Input",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.input-kind"
       ],
@@ -1110,7 +1110,7 @@
       "section": "§6.2 B",
       "name": "OTP Input",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.otp"
       ]
@@ -1120,7 +1120,7 @@
       "section": "§6.2 B",
       "name": "Tag Input",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.tags"
       ]
@@ -1130,7 +1130,7 @@
       "section": "§6.2 B",
       "name": "File Input",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.file"
       ]
@@ -1140,7 +1140,7 @@
       "section": "§6.2 B",
       "name": "Drag-and-drop Upload",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.upload"
       ]
@@ -1213,7 +1213,7 @@
       "section": "§6.2 C",
       "name": "Grouped Select",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.grouped-select"
       ]
@@ -1223,7 +1223,7 @@
       "section": "§6.2 C",
       "name": "Radio",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.radio"
       ]
@@ -1233,7 +1233,7 @@
       "section": "§6.2 C",
       "name": "Radio Group",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.radio-group"
       ]
@@ -1243,7 +1243,7 @@
       "section": "§6.2 C",
       "name": "Radio Card",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.radio-card"
       ]
@@ -1253,7 +1253,7 @@
       "section": "§6.2 C",
       "name": "Checkbox",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.checkbox"
       ]
@@ -1263,7 +1263,7 @@
       "section": "§6.2 C",
       "name": "Checkbox Group",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.checkbox-group"
       ]
@@ -1273,7 +1273,7 @@
       "section": "§6.2 C",
       "name": "Switch",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.switch"
       ]
@@ -1283,7 +1283,7 @@
       "section": "§6.2 C",
       "name": "Slider",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.slider"
       ]
@@ -1293,7 +1293,7 @@
       "section": "§6.2 C",
       "name": "Range Slider",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.range-slider"
       ]
@@ -1303,7 +1303,7 @@
       "section": "§6.2 C",
       "name": "Rating",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.rating"
       ]
@@ -1313,7 +1313,7 @@
       "section": "§6.2 C",
       "name": "Color Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.color"
       ]
@@ -1333,7 +1333,7 @@
       "section": "§6.2 D",
       "name": "Date Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.date"
       ]
@@ -1343,7 +1343,7 @@
       "section": "§6.2 D",
       "name": "Date Range Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.date-range"
       ]
@@ -1353,7 +1353,7 @@
       "section": "§6.2 D",
       "name": "Time Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.time"
       ]
@@ -1363,7 +1363,7 @@
       "section": "§6.2 D",
       "name": "DateTime Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.datetime"
       ]
@@ -1373,7 +1373,7 @@
       "section": "§6.2 D",
       "name": "Month Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.month"
       ]
@@ -1383,7 +1383,7 @@
       "section": "§6.2 D",
       "name": "Week Picker",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.week"
       ]
@@ -1393,7 +1393,7 @@
       "section": "§6.2 D",
       "name": "Schedule Selector",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.schedule"
       ]
@@ -1709,7 +1709,7 @@
       "section": "§6.2 F",
       "name": "Settings Card",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.settings"
       ],
@@ -2196,7 +2196,7 @@
       "section": "§6.2 I",
       "name": "Success State",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "state-pattern:success-confirmation",
         "state-pattern:success-toast",
@@ -2322,7 +2322,7 @@
       "section": "§6.2 J",
       "name": "Filter Chip",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.filter"
       ],
@@ -2380,7 +2380,7 @@
       "section": "§6.2 J",
       "name": "Collapsible",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:info.collapsible"
       ]
@@ -3370,7 +3370,7 @@
       "section": "§6.2 O",
       "name": "Action Sheet",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.action-sheet"
       ]
@@ -3380,7 +3380,7 @@
       "section": "§6.2 O",
       "name": "Mobile List Cell",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.list-cell"
       ]
@@ -3390,7 +3390,7 @@
       "section": "§6.2 O",
       "name": "Mobile Search",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.search"
       ],
@@ -3420,7 +3420,7 @@
       "section": "§6.2 O",
       "name": "Full-screen Dialog",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.full-screen-dialog"
       ]
@@ -3430,7 +3430,7 @@
       "section": "§6.2 O",
       "name": "Mobile Filter Panel",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.filter-panel"
       ]
@@ -3440,7 +3440,7 @@
       "section": "§6.2 O",
       "name": "Sticky Bottom Action",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.sticky-action"
       ]
@@ -3450,7 +3450,7 @@
       "section": "§6.2 O",
       "name": "Safe-area Container",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:mobile.safe-area"
       ]
@@ -15066,7 +15066,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "19df6779f814a68c",
+        "outputHash": "1cbce86932775e23",
         "duplicateOutputOf": []
       }
     },
@@ -15134,7 +15134,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "74f48ae13df6b685",
+        "outputHash": "1b2ab462f533321a",
         "duplicateOutputOf": []
       }
     },
@@ -15542,7 +15542,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "b2f5b09393ab189c",
+        "outputHash": "09dacf8aa8942522",
         "duplicateOutputOf": []
       }
     },
@@ -15678,7 +15678,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "00dcc50e4f87d792",
+        "outputHash": "e053afafd53b5497",
         "duplicateOutputOf": []
       }
     },
@@ -15950,7 +15950,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "affd1702474a3458",
+        "outputHash": "f187b0301c52b8d1",
         "duplicateOutputOf": []
       }
     },
@@ -16426,7 +16426,7 @@
           "ok": true,
           "qualityOk": true
         },
-        "outputHash": "1858db726c4d0e12",
+        "outputHash": "470ee220a8ac0983",
         "duplicateOutputOf": []
       }
     },
@@ -95449,8 +95449,8 @@
       "requirementIds": [
         "req:comp:a-11-close-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95487,8 +95487,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -95530,8 +95532,8 @@
       "requirementIds": [
         "req:comp:a-10-copy-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95569,8 +95571,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -95610,8 +95614,8 @@
       "registry": "platform",
       "category": "button",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95653,8 +95657,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -95694,8 +95700,8 @@
       "registry": "platform",
       "category": "button",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95731,8 +95737,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -95856,8 +95864,8 @@
       "requirementIds": [
         "req:comp:a-02-icon-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95894,8 +95902,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -95937,8 +95947,8 @@
       "requirementIds": [
         "req:comp:a-12-loading-action-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -95979,8 +95989,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -96022,8 +96034,8 @@
       "requirementIds": [
         "req:comp:a-06-menu-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -96061,8 +96073,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -96102,8 +96116,8 @@
       "registry": "platform",
       "category": "button",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -96146,8 +96160,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -96187,8 +96203,8 @@
       "registry": "platform",
       "category": "button",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -96229,8 +96245,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -96272,8 +96290,8 @@
       "requirementIds": [
         "req:comp:a-05-split-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -96312,8 +96330,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -96355,8 +96375,8 @@
       "requirementIds": [
         "req:comp:a-04-toggle-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -96394,8 +96414,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98311,8 +98333,8 @@
       "requirementIds": [
         "req:comp:i-09-success-state"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98352,8 +98374,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98568,8 +98592,8 @@
       "registry": "platform",
       "category": "form",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98611,8 +98635,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98664,8 +98690,8 @@
       "requirementIds": [
         "req:comp:c-09-checkbox"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98698,8 +98724,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98741,8 +98769,8 @@
       "requirementIds": [
         "req:comp:c-10-checkbox-group"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98775,8 +98803,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98818,8 +98848,8 @@
       "requirementIds": [
         "req:comp:c-15-color-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98852,8 +98882,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98895,8 +98927,8 @@
       "requirementIds": [
         "req:comp:b-06-currency-input"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -98929,8 +98961,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -98972,8 +99006,8 @@
       "requirementIds": [
         "req:comp:d-02-date-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99006,8 +99040,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99049,8 +99085,8 @@
       "requirementIds": [
         "req:comp:d-03-date-range-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99083,8 +99119,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99126,8 +99164,8 @@
       "requirementIds": [
         "req:comp:d-05-datetime-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99160,8 +99198,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99203,8 +99243,8 @@
       "requirementIds": [
         "req:comp:b-12-file-input"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99237,8 +99277,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99280,8 +99322,8 @@
       "requirementIds": [
         "req:comp:j-04-filter-chip"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99322,8 +99364,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99457,8 +99501,8 @@
       "requirementIds": [
         "req:comp:c-05-grouped-select"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99491,8 +99535,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99535,8 +99581,8 @@
         "req:comp:b-08-phone-input",
         "req:comp:b-09-url-input"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99574,8 +99620,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99617,8 +99665,8 @@
       "requirementIds": [
         "req:comp:d-06-month-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99651,8 +99699,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99694,8 +99744,8 @@
       "requirementIds": [
         "req:comp:b-10-otp-input"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99728,8 +99778,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99771,8 +99823,8 @@
       "requirementIds": [
         "req:comp:c-06-radio"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99805,8 +99857,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99848,8 +99902,8 @@
       "requirementIds": [
         "req:comp:c-08-radio-card"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99882,8 +99936,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99925,8 +99981,8 @@
       "requirementIds": [
         "req:comp:c-07-radio-group"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99959,8 +100015,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100002,8 +100060,8 @@
       "requirementIds": [
         "req:comp:c-13-range-slider"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100036,8 +100094,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100079,8 +100139,8 @@
       "requirementIds": [
         "req:comp:c-14-rating"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100113,8 +100173,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100156,8 +100218,8 @@
       "requirementIds": [
         "req:comp:d-08-schedule-selector"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100190,8 +100252,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100234,8 +100298,8 @@
         "req:comp:b-03-search-input",
         "req:comp:o-05-mobile-search"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100276,8 +100340,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100329,8 +100395,8 @@
       "requirementIds": [
         "req:comp:f-16-settings-card"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100367,8 +100433,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100420,8 +100488,8 @@
       "requirementIds": [
         "req:comp:c-12-slider"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100454,8 +100522,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100497,8 +100567,8 @@
       "requirementIds": [
         "req:comp:c-11-switch"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100531,8 +100601,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100574,8 +100646,8 @@
       "requirementIds": [
         "req:comp:b-11-tag-input"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100608,8 +100680,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100651,8 +100725,8 @@
       "requirementIds": [
         "req:comp:d-04-time-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100685,8 +100759,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100728,8 +100804,8 @@
       "requirementIds": [
         "req:comp:b-13-drag-and-drop-upload"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100762,8 +100838,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -100805,8 +100883,8 @@
       "requirementIds": [
         "req:comp:d-07-week-picker"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -100839,8 +100917,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -101127,8 +101207,8 @@
       "requirementIds": [
         "req:comp:j-09-collapsible"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -101164,8 +101244,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102177,8 +102259,8 @@
       "requirementIds": [
         "req:comp:o-03-action-sheet"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102217,8 +102299,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102260,8 +102344,8 @@
       "requirementIds": [
         "req:comp:o-08-mobile-filter-panel"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102300,8 +102384,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102348,8 +102434,8 @@
       "requirementIds": [
         "req:comp:o-07-full-screen-dialog"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102388,8 +102474,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102431,8 +102519,8 @@
       "requirementIds": [
         "req:comp:o-04-mobile-list-cell"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102471,8 +102559,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102514,8 +102604,8 @@
       "requirementIds": [
         "req:comp:o-10-safe-area-container"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102549,8 +102639,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -102592,8 +102684,8 @@
       "requirementIds": [
         "req:comp:o-09-sticky-bottom-action"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -102628,8 +102720,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104659,8 +104753,8 @@
       "requirementIds": [
         "req:comp:m-03-bulk-action-toolbar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104696,8 +104790,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104990,8 +105086,8 @@
       "requirementIds": [
         "req:comp:m-01-filter-toolbar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105027,8 +105123,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105157,8 +105255,8 @@
       "requirementIds": [
         "req:comp:m-11-search-result-list"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105194,8 +105292,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105237,8 +105337,8 @@
       "requirementIds": [
         "req:comp:m-02-search-toolbar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105274,8 +105374,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105322,8 +105424,8 @@
       "requirementIds": [
         "req:comp:m-10-settings-form"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105359,8 +105461,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105407,8 +105511,8 @@
       "requirementIds": [
         "req:comp:m-09-status-management"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105444,8 +105548,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,

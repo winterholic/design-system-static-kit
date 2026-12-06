@@ -11,8 +11,10 @@
  *       색·서체 토큰은 플랫폼 파이프라인(assemblePlatform)이 정한 값을 그대로 쓰고, 이 함수는 패밀리 범위 변수와 CSS, 대비·변수 누락 검사를 더한다.
  *   combinationMatrix(env)                     목적 패밀리 × 시각 패밀리의 허용·거부(이유 포함) 표
  */
-import {assemblePlatform, requiredVars} from '../index.mjs';
-import {renderMember, resolveMember, familyShapeVars, contrastPairs} from '../family.mjs';
+// Import the leaf modules: the platform barrel also exports this family registry.
+// Importing through it creates an initialization cycle when an audit imports families first.
+import {assemblePlatform} from '../pipeline.mjs';
+import {renderMember, resolveMember, familyShapeVars, contrastPairs, requiredVars} from '../family.mjs';
 import {escapeHTML} from '../../escape-html.mjs';
 import {VISUAL_LANGUAGES} from './visual.mjs';
 import {axisIds} from '../axes.mjs';

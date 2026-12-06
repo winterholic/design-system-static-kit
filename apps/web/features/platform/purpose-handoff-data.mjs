@@ -6,37 +6,53 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:button.close",
     "materialVersion": "1.0.0",
     "signature": "08d9395868fe88fdf12b433e81507d1c",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.close&pcvisual=soft&pcv_layout=attached&pcp_size=medium&pcp_state=default&pc_ariaLabel=%22%EA%B3%B5%EC%A7%80+%EB%8B%AB%EA%B8%B0%22&pc_message=%22%EC%83%88+%EB%B2%84%EC%A0%84%EC%9D%B4+%EB%B0%B0%ED%8F%AC%EB%90%98%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4.+%EB%B3%80%EA%B2%BD+%EB%82%B4%EC%9A%A9%EC%9D%84+%ED%99%95%EC%9D%B8%ED%95%98%EC%84%B8%EC%9A%94.%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.copy": {
     "id": "purpose:button.copy",
     "materialVersion": "1.0.0",
     "signature": "4733bab2f4e13151c8b681bb5727128f",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.copy&pcvisual=soft&pcv_display=label&pcp_size=medium&pcp_state=default&pc_label=%22%EB%A7%81%ED%81%AC+%EB%B3%B5%EC%82%AC%22&pc_text=%22https%3A%2F%2Fexample.com%2Fshare%2Fabc%22&pc_copiedLabel=%22%EB%A7%81%ED%81%AC%EB%A5%BC+%EB%B3%B5%EC%82%AC%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.destructive": {
     "id": "purpose:button.destructive",
     "materialVersion": "1.0.0",
     "signature": "d2d5c399fbbc319a0619e29cac603548",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:button.destructive는 listing 페이지용이 아닙니다(어울리는 페이지 유형: settings, dashboard, data)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=button.destructive&pcvisual=soft&pcv_guard=note&pcv_layout=pair&pcp_size=medium&pcp_state=default&pc_label=%22%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8+%EC%82%AD%EC%A0%9C%22&pc_cancelLabel=%22%EC%B7%A8%EC%86%8C%22&pc_note=%22%EC%82%AD%EC%A0%9C%ED%95%98%EB%A9%B4+%ED%8C%8C%EC%9D%BC+142%EA%B0%9C%EC%99%80+%EB%B3%80%EA%B2%BD+%EC%9D%B4%EB%A0%A5%EC%9D%B4+%EC%98%81%EA%B5%AC%ED%9E%88+%EC%82%AC%EB%9D%BC%EC%A7%91%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.emphasis": {
     "id": "purpose:button.emphasis",
     "materialVersion": "1.0.0",
     "signature": "d948fa7d79ec6a096dcca22bc58caf27",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.emphasis&pcvisual=soft&pcv_layout=inline&pcp_size=large&pc_headline=%22%EB%94%94%EC%9E%90%EC%9D%B8+%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%84+%EC%98%A4%EB%8A%98+%EC%A1%B0%EB%A6%BD%ED%95%B4+%EB%B3%B4%EC%84%B8%EC%9A%94%22&pc_helper=%22%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C+%EC%97%86%EC%9D%B4+14%EC%9D%BC+%EB%AC%B4%EB%A3%8C%22&pc_label=%22%EB%AC%B4%EB%A3%8C%EB%A1%9C+%EC%8B%9C%EC%9E%91%22&pc_secondaryLabel=%22%EB%8D%B0%EB%AA%A8+%EB%B3%B4%EA%B8%B0%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.fab": {
     "id": "purpose:button.fab",
@@ -51,64 +67,92 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:button.icon",
     "materialVersion": "1.0.0",
     "signature": "cbd8417639924649efaf899bb1a36d1c",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=button.icon&pcvisual=soft&pcv_layout=toolbar&pcp_size=medium&pcp_state=default&pc_label=%22%EB%AC%B8%EC%84%9C+%EB%8F%84%EA%B5%AC%22&pc_items=%5B%7B%22icon%22%3A%22copy%22%2C%22ariaLabel%22%3A%22%EB%B3%B5%EC%82%AC%22%7D%2C%7B%22icon%22%3A%22edit%22%2C%22ariaLabel%22%3A%22%ED%8E%B8%EC%A7%91%22%7D%2C%7B%22icon%22%3A%22share%22%2C%22ariaLabel%22%3A%22%EA%B3%B5%EC%9C%A0%22%7D%2C%7B%22icon%22%3A%22more%22%2C%22ariaLabel%22%3A%22%EB%8D%94%EB%B3%B4%EA%B8%B0%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.loading": {
     "id": "purpose:button.loading",
     "materialVersion": "1.0.0",
     "signature": "55bcf9e9c91e527892e1272c56b100c7",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.loading&pcvisual=soft&pcv_phase=loading&pcv_tier=primary&pcp_size=medium&pc_label=%22%EA%B2%B0%EC%A0%9C%ED%95%98%EA%B8%B0%22&pc_loadingLabel=%22%EA%B2%B0%EC%A0%9C+%EC%A4%91%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.menu": {
     "id": "purpose:button.menu",
     "materialVersion": "1.0.0",
     "signature": "f537275d9927b15708f57fc2f0350f62",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.menu&pcvisual=soft&pcv_tier=secondary&pcp_size=medium&pcp_state=default&pc_label=%22%EB%8D%94+%EB%B3%B4%EA%B8%B0%22&pc_items=%5B%7B%22label%22%3A%22PDF%EB%A1%9C+%EC%A0%80%EC%9E%A5%22%2C%22value%22%3A%22pdf%22%7D%2C%7B%22label%22%3A%22CSV%EB%A1%9C+%EC%A0%80%EC%9E%A5%22%2C%22value%22%3A%22csv%22%7D%2C%7B%22label%22%3A%22%EB%A7%81%ED%81%AC+%EB%B3%B5%EC%82%AC%22%2C%22value%22%3A%22link%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.primary": {
     "id": "purpose:button.primary",
     "materialVersion": "1.0.0",
     "signature": "18afc8c5c196abf3f83385d1bd2757ff",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.primary&pcvisual=soft&pcv_layout=single&pcv_align=start&pcp_size=medium&pcp_state=default&pc_label=%22%EC%A0%80%EC%9E%A5%22&pc_secondaryLabel=%22%EC%B7%A8%EC%86%8C%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.secondary": {
     "id": "purpose:button.secondary",
     "materialVersion": "1.0.0",
     "signature": "045a8f41bb62fbd583f54845b83ada16",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.secondary&pcvisual=soft&pcv_layout=row&pcv_tier=secondary&pcp_size=medium&pcp_state=default&pc_items=%5B%7B%22label%22%3A%22%EB%82%B4%EB%B3%B4%EB%82%B4%EA%B8%B0%22%2C%22icon%22%3A%22download%22%7D%2C%7B%22label%22%3A%22%EA%B3%B5%EC%9C%A0%22%2C%22icon%22%3A%22share%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.split": {
     "id": "purpose:button.split",
     "materialVersion": "1.0.0",
     "signature": "b64c18c1bbdcc156cf05c30647a5eeb6",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.split&pcvisual=soft&pcv_tier=primary&pcp_size=medium&pcp_state=default&pc_label=%22%EB%82%B4%EB%B3%B4%EB%82%B4%EA%B8%B0%22&pc_menuLabel=%22%EB%82%B4%EB%B3%B4%EB%82%B4%EA%B8%B0+%ED%98%95%EC%8B%9D+%EC%84%A0%ED%83%9D%22&pc_items=%5B%7B%22label%22%3A%22PDF%EB%A1%9C+%EC%A0%80%EC%9E%A5%22%2C%22value%22%3A%22pdf%22%7D%2C%7B%22label%22%3A%22CSV%EB%A1%9C+%EC%A0%80%EC%9E%A5%22%2C%22value%22%3A%22csv%22%7D%2C%7B%22label%22%3A%22%EB%A7%81%ED%81%AC+%EB%B3%B5%EC%82%AC%22%2C%22value%22%3A%22link%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:button.toggle": {
     "id": "purpose:button.toggle",
     "materialVersion": "1.0.0",
     "signature": "ac02399107348d28afcfced15c125746",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=button.toggle&pcvisual=soft&pcv_layout=single&pcp_size=medium&pcp_state=default&pc_label=%22%EB%B3%B4%EA%B8%B0+%EB%B0%A9%EC%8B%9D%22&pc_items=%5B%7B%22label%22%3A%22%EB%AA%A9%EB%A1%9D%22%2C%22pressed%22%3Atrue%2C%22icon%22%3A%22list%22%7D%2C%7B%22label%22%3A%22%EA%B2%A9%EC%9E%90%22%2C%22icon%22%3A%22grid%22%7D%2C%7B%22label%22%3A%22%EC%A7%80%EB%8F%84%22%2C%22icon%22%3A%22map-pin%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:card.activity": {
     "id": "purpose:card.activity",
@@ -325,7 +369,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.callout&pcvisual=soft&pc_label=%22%EC%B0%B8%EA%B3%A0%22&pc_description=%22%ED%95%84%EC%9A%94%ED%95%9C+%EB%B0%B0%EA%B2%BD%EC%9D%84+%EC%95%88%EB%82%B4%ED%95%A9%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:feedback.circular-progress": {
     "id": "purpose:feedback.circular-progress",
@@ -338,7 +382,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.circular-progress&pcvisual=soft&pc_label=%22%EC%97%85%EB%A1%9C%EB%93%9C%22&pc_value=40&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:feedback.confirm": {
     "id": "purpose:feedback.confirm",
@@ -364,7 +408,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.error&pcvisual=soft&pcv_form=banner&pcv_retry=button&pcp_size=medium&pc_title=%22%EC%A0%80%EC%9E%A5%ED%95%98%EC%A7%80+%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pc_message=%22%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC+%EC%97%B0%EA%B2%B0%EC%9D%B4+%EB%81%8A%EA%B2%A8+%EB%B3%80%EA%B2%BD+%EB%82%B4%EC%9A%A9%EC%9D%84+%EB%B3%B4%EB%82%B4%EC%A7%80+%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.+%EC%97%B0%EA%B2%B0%EC%9D%84+%ED%99%95%EC%9D%B8%ED%95%9C+%EB%92%A4+%EB%8B%A4%EC%8B%9C+%EC%8B%9C%EB%8F%84%ED%95%98%EC%84%B8%EC%9A%94.%22&pc_retryLabel=%22%EB%8B%A4%EC%8B%9C+%EC%8B%9C%EB%8F%84%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:feedback.loading-overlay": {
     "id": "purpose:feedback.loading-overlay",
@@ -390,16 +434,20 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.progress&pcvisual=soft&pcv_kind=determinate&pcv_cancel=button&pcp_size=medium&pc_title=%22%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C+%EC%A4%91%22&pc_message=%2212%EA%B0%9C+%EC%A4%91+7%EA%B0%9C+%EC%99%84%EB%A3%8C%22&pc_value=58&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:feedback.result": {
     "id": "purpose:feedback.result",
     "materialVersion": "1.0.0",
     "signature": "a182e4f854da0dbc4152f0aaf30f6126",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.result&pcvisual=soft&pcv_outcome=success&pcv_layout=page&pcp_size=large&pc_title=%22%EA%B2%B0%EC%A0%9C%EA%B0%80+%EC%99%84%EB%A3%8C%EB%90%98%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pc_message=%22%EC%98%81%EC%88%98%EC%A6%9D%EC%9D%84+%EC%9D%B4%EB%A9%94%EC%9D%BC%EB%A1%9C+%EB%B3%B4%EB%83%88%EC%8A%B5%EB%8B%88%EB%8B%A4.+%EC%A3%BC%EB%AC%B8+%EB%82%B4%EC%97%AD%EC%97%90%EC%84%9C+%EB%B0%B0%EC%86%A1+%EC%83%81%ED%83%9C%EB%A5%BC+%ED%99%95%EC%9D%B8%ED%95%A0+%EC%88%98+%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%22&pc_details=%5B%7B%22label%22%3A%22%EC%A3%BC%EB%AC%B8%EB%B2%88%ED%98%B8%22%2C%22value%22%3A%22A-20261122-0042%22%7D%2C%7B%22label%22%3A%22%EA%B2%B0%EC%A0%9C+%EA%B8%88%EC%95%A1%22%2C%22value%22%3A%22%E2%82%A9189%2C000%22%7D%5D&pc_primaryLabel=%22%EC%A3%BC%EB%AC%B8+%EB%82%B4%EC%97%AD+%EB%B3%B4%EA%B8%B0%22&pc_secondaryLabel=%22%EC%87%BC%ED%95%91+%EA%B3%84%EC%86%8D%ED%95%98%EA%B8%B0%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:feedback.status-indicator": {
     "id": "purpose:feedback.status-indicator",
@@ -412,7 +460,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.status-indicator&pcvisual=soft&pc_label=%22%EB%8F%99%EA%B8%B0%ED%99%94+%EC%99%84%EB%A3%8C%22&pc_tone=%22success%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:feedback.warning": {
     "id": "purpose:feedback.warning",
@@ -425,97 +473,137 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=feedback.warning&pcvisual=soft&pcv_form=inline&pcv_ack=button&pcp_size=medium&pc_title=%22%EC%A0%80%EC%9E%A5+%EA%B3%B5%EA%B0%84%EC%9D%B4+%EA%B1%B0%EC%9D%98+%EC%B0%BC%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pc_message=%22%EB%82%A8%EC%9D%80+%EC%9A%A9%EB%9F%89%EC%9D%B4+5%25%EC%9E%85%EB%8B%88%EB%8B%A4.+%EC%83%88+%ED%8C%8C%EC%9D%BC%EC%9D%84+%EC%98%AC%EB%A6%AC%EA%B8%B0+%EC%A0%84%EC%97%90+%EC%A0%95%EB%A6%AC%ED%95%98%EA%B1%B0%EB%82%98+%EC%9A%A9%EB%9F%89%EC%9D%84+%EB%8A%98%EB%A0%A4+%EC%A3%BC%EC%84%B8%EC%9A%94.%22&pc_ackLabel=%22%EC%95%8C%EA%B2%A0%EC%96%B4%EC%9A%94%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:form.auth": {
     "id": "purpose:form.auth",
     "materialVersion": "1.0.0",
     "signature": "9b8a0390f90826dec998f6efbf52a2dc",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.auth&pcvisual=soft&pcv_mode=login&pcv_error=none&pcp_size=medium&pc_description=%22%EA%B3%84%EC%A0%95+%EC%A0%95%EB%B3%B4%EB%A1%9C+%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%97%90+%EB%93%A4%EC%96%B4%EA%B0%91%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.checkbox": {
     "id": "purpose:form.checkbox",
     "materialVersion": "1.0.0",
     "signature": "c06235e4a6db2479c59b6660f5601c9e",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.checkbox&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EB%8F%99%EC%9D%98%22&pc_value=%22yes%22&pc_name=%22checkbox%22&pc_checked=true&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.checkbox-group": {
     "id": "purpose:form.checkbox-group",
     "materialVersion": "1.0.0",
     "signature": "bd6ae8447404a3f6b6fdd17bb156c279",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.checkbox-group&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%95%8C%EB%A6%BC%22&pc_options=%5B%7B%22value%22%3A%22a%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+A%22%2C%22checked%22%3Atrue%7D%2C%7B%22value%22%3A%22b%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+B%22%7D%5D&pc_name=%22checkbox-group%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.color": {
     "id": "purpose:form.color",
     "materialVersion": "1.0.0",
     "signature": "def1e3fa5cde61544ad0c5f235ad416a",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.color&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%83%89%EC%83%81%22&pc_value=%22%233b82f6%22&pc_name=%22brand-color%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.currency": {
     "id": "purpose:form.currency",
     "materialVersion": "1.0.0",
     "signature": "f684c79fe3b25c7e33d04200b4b4741e",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.currency&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EA%B8%88%EC%95%A1%22&pc_value=%2212500%22&pc_currency=%22%E2%82%A9%22&pc_min=0&pc_step=1&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.date": {
     "id": "purpose:form.date",
     "materialVersion": "1.0.0",
     "signature": "0fd4af58532a246fa49d1d27fd171c41",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.date&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EB%82%A0%EC%A7%9C%22&pc_value=%222026-11-28%22&pc_name=%22date%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.date-range": {
     "id": "purpose:form.date-range",
     "materialVersion": "1.0.0",
     "signature": "fbccb6807f4e8bf9c95ab3825b54a146",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.date-range&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EA%B8%B0%EA%B0%84%22&pc_start=%222026-11-01%22&pc_end=%222026-11-28%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.datetime": {
     "id": "purpose:form.datetime",
     "materialVersion": "1.0.0",
     "signature": "9c29c04de43745e2052e2a316c0af782",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.datetime&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EB%82%A0%EC%A7%9C%EC%99%80+%EC%8B%9C%EA%B0%81%22&pc_value=%222026-11-28T09%3A30%22&pc_name=%22datetime%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.file": {
     "id": "purpose:form.file",
     "materialVersion": "1.0.0",
     "signature": "82b3b1b2797bd0f9732e3e369a182ea4",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.file&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%ED%8C%8C%EC%9D%BC%22&pc_accept=%22image%2F*%2C.pdf%22&pc_multiple=true&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.filter": {
     "id": "purpose:form.filter",
     "materialVersion": "1.0.0",
     "signature": "9e86a568ec15203f6d764c9321cb9c5e",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 select-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 select-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=form.filter&pcvisual=soft&pcv_layout=bar&pcv_chips=none&pcp_size=medium&pc_label=%22%EC%A3%BC%EB%AC%B8+%ED%95%84%ED%84%B0%22&pc_appliedCount=2&pc_resultCount=128&pc_applyLabel=%22%EC%A0%81%EC%9A%A9%22&pc_resetLabel=%22%EC%B4%88%EA%B8%B0%ED%99%94%22&pc_chipsLabel=%22%EB%B9%A0%EB%A5%B8+%EC%A1%B0%EA%B1%B4%22&pc_fields=%5B%7B%22label%22%3A%22%EC%83%81%ED%83%9C%22%2C%22value%22%3A%22all%22%2C%22options%22%3A%5B%7B%22value%22%3A%22all%22%2C%22label%22%3A%22%EC%A0%84%EC%B2%B4%22%7D%2C%7B%22value%22%3A%22paid%22%2C%22label%22%3A%22%EA%B2%B0%EC%A0%9C+%EC%99%84%EB%A3%8C%22%7D%2C%7B%22value%22%3A%22ship%22%2C%22label%22%3A%22%EB%B0%B0%EC%86%A1+%EC%A4%91%22%7D%5D%7D%2C%7B%22label%22%3A%22%EA%B8%B0%EA%B0%84%22%2C%22value%22%3A%2230%22%2C%22options%22%3A%5B%7B%22value%22%3A%227%22%2C%22label%22%3A%22%EC%B5%9C%EA%B7%BC+7%EC%9D%BC%22%7D%2C%7B%22value%22%3A%2230%22%2C%22label%22%3A%22%EC%B5%9C%EA%B7%BC+30%EC%9D%BC%22%7D%2C%7B%22value%22%3A%2290%22%2C%22label%22%3A%22%EC%B5%9C%EA%B7%BC+90%EC%9D%BC%22%7D%5D%7D%5D&pc_chips=%5B%7B%22label%22%3A%22%EB%AC%B4%EB%A3%8C+%EB%B0%B0%EC%86%A1%22%2C%22pressed%22%3Atrue%7D%2C%7B%22label%22%3A%22%EB%B0%98%ED%92%88+%EA%B0%80%EB%8A%A5%22%7D%2C%7B%22label%22%3A%22%EB%AF%B8%ED%99%95%EC%9D%B8%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.group": {
     "id": "purpose:form.group",
@@ -530,163 +618,235 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:form.grouped-select",
     "materialVersion": "1.0.0",
     "signature": "0f874d9ae16245bb4e77e20740de466c",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 select-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.grouped-select&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%A7%80%EC%97%AD%22&pc_options=%5B%7B%22value%22%3A%22seoul%22%2C%22label%22%3A%22%EC%84%9C%EC%9A%B8%22%2C%22group%22%3A%22%EC%88%98%EB%8F%84%EA%B6%8C%22%7D%2C%7B%22value%22%3A%22busan%22%2C%22label%22%3A%22%EB%B6%80%EC%82%B0%22%2C%22group%22%3A%22%EC%98%81%EB%82%A8%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.input-kind": {
     "id": "purpose:form.input-kind",
     "materialVersion": "1.0.0",
     "signature": "b86f6575ca1d4720d1fa9663f4206592",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.input-kind&pcvisual=soft&pcv_kind=tel&pcp_size=medium&pcp_state=default&pc_label=%22%EC%97%B0%EB%9D%BD%EC%B2%98%22&pc_value=%22%2B82+10-1234-5678%22&pc_name=%22phone%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.month": {
     "id": "purpose:form.month",
     "materialVersion": "1.0.0",
     "signature": "84e88db5e7be2bf65e8d0379535e94d5",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.month&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%9B%94%22&pc_value=%222026-11%22&pc_name=%22month%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.otp": {
     "id": "purpose:form.otp",
     "materialVersion": "1.0.0",
     "signature": "a798b23c811370f9a0b6f72c9a8eef22",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.otp&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%9D%B8%EC%A6%9D+%EC%BD%94%EB%93%9C%22&pc_length=6&pc_autoComplete=%22one-time-code%22&pc_pattern=%22%5B0-9%5D%7B6%7D%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.radio": {
     "id": "purpose:form.radio",
     "materialVersion": "1.0.0",
     "signature": "d1b009f630be8b1893d4fccab3143c28",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.radio&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%88%98%EC%8B%A0+%EB%B0%A9%EB%B2%95%22&pc_value=%22yes%22&pc_name=%22radio%22&pc_checked=true&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.radio-card": {
     "id": "purpose:form.radio-card",
     "materialVersion": "1.0.0",
     "signature": "2c99dc29ced2bdabeb2d0920436d487b",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.radio-card&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%9A%94%EA%B8%88%EC%A0%9C%22&pc_options=%5B%7B%22value%22%3A%22a%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+A%22%2C%22checked%22%3Atrue%7D%2C%7B%22value%22%3A%22b%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+B%22%7D%5D&pc_name=%22radio-card%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.radio-group": {
     "id": "purpose:form.radio-group",
     "materialVersion": "1.0.0",
     "signature": "376da561e92f07a89c1b1a19c98acf34",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.radio-group&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EB%B0%B0%EC%86%A1+%EB%B0%A9%EB%B2%95%22&pc_options=%5B%7B%22value%22%3A%22a%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+A%22%2C%22checked%22%3Atrue%7D%2C%7B%22value%22%3A%22b%22%2C%22label%22%3A%22%EC%84%A0%ED%83%9D+B%22%7D%5D&pc_name=%22radio-group%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.range-slider": {
     "id": "purpose:form.range-slider",
     "materialVersion": "1.0.0",
     "signature": "88e864db9d7d9cb87a5bda35c9058f1d",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.range-slider&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EA%B0%92+%EB%B2%94%EC%9C%84%22&pc_min=0&pc_max=100&pc_low=20&pc_high=80&pc_step=1&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.rating": {
     "id": "purpose:form.rating",
     "materialVersion": "1.0.0",
     "signature": "0ec50db21cb7a4aeef01f7c7e3d631e8",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.rating&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%ED%8F%89%EC%A0%90%22&pc_value=4&pc_name=%22rating%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.schedule": {
     "id": "purpose:form.schedule",
     "materialVersion": "1.0.0",
     "signature": "5fe49edd2e37aef8c40bad4699125dad",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.schedule&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%9A%94%EC%9D%BC%22&pc_days=%5B1%2C3%2C5%5D&pc_time=%2209%3A00%22&pc_name=%22schedule%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.search": {
     "id": "purpose:form.search",
     "materialVersion": "1.0.0",
     "signature": "a2277f9ab1cb89b39c52fb965a2f9789",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.search&pcvisual=soft&pcv_layout=inline&pcv_scope=none&pcp_size=medium&pcp_state=default&pc_label=%22%EC%82%AC%EC%9D%B4%ED%8A%B8+%EA%B2%80%EC%83%89%22&pc_placeholder=%22%EA%B2%80%EC%83%89%EC%96%B4%EB%A5%BC+%EC%9E%85%EB%A0%A5%ED%95%98%EC%84%B8%EC%9A%94%22&pc_buttonLabel=%22%EA%B2%80%EC%83%89%22&pc_scopeLabel=%22%EB%B2%94%EC%9C%84%22&pc_scopeValue=%22all%22&pc_scopeOptions=%5B%7B%22value%22%3A%22all%22%2C%22label%22%3A%22%EC%A0%84%EC%B2%B4%22%7D%2C%7B%22value%22%3A%22docs%22%2C%22label%22%3A%22%EB%AC%B8%EC%84%9C%22%7D%2C%7B%22value%22%3A%22blog%22%2C%22label%22%3A%22%EB%B8%94%EB%A1%9C%EA%B7%B8%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.settings": {
     "id": "purpose:form.settings",
     "materialVersion": "1.0.0",
     "signature": "36810ef8f610c82b4a54c8a266580aae",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 input-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:form.settings는 listing 페이지용이 아닙니다(어울리는 페이지 유형: settings, dashboard)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=form.settings&pcvisual=soft&pcv_layout=rows&pcp_size=medium&pc_title=%22%EA%B3%84%EC%A0%95+%EC%84%A4%EC%A0%95%22&pc_description=%22%ED%94%84%EB%A1%9C%ED%95%84%EA%B3%BC+%EC%95%8C%EB%A6%BC+%EB%B0%A9%EC%8B%9D%EC%9D%84+%EB%B0%94%EA%BF%89%EB%8B%88%EB%8B%A4.%22&pc_saveLabel=%22%EC%A0%80%EC%9E%A5%22&pc_cancelLabel=%22%EC%B7%A8%EC%86%8C%22&pc_sections=%5B%7B%22title%22%3A%22%ED%94%84%EB%A1%9C%ED%95%84%22%2C%22description%22%3A%22%EB%8B%A4%EB%A5%B8+%EC%82%AC%EC%9A%A9%EC%9E%90%EC%97%90%EA%B2%8C+%EB%B3%B4%EC%9D%B4%EB%8A%94+%EC%9D%B4%EB%A6%84%EA%B3%BC+%EC%97%B0%EB%9D%BD%EC%B2%98%EC%9E%85%EB%8B%88%EB%8B%A4.%22%2C%22fields%22%3A%5B%7B%22type%22%3A%22input%22%2C%22label%22%3A%22%EC%9D%B4%EB%A6%84%22%2C%22value%22%3A%22%EA%B9%80%EB%AF%BC%EC%A7%80%22%2C%22required%22%3Atrue%7D%2C%7B%22type%22%3A%22input%22%2C%22label%22%3A%22%EC%9D%B4%EB%A9%94%EC%9D%BC%22%2C%22kind%22%3A%22email%22%2C%22value%22%3A%22minji%40example.com%22%2C%22hint%22%3A%22%EC%95%8C%EB%A6%BC%EC%9D%80+%EC%9D%B4+%EC%A3%BC%EC%86%8C%EB%A1%9C+%EA%B0%91%EB%8B%88%EB%8B%A4.%22%7D%5D%7D%2C%7B%22title%22%3A%22%EC%A7%80%EC%97%AD%EA%B3%BC+%EC%96%B8%EC%96%B4%22%2C%22description%22%3A%22%EB%82%A0%EC%A7%9C%EC%99%80+%ED%86%B5%ED%99%94+%ED%91%9C%EC%8B%9C+%ED%98%95%EC%8B%9D%EC%97%90+%EC%93%B0%EC%9E%85%EB%8B%88%EB%8B%A4.%22%2C%22fields%22%3A%5B%7B%22type%22%3A%22select%22%2C%22label%22%3A%22%EC%96%B8%EC%96%B4%22%2C%22value%22%3A%22ko%22%2C%22options%22%3A%5B%7B%22value%22%3A%22ko%22%2C%22label%22%3A%22%ED%95%9C%EA%B5%AD%EC%96%B4%22%7D%2C%7B%22value%22%3A%22en%22%2C%22label%22%3A%22English%22%7D%5D%7D%2C%7B%22type%22%3A%22select%22%2C%22label%22%3A%22%EC%8B%9C%EA%B0%84%EB%8C%80%22%2C%22value%22%3A%22seoul%22%2C%22options%22%3A%5B%7B%22value%22%3A%22seoul%22%2C%22label%22%3A%22%EC%84%9C%EC%9A%B8+%28UTC%2B9%29%22%7D%2C%7B%22value%22%3A%22utc%22%2C%22label%22%3A%22UTC%22%7D%5D%7D%5D%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.slider": {
     "id": "purpose:form.slider",
     "materialVersion": "1.0.0",
     "signature": "7866f16f6b22bb946baad41b3baeac10",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.slider&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EA%B0%92%22&pc_min=0&pc_max=100&pc_step=1&pc_value=50&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.switch": {
     "id": "purpose:form.switch",
     "materialVersion": "1.0.0",
     "signature": "71a3dc3306a136616361b02505f33cee",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.switch&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%95%8C%EB%A6%BC+%EC%82%AC%EC%9A%A9%22&pc_value=%22yes%22&pc_name=%22switch%22&pc_checked=true&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.tags": {
     "id": "purpose:form.tags",
     "materialVersion": "1.0.0",
     "signature": "de25a8d3263ccd579b00c67e2fb68641",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.tags&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%ED%83%9C%EA%B7%B8%22&pc_tags=%5B%22%EB%94%94%EC%9E%90%EC%9D%B8%22%2C%22%EA%B2%80%ED%86%A0%22%5D&pc_name=%22tags%22&pc_placeholder=%22%EC%89%BC%ED%91%9C+%EB%98%90%EB%8A%94+Enter%EB%A1%9C+%EC%B6%94%EA%B0%80%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.time": {
     "id": "purpose:form.time",
     "materialVersion": "1.0.0",
     "signature": "34c0c32d02cdda85b00a89b411473c1e",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.time&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%8B%9C%EA%B0%81%22&pc_value=%2209%3A30%22&pc_name=%22time%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.upload": {
     "id": "purpose:form.upload",
     "materialVersion": "1.0.0",
     "signature": "aa705bc90bcde0c790e7897ecb54f6ba",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.upload&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C%22&pc_accept=%22.pdf%2Cimage%2F*%22&pc_multiple=true&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:form.week": {
     "id": "purpose:form.week",
     "materialVersion": "1.0.0",
     "signature": "b5ea643a844a8f82c176d4e28c30eb20",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 input-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=form.week&pcvisual=soft&pcp_size=medium&pcp_state=default&pc_label=%22%EC%A3%BC+%EC%84%A0%ED%83%9D%EA%B8%B0%22&pc_value=%222026-W48%22&pc_name=%22week%22&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:info.accordion": {
     "id": "purpose:info.accordion",
@@ -699,7 +859,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.accordion&pcvisual=soft&pcv_layout=stack&pcp_density=comfortable&pc_title=%22%EC%9E%90%EC%A3%BC+%EB%AC%BB%EB%8A%94+%EC%A7%88%EB%AC%B8%22&pc_items=%5B%7B%22title%22%3A%22%EC%9D%B4%EC%9A%A9+%EC%9A%94%EA%B8%88%EC%9D%80+%EC%96%BC%EB%A7%88%EC%9D%B8%EA%B0%80%EC%9A%94%3F%22%2C%22content%22%3A%22%EA%B8%B0%EB%B3%B8+%EA%B8%B0%EB%8A%A5%EC%9D%80+%EB%AC%B4%EB%A3%8C%EB%A1%9C+%EC%A0%9C%EA%B3%B5%EB%90%A9%EB%8B%88%EB%8B%A4.%22%2C%22open%22%3Atrue%7D%2C%7B%22title%22%3A%22%EC%A7%80%EC%9B%90%ED%95%98%EB%8A%94+%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EB%8A%94+%EB%AC%B4%EC%97%87%EC%9D%B8%EA%B0%80%EC%9A%94%3F%22%2C%22content%22%3A%22%EB%AA%A8%EB%93%A0+%EC%B5%9C%EC%8B%A0+%EB%AA%A8%EB%8D%98+%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EB%A5%BC+%EC%A7%80%EC%9B%90%ED%95%A9%EB%8B%88%EB%8B%A4.%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.avatar": {
     "id": "purpose:info.avatar",
@@ -712,7 +872,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.avatar&pcvisual=soft&pcv_shape=circle&pcp_size=medium&pc_name=%22%ED%99%8D%EA%B8%B8%EB%8F%99%22&pc_initials=%22%ED%99%8D%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.avatar-group": {
     "id": "purpose:info.avatar-group",
@@ -725,16 +885,20 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.avatar-group&pcvisual=soft&pcv_spacing=tight&pcp_size=medium&pc_items=%5B%7B%22name%22%3A%22%EA%B9%80%EC%B2%A0%EC%88%98%22%2C%22initials%22%3A%22%EA%B9%80%22%7D%2C%7B%22name%22%3A%22%EC%9D%B4%EC%98%81%ED%9D%AC%22%2C%22initials%22%3A%22%EC%9D%B4%22%7D%2C%7B%22name%22%3A%22%EB%B0%95%EB%AF%BC%EC%88%98%22%2C%22initials%22%3A%22%EB%B0%95%22%7D%5D&pc_max=2&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.collapsible": {
     "id": "purpose:info.collapsible",
     "materialVersion": "1.0.0",
     "signature": "ab27c1285282523e12d705b08f1e7642",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: 패턴 marketing-landing에는 button-control을 받는 슬롯이 없습니다"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "saas-landing",
+      "label": "SaaS 랜딩",
+      "context": "landing"
+    },
+    "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.collapsible&pcvisual=soft&pcv_layout=inline&pcp_size=medium&pc_triggerLabel=%22%EC%83%81%EC%84%B8+%EC%A0%95%EB%B3%B4+%EB%B3%B4%EA%B8%B0%22&pc_content=%22%EC%97%AC%EA%B8%B0%EC%97%90+%EC%9E%90%EC%84%B8%ED%95%9C+%EB%82%B4%EC%9A%A9%EC%9D%B4+%ED%91%9C%EC%8B%9C%EB%90%A9%EB%8B%88%EB%8B%A4.%22&pc_open=false&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:info.counter": {
     "id": "purpose:info.counter",
@@ -747,7 +911,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.counter&pcvisual=soft&pcv_variant=pill&pcp_size=medium&pcp_tone=neutral&pc_count=5&pc_label=%22%EC%9D%BD%EC%A7%80+%EC%95%8A%EC%9D%80+%EC%95%8C%EB%A6%BC+5%EA%B0%9C%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.keyboard-shortcut": {
     "id": "purpose:info.keyboard-shortcut",
@@ -760,7 +924,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.keyboard-shortcut&pcvisual=soft&pcv_style=outline&pcp_size=medium&pc_keys=%5B%22Ctrl%22%2C%22K%22%5D&pc_label=%22%EA%B2%80%EC%83%89+%EC%97%B4%EA%B8%B0%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.metadata-row": {
     "id": "purpose:info.metadata-row",
@@ -773,7 +937,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.metadata-row&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pc_items=%5B%7B%22label%22%3A%22%EC%9E%91%EC%84%B1%EC%9E%90%22%2C%22value%22%3A%22%EA%B4%80%EB%A6%AC%EC%9E%90%22%7D%2C%7B%22label%22%3A%22%EC%88%98%EC%A0%95%EC%9D%BC%22%2C%22value%22%3A%222026-11-28%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.notification-indicator": {
     "id": "purpose:info.notification-indicator",
@@ -786,7 +950,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.notification-indicator&pcvisual=soft&pcv_style=dot&pcp_tone=danger&pc_label=%22%EC%83%88+%EC%95%8C%EB%A6%BC%EC%9D%B4+%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.stat-comparison": {
     "id": "purpose:info.stat-comparison",
@@ -799,7 +963,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.stat-comparison&pcvisual=soft&pcv_layout=horizontal&pcp_size=medium&pc_label=%22%EC%9B%94%EA%B0%84+%ED%99%9C%EC%84%B1+%EC%82%AC%EC%9A%A9%EC%9E%90%22&pc_value=%22124%2C500%22&pc_comparison=%22%2B12.4%25+%EC%A7%80%EB%82%9C+%EB%8B%AC+%EB%8C%80%EB%B9%84%22&pc_trend=%22up%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:info.status-badge": {
     "id": "purpose:info.status-badge",
@@ -812,7 +976,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=info.status-badge&pcvisual=soft&pcv_tone=neutral&pcp_size=medium&pc_label=%22%EC%A0%95%EC%83%81+%EC%9E%91%EB%8F%99%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 슬롯 aside는 노드 1개까지입니다(3개) P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 feedback-message을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.audio-player": {
     "id": "purpose:media.audio-player",
@@ -825,7 +989,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.audio-player&pcvisual=soft&pcv_layout=full&pcp_size=medium&pc_title=%22%EC%97%90%ED%94%BC%EC%86%8C%EB%93%9C+1%3A+%EB%94%94%EC%9E%90%EC%9D%B8+%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%98+%EB%AF%B8%EB%9E%98%22&pc_artist=%22%EC%8A%A4%ED%83%9C%ED%8B%B1+%ED%82%B7+%ED%8C%9F%EC%BA%90%EC%8A%A4%ED%8A%B8%22&pc_duration=%2224%3A15%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.carousel": {
     "id": "purpose:media.carousel",
@@ -838,7 +1002,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.carousel&pcvisual=soft&pcv_layout=single&pcp_size=medium&pc_label=%22%EC%A3%BC%EC%9A%94+%EC%A0%9C%ED%92%88+%EC%86%8C%EA%B0%9C%22&pc_items=%5B%7B%22title%22%3A%22%EC%A0%9C%ED%92%88+1%22%2C%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523eee%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22%2C%22alt%22%3A%22%EC%B2%AB+%EB%B2%88%EC%A7%B8+%EC%A0%9C%ED%92%88%22%7D%2C%7B%22title%22%3A%22%EC%A0%9C%ED%92%88+2%22%2C%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523ccc%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22%2C%22alt%22%3A%22%EB%91%90+%EB%B2%88%EC%A7%B8+%EC%A0%9C%ED%92%88%22%7D%5D&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.figure-caption": {
     "id": "purpose:media.figure-caption",
@@ -851,7 +1015,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.figure-caption&pcvisual=soft&pcv_placement=bottom&pcp_align=start&pc_src=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520300%2522%253E%253Crect%2520fill%3D%2522%2523ddd%2522%2520width%3D%2522600%2522%2520height%3D%2522300%2522%2F%253E%253C%2Fsvg%253E%22&pc_alt=%22%EB%8F%84%ED%91%9C+%EC%98%88%EC%8B%9C%22&pc_caption=%22%EA%B7%B8%EB%A6%BC+1.+%ED%94%8C%EB%9E%AB%ED%8F%BC+%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98+%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8%22&pc_credit=%22%EC%B6%9C%EC%B2%98%3A+%EC%9E%90%EC%B2%B4+%EC%A0%9C%EC%9E%91%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.file-preview": {
     "id": "purpose:media.file-preview",
@@ -864,7 +1028,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.file-preview&pcvisual=soft&pcv_layout=row&pcp_size=medium&pc_fileName=%222026_%EB%94%94%EC%9E%90%EC%9D%B8_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf%22&pc_fileSize=%224.2+MB%22&pc_fileType=%22pdf%22&pc_downloadUrl=%22%23download%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.image-comparison": {
     "id": "purpose:media.image-comparison",
@@ -877,7 +1041,7 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.image-comparison&pcvisual=soft&pcv_orientation=horizontal&pcp_size=medium&pc_beforeSrc=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520340%2522%253E%253Crect%2520fill%3D%2522%2523aaa%2522%2520width%3D%2522600%2522%2520height%3D%2522340%2522%2F%253E%253C%2Fsvg%253E%22&pc_afterSrc=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520600%2520340%2522%253E%253Crect%2520fill%3D%2522%2523444%2522%2520width%3D%2522600%2522%2520height%3D%2522340%2522%2F%253E%253C%2Fsvg%253E%22&pc_beforeLabel=%22%EC%88%98%EC%A0%95+%EC%A0%84%22&pc_afterLabel=%22%EC%88%98%EC%A0%95+%ED%9B%84%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:media.responsive-image": {
     "id": "purpose:media.responsive-image",
@@ -890,60 +1054,84 @@ export const HANDOFF_BASELINE = {
       "context": "landing"
     },
     "href": "/studio/assemble?purpose=saas-landing&mode=light&pcid=media.responsive-image&pcvisual=soft&pcv_aspectRatio=16%3A9&pcp_fit=cover&pc_src=%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520640%2520360%2522%253E%253Crect%2520fill%3D%2522%2523ddd%2522%2520width%3D%2522640%2522%2520height%3D%2522360%2522%2F%253E%253C%2Fsvg%253E%22&pc_alt=%22%EC%83%98%ED%94%8C+%ED%92%8D%EA%B2%BD+%EC%82%AC%EC%A7%84%22&pc_caption=%22%EB%A9%8B%EC%A7%84+%ED%92%8D%EA%B2%BD%22&pcv=1&step=compare",
-    "handoffReason": "P_PAGE_SLOT: [editorial-article] 패턴 editorial-article에는 card-surface을 받는 슬롯이 없습니다 P_PAGE_SLOT: [docs-reference] 패턴 docs-reference에는 card-surface을 받는 슬롯이 없습니다"
+    "handoffReason": null
   },
   "purpose:mobile.action-sheet": {
     "id": "purpose:mobile.action-sheet",
     "materialVersion": "1.0.0",
     "signature": "9f4aa60d8275b5a6ecd9b88a6110047a",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.action-sheet&pcvisual=soft&pcv_density=comfortable&pcv_presentation=sheet&pcp_size=medium&pc_title=%22%EB%8D%94+%EB%B3%B4%EA%B8%B0%22&pc_description=%22%EC%88%98%ED%96%89%ED%95%A0+%EB%8F%99%EC%9E%91%EC%9D%84+%EC%84%A0%ED%83%9D%ED%95%98%EC%84%B8%EC%9A%94.%22&pc_triggerLabel=%22%EB%8F%99%EC%9E%91+%EC%97%B4%EA%B8%B0%22&pc_items=%5B%7B%22label%22%3A%22%EA%B3%B5%EC%9C%A0%22%2C%22value%22%3A%22share%22%7D%2C%7B%22label%22%3A%22%EB%B3%B4%EA%B4%80%22%2C%22value%22%3A%22archive%22%7D%5D&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.filter-panel": {
     "id": "purpose:mobile.filter-panel",
     "materialVersion": "1.0.0",
     "signature": "ed3903775018a0b46ce3f6401ae32141",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.filter-panel&pcvisual=soft&pcv_density=comfortable&pcv_presentation=sheet&pcp_size=medium&pc_title=%22%EB%AA%A9%EB%A1%9D+%ED%95%84%ED%84%B0%22&pc_triggerLabel=%22%ED%95%84%ED%84%B0+%EC%97%B4%EA%B8%B0%22&pc_options=%5B%7B%22label%22%3A%22%ED%99%9C%EC%84%B1%22%2C%22value%22%3A%22active%22%7D%2C%7B%22label%22%3A%22%EB%8C%80%EA%B8%B0%22%2C%22value%22%3A%22pending%22%7D%5D&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.full-screen-dialog": {
     "id": "purpose:mobile.full-screen-dialog",
     "materialVersion": "1.0.0",
     "signature": "dd4db20c3f0e0b38fc377be3fef14377",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.full-screen-dialog&pcvisual=soft&pcv_density=comfortable&pcv_presentation=full&pcp_size=medium&pc_title=%22%ED%94%84%EB%A1%9C%ED%95%84+%ED%8E%B8%EC%A7%91%22&pc_description=%22%EC%9D%B4%EB%A6%84%EA%B3%BC+%EC%97%B0%EB%9D%BD%EC%B2%98%EB%A5%BC+%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%ED%95%A9%EB%8B%88%EB%8B%A4.%22&pc_triggerLabel=%22%ED%94%84%EB%A1%9C%ED%95%84+%ED%8E%B8%EC%A7%91%22&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.list-cell": {
     "id": "purpose:mobile.list-cell",
     "materialVersion": "1.0.0",
     "signature": "3b05a2dddc5b9bb01bf14c409e0a3754",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.list-cell&pcvisual=soft&pcv_density=comfortable&pcv_accessory=chevron&pcp_size=medium&pc_title=%22%EB%B0%B0%EC%86%A1+%EC%A3%BC%EC%86%8C%22&pc_description=%22%EC%84%9C%EC%9A%B8+%EC%A4%91%EA%B5%AC+%EC%84%B8%EC%A2%85%EB%8C%80%EB%A1%9C+110%22&pc_status=%22%EA%B8%B0%EB%B3%B8+%EC%A3%BC%EC%86%8C%22&pc_actionLabel=%22%EB%B0%B0%EC%86%A1+%EC%A3%BC%EC%86%8C+%EC%97%B4%EA%B8%B0%22&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.safe-area": {
     "id": "purpose:mobile.safe-area",
     "materialVersion": "1.0.0",
     "signature": "8fdcfbaf9fc9dfa117fda9d255b993a5",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.safe-area&pcvisual=soft&pcv_edges=all&pcp_size=medium&pc_label=%22%EC%95%88%EC%A0%84+%EC%98%81%EC%97%AD+%EB%82%B4+%EB%8F%99%EC%9E%91%22&pc_content=%22%EB%B3%B8%EB%AC%B8%EA%B3%BC+%EC%BB%A8%ED%8A%B8%EB%A1%A4%EC%9D%80+%ED%99%94%EB%A9%B4+%EC%95%88%EC%A0%84+%EC%98%81%EC%97%AD+%EC%95%88%EC%97%90+%EB%B0%B0%EC%B9%98%EB%90%A9%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:mobile.sticky-action": {
     "id": "purpose:mobile.sticky-action",
     "materialVersion": "1.0.0",
     "signature": "b3fbba398efb69ecaa38f92e43c7ee94",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "commerce",
+      "label": "커머스",
+      "context": "commerce"
+    },
+    "href": "/studio/assemble?purpose=commerce&mode=light&pcid=mobile.sticky-action&pcvisual=soft&pcv_align=full&pcp_size=medium&pc_label=%22%EA%B3%84%EC%86%8D%22&pc_description=%22%EC%9E%85%EB%A0%A5+%EB%82%B4%EC%9A%A9%EC%9D%84+%ED%99%95%EC%9D%B8%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%22&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_SLOT: [erp-workspace] 패턴 erp-workspace에는 button-control을 받는 슬롯이 없습니다"
   },
   "purpose:navigation.bottom": {
@@ -1182,10 +1370,14 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:work.bulk-action-toolbar",
     "materialVersion": "1.0.0",
     "signature": "ad0016aad97a764d64fb6a1dc96ec10d",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.bulk-action-toolbar는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.bulk-action-toolbar&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EC%84%A0%ED%83%9D+%ED%95%AD%EB%AA%A9%22&pc_selectedCount=2&pc_actions=%5B%7B%22label%22%3A%22%EB%B3%B4%EA%B4%80%22%2C%22action%22%3A%22archive%22%7D%2C%7B%22label%22%3A%22%EC%82%AD%EC%A0%9C%22%2C%22action%22%3A%22delete%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.comment-thread": {
     "id": "purpose:work.comment-thread",
@@ -1230,10 +1422,14 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:work.filter-toolbar",
     "materialVersion": "1.0.0",
     "signature": "c143b5a20007f17b4fa233348eaf0d88",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 input-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.filter-toolbar는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.filter-toolbar&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EC%82%AC%EC%9A%A9%EC%9E%90+%ED%95%84%ED%84%B0%22&pc_queryLabel=%22%EC%82%AC%EC%9A%A9%EC%9E%90+%EA%B2%80%EC%83%89%22&pc_filters=%5B%7B%22label%22%3A%22%EC%A0%84%EC%B2%B4%22%2C%22value%22%3A%22all%22%7D%2C%7B%22label%22%3A%22%ED%99%9C%EC%84%B1%22%2C%22value%22%3A%22active%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.permission-matrix": {
     "id": "purpose:work.permission-matrix",
@@ -1252,37 +1448,53 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:work.search-result-list",
     "materialVersion": "1.0.0",
     "signature": "c6fca04cceb41d9163924b53288d328a",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 input-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.search-result-list는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.search-result-list&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EA%B2%80%EC%83%89+%EA%B2%B0%EA%B3%BC%22&pc_results=%5B%7B%22title%22%3A%22%EA%B6%8C%ED%95%9C+%EC%A0%95%EC%B1%85+%EB%B3%80%EA%B2%BD%22%2C%22summary%22%3A%22%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8+%EC%A0%91%EA%B7%BC+%EC%88%98%EC%A4%80%EC%9D%84+%EB%B3%80%EA%B2%BD%ED%95%A9%EB%8B%88%EB%8B%A4.%22%2C%22href%22%3A%22%2Fdocs%2Fpermissions%22%2C%22meta%22%3A%22%EB%AC%B8%EC%84%9C+%C2%B7+2026-11-28%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.search-toolbar": {
     "id": "purpose:work.search-toolbar",
     "materialVersion": "1.0.0",
     "signature": "0c5bb129659e5f9ba62586cbb69d0027",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 input-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.search-toolbar는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.search-toolbar&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EC%9E%91%EC%97%85+%EA%B2%80%EC%83%89%22&pc_placeholder=%22%EC%A0%9C%EB%AA%A9%EC%9D%B4%EB%82%98+%EB%8B%B4%EB%8B%B9%EC%9E%90%22&pc_scopes=%5B%7B%22label%22%3A%22%EB%AA%A8%EB%93%A0+%ED%95%AD%EB%AA%A9%22%2C%22value%22%3A%22all%22%7D%2C%7B%22label%22%3A%22%EB%82%B4+%ED%95%AD%EB%AA%A9%22%2C%22value%22%3A%22mine%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.settings-form": {
     "id": "purpose:work.settings-form",
     "materialVersion": "1.0.0",
     "signature": "1505a9d894632004b077b258b7c58cc1",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 input-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.settings-form는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.settings-form&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EC%95%8C%EB%A6%BC+%EC%84%A4%EC%A0%95%22&pc_fields=%5B%7B%22id%22%3A%22digest%22%2C%22label%22%3A%22%EC%9A%94%EC%95%BD+%EC%A3%BC%EA%B8%B0%22%2C%22value%22%3A%22%EB%A7%A4%EC%9D%BC%22%7D%2C%7B%22id%22%3A%22channel%22%2C%22label%22%3A%22%EC%95%8C%EB%A6%BC+%EC%B1%84%EB%84%90%22%2C%22value%22%3A%22%23operations%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.status-management": {
     "id": "purpose:work.status-management",
     "materialVersion": "1.0.0",
     "signature": "a8d9396762275870801222ac216c6692",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
-    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 패턴 dashboard-grid에는 button-control을 받는 슬롯이 없습니다 P_PAGE_COMPONENT: [erp-workspace] purpose:work.status-management는 listing 페이지용이 아닙니다(어울리는 페이지 유형: dashboard, data, admin)"
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=work.status-management&pcvisual=soft&pcv_layout=inline&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EB%B0%B0%ED%8F%AC+%EC%83%81%ED%83%9C%22&pc_currentStatus=%22review%22&pc_statuses=%5B%7B%22label%22%3A%22%EA%B2%80%ED%86%A0+%EC%A4%91%22%2C%22value%22%3A%22review%22%7D%2C%7B%22label%22%3A%22%EC%8A%B9%EC%9D%B8%22%2C%22value%22%3A%22approved%22%7D%5D&pcv=1&step=compare",
+    "handoffReason": null
   },
   "purpose:work.task-list": {
     "id": "purpose:work.task-list",
