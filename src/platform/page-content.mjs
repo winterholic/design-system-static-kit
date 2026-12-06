@@ -231,7 +231,7 @@ function fillSkeletonFor(ctx, ids) {
   for (const id of ids) {
     const s = ctx.slot(id);
     const explicitlyFilled = ctx.intent.components.some(c => c.slot === id && !(
-      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && (explicitSectionFit(s, getPurposeFamily(c.purpose)) || explicitWorkspaceFit(ctx, s, getPurposeFamily(c.purpose)))
+      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && (explicitSectionFit(s, getPurposeFamily(c.purpose), c) || explicitWorkspaceFit(ctx, s, getPurposeFamily(c.purpose), c))
     ));
     if (s && !s.nodes.length && s.min > 0 && !explicitlyFilled) ctx.put(id, ctx.skeletonOf(id), 'skeleton', '콘텐츠가 없어 템플릿 뼈대의 내용을 쓴다');
   }
@@ -640,18 +640,22 @@ function slotFit(slot, type) {
 // The page renderer already replaces metric markers with the verified purpose
 // renderer. Explicit content slots may host those markers inside a section.
 // Never apply this fallback to implicit placement, header/chrome or overlay groups.
-const sectionPurposeGroups = new Set(['card', 'form', 'info', 'media', 'table', 'work']);
-const explicitSectionFit = (slot, purpose) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
-  && purpose && (sectionPurposeGroups.has(purpose.group) || (purpose.group === 'button' && purpose.parents.includes('slot:main') && !['purpose:button.fab'].includes(purpose.id))) && canHold('section', 'metric'));
+const sectionPurposeGroups = new Set(['card', 'form', 'info', 'media', 'table', 'work', 'mobile', 'button']);
+const inlineFeedback = new Set(['purpose:feedback.error', 'purpose:feedback.warning', 'purpose:feedback.progress', 'purpose:feedback.result', 'purpose:feedback.callout', 'purpose:feedback.circular-progress', 'purpose:feedback.status-indicator']);
+const bodyPurpose = (purpose, request = {}) => Boolean(purpose && purpose.parents.includes('slot:main')
+  && purpose.id !== 'purpose:button.fab'
+  && (sectionPurposeGroups.has(purpose.group) || (inlineFeedback.has(purpose.id) && request.variant?.form !== 'dialog')));
+const explicitSectionFit = (slot, purpose, request) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
+  && bodyPurpose(purpose, request) && canHold('section', 'metric'));
 
 // Work tools can occupy the existing supporting-layout region without replacing
 // the page's chart, list or table. This is an opt-in explicit placement only.
-function explicitWorkspaceFit(ctx, slot, purpose) {
+function explicitWorkspaceFit(ctx, slot, purpose, request) {
   const supportedSlot = (ctx.patternId === 'dashboard-grid' && slot.id === 'insights')
     || (ctx.patternId === 'erp-workspace' && slot.id === 'work');
   return Boolean(supportedSlot && slot.accepts.includes('aside') && purpose
-    && ['form', 'work', 'button'].includes(purpose.group)
-    && purpose.parents.includes('slot:main') && purpose.id !== 'purpose:button.fab'
+    && ['form', 'work', 'button', 'info', 'media', 'feedback'].includes(purpose.group)
+    && bodyPurpose(purpose, request)
     && canHold('aside', 'section') && canHold('section', 'metric'));
 }
 
@@ -700,18 +704,23 @@ function placeComponents(ctx, requested) {
     if (purpose && !purpose.contexts.includes('any') && !purpose.contexts.includes(pageType)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.purpose`, `${purpose.id}는 ${pageType} 페이지용이 아닙니다(어울리는 페이지 유형: ${purpose.contexts.join(', ')})`, purpose.contexts); continue; }
     if (!purpose && !baseIsPlaceable(it.c.base)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.base`, `${it.c.base}는 페이지 노드로 놓을 수 없습니다(노드 문법에 없는 컴포넌트). 놓을 수 있는 컴포넌트: ${placeableBases(ctx).join(', ')}`, placeableBases(ctx)); continue; }
     const fits = ctx.slots.filter(s => s.id !== 'header' && slotFit(s, type));
+    const sectionFits = ctx.slots.filter(s => explicitSectionFit(s, purpose, it.c));
+    const workspaceFits = ctx.slots.filter(s => explicitWorkspaceFit(ctx, s, purpose, it.c));
+    const alternatives = [...new Set([...fits, ...sectionFits, ...workspaceFits].map(s => s.id))];
     let slot, section = false, workspace = false;
     if (it.c.slot !== undefined) {
       slot = ctx.slot(it.c.slot);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `패턴 ${ctx.patternId}에 슬롯 ${it.c.slot}가 없습니다`, ctx.slots.map(s => s.id)); continue; }
       if (!slotFit(slot, type)) {
-        if (explicitSectionFit(slot, purpose)) section = true;
-        else if (explicitWorkspaceFit(ctx, slot, purpose)) workspace = true;
-        else { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${fits.map(s => s.id).join(', ') || '없음'}`, fits.map(s => s.id)); continue; }
+        if (explicitSectionFit(slot, purpose, it.c)) section = true;
+        else if (explicitWorkspaceFit(ctx, slot, purpose, it.c)) workspace = true;
+        else { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${alternatives.join(', ') || '없음'}`, alternatives); continue; }
       }
     } else {
       slot = fits.at(-1);
-      if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.base`, `패턴 ${ctx.patternId}에는 ${type}을 받는 슬롯이 없습니다`, ctx.pattern.slots.map(s => s.id)); continue; }
+      if (!slot && sectionFits.length) { slot = sectionFits.at(-1); section = true; }
+      if (!slot && workspaceFits.length) { slot = workspaceFits.at(-1); workspace = true; }
+      if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.${purpose ? 'purpose' : 'base'}`, `패턴 ${ctx.patternId}에는 ${type}을 받는 슬롯이 없습니다`, alternatives); continue; }
     }
     const fit = section ? 'section' : workspace ? 'workspace-tools' : slotFit(slot, type);
     const key = JSON.stringify([slot.id, fit]);
@@ -751,12 +760,13 @@ function placeComponents(ctx, requested) {
       slot.nodes.push(...lists); slot.source = slot.source ?? 'component'; continue;
     }
     // 격자로 받는다: 슬롯에 이미 격자가 있으면 칸을 더하고, 없으면 새 격자를 만든다(격자는 2칸 이상).
-    const host = slot.nodes.find(n => n.type === 'grid' && canHold('grid', list[0].type));
+    const host = slot.nodes.find(n => n.type === 'grid' && list.every(it => canHold('grid', it.type)) && n.children.length + lists.length <= GRID_MAX);
     if (host) {
       if (host.children.length + lists.length > GRID_MAX) { ctx.fail('P_PAGE_OVERFLOW', '$.components', `슬롯 ${slot.id}의 격자는 ${GRID_MAX}칸까지입니다(${host.children.length + lists.length}칸)`); continue; }
       host.children.push(...lists); host.columns = columnsFor(host.children.length);
       ctx.note(`${slot.id}.columns`, host.columns, `컴포넌트 ${lists.length}개를 ${slot.id}의 격자에 합쳐 ${host.children.length}칸 → ${COLUMN_COUNT[host.columns]}열`);
     } else if (lists.length >= 2) {
+      if (lists.length > GRID_MAX) { ctx.fail('P_PAGE_OVERFLOW', '$.components', `슬롯 ${slot.id}의 격자는 ${GRID_MAX}칸까지입니다(${lists.length}칸)`); continue; }
       if (slot.nodes.length + 1 > slot.max) { ctx.fail('P_PAGE_SLOT', '$.components', `슬롯 ${slot.id}는 노드 ${slot.max}개까지입니다`, []); continue; }
       const columns = columnsFor(lists.length);
       slot.nodes.push({type: 'grid', columns, children: lists}); slot.source = slot.source ?? 'component';
