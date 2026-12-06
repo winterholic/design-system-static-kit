@@ -132,3 +132,12 @@ test('a failed automatic ERP retry stays failed until another explicit reopen', 
   await queue.show(['sidebar'], async () => true);
   assert.equal(calls.length, 2, 'the same open state does not start a retry loop');
 });
+
+test('full option checks preserve order, deduplicate and limit each request to twelve values', async () => {
+  const {splitOptionBatches} = await import('./studio-option-verdict.mjs');
+  const values = Array.from({length: 41}, (_, i) => String(i));
+  const batches = splitOptionBatches([...values, '2', '0']);
+  assert.deepEqual(batches.map(batch => batch.length), [12, 12, 12, 5]);
+  assert.deepEqual(batches.flat(), values);
+  assert.deepEqual(splitOptionBatches([]), []);
+});

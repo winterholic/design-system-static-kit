@@ -198,6 +198,7 @@ test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
       await expect(popup).toBeVisible();
       const standard = popup.locator('[role="option"][data-value="standard"]');
       await expect(standard).toBeVisible();
+      await expect(standard).not.toHaveAttribute('aria-disabled', 'true', {timeout: 60_000});
       const standardId = await standard.getAttribute('id');
       await page.keyboard.press('Home');
       for (let i = 0; i < 100 && await setButton.getAttribute('aria-activedescendant') !== standardId; i++) {

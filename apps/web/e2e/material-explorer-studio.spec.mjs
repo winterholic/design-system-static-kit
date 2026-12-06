@@ -21,6 +21,14 @@ const STUDIO_AXES = [
   ['s-background', 'background'], ['s-media', 'media'], ['s-state-pattern', 'state'], ['s-shell', 'shell'],
   ['s-width', 'width'], ['s-density', 'density'],
 ];
+// Await the exact full Core verdict before reading a snapshot of option states.
+// Pending rows are disabled by design, not evidence of a rejected combination.
+async function openStudioOptions(page, id) {
+  const trigger = page.locator('#' + id);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
+}
+
 const enc = request => Buffer.from(JSON.stringify(request)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const renderUrl = (request, part = 'standalone') => `/platform/render?r=${enc(request)}&part=${part}`;
 const keysDiffering = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(key => JSON.stringify(a[key]) !== JSON.stringify(b[key]));
@@ -246,7 +254,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
       const choose = async (id, preferred, excluded = []) => {
-        await page.locator(`#${id}`).click();
+        await openStudioOptions(page, id);
         const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
         const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
         expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
@@ -274,7 +282,7 @@ for (const viewport of VIEWPORTS) {
       expect(varsDiffering(previous, current).length).toBeGreaterThan(0);
       previous = current;
       // 3 Typography: 서체가 바뀐다
-      await page.locator('#s-type').click();
+      await openStudioOptions(page, 's-type');
       const typeValue = await page.locator('[data-select-popup=s-type] [role=option]:not([aria-disabled=true])').evaluateAll(nodes => nodes.map(n => n.dataset.value).filter(Boolean));
       await page.keyboard.press('Escape');
       let changedFont = false;
@@ -350,7 +358,7 @@ for (const viewport of VIEWPORTS) {
 
     test('Studio 는 Core 가 받지 않는 선택을 비활성과 이유로 막고, 막은 선택은 누를 수 없다', async ({page}) => {
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
-      await page.locator('#s-set').click();
+      await openStudioOptions(page, 's-set');
       const items = await page.locator('[data-select-popup=s-set] [role=option]').evaluateAll(nodes => nodes.map(n => ({value: n.dataset.value, disabled: n.getAttribute('aria-disabled') === 'true', title: n.title})));
       const disabled = items.filter(item => item.disabled);
       expect(disabled.length, '대시보드에 맞지 않는 세트가 막혀 있다').toBeGreaterThan(5);
@@ -366,7 +374,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/studio/assemble?purpose=saas-landing&step=swap&style=brutalist&palette=ocean-cool&set=standard');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
       const base = await requestNow();
-      await page.locator('#s-surface').click();
+      await openStudioOptions(page, 's-surface');
       const hairlineBrutalist = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
       await expect(hairlineBrutalist).toHaveAttribute('aria-disabled', 'true');
       await expect(hairlineBrutalist).toHaveAttribute('title', /브루탈.*elevation=soft|헤어라인 패널/);
@@ -374,7 +382,7 @@ for (const viewport of VIEWPORTS) {
       expect(base.styleContext).toBe('style-context:brutalist');
 
       await page.goto('/studio/assemble?purpose=saas-landing&step=swap&palette=ocean-cool&set=standard');
-      await page.locator('#s-surface').click();
+      await openStudioOptions(page, 's-surface');
       const hairlinePlain = page.locator('[data-select-popup=s-surface] [data-value="hairline-panel"]');
       await expect(hairlinePlain).not.toHaveAttribute('aria-disabled', 'true');
       await hairlinePlain.click();
@@ -388,7 +396,7 @@ for (const viewport of VIEWPORTS) {
       expect(patched.subtokenSet).toBe('subtoken-set:standard');
       await expect(page.getByTestId('swap-error')).toHaveCount(0);
       await page.goto('/studio/assemble?purpose=saas-landing&step=swap&surface=hairline-panel');
-      await page.locator('#s-style-context').click();
+      await openStudioOptions(page, 's-style-context');
       const brutalHairline = page.locator('[data-select-popup=s-style-context] [data-value="brutalist"]');
       await expect(brutalHairline).toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Escape');
@@ -409,7 +417,7 @@ for (const viewport of VIEWPORTS) {
       const values = {};
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const choose = async (id, preferred, excluded = []) => {
-        await page.locator(`#${id}`).click();
+        await openStudioOptions(page, id);
         const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
         const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
         expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
@@ -463,7 +471,7 @@ for (const viewport of VIEWPORTS) {
       for (const testId of ['candidates', 'export-html', 'direction-grid', 'purpose-grid', 'content-preview']) await expect(page.getByTestId(testId)).toHaveCount(0);
       await expect(page.locator('[role=listbox]')).toHaveCount(0);
       await expect(page.locator('iframe')).toHaveCount(0);
-      await page.locator('#s-palette').click();
+      await openStudioOptions(page, 's-palette');
       await expect(page.locator('[role=listbox]')).toHaveCount(1);
       await page.keyboard.press('Escape');
       await expect(page.locator('[role=listbox]')).toHaveCount(0);
@@ -478,7 +486,7 @@ for (const purpose of ['work-dashboard', 'saas-landing']) {
       const url = `/studio/assemble?purpose=${purpose}&step=swap`;
       await page.goto(url);
       const baseState = readState(new URL(page.url()).searchParams);
-      await page.locator(`#${id}`).click();
+      await openStudioOptions(page, id);
       const entries = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({
         value: node.dataset.value,
         disabled: node.getAttribute('aria-disabled') === 'true',
@@ -520,7 +528,7 @@ test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에
   const invalidRequest = requestOf(invalidState);
   expect(invalidRequest).toEqual({purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel'});
   await expect(page.getByTestId('swap-error')).toContainText('P_REL_STYLE_FORBID');
-  await page.locator('#s-palette').click();
+  await openStudioOptions(page, 's-palette');
   const invalidPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
   await expect(invalidPalette).toHaveAttribute('aria-disabled', 'true');
   await expect(invalidPalette).toHaveAttribute('title', /surface:hairline-panel/);
@@ -534,7 +542,7 @@ test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에
   expect((await rejected.json()).errors[0].code).toBe('P_REL_STYLE_FORBID');
 
   await page.goto('/studio/assemble?purpose=saas-landing&style=brutalist&step=swap');
-  await page.locator('#s-palette').click();
+  await openStudioOptions(page, 's-palette');
   const validPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
   await expect(validPalette).not.toHaveAttribute('aria-disabled', 'true');
   await validPalette.click();
@@ -569,7 +577,7 @@ test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 �
   const initial = JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
   expect(initial).toEqual({purpose: 'editorial-docs', candidates: 1, pattern: 'editorial-article'});
 
-  await page.locator('#s-type').click();
+  await openStudioOptions(page, 's-type');
   const mixedSerif = page.locator('[data-select-popup=s-type] [data-value="doc-exp-mixed-serif"]');
   await expect(mixedSerif).not.toHaveAttribute('aria-disabled', 'true');
   await mixedSerif.click();
@@ -584,7 +592,7 @@ test('Studio editorial 레이아웃은 Core가 받는 추천 밖 타이포를 �
 
   await page.goto(`${url}&type=tech-erp`);
   await expect(page.getByTestId('swap-error')).toContainText('article');
-  await page.locator('#s-type').click();
+  await openStudioOptions(page, 's-type');
   const erp = page.locator('[data-select-popup=s-type] [data-value="tech-erp"]');
   await expect(erp).toHaveAttribute('aria-disabled', 'true');
   await expect(erp).toHaveAttribute('title', /맥락용|article/);

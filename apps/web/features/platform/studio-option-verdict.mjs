@@ -63,6 +63,14 @@ export function settleOptionVerdict(state, sequence, results, failureMessage = n
   };
 }
 
+/** Bound the CPU work of each on-demand request, preserving registry order. */
+export function splitOptionBatches(values) {
+  const unique = [...new Set(values)];
+  const batches = [];
+  for (let i = 0; i < unique.length; i += 12) batches.push(unique.slice(i, i + 12));
+  return batches;
+}
+
 /** A popup can move while a batch is in flight. Check the latest visible choices next. */
 export function createVisibleOptionQueue() {
   const checked = new Set();

@@ -40,8 +40,8 @@ export async function POST(request: Request) {
     sets: materials('subtoken-set').map(item => item.id),
     types: materials('type-system').map(item => item.id),
   });
-  if (!state.purpose || state.domainContext !== 'erp' || state.step !== 'swap') {
-    return NextResponse.json({error: 'ERP Studio 재료 선택에서만 사용할 수 있습니다.'}, {status: 400});
+  if (!state.purpose || state.step !== 'swap') {
+    return NextResponse.json({error: 'Studio 재료 선택 단계에서만 사용할 수 있습니다.'}, {status: 400});
   }
   const results = (body.values as string[]).map(value => {
     if (body.param === 'layout' && !(value in LAYOUT_PAGE_PATTERN)) {

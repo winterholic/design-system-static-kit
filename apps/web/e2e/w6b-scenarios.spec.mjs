@@ -415,6 +415,7 @@ for (const width of [390, 1280]) {
       expect(afterHtml).not.toBe(beforeHtml);
       // 맞지 않는 서체는 고르기 전에 비활성이고 이유가 있다
       await page.locator('#s-type').click();
+      await expect(page.locator('#s-type')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
       const disabled = page.getByRole('listbox').locator('[role="option"][aria-disabled="true"]').first();
       await expect(disabled).toBeVisible();
       await page.keyboard.press('Escape');

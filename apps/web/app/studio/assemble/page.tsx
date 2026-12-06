@@ -214,7 +214,7 @@ function options(mats: Material[], ranked: Set<string> | null, blocked: Map<stri
   return mats.map(m => {
     const reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
     const option = {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
-    const request = probe?.(m) ?? null;
+    const request = deferProbe ? null : probe?.(m) ?? null;
     const runProbe = (candidate: AssembleRequest) => {
       const started = Date.now();
       const result = probeDesign(candidate);
@@ -245,7 +245,10 @@ function SwapStep({state, here}: StepProps) {
   const paletteBlocked = !out.ok && !paletteErrorCanChange
     ? new Map(materials('palette').map(m => [m.id, out.errors.map(error => error.message).join(' ')]))
     : pals.blocked;
-  const deferCandidateProbes = state.domainContext === 'erp';
+  // Keep the existing palette recommendation shortcut outside ERP for now.
+  // All other axes use exact on-demand Core verdicts instead of render-time sweeps.
+  const deferPaletteProbes = state.domainContext === 'erp';
+  const deferCandidateProbes = true;
   const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value));
   const axisOptions = (axis: 'shell' | 'width' | 'density') => materials('axis-value').filter(m => m.id.startsWith(`axis-value:${axis}.`)).map(m => {
     const value = m.id.slice(`axis-value:${axis}.`.length);
@@ -271,7 +274,7 @@ function SwapStep({state, here}: StepProps) {
   });
   const iconOptions = materials('icon').map(m => ({value: shortId(m.id), label: m.label, disabled: true, reason: 'Core assembleDesign 요청에는 아이콘 영역 선택 필드가 없어 결과에 반영할 수 없습니다.'}));
   const materialOptions = {
-    palette: options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? m => choiceRequest('palette', shortId(m.id)) : state.set ? m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null : null, undefined, undefined, deferCandidateProbes),
+    palette: options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? m => choiceRequest('palette', shortId(m.id)) : state.set ? m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null : null, undefined, undefined, deferPaletteProbes),
     set: options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)), undefined, undefined, deferCandidateProbes),
     type: options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
     family: options(materials('family'), null, fams.blocked, m => choiceRequest('family', shortId(m.id)), undefined, undefined, deferCandidateProbes),
@@ -285,10 +288,10 @@ function SwapStep({state, here}: StepProps) {
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
         <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
-          {/* ERP defers a full candidate sweep until the list opens; other contexts keep the original synchronous checks. */}
+          {/* Defer candidate checks until a control opens; ERP palettes remain viewport-prioritized. */}
           <SwapSelect id="s-domain-context" label="제품 맥락" param="domainContext" value={state.domainContext ?? ''}
             options={[{value: '', label: '페이지 유형 기본값'}, ...domainContextsForPurpose(purpose.id).map(domain => ({value: domain.id, label: domain.label}))]} />
-          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} validateBeforeSelect={deferCandidateProbes} />
+          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} validateBeforeSelect={deferPaletteProbes} />
           <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={materialOptions.set} className={styles.studioSetControl} validateBeforeSelect={deferCandidateProbes} />
           <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={materialOptions.type} validateBeforeSelect={deferCandidateProbes} />
           <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={materialOptions.family} validateBeforeSelect={deferCandidateProbes} />

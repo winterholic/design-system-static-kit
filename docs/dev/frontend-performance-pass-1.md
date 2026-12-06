@@ -15,3 +15,9 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 - Token export serialization runs only on explicit copy/download; token grouping and display are memoized and skipped outside the token tab.
 - Studio option checks abort obsolete HTTP requests on scope changes/unmount. This does not imply cancellation of a synchronous Core computation already executing on the server.
 - The existing browser tests remain in place; no performance measurement or test completion is claimed yet.
+
+## On-demand option checks (pass 2)
+
+- Studio SwapStep no longer synchronously assembles candidate options for set, type, family, style, layout, component, surface, motion, background, media, state, shell, width, or density in non-ERP contexts. The full selected request still assembles normally. The API accepts every valid Studio swap purpose, preserves structural prohibitions, and uses the same Core probe. Unchecked options remain disabled and are labeled as pending rather than rejected.
+- Non-palette option lists use sequential batches of at most 12 on open. A scope change stops issuing further batches and aborts outstanding HTTP requests. Browser tests explicitly wait for verdict completion before comparing exact Core parity. ERP palette visibility queue remains unchanged; the non-ERP palette path is deliberately preserved pending its own viewport parity work.
+- Performance and CI results remain unmeasured in this editing environment. No verification thresholds are relaxed.

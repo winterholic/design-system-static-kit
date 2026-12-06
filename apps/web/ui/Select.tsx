@@ -47,7 +47,7 @@ function useNarrow(active: boolean) {
  * 초점은 열고 닫는 내내 버튼을 떠나지 않으므로 선택하거나 닫은 뒤에도 버튼에 남는다.
  */
 export function Select({label, hideLabel, hint, error, required, className, id, value, options, onChange, onOpen, onOptionsInView, placeholder = '고르세요', disabled, ...rest}: FieldChrome & {
-  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; onOpen?: () => void; onOptionsInView?: (values: string[]) => void; placeholder?: string; disabled?: boolean; 'data-field'?: string;
+  id?: string; value: string; options: SelectOption[]; onChange: (value: string) => void; onOpen?: () => void; onOptionsInView?: (values: string[]) => void; placeholder?: string; disabled?: boolean; 'data-field'?: string; 'data-verdict-status'?: string;
 }) {
   const ids = useFieldIds(id);
   const listId = `${ids.id}-list`, optId = (i: number) => `${ids.id}-opt-${i}`;
@@ -230,7 +230,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
                 onMouseMove={() => active !== i && setActive(i)} onMouseDown={e => e.preventDefault()} onClick={() => commit(i)}>
                 <span className={styles.optionText}>
                   <span>{o.label}</span>
-                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>쓸 수 없음{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
+                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>{o.reason === 'Core 조합 판정 대기' ? '확인 대기' : '쓸 수 없음'}{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
                 </span>
                 {i === selected ? <span className={styles.tick} aria-hidden="true" /> : null}
               </div>

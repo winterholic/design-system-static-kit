@@ -48,36 +48,42 @@ for (const id of contexts) {
   });
 }
 
-test('non-ERP Studio restores synchronous Core reasons and keeps an allowed choice active', async ({page}) => {
+test('non-ERP Studio resolves on-demand Core reasons and keeps an allowed choice active', async ({page}) => {
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&shell=centered&width=narrow');
   await page.locator('#s-shell').click();
+  await expect(page.locator('#s-shell')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   const centered = page.locator('[data-select-popup="s-shell"] [data-value="centered"]');
   await expect(centered).toHaveAttribute('aria-disabled', 'true');
   expect(await centered.getAttribute('title')).toContain('shell=centered');
   await page.keyboard.press('Escape');
   await page.locator('#s-width').click();
+  await expect(page.locator('#s-width')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   const narrow = page.locator('[data-select-popup="s-width"] [data-value="narrow"]');
   await expect(narrow).toHaveAttribute('aria-disabled', 'true');
   expect(await narrow.getAttribute('title')).toContain('width=narrow');
 
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&domainContext=finance&shell=sidebar&width=narrow');
   await page.locator('#s-width').click();
+  await expect(page.locator('#s-width')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   const financeNarrow = page.locator('[data-select-popup="s-width"] [data-value="narrow"]');
   await expect(financeNarrow).toHaveAttribute('aria-disabled', 'true');
   expect(await financeNarrow.getAttribute('title')).toContain('width=narrow');
 
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&shell=sidebar&width=full');
   await page.locator('#s-shell').click();
+  await expect(page.locator('#s-shell')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   await expect(page.locator('[data-select-popup="s-shell"] [data-value="sidebar"]')).not.toHaveAttribute('aria-disabled', 'true');
 
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&width=narrow');
   await page.locator('#s-state-pattern').click();
+  await expect(page.locator('#s-state-pattern')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   const narrowStatePattern = page.locator('[data-select-popup="s-state-pattern"] [data-value="empty-inline"]');
   await expect(narrowStatePattern).toHaveAttribute('aria-disabled', 'true');
   await expect.poll(() => narrowStatePattern.getAttribute('title')).toContain('width=narrow');
 
   await page.goto('/studio/assemble?purpose=work-dashboard&step=swap&width=wide');
   await page.locator('#s-state-pattern').click();
+  await expect(page.locator('#s-state-pattern')).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
   await expect(page.locator('[data-select-popup="s-state-pattern"] [data-value="empty-inline"]')).not.toHaveAttribute('aria-disabled', 'true');
 });
 
@@ -417,4 +423,29 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   expect(tableControls.sortButtons).toBe(0);
   expect(tableControls.rowCheckboxes).toBeGreaterThan(0);
   expect(html).toBe(replay.value.html);
+});
+
+test('non-ERP Studio checks no unopened candidate lists and enables only exact Core verdicts', async ({page, request}) => {
+  const calls = [];
+  await page.route('**/api/studio/option-availability', async route => {
+    calls.push(route.request().postDataJSON());
+    await route.continue();
+  });
+  await page.goto('/studio/assemble?purpose=saas-landing&step=swap');
+  await expect(page.getByTestId('swap-preview')).toBeVisible();
+  expect(calls).toHaveLength(0);
+  const trigger = page.locator('#s-shell');
+  await expect(trigger).toHaveAttribute('data-verdict-status', 'pending');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
+  expect(calls.length).toBeGreaterThan(0);
+  expect(calls.every(body => body.param === 'shell' && body.values.length <= 12)).toBe(true);
+  for (const body of calls) expect(new URLSearchParams(body.query).get('purpose')).toBe('saas-landing');
+  const response = await request.post('/api/studio/option-availability', {
+    data: {query:'purpose=saas-landing&step=swap', param:'shell', values:['centered']},
+  });
+  expect(response.status()).toBe(200);
+  const {results} = await response.json();
+  const row = page.locator('[data-select-popup="s-shell"] [data-value="centered"]');
+  expect(await row.getAttribute('aria-disabled') === 'true').toBe(!results[0].ok);
 });

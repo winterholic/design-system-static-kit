@@ -5,7 +5,7 @@ import {Button, Input, Select, Textarea, type SelectOption} from '@/ui';
 import {CONTENT_FIELDS, CHART_DATA_LIMIT, CHART_LIST_LIMIT, MAX_STUDIO_CHARTS, chartListInput, type ChartDraft, type ChartState} from './assemble-state';
 import {chartEditorValues, patchChartEditorValue} from './chart-editor.mjs';
 import styles from './platform.module.css';
-import {completeOptionBatch, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
+import {completeOptionBatch, splitOptionBatches, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
 
 /** 조립 흐름의 컨트롤. 상태는 모두 주소 쿼리에 있고, 재료 교체는 push 라서 뒤로 가기가 직전 선택으로 되돌린다. */
 function useNav() {
@@ -77,7 +77,14 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
     const pending = {...pendingOptionVerdict(options, current), scope};
     setVerdict(pending);
     try {
-      const results = await requestVerdicts(options.filter(option => option.value).map(option => option.value));
+      const values = options.filter(option => option.value && !option.immutable).map(option => option.value);
+      const results: {value: string; ok: boolean; reason?: string}[] = [];
+      for (const batch of splitOptionBatches(values)) {
+        if (sequence.current !== current || latestScope.current !== scope) return;
+        const result = await requestVerdicts(batch);
+        if (!completeOptionBatch(batch, result)) throw new Error(defaultFailure);
+        results.push(...result!);
+      }
       setVerdict(previous => previous?.scope === scope ? {...settleOptionVerdict(previous, current, results), scope} : previous);
     } catch (error) {
       const message = error instanceof Error ? error.message : defaultFailure;
@@ -109,7 +116,7 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
   const statusHint = currentVerdict?.status === 'checking' || (currentVerdict?.status === 'pending' && currentVerdict.sequence > 0)
     ? '현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.'
     : currentVerdict?.status === 'failed' ? 'Core 판정을 완료하지 못했습니다. 목록을 다시 열어 재시도하세요.' : hint;
-  return <Select id={id} label={label} hint={statusHint} value={value} options={selectedOptions} placeholder={placeholder} onOpen={visibleQueue ? visibleQueue.reopen : validate} onOptionsInView={visibleQueue ? validateVisible : undefined} onChange={v => nav.set({[param]: v || null})} className={className} />;
+  return <Select id={id} data-verdict-status={currentVerdict?.status ?? 'ready'} label={label} hint={statusHint} value={value} options={selectedOptions} placeholder={placeholder} onOpen={visibleQueue ? visibleQueue.reopen : validate} onOptionsInView={visibleQueue ? validateVisible : undefined} onChange={v => nav.set({[param]: v || null})} className={className} />;
 }
 
 export function BackButton() {
