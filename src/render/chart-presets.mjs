@@ -78,6 +78,15 @@ export function validateChartPresetData(kind, chart) {
   if (kind === 'bullet' && !finite(series[0]?.target)) add('CHART_SHAPE', 'bullet은 비교 기준 target 숫자가 필요합니다.');
   if (kind === 'bullet' && finite(series[0]?.target) && (series[0].target < 0 || series[0].target > 100 || series[0].values?.[0] > 100 || series[0].values?.[0] < 0)) add('CHART_DOMAIN', 'bullet 실적과 목표는 0~100 범위여야 합니다.');
   if (kind === 'combination' && (series.some(item => !['bar', 'line'].includes(item.mark)) || !series.some(item => item.mark === 'bar') || !series.some(item => item.mark === 'line'))) add('CHART_SHAPE', 'combination은 모든 계열에 bar 또는 line을 지정하고 두 종류를 모두 가져야 합니다.');
+  if (kind === 'bubble' && chart.axis) {
+    const points = series.flatMap(item => item.points);
+    for (const key of ['x', 'y']) {
+      const min = chart.axis[key + 'Min'], max = chart.axis[key + 'Max'];
+      if (min !== undefined && !finite(min) || max !== undefined && !finite(max)) add('CHART_AXIS', `${key}축 범위는 유한한 숫자여야 합니다.`);
+      else if (finite(min) && finite(max) && min >= max) add('CHART_AXIS', `${key}축 최댓값은 최솟값보다 커야 합니다.`);
+      else if (points.some(point => finite(min) && point[key] < min || finite(max) && point[key] > max)) add('CHART_AXIS', `${key}축 범위가 데이터 점을 잘라냅니다.`);
+    }
+  }
   if (kind === 'radar' && series.some(item => item.values?.some(value => value < 0 || value > 100))) add('CHART_DOMAIN', 'radar 값은 공통 0~100 척도여야 합니다.');
   if (zeroBaseline.has(kind) && chart.axis && finite(chart.axis.min) && chart.axis.min !== 0) add('CHART_BASELINE', `${kind}의 값 길이·면적 축은 0에서 시작해야 합니다.`);
   if ((zeroBaseline.has(kind) || axisClipKinds.has(kind)) && chart.axis && finite(chart.axis.max)) {
@@ -280,7 +289,7 @@ export function renderExtendedChart(n, id) {
       legend = `<ul class="kit-legend">${cats.map((c, i) => `<li><i style="${swatchOf(i)}" aria-hidden="true"></i>${escape(c)} <b>${fmtTick(values[i])}%</b></li>`).join('')}</ul>`; break;
     }
     case 'bubble': {
-      const pts = series.flatMap(item => item.points), sx = niceScale(pts.map(p => p.x), {axis: {}}), sy = niceScale(pts.map(p => p.y), {axis: {}}), sizeMax = Math.max(...pts.map(p => p.size));
+      const pts = series.flatMap(item => item.points), sx = niceScale(pts.map(p => p.x), {axis: {min: n.axis?.xMin, max: n.axis?.xMax}}), sy = niceScale(pts.map(p => p.y), {axis: {min: n.axis?.yMin, max: n.axis?.yMax}}), sizeMax = Math.max(...pts.map(p => p.size));
       const showX = n.axis?.showX !== 'no', showY = n.axis?.showY !== 'no', grid = gridOf(n);
       const g = {left: showY ? clamp(Math.max(...sy.ticks.map(t => textWidth(fmtTick(t)))) + 16, 40, 80) : 12, right: 22, top: 22, bottom: showX ? 34 : 12};
       g.pw = W - g.left - g.right; g.ph = H - g.top - g.bottom;
@@ -289,7 +298,7 @@ export function renderExtendedChart(n, id) {
       for (const tick of sx.ticks) { if (grid === 'vertical' || grid === 'both') out.push(seg(X(tick), g.top, X(tick), g.top + g.ph)); if (showX) out.push(xText({W}, X(tick), fmtTick(tick), H - 10)); }
       out.push(seg(g.left, g.top + g.ph, g.left + g.pw, g.top + g.ph, 'ch-axis'));
       // 버블 면적이 size에 비례한다(반지름은 √size). 반지름에 상수를 더하면 크기 비가 면적 비로 읽히지 않는다.
-      series.forEach((item, si) => item.points.forEach(point => out.push(`<circle data-bubble-size="${point.size}" cx="${num(X(point.x))}" cy="${num(Y(point.y))}" r="${num(Math.max(2, 16 * Math.sqrt(point.size / sizeMax)))}" fill="${COLOR(si)}" fill-opacity=".7" stroke="${COLOR(si)}"><title>${escape(item.name)}: ${point.x}, ${point.y}; size ${point.size}</title></circle>`)));
+      series.forEach((item, si) => item.points.forEach(point => out.push(`<circle data-bubble-size="${point.size}" cx="${num(X(point.x))}" cy="${num(Y(point.y))}" r="${num(16 * Math.sqrt(point.size / sizeMax))}" fill="${COLOR(si)}" fill-opacity=".7" stroke="${COLOR(si)}"><title>${escape(item.name)}: ${point.x}, ${point.y}; size ${point.size}</title></circle>`)));
       legend = legendItems([...(series.length > 1 ? series.map((item, i) => [swatchOf(i), item.name]) : []), ['background:transparent;border:2px solid var(--kit-muted);border-radius:50%', `원 면적 = 크기${unit ? `(${unit})` : ''}`]]); break;
     }
     case 'treemap': {

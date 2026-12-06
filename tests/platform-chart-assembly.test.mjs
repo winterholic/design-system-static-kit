@@ -95,3 +95,17 @@ test('zero chart marks and small progress values preserve actual proportions', (
   assert.equal((pie.match(/data-slice=/g) ?? []).length, 1);
   assert.match(pie, /A100 100 0 1 1 120 220A100 100 0 1 1 120 20Z/);
 });
+
+test('bubble coordinates respect explicit axes and marker area stays proportional', () => {
+  const chart = {kind: 'bubble', title: 'Bubble', series: [{name: 'Segments', points: [{x: 2, y: 3, size: 1}, {x: 8, y: 9, size: 10000}]}], axis: {xMin: 0, xMax: 10, yMin: 0, yMax: 10}};
+  assert.deepEqual(validateChartPresetData(chart.kind, chart), []);
+  for (const axis of [{xMax: 7}, {yMin: 4}, {xMin: 10, xMax: 0}, {yMax: '10'}]) {
+    assert.ok(validateChartPresetData(chart.kind, {...chart, axis}).some(e => e.code === 'CHART_AXIS'), JSON.stringify(axis));
+  }
+  const marks = html => [...html.matchAll(/data-bubble-size="[\d.]+" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map(m => m.slice(1).map(Number));
+  const narrow = marks(renderExtendedChart(chart, 'bubble'));
+  const wide = marks(renderExtendedChart({...chart, axis: {...chart.axis, xMax: 20}}, 'bubble-wide'));
+  assert.equal(narrow.length, 2);
+  assert.ok(wide[1][0] < narrow[1][0]);
+  assert.ok(Math.abs(narrow[0][2] / narrow[1][2] - .01) < .001);
+});

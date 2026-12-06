@@ -15,9 +15,13 @@ for (const material of presets) {
   const v = r.value.candidates[0].value;
   const marker = 'data-kind="' + material.ext.chartKind + '"';
   const replay = compileBlueprint(JSON.parse(JSON.stringify(v.blueprint)), {include: ['html', 'css']});
-  const rendered = v.standalone.includes(marker) && v.standalone.includes('<svg');
+  // A decorative SVG elsewhere in the page is not evidence of a rendered chart.
+  const figures = [...v.standalone.matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].map(match => match[0]);
+  const rendered = figures.some(figure => figure.slice(0, figure.indexOf('>')).includes(marker) && /<svg\b[^>]*role="img"/.test(figure));
+  const walk = node => node && typeof node === 'object' && (node.type === 'chart' && node.kind === material.ext.chartKind || (node.children ?? []).some(walk));
+  const planned = !!walk(v.blueprint.tree);
   const replayed = replay.ok && replay.value.html === v.standalone && replay.value.css === v.css;
-  rows.push({id: material.id, kind: material.ext.chartKind, ok: rendered && replayed, rendered, replayed, errors: replay.ok ? [] : replay.errors});
+  rows.push({id: material.id, kind: material.ext.chartKind, ok: planned && rendered && replayed, planned, rendered, replayed, errors: replay.ok ? [] : replay.errors});
 }
 const passed = rows.filter(r => r.ok).length;
 console.log(JSON.stringify({registered: chartPresetMaterials.length, tested: rows.length, passed, failed: rows.length - passed, rows}, null, 2));
