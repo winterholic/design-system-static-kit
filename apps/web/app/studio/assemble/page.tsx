@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
+import {StudioDeviceLink, StudioDevicePreview} from '@/features/platform/StudioDevicePreview';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleChartForm, AssembleContentForm, BackButton, SwapSelect, type StudioChartOption} from '@/features/platform/AssembleControls';
 import {STEPS, STEP_LABEL, changePurpose, chartListInput, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
@@ -23,7 +24,7 @@ function StepBar({state}: {state: AssembleState}) {
         const reachable = state.purpose || s === 'purpose';
         return (
           <li key={s} aria-current={s === state.step ? 'step' : undefined} data-done={i < at ? 'true' : undefined}>
-            {reachable ? <Link href={writeState({...state, step: s, pending: null})} prefetch={false}>{i + 1}. {STEP_LABEL[s]}</Link> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
+            {reachable ? <StudioDeviceLink href={writeState({...state, step: s, pending: null})} prefetch={false}>{i + 1}. {STEP_LABEL[s]}</StudioDeviceLink> : <span>{i + 1}. {STEP_LABEL[s]}</span>}
           </li>
         );
       })}
@@ -208,7 +209,7 @@ function CompareStep({state, here}: StepProps) {
   );
 }
 
-/** ERP candidate checks are deferred until a list is open; other contexts keep their synchronous verdicts. */
+/** Mutable candidate checks are deferred until their list is opened. */
 function SwapStep({state, here}: StepProps) {
   const purpose = purposeOf(state.purpose)!;
   const request = requestOf(state)!;
@@ -265,15 +266,16 @@ function SwapStep({state, here}: StepProps) {
           <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} validateBeforeSelect />
           <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} validateBeforeSelect />
           <SwapSelect id="s-icon-area" label="아이콘 영역" param="icon" value="" placeholder="Core 연결 대기" options={iconOptions} />
-          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} prefetch={false} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
+          <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><StudioDeviceLink href={here({mode: m})} prefetch={false} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</StudioDeviceLink></li>)}</ul>
         </div>
         <div className={styles.stage}>
-          <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => <li key={d}><Link href={here({device: d})} prefetch={false} replace scroll={false} aria-current={state.device === d ? 'true' : undefined}>{d === 1280 ? '데스크톱 1280' : '모바일 390'}</Link></li>)}</ul>
           {out.ok
-            ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} loading="eager" /></div>
-            : <div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><a href={writeState({...repaired.state, step: 'swap', pending: null})} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</a></p> : null}</div>}
+            ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><StudioDevicePreview
+                desktop={<Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 1280px`} width={1280} height={800} loading="eager" />}
+                mobile={<Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 390px`} width={390} height={844} loading="eager" />} /></div>
+            : <StudioDevicePreview error={<div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><StudioDeviceLink href={writeState({...repaired.state, step: 'swap', pending: null})} prefetch={false} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</StudioDeviceLink></p> : null}</div>} />}
           {out.ok ? <ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul> : null}
-          <p><Link href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</Link></p>
+          <p><StudioDeviceLink href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</StudioDeviceLink></p>
         </div>
       </div>
     </section>

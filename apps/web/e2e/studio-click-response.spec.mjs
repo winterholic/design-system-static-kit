@@ -47,3 +47,29 @@ test('390px W6B impact panel is returned by the page-type click RSC response wit
     card.getByRole('link').click(),
     () => expect(page.getByTestId('impact-panel')).toBeVisible());
 });
+
+
+test('Studio preview device is a local URL update and preserves the next step', async ({page}) => {
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
+  const preview = page.getByTestId('swap-preview');
+  const image = preview.locator('img');
+  await expect(image).toHaveAttribute('width','1280');
+  const before = await preview.getAttribute('data-request');
+  const rsc = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/studio/assemble' && request.headers().rsc === '1') rsc.push(request.url());
+  });
+  await page.getByRole('link',{name:'모바일 390',exact:true}).click();
+  await expect(page).toHaveURL(/device=390/);
+  await expect(image).toHaveAttribute('width','390');
+  await expect(preview).toHaveAttribute('data-request',before);
+  expect(rsc).toHaveLength(0);
+  await expect(page.getByRole('link',{name:'콘텐츠 수정으로'})).toHaveAttribute('href',/device=390/);
+  await page.getByRole('link',{name:'콘텐츠 수정으로'}).click();
+  await expect(page).toHaveURL(/device=390/);
+  await expect(page.getByTestId('content-preview').locator('img')).toHaveAttribute('width','390');
+  await page.goBack();
+  await expect(preview.locator('img')).toHaveAttribute('width','390');
+  await page.reload();
+  await expect(preview.locator('img')).toHaveAttribute('width','390');
+});

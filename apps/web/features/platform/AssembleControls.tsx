@@ -5,6 +5,7 @@ import {Button, Input, Select, Textarea, type SelectOption} from '@/ui';
 import {CONTENT_FIELDS, CHART_DATA_LIMIT, CHART_LIST_LIMIT, MAX_STUDIO_CHARTS, chartListInput, type ChartDraft, type ChartState} from './assemble-state';
 import {chartEditorValues, patchChartEditorValue} from './chart-editor.mjs';
 import styles from './platform.module.css';
+import {studioOptionQuery} from './studio-device-state.mjs';
 import {completeOptionBatch, splitOptionBatches, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
 
 /** 조립 흐름의 컨트롤. 상태는 모두 주소 쿼리에 있고, 재료 교체는 push 라서 뒤로 가기가 직전 선택으로 되돌린다. */
@@ -25,7 +26,7 @@ function useNav() {
 export function SwapSelect({id, label, param, value, options, placeholder, hint, className, validateBeforeSelect = false}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string; validateBeforeSelect?: boolean}) {
   const nav = useNav();
   const params = useSearchParams();
-  const query = params.toString();
+  const query = studioOptionQuery(params.toString());
   const scope = useMemo(() => JSON.stringify({query, options: options.map(option => [option.value, option.label, option.disabled, option.reason, option.immutable])}), [query, options]);
   const visibleQueue = useMemo(() => validateBeforeSelect && param === 'palette' ? createVisibleOptionQueue() : null, [validateBeforeSelect, param, scope]);
   const sequence = useRef(0);

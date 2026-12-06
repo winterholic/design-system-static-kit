@@ -51,3 +51,9 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 - Purpose detail no longer probes every type system in its initial server render. The dropdown checks visible rows through the exact component Core request and compact verdict cache, in batches of at most twelve. Pending and failed checks cannot be selected. Keyed normalized CQ scope and request cancellation isolate old responses. The API validates registered type IDs and preserves all other component fields.
 - Extract the pure content form patch helper from component-view-state so QueryControls has no dependency on purpose-handoff or assemble-state. Keep the previous export for callers. This reduces the client dependency graph, not a measured bundle-size claim.
 - Added Core parity and malformed batch tests and updated W6-b selection waits. No generated files or parity gates changed; actual browser performance and CI remain unverified.
+
+## Presentation-only Studio update (pass 8)
+
+- Swap preview device toggles now use Next's native history integration without requesting another RSC page. Desktop and mobile share one server-approved assembly request; only the chosen preview mounts. Current-device links in the step bar, mode, repair and next-step paths preserve the live URL value. Reload and back navigation retain the device.
+- Exclude only the presentation-only `device` query field from Core option-verdict scope, so viewport changes do not discard already-verified choices. Actual assembly width, mode, materials and content remain part of the scope.
+- Added request-equivalence unit and no-RSC/navigation browser regression tests. Material changes still use normal server navigation deliberately; partial update of the Core-dependent assembly itself is not implemented here. No measured latency or CI pass claimed.
