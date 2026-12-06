@@ -366,6 +366,8 @@ test('Studio opens, restores and exports the dense table detail placement', asyn
   const palette = page.locator('#s-palette');
   await palette.click();
   const oceanPalette = page.locator('[data-select-popup="s-palette"] [data-value="ocean-cool"]');
+  await oceanPalette.evaluate(node => node.scrollIntoView({block:'center'}));
+  await expect(oceanPalette).toHaveAttribute('data-option-verdict', 'checked', {timeout:60_000});
   await expect(oceanPalette).not.toHaveAttribute('aria-disabled', 'true');
   await oceanPalette.click();
   await expect.poll(() => new URL(page.url()).searchParams.get('palette')).toBe('ocean-cool');

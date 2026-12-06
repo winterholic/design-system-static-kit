@@ -17,6 +17,10 @@ export async function pick(page, trigger, value, {skipDisabled = false} = {}) {
   await trigger.click();
   const option = page.getByRole('listbox').locator(`[role="option"][data-value="${value}"]`);
   await expect(option).toBeVisible();
+  if (await option.getAttribute('data-option-verdict') === 'pending') {
+    await option.evaluate(node => node.scrollIntoView({block:'center'}));
+    await expect(option).toHaveAttribute('data-option-verdict', 'checked', {timeout:60_000});
+  }
   if ((await option.getAttribute('aria-disabled')) === 'true') {
     if (!skipDisabled) throw new Error(`비활성 항목은 고를 수 없다: ${value}`);
     await trigger.press('Escape');

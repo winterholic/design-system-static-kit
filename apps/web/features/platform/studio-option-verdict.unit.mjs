@@ -141,3 +141,15 @@ test('full option checks preserve order, deduplicate and limit each request to t
   assert.deepEqual(batches.flat(), values);
   assert.deepEqual(splitOptionBatches([]), []);
 });
+
+test('visible palette verdict distinguishes pending, transport failure and actual Core rejection', async () => {
+  const {settleVisibleOptionVerdict} = await import('./studio-option-verdict.mjs');
+  const pending = pendingOptionVerdict(options, 1);
+  assert.equal(pending.options[1].verdictState, 'pending');
+  const failed = settleVisibleOptionVerdict(pending, ['centered'], null);
+  assert.equal(failed.options[1].verdictState, 'failed');
+  const denied = settleVisibleOptionVerdict(failed, ['centered'], [{value:'centered', ok:false, reason:'blocked'}]);
+  assert.equal(denied.options[1].verdictState, 'checked');
+  assert.equal(denied.options[1].disabled, true);
+  assert.equal(denied.options[2].verdictState, 'pending');
+});

@@ -19,6 +19,8 @@ export type SelectOption = {
   hint?: string;
   /** Core option verdict flow must preserve a structural prohibition. */
   immutable?: boolean;
+  /** Pending/failed transport is distinct from an actual Core rejection. */
+  verdictState?: string;
 };
 
 /** 좁은 화면(헤더 메뉴와 같은 720px)에서는 목록이 아래에서 올라오는 시트가 된다. */
@@ -225,12 +227,12 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
           {groups.map((g, gi) => {
             const gid = `${ids.id}-grp-${gi}`;
             const rows = g.items.map(({option: o, index: i}) => (
-              <div key={o.value} id={optId(i)} role="option" aria-selected={i === selected} aria-disabled={o.disabled || undefined} data-value={o.value}
+              <div key={o.value} id={optId(i)} role="option" aria-selected={i === selected} aria-disabled={o.disabled || undefined} data-value={o.value} data-option-verdict={o.verdictState}
                 className={cx(styles.option, i === active && styles.activeOption, o.disabled && styles.disabledOption)} title={o.reason}
                 onMouseMove={() => active !== i && setActive(i)} onMouseDown={e => e.preventDefault()} onClick={() => commit(i)}>
                 <span className={styles.optionText}>
                   <span>{o.label}</span>
-                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>{o.reason === 'Core 조합 판정 대기' ? '확인 대기' : '쓸 수 없음'}{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
+                  {o.disabled && (o.reasonCode || o.reason) ? <span className={styles.optionSub}>{o.verdictState === 'pending' ? '확인 대기' : o.verdictState === 'failed' ? '확인 실패 · 다시 열기' : '쓸 수 없음'}{o.reasonCode ? ` · ${o.reasonCode}` : ''}</span> : o.hint ? <span className={styles.optionSub}>{o.hint}</span> : null}
                 </span>
                 {i === selected ? <span className={styles.tick} aria-hidden="true" /> : null}
               </div>

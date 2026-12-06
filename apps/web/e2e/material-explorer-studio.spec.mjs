@@ -23,10 +23,34 @@ const STUDIO_AXES = [
 ];
 // Await the exact full Core verdict before reading a snapshot of option states.
 // Pending rows are disabled by design, not evidence of a rejected combination.
-async function openStudioOptions(page, id) {
+async function openStudioOptions(page, id, preferred) {
   const trigger = page.locator('#' + id);
   await trigger.click();
-  await expect(trigger).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
+  if (id !== 's-palette') {
+    await expect(trigger).toHaveAttribute('data-verdict-status', 'ready', {timeout: 60_000});
+    return;
+  }
+  const popup = page.locator('[data-select-popup=s-palette]');
+  await expect(popup).toBeVisible();
+  if (preferred) {
+    const row = popup.locator('[data-value="' + preferred + '"]');
+    await row.evaluate(node => node.scrollIntoView({block:'center'}));
+    await expect(row).toHaveAttribute('data-option-verdict', 'checked', {timeout:60_000});
+  }
+}
+
+// Only the exhaustive matrix intentionally scrolls every palette into view.
+async function verifyAllPaletteRows(page) {
+  const popup = page.locator('[data-select-popup=s-palette]');
+  const rows = popup.locator('[role=option][data-option-verdict]');
+  const count = await rows.count();
+  for (let i = 0; i < count; i++) {
+    const row = rows.nth(i);
+    if (await row.getAttribute('data-option-verdict') === 'checked') continue;
+    await row.evaluate(node => node.scrollIntoView({block:'center'}));
+    await expect(row).toHaveAttribute('data-option-verdict', 'checked', {timeout:60_000});
+  }
+  await expect(popup.locator('[data-option-verdict=pending], [data-option-verdict=failed]')).toHaveCount(0);
 }
 
 const enc = request => Buffer.from(JSON.stringify(request)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -254,7 +278,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const requestNow = async () => JSON.parse(await page.getByTestId('swap-preview').getAttribute('data-request'));
       const choose = async (id, preferred, excluded = []) => {
-        await openStudioOptions(page, id);
+        await openStudioOptions(page, id, preferred);
         const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
         const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
         expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
@@ -417,7 +441,7 @@ for (const viewport of VIEWPORTS) {
       const values = {};
       await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
       const choose = async (id, preferred, excluded = []) => {
-        await openStudioOptions(page, id);
+        await openStudioOptions(page, id, preferred);
         const choices = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({value: node.dataset.value, disabled: node.getAttribute('aria-disabled') === 'true'})));
         const value = choices.find(item => item.value === preferred && !item.disabled)?.value ?? choices.find(item => !item.disabled && !excluded.includes(item.value))?.value;
         expect(value, `${id}: 현재 전체 Core 요청에서 활성인 선택`).toBeTruthy();
@@ -487,6 +511,7 @@ for (const purpose of ['work-dashboard', 'saas-landing']) {
       await page.goto(url);
       const baseState = readState(new URL(page.url()).searchParams);
       await openStudioOptions(page, id);
+      if (param === 'palette') await verifyAllPaletteRows(page);
       const entries = await page.locator(`[data-select-popup=${id}] [role=option][data-value]`).evaluateAll(nodes => nodes.map(node => ({
         value: node.dataset.value,
         disabled: node.getAttribute('aria-disabled') === 'true',
@@ -528,7 +553,7 @@ test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에
   const invalidRequest = requestOf(invalidState);
   expect(invalidRequest).toEqual({purpose: 'saas-landing', candidates: 1, styleContext: 'style-context:brutalist', surface: 'surface:hairline-panel'});
   await expect(page.getByTestId('swap-error')).toContainText('P_REL_STYLE_FORBID');
-  await openStudioOptions(page, 's-palette');
+  await openStudioOptions(page, 's-palette', 'ocean-cool');
   const invalidPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
   await expect(invalidPalette).toHaveAttribute('aria-disabled', 'true');
   await expect(invalidPalette).toHaveAttribute('title', /surface:hairline-panel/);
@@ -542,7 +567,7 @@ test('Studio brutalist와 충돌하는 기본 surface는 팔레트 패치 후에
   expect((await rejected.json()).errors[0].code).toBe('P_REL_STYLE_FORBID');
 
   await page.goto('/studio/assemble?purpose=saas-landing&style=brutalist&step=swap');
-  await openStudioOptions(page, 's-palette');
+  await openStudioOptions(page, 's-palette', 'ocean-cool');
   const validPalette = page.locator('[data-select-popup=s-palette] [data-value="ocean-cool"]');
   await expect(validPalette).not.toHaveAttribute('aria-disabled', 'true');
   await validPalette.click();

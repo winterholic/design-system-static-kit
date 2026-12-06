@@ -2,7 +2,7 @@ export function pendingOptionVerdict(options, sequence, message = 'Core 조합 �
   return {
     sequence,
     status: 'pending',
-    options: options.map(option => option.value === '' || option.immutable ? option : ({...option, disabled: true, reason: message})),
+    options: options.map(option => option.value === '' || option.immutable ? option : ({...option, disabled: true, reason: message, verdictState: 'pending'})),
   };
 }
 
@@ -45,7 +45,7 @@ export function settleOptionVerdict(state, sequence, results, failureMessage = n
     return {
       ...state,
       status: 'failed',
-      options: state.options.map(option => option.value === '' || option.immutable ? option : ({...option, disabled: true, reason: failureMessage ?? 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.'})),
+      options: state.options.map(option => option.value === '' || option.immutable ? option : ({...option, disabled: true, reason: failureMessage ?? 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.', verdictState: 'failed'})),
     };
   }
   const byValue = new Map(results.map(result => [result.value, result]));
@@ -55,10 +55,10 @@ export function settleOptionVerdict(state, sequence, results, failureMessage = n
     options: state.options.map(option => {
       if (option.value === '' || option.immutable) return option;
       const verdict = byValue.get(option.value);
-      if (!verdict) return {...option, disabled: true, reason: 'Core 판정 응답에 선택지가 없어 비활성화했습니다.'};
+      if (!verdict) return {...option, disabled: true, reason: 'Core 판정 응답에 선택지가 없어 비활성화했습니다.', verdictState: 'failed'};
       return verdict.ok
-        ? {...option, disabled: false, reason: undefined}
-        : {...option, disabled: true, reason: verdict.reason || 'Core가 현재 조합을 거부했습니다.'};
+        ? {...option, disabled: false, reason: undefined, verdictState: 'checked'}
+        : {...option, disabled: true, reason: verdict.reason || 'Core가 현재 조합을 거부했습니다.', verdictState: 'checked'};
     }),
   };
 }
@@ -141,11 +141,11 @@ export function settleVisibleOptionVerdict(state, requested, results, failureMes
     status: complete ? 'partial' : 'failed',
     options: state.options.map(option => {
       if (!values.has(option.value) || option.immutable || !option.value) return option;
-      if (!complete) return {...option, disabled: true, reason: failureMessage ?? 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.'};
+      if (!complete) return {...option, disabled: true, verdictState: 'failed', reason: failureMessage ?? 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.'};
       const verdict = byValue.get(option.value);
       return verdict.ok
-        ? {...option, disabled: false, reason: undefined}
-        : {...option, disabled: true, reason: verdict.reason || 'Core가 현재 조합을 거부했습니다.'};
+        ? {...option, disabled: false, reason: undefined, verdictState: 'checked'}
+        : {...option, disabled: true, reason: verdict.reason || 'Core가 현재 조합을 거부했습니다.', verdictState: 'checked'};
     }),
   };
 }

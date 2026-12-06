@@ -7,7 +7,6 @@ import {STEPS, STEP_LABEL, changePurpose, chartListInput, purposeContentReady, p
 import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc, encodeRequest, MAX_REQUEST_TOKEN} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
-import {resolveOptionList, resolveOptionProbe} from '@/features/platform/studio-option-verdict.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
 import type {AssembleRequest, Candidate, Material} from '@/features/platform/types';
 import styles from '@/features/platform/platform.module.css';
@@ -210,102 +209,61 @@ function CompareStep({state, here}: StepProps) {
 }
 
 /** ERP candidate checks are deferred until a list is open; other contexts keep their synchronous verdicts. */
-function options(mats: Material[], ranked: Set<string> | null, blocked: Map<string, string>, probe?: ((m: Material) => AssembleRequest | null) | null, tail?: (m: Material) => string | null, onProbe?: (elapsedMs: number) => void, deferProbe = false) {
-  return mats.map(m => {
-    const reason = blocked.get(m.id) ?? (ranked && !ranked.has(m.id) ? tail?.(m) ?? '어울리는 후보에 들지 않습니다.' : null);
-    const option = {value: shortId(m.id), label: m.label, ...(reason ? {disabled: true, reason} : {})};
-    const request = deferProbe ? null : probe?.(m) ?? null;
-    const runProbe = (candidate: AssembleRequest) => {
-      const started = Date.now();
-      const result = probeDesign(candidate);
-      onProbe?.(Date.now() - started);
-      return result;
-    };
-    return resolveOptionProbe(option, request, runProbe, deferProbe);
-  });
-}
-
 function SwapStep({state, here}: StepProps) {
   const purpose = purposeOf(state.purpose)!;
   const request = requestOf(state)!;
   const out = assembleDesign(request);
   const repaired = out.ok ? {state, dropped: []} : repair(state);
-  const context = state.domainContext ? {domainContext: state.domainContext} : {context: out.ok ? out.value.plan.context : purpose.context};
-  const anchors = [state.palette ? `palette:${state.palette}` : null, state.set ? `subtoken-set:${state.set}` : null].filter(Boolean) as string[];
-  const blockedOf = (kind: string, selected: string[], extra: Record<string, unknown> = {}) => {
-    const r = recommend({kind, selected, ...extra});
-    return {ranked: r.ok ? new Set(r.value.ranked.map(x => x.id)) : null, blocked: new Map((r.ok ? r.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]))};
-  };
-  const sets = blockedOf('subtoken-set', state.palette ? [`palette:${state.palette}`] : []);
-  const types = blockedOf('type-system', anchors, {...context, fit: true});
-  const fams = blockedOf('family', anchors);
-  const others = Object.fromEntries(['surface', 'motion', 'background', 'media'].map(k => [k, blockedOf(k, anchors, context)])) as Record<'surface' | 'motion' | 'background' | 'media', ReturnType<typeof blockedOf>>;
-  const pals = blockedOf('palette', state.set ? [`subtoken-set:${state.set}`] : []);
-  const paletteErrorCanChange = !out.ok && out.errors.some(error => error.path === '$.palette' || error.path === '$.subtokenSet' || error.code.includes('PALETTE'));
-  const paletteBlocked = !out.ok && !paletteErrorCanChange
-    ? new Map(materials('palette').map(m => [m.id, out.errors.map(error => error.message).join(' ')]))
-    : pals.blocked;
-  // Keep the existing palette recommendation shortcut outside ERP for now.
-  // All other axes use exact on-demand Core verdicts instead of render-time sweeps.
-  const deferPaletteProbes = state.domainContext === 'erp';
-  const deferCandidateProbes = true;
-  const choiceRequest = (key: string, value: string | null) => requestOf(withQueryChoice(state, key, value));
+  // Every mutable swap option is verified on demand by the full-request Core API.
+  // Recommendations and candidate requests that would be overwritten by pending
+  // verdicts are deliberately not computed on initial page render.
+  const choices = (kind: string) => materials(kind).map(m => ({value: shortId(m.id), label: m.label}));
   const axisOptions = (axis: 'shell' | 'width' | 'density') => materials('axis-value').filter(m => m.id.startsWith(`axis-value:${axis}.`)).map(m => {
     const value = m.id.slice(`axis-value:${axis}.`.length);
-    return resolveOptionProbe({value, label: m.label ?? value}, choiceRequest(axis, value), probeDesign, deferCandidateProbes);
+    return {value, label: m.label ?? value};
   });
   const layoutOptions = materials('layout').map(m => {
     const id = shortId(m.id);
     // pattern 으로 조립되는 layout 은 페이지 패턴 재료(`reuses: pattern:*`)뿐이다. 나머지는 컴포넌트·프리미티브 단위라 요청 필드가 없다.
     if (!(id in LAYOUT_PAGE_PATTERN)) return {value: id, label: m.label, disabled: true, immutable: true, reason: `${m.label}는 페이지 전체 패턴이 아니라 ${(((material(m.id)?.reuses as string[] | undefined) ?? []).join(', ')) || '부분 구성'} 단위라서 조립 요청의 레이아웃(pattern)으로 고를 수 없습니다.`};
-    return resolveOptionProbe({value: id, label: m.label}, choiceRequest('layout', id), probeDesign, deferCandidateProbes);
+    return {value: id, label: m.label};
   });
-  const contextOptions = materials('style-context').map(m => resolveOptionProbe({value: shortId(m.id), label: m.label}, choiceRequest('style', shortId(m.id)), probeDesign, deferCandidateProbes));
-  const componentOptions = materials('base-component').map(m => resolveOptionProbe({value: shortId(m.id), label: m.label}, choiceRequest('component', shortId(m.id)), probeDesign, deferCandidateProbes));
-  const stateOptions = resolveOptionList(
-    materials('state-pattern').map(m => ({value: shortId(m.id), label: m.label})),
-    pattern => choiceRequest('state', pattern),
-    probeDesign,
-    deferCandidateProbes,
-  );
+  const contextOptions = choices('style-context');
+  const componentOptions = choices('base-component');
+  const stateOptions = choices('state-pattern');
   const spacingOptions = materials('spacing').map(m => {
     const density = typeof m.density === 'string' ? m.density : shortId(m.id);
-    return resolveOptionProbe({value: density, label: m.label}, choiceRequest('density', density), probeDesign, deferCandidateProbes);
+    return {value: density, label: m.label};
   });
   const iconOptions = materials('icon').map(m => ({value: shortId(m.id), label: m.label, disabled: true, reason: 'Core assembleDesign 요청에는 아이콘 영역 선택 필드가 없어 결과에 반영할 수 없습니다.'}));
   const materialOptions = {
-    palette: options(materials('palette'), null, paletteBlocked, !out.ok && paletteErrorCanChange ? m => choiceRequest('palette', shortId(m.id)) : state.set ? m => pals.blocked.has(m.id) ? choiceRequest('palette', shortId(m.id)) : null : null, undefined, undefined, deferPaletteProbes),
-    set: options(materials('subtoken-set'), null, sets.blocked, m => choiceRequest('set', shortId(m.id)), undefined, undefined, deferCandidateProbes),
-    type: options(materials('type-system'), types.ranked, types.blocked, m => choiceRequest('type', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
-    family: options(materials('family'), null, fams.blocked, m => choiceRequest('family', shortId(m.id)), undefined, undefined, deferCandidateProbes),
-    surface: options(materials('surface'), others.surface.ranked, others.surface.blocked, m => choiceRequest('surface', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
-    motion: options(materials('motion'), others.motion.ranked, others.motion.blocked, m => choiceRequest('motion', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
-    background: options(materials('background'), others.background.ranked, others.background.blocked, m => choiceRequest('background', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
-    media: options(materials('media'), others.media.ranked, others.media.blocked, m => choiceRequest('media', shortId(m.id)), m => `${m.label}는 ${(m.contexts ?? []).join(', ')} 맥락용입니다.`, undefined, deferCandidateProbes),
+    palette: choices('palette'), set: choices('subtoken-set'), type: choices('type-system'),
+    family: choices('family'), surface: choices('surface'), motion: choices('motion'),
+    background: choices('background'), media: choices('media'),
   };
   return (
     <section aria-labelledby="swap-title">
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
       <div className={styles.split}>
         <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
-          {/* Defer candidate checks until a control opens; ERP palettes remain viewport-prioritized. */}
+          {/* Defer candidate checks until a control opens; palettes are viewport-prioritized in every context. */}
           <SwapSelect id="s-domain-context" label="제품 맥락" param="domainContext" value={state.domainContext ?? ''}
             options={[{value: '', label: '페이지 유형 기본값'}, ...domainContextsForPurpose(purpose.id).map(domain => ({value: domain.id, label: domain.label}))]} />
-          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} validateBeforeSelect={deferPaletteProbes} />
-          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={materialOptions.set} className={styles.studioSetControl} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={materialOptions.type} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={materialOptions.family} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-style-context" label="디자인 맥락" param="style" value={state.style ?? ''} placeholder="Core 추천" options={contextOptions} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-layout" label="레이아웃" param="layout" value={state.layout ?? ''} placeholder="Core 추천" options={layoutOptions} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-component" label="컴포넌트" param="component" value={state.component ?? ''} placeholder="Core 추천" options={componentOptions} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-surface" label="표면" param="surface" value={state.surface ?? ''} placeholder="방향에 맡김" options={materialOptions.surface} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-motion" label="모션" param="motion" value={state.motion ?? ''} placeholder="방향에 맡김" options={materialOptions.motion} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-background" label="배경" param="background" value={state.background ?? ''} placeholder="방향에 맡김" options={materialOptions.background} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-media" label="미디어" param="media" value={state.media ?? ''} placeholder="방향에 맡김" options={materialOptions.media} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-state-pattern" label="상태 패턴" param="state" value={state.state ?? ''} placeholder="Core 추천" options={stateOptions} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-shell" label="셸" param="shell" value={state.shell ?? ''} placeholder="방향에 맡김" options={axisOptions('shell')} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} validateBeforeSelect={deferCandidateProbes} />
-          <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} validateBeforeSelect={deferCandidateProbes} />
+          <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} validateBeforeSelect />
+          <SwapSelect id="s-set" label="서브토큰 세트" param="set" value={state.set ?? ''} placeholder="추천에 맡김" options={materialOptions.set} className={styles.studioSetControl} validateBeforeSelect />
+          <SwapSelect id="s-type" label="타이포 시스템" param="type" value={state.type ?? ''} placeholder="추천에 맡김" options={materialOptions.type} validateBeforeSelect />
+          <SwapSelect id="s-family" label="컴포넌트 패밀리" param="family" value={state.family ?? ''} placeholder="추천에 맡김" hint={state.component ? undefined : '배치된 컴포넌트에 입혀지는 재료입니다. 컴포넌트(카드)를 함께 고르면 미리보기에 반영됩니다.'} options={materialOptions.family} validateBeforeSelect />
+          <SwapSelect id="s-style-context" label="디자인 맥락" param="style" value={state.style ?? ''} placeholder="Core 추천" options={contextOptions} validateBeforeSelect />
+          <SwapSelect id="s-layout" label="레이아웃" param="layout" value={state.layout ?? ''} placeholder="Core 추천" options={layoutOptions} validateBeforeSelect />
+          <SwapSelect id="s-component" label="컴포넌트" param="component" value={state.component ?? ''} placeholder="Core 추천" options={componentOptions} validateBeforeSelect />
+          <SwapSelect id="s-surface" label="표면" param="surface" value={state.surface ?? ''} placeholder="방향에 맡김" options={materialOptions.surface} validateBeforeSelect />
+          <SwapSelect id="s-motion" label="모션" param="motion" value={state.motion ?? ''} placeholder="방향에 맡김" options={materialOptions.motion} validateBeforeSelect />
+          <SwapSelect id="s-background" label="배경" param="background" value={state.background ?? ''} placeholder="방향에 맡김" options={materialOptions.background} validateBeforeSelect />
+          <SwapSelect id="s-media" label="미디어" param="media" value={state.media ?? ''} placeholder="방향에 맡김" options={materialOptions.media} validateBeforeSelect />
+          <SwapSelect id="s-state-pattern" label="상태 패턴" param="state" value={state.state ?? ''} placeholder="Core 추천" options={stateOptions} validateBeforeSelect />
+          <SwapSelect id="s-shell" label="셸" param="shell" value={state.shell ?? ''} placeholder="방향에 맡김" options={axisOptions('shell')} validateBeforeSelect />
+          <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} validateBeforeSelect />
+          <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} validateBeforeSelect />
           <SwapSelect id="s-icon-area" label="아이콘 영역" param="icon" value="" placeholder="Core 연결 대기" options={iconOptions} />
           <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => <li key={m}><Link href={here({mode: m})} prefetch={false} aria-current={(state.mode ?? 'light') === m ? 'true' : undefined}>{m === 'dark' ? '다크' : '라이트'}</Link></li>)}</ul>
         </div>
