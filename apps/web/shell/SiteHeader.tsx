@@ -11,6 +11,7 @@ const DESKTOP_QUERY = '(min-width: 720px)';
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const currentSection = NAV_ITEMS.find(item => isActive(pathname, item.href));
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -56,7 +57,7 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <Link href="/" className={styles.brand}>{SITE_NAME}</Link>
+        <div className={styles.brandGroup}><Link href="/" prefetch={false} className={styles.brand}>{SITE_NAME}</Link>{currentSection ? <span className={styles.mobileLocation} aria-hidden="true">{currentSection.label}</span> : null}</div>
         <button
           ref={toggleRef}
           type="button"
@@ -70,7 +71,7 @@ export function SiteHeader() {
         </button>
         <nav id="site-nav" ref={navRef} className={styles.nav} data-open={open} aria-label="주요 메뉴">
           {NAV_ITEMS.map(item => (
-            <Link key={item.href} href={item.href} className={styles.link} data-secondary={item.secondary ? 'true' : undefined} aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
+            <Link key={item.href} href={item.href} prefetch={false} className={styles.link} data-secondary={item.secondary ? 'true' : undefined} aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
               {item.label}
             </Link>
           ))}

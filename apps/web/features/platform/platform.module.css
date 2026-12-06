@@ -163,3 +163,8 @@
 .studioPreviewStage,.studioSwapControls { scroll-margin-top:var(--space-5); }
 .studioDecisionDetails summary { cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-strong); padding:var(--space-2) 0; }
 @media (min-width:1000px) { .studioWorkbench { grid-template-areas:'controls preview'; align-items:start; } .studioWorkbench .studioSwapControls { grid-area:controls; } .studioWorkbench .studioPreviewStage { grid-area:preview; } }
+
+/* Recover narrow control width lost to the new fieldset padding. Keep selected
+   set label wrapping instead of ellipsis at 320px. */
+@media (max-width:360px) { .studioControlGroup { padding-inline:var(--space-1); } }
+.studioSetControl #s-set > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }

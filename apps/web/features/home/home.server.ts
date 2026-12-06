@@ -1,6 +1,7 @@
 import 'server-only';
 import {listCatalog} from '@winterholic/design-system-static-kit/service';
 import {curatedDesigns, findDesign, type Design} from '@/features/explore/designs.server';
+import {material, materials, typographySpecimen, platformReady} from '@/features/platform/platform.server';
 
 // 홈에 보이는 화면은 모두 Core가 컴파일한 결과다(/explore/<id>/render). 화면 목록과 숫자를 코드에 적어 두지 않고 Core 질의에서 읽는다.
 // 대표로 올리는 디자인 id 몇 개는 편집 판단이라 고정하되, Explore 목록에 없으면 빌드가 실패해 조용히 비지 않는다.
@@ -46,4 +47,19 @@ export function homeData(): HomeData {
     styles: [...byStyle.values()].sort((a, b) => b.count - a.count).slice(0, 6),
     counts: {designs: all.length, themes: total('themes'), components: total('components'), pageTypes: new Set(all.map(d => d.pageType)).size},
   };
+}
+
+/** Small, read-only projection from the same public material registry; never assemble a page for a home card. */
+export function homeMaterials() {
+  if (!platformReady()) return null;
+  const paletteSamples = ['ocean-cool','forest-green','clay-earth'].flatMap(id => {
+    const row = material('palette:' + id);
+    return row?.seeds ? [{id,label:row.label,colors:Object.entries(row.seeds).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(String(value))).map(([role,value])=>({role,value:String(value)}))}] : [];
+  });
+  const typeSamples = ['tech-erp','doc-essay'].flatMap(id => {
+    const row = typographySpecimen('type-system:' + id);
+    const role = row?.roles?.['heading-2'];
+    return row && role ? [{id,label:String(row.label),style:{fontFamily:String(role.fontFamily),fontSize:String(role.size),fontWeight:Number(role.weight),lineHeight:Number(role.lineHeight),letterSpacing:`${role.trackingEm ?? 0}em`}}] : [];
+  });
+  return {paletteSamples,typeSamples,palettes:materials('palette').length,sets:materials('subtoken-set').length,types:materials('type-system').length,charts:materials('chart-preset').length,layouts:materials('layout').length,families:materials('family').length};
 }

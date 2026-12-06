@@ -32,3 +32,10 @@
   .link[data-secondary="true"][aria-current="page"] { color: var(--color-accent); }
   .link[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.5em; text-decoration-thickness: 2px; }
 }
+
+.brandGroup { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+.brand { white-space:nowrap; }
+.mobileLocation { color:var(--color-muted); font-size:var(--text-xs); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-left:1px solid var(--color-line); padding-left:var(--space-2); }
+.toggle { flex:none; }
+@media (min-width:720px) { .mobileLocation { display:none; } }
+@media (max-width:719px) { .nav[data-open="true"] { max-height:calc(100dvh - var(--header-height)); overflow-y:auto; box-shadow:var(--shadow-pop); } .nav .link[aria-current="page"] { background:var(--color-surface); padding-inline:var(--space-2); border-radius:var(--radius); } }

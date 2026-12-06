@@ -111,3 +111,11 @@ pre { max-width: 100%; overflow-x: auto; }
   border-radius: var(--radius); background: var(--color-fg); color: var(--color-bg);
 }
 main:target { scroll-margin-block-start: var(--header-height); }
+
+/* Shared shell geometry: avoid a desktop-sized empty title area on phones. */
+html { scroll-padding-block-start:calc(var(--header-height) + var(--space-2)); }
+@media (max-width:480px) {
+  .page { padding-block-start:var(--space-5); padding-block-end:var(--space-7); }
+  .page-lead { font-size:var(--text-md); margin-bottom:var(--space-4); }
+  .section-title { margin-block-start:var(--space-6); }
+}

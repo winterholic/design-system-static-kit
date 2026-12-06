@@ -59,3 +59,26 @@
 .dev p { margin: 0; max-width: var(--measure); }
 
 .subTitle { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
+
+/* Home is an entry to the actual material catalog, not another full gallery. */
+.hero { padding-bottom:var(--space-5); }
+.heroText .heroEyebrow { font-size:var(--text-xs); color:var(--color-muted); font-weight:var(--weight-strong); letter-spacing:.08em; margin:0 0 var(--space-3); }
+.heroShot { box-shadow:none; }
+.homeSection { min-width:0; }
+.sectionHeading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
+.sectionHeading > a { font-size:var(--text-sm); min-height:var(--tap-min); display:inline-flex; align-items:center; }
+.materialGrid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); }
+.materialCard { display:flex; flex-direction:column; gap:var(--space-3); min-width:0; border:1px solid var(--color-line); border-radius:var(--radius); padding:var(--space-4); }
+.materialCard h3 { margin:0; font-size:var(--text-md); }
+.materialCount { margin:0; font-size:var(--text-sm); color:var(--color-muted); }
+.materialSample { display:grid; min-width:0; gap:var(--space-1); color:var(--color-fg); font-size:var(--text-sm); text-decoration:none; }
+.materialSample:hover { text-decoration:underline; }
+.materialStrip { display:flex; min-width:0; min-height:30px; border:1px solid var(--color-line); border-radius:var(--radius); overflow:hidden; }
+.materialStrip i { display:block; flex:1 1 0; }
+.typeSample { min-width:0; overflow-wrap:anywhere; background:var(--color-surface); padding:var(--space-2); border-radius:var(--radius); }
+.materialLinks { display:flex; flex-direction:column; gap:var(--space-1); }
+.materialLinks a { color:var(--color-fg); display:flex; align-items:center; gap:var(--space-3); min-height:var(--tap-min); border-bottom:1px solid var(--color-line); text-decoration:none; font-size:var(--text-sm); }
+.materialLinks a strong { font-size:var(--text-lg); min-width:2.5ch; font-variant-numeric:tabular-nums; }
+.materialAction { margin-top:auto; display:inline-flex; align-items:center; min-height:var(--tap-min); font-size:var(--text-sm); font-weight:var(--weight-strong); }
+@media (min-width:900px) { .materialGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4); } }
+@media (max-width:480px) { .hero { gap:var(--space-4); } .gallery { grid-template-columns:1fr; } .startCard { padding:var(--space-3); } }
