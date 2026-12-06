@@ -77,7 +77,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
 
       <PurposeDetailNav tabs={tabs} active={active} />
       <section id="purpose-detail-panel" role="tabpanel" aria-labelledby={'purpose-tab-' + active}>
-      {preview ? <div className={styles.split}>
+      {preview ? <div className={editor ? styles.split : undefined}>
         {editor ? <div className={`${styles.controls} ${styles.componentControls}`} data-testid="controls" data-style-scope="purpose-detail">
           <section aria-labelledby="c-visual"><h2 id="c-visual" className={styles.ctlTitle}>시각 패밀리</h2>
             <ul className={styles.chips}>{VISUALS.map(v => chip(VISUAL_LABEL[v] ?? v, here({visual: v}), cq.visual === v, visualOk[v]))}</ul></section>
@@ -127,7 +127,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {['variants', 'states', 'sizes'].includes(active) ? <>
         {purposeSpecimens(fam, active).map(group => <section key={`${group.source}-${group.axis}`}>
           <h2 className="section-title">{AXIS_LABEL[group.axis] ?? group.axis}</h2>
-          <ul className={styles.grid} data-cols="2">{group.values.map(value => {
+          <ul className={styles.grid} data-cols="2">{group.values.map((value: string | boolean) => {
             const selected = group.source === 'variant' ? {...cq, variant: {...cq.variant, [group.axis]: String(value)}} : {...cq, props: {...cq.props, [group.axis]: value}};
             const verdict = probe(fam, selected, {});
             return <li className={styles.cell} key={String(value)}><h3>{String(value)}</h3>{verdict.ok ? <Thumb src={renderSrc(requestFor(fam, selected), {kind: 'components'})} title={`${fam.label} ${group.axis} ${value}`} width={cq.device} height={cq.device === 390 ? 640 : 520} /> : <p className="note">{verdict.reason}</p>}</li>;
