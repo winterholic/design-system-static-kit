@@ -26,10 +26,11 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
   const nav = useNav();
   const params = useSearchParams();
   const query = params.toString();
-  const scope = JSON.stringify({query, options: options.map(option => [option.value, option.label, option.disabled, option.reason, option.immutable])});
+  const scope = useMemo(() => JSON.stringify({query, options: options.map(option => [option.value, option.label, option.disabled, option.reason, option.immutable])}), [query, options]);
   const visibleQueue = useMemo(() => validateBeforeSelect && param === 'palette' ? createVisibleOptionQueue() : null, [validateBeforeSelect, param, scope]);
   const sequence = useRef(0);
   const active = useRef(false);
+  const inFlight = useRef(new Map<string, Set<AbortController>>());
   const latestScope = useRef(scope);
   if (latestScope.current !== scope) {
     latestScope.current = scope;
@@ -43,14 +44,30 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
       setVerdict(previous => previous?.scope === scope ? previous : {...pendingOptionVerdict(options, sequence.current), scope});
     }
   }, [validateBeforeSelect, scope]);
+  // Abort network work for a superseded selection or unmounted control. The
+  // sequence checks below still protect against a response already in flight.
+  useEffect(() => () => {
+    const controllers = inFlight.current.get(scope);
+    controllers?.forEach(controller => controller.abort());
+    inFlight.current.delete(scope);
+  }, [scope]);
   const requestVerdicts = async (values: string[]) => {
-    const response = await fetch('/api/studio/option-availability', {
-      method: 'POST', headers: {'content-type': 'application/json'},
-      body: JSON.stringify({query, param, values}),
-    });
-    if (!response.ok) throw new Error(`Core 판정 요청 실패 (${response.status})`);
-    const result = await response.json() as {results?: {value: string; ok: boolean; reason?: string}[]};
-    return result.results ?? null;
+    const controller = new AbortController();
+    const controllers = inFlight.current.get(scope) ?? new Set<AbortController>();
+    controllers.add(controller);
+    inFlight.current.set(scope, controllers);
+    try {
+      const response = await fetch('/api/studio/option-availability', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({query, param, values}), signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Core 판정 요청 실패 (${response.status})`);
+      const result = await response.json() as {results?: {value: string; ok: boolean; reason?: string}[]};
+      return result.results ?? null;
+    } finally {
+      controllers.delete(controller);
+      if (!controllers.size && inFlight.current.get(scope) === controllers) inFlight.current.delete(scope);
+    }
   };
   const defaultFailure = 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.';
   const validate = async () => {

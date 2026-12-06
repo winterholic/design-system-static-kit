@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
@@ -18,6 +19,7 @@ const groupOf = (p:Material) => p.tags?.find(t => t.startsWith('group:'))?.slice
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
 
 export function ColorWorkbench(props:Props) {
+  const router=useRouter();
   const {palettes,sets,palette,paletteMetadata,mode,selectedSet,initialFilters,proposals,selectedDetail,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
   const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds}));
   const [seedText,setSeedText] = useState(initialSeeds);
@@ -39,25 +41,25 @@ export function ColorWorkbench(props:Props) {
       && (!query.tone || p.tone===query.tone)
       && (!query.context || p.contexts?.includes(query.context));
   }),[palettes,query.q,query.group,query.tone,query.context]);
-  const saturationFiltered=filterPalettesBySaturation(filtered,query.saturation) as Material[];
+  const saturationFiltered=useMemo(()=>filterPalettesBySaturation(filtered,query.saturation) as Material[],[filtered,query.saturation]);
   const pageCount=Math.max(1,Math.ceil(saturationFiltered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
   const visible=visiblePalettePage(saturationFiltered,page) as Material[];
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
-  const tokenMap=colorVars((assembled as any)?.tokens);
-  const tokenEntries=Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value));
-  const tokenGroups=groupTokens(tokenEntries,palette?.seeds??{});
-  const colorDisplay=activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null;
+  const tokenMap=useMemo(()=>colorVars((assembled as any)?.tokens),[assembled]);
+  const tokenEntries=useMemo(()=>activeTab==='tokens'?Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value)):[],[activeTab,tokenMap]);
+  const tokenGroups=useMemo(()=>activeTab==='tokens'?groupTokens(tokenEntries,palette?.seeds??{}):[],[activeTab,tokenEntries,palette?.seeds]);
+  const colorDisplay=useMemo(()=>activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null,[activeTab,selectedDetail,palette,mode,tokenMap]);
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
   const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',page:'1'});
   const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets'});
-  const setMode=(value:'light'|'dark')=>window.location.assign(hrefFromCurrent('/materials/color',{...query,mode:value}));
+  const setMode=(value:'light'|'dark')=>{if(value!==mode) router.push(hrefFromCurrent('/materials/color',{...query,mode:value}),{scroll:false});};
   const copy=async(text:string,label:string)=>{try{await navigator.clipboard.writeText(text);setNotice(`${label} 복사됨`);}catch{setNotice('복사하지 못했습니다. 내보내기 영역에서 직접 선택해 주세요.');}};
-  const tokenCss=tokenEntries.map(([key,value])=>`  ${key}: ${value};`).join('\n');
+  const tokenCss=()=>tokenEntries.map(([key,value])=>`  ${key}: ${value};`).join('\n');
   const assemblyRequest=(assembled as any)?.request??null;
-  const tokenJson=JSON.stringify({assemblyRequest,palette:palette?.id??null,subtokenSet:selectedSet||null,mode,primitiveSeeds:palette?.seeds??{},tokens:Object.fromEntries(tokenEntries)},null,2);
+  const tokenJson=()=>JSON.stringify({assemblyRequest,palette:palette?.id??null,subtokenSet:selectedSet||null,mode,primitiveSeeds:palette?.seeds??{},tokens:Object.fromEntries(tokenEntries)},null,2);
   const toDtcg=(value:string)=>({$value:{colorSpace:'srgb',components:hexComponents(value),hex:value},$type:'color'});
-  const dtcg=JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',$extensions:{'com.static-kit.core-assembly-request':assemblyRequest},primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
+  const dtcg=()=>JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',$extensions:{'com.static-kit.core-assembly-request':assemblyRequest},primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
   const download=(name:string,body:string,type:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(a.href);};
   const seedState=normalizeSeedInput(seedText);
 
@@ -107,7 +109,7 @@ export function ColorWorkbench(props:Props) {
             {accepted ? <Link href={setHref(set.id)} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
         })}</ul>
-        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
+        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref} prefetch={false}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
           {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
           {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
@@ -136,7 +138,7 @@ export function ColorWorkbench(props:Props) {
           <h4>Core 색상 보정 · {colorDisplay?.adjustments.length??0}건</h4>
           {colorDisplay?.adjustments.length ? <ul>{colorDisplay.adjustments.map((change,index)=><li key={`${change.role}-${change.from}-${change.originalStep}-${index}`} data-adjusted-role={change.role} data-adjusted-value={change.adjusted}><code>{change.role}</code><span>{change.from} {change.originalStep}: {change.initial} → {change.adjusted}</span></li>)}</ul> : <p>선택한 모드에는 보정된 역할이 없습니다.</p>}
         </section>
-        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`/* Core assembly request: ${JSON.stringify(assemblyRequest)} */\n:root {\n${tokenCss}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson,'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson,'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg,'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
+        <div className={styles.tokenExports}><button type="button" onClick={()=>copy(`/* Core assembly request: ${JSON.stringify(assemblyRequest)} */\n:root {\n${tokenCss()}\n}`, 'CSS 토큰')}>CSS 복사</button><button type="button" onClick={()=>copy(tokenJson(),'JSON 토큰')}>JSON 복사</button><button type="button" onClick={()=>download('color-tokens.json',tokenJson(),'application/json')}>JSON 내보내기</button><button type="button" onClick={()=>download('design-tokens.json',dtcg(),'application/json')}>디자인 토큰 내보내기</button><Link href={studioHref} prefetch={false}>Studio 시작</Link><button type="button" onClick={shareSelection}>조합 공유 링크</button></div>
         {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
         <div className={styles.tokenGroups} data-testid="color-token-list">{tokenGroups.map(([group,rows])=><details key={group} open><summary>{group} <span>{rows.length}</span></summary><ul>{rows.map(([key,value])=><li key={key}><code>{key}</code><span className={styles.tokenValue}><i style={{background:value}} aria-hidden="true" />{value}</span><button type="button" onClick={()=>copy(key.startsWith('seed.')?value:`${key}: ${value};`,key)}>복사</button></li>)}</ul></details>)}</div>
       </>}</section> : null}

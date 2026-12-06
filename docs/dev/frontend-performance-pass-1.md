@@ -8,3 +8,10 @@ Scope: warm catalog navigation and repeated Studio recommendation work. The orig
 - Regression tests cover exact cache reuse, argument/method separation, error retry and eviction.
 
 Existing `scripts/perf/measure.mjs` and browser performance tests should be used against the production build for before/after cold and warm measurements. No performance numbers are claimed before measurement. The next priority is generalized, viewport-prioritized option checks with explicit pending state, exact Core parity and browser regressions; this pass deliberately does not change synchronous selection semantics.
+
+## Client follow-up
+
+- Color mode changes use Next client navigation instead of a full document reload. Keep the current URL state and scroll position.
+- Token export serialization runs only on explicit copy/download; token grouping and display are memoized and skipped outside the token tab.
+- Studio option checks abort obsolete HTTP requests on scope changes/unmount. This does not imply cancellation of a synchronous Core computation already executing on the server.
+- The existing browser tests remain in place; no performance measurement or test completion is claimed yet.
