@@ -1,0 +1,65 @@
+name: Page assembly audit
+# Run once when this workflow is introduced/changed, or explicitly on demand.
+# Do not add expensive exhaustive audits to the required Verify workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/page-assembly-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Audit all chart presets
+        run: |
+          mkdir -p audit-evidence
+          printf '%s\n' "$GITHUB_SHA" > audit-evidence/commit.txt
+          node scripts/audit-page-chart-presets.mjs --strict > audit-evidence/charts.json
+      - name: Report measured chart results
+        if: always()
+        run: |
+          if [ -s audit-evidence/charts.json ]; then
+            node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync("audit-evidence/charts.json","utf8")); console.log(JSON.stringify({registered:r.registered,tested:r.tested,passed:r.passed,failed:r.failed,failures:r.rows.filter(x=>!x.ok)},null,2))' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chart-page-audit-${{ github.sha }}
+          path: audit-evidence/
+          retention-days: 14
+  purposes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Audit purpose component placement and assembly
+        run: |
+          mkdir -p audit-evidence
+          printf '%s\n' "$GITHUB_SHA" > audit-evidence/commit.txt
+          node scripts/audit-page-purpose-components.mjs > audit-evidence/purposes.json
+      - name: Report measured purpose results
+        if: always()
+        run: |
+          if [ -s audit-evidence/purposes.json ]; then
+            node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync("audit-evidence/purposes.json","utf8")); console.log(JSON.stringify({registered:r.registered,tested:r.tested,planned:r.planned,verified:r.verified,placementBlocked:r.placementBlocked,executionBlocked:r.executionBlocked,byGroup:r.byGroup,failures:r.rows.filter(x=>!x.verified).map(({id,stage,errorCodes})=>({id,stage,errorCodes}))},null,2))' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: purpose-page-audit-${{ github.sha }}
+          path: audit-evidence/
+          retention-days: 14

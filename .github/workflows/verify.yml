@@ -42,7 +42,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run coverage:materials:check
+      # Regenerate once, preserve the exact byte-drift gate, and retain the
+      # measured files even when the committed baseline is stale.
+      - name: Regenerate coverage evidence
+        id: coverage
+        run: npm run coverage:materials
+      - name: Check committed coverage bytes
+        run: git diff --exit-code -- docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json apps/web/features/platform/purpose-handoff-data.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.coverage.outcome == 'success'
+        with:
+          name: material-coverage-${{ github.sha }}
+          path: |
+            docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json
+            apps/web/features/platform/purpose-handoff-data.mjs
+          retention-days: 14
   generated:
     runs-on: ubuntu-latest
     timeout-minutes: 30
