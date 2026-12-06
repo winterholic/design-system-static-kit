@@ -34,18 +34,23 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const here = (patch = {}) => cqHref(base, fam, cq, patch);
 
   // 선택지 판정: 값 하나씩 바꿔 서비스에 시험 렌더하고, 거부되면 비활성과 이유를 보인다(조합이 금지된 값도 여기서 걸린다).
-  const visualOk = Object.fromEntries(VISUALS.map(v => [v, probe(fam, cq, {visual: v})]));
+  // Render the selected component first so the current visual/variant/prop probes
+  // can reuse its exact verdict. Keep complete outputs for visual comparison cards.
+  const main = requestFor(fam, cq);
+  const mainOut = assembleComponents(main);
+  const visualOk = Object.fromEntries(VISUALS.map(v => {
+    const result = v === cq.visual ? mainOut : assembleComponents(requestFor(fam, cq, v));
+    return [v, result.ok ? {ok: true as const} : {ok: false as const, reason: result.errors.map(error => error.message).join(' ')}];
+  }));
   const variantOk = (axis: string, value: string) => probe(fam, cq, c => ({...c, variant: {...c.variant, [axis]: value}}));
   const propOk = (axis: string, value: string | boolean) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
   const setFit = recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []});
   const setBlocked = new Map((setFit.ok ? setFit.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]));
   const typeProbe = (id: string) => probe(fam, cq, {type: shortId(id)});
 
-  const main = requestFor(fam, cq);
-  const mainOut = assembleComponents(main);
   const chip = (label: string, href: string, current: boolean, p: {ok: boolean; reason?: string}) => (
     <li key={label}>
-      <Link href={href} replace scroll={false} aria-current={current ? 'true' : undefined} aria-disabled={!p.ok || undefined} title={p.ok ? undefined : p.reason} data-reason={p.ok ? undefined : p.reason} style={p.ok ? undefined : {opacity: 0.45, pointerEvents: 'none'}} tabIndex={p.ok ? undefined : -1}>{label}{p.ok ? '' : ' (쓸 수 없음)'}</Link>
+      <Link href={href} prefetch={false} replace scroll={false} aria-current={current ? 'true' : undefined} aria-disabled={!p.ok || undefined} title={p.ok ? undefined : p.reason} data-reason={p.ok ? undefined : p.reason} style={p.ok ? undefined : {opacity: 0.45, pointerEvents: 'none'}} tabIndex={p.ok ? undefined : -1}>{label}{p.ok ? '' : ' (쓸 수 없음)'}</Link>
     </li>
   );
   const stringFields = Object.entries(fam.content).filter(([, s]) => s.type === 'string' || s.type.startsWith('string[]')).map(([field, s]) => {

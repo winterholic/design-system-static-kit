@@ -4,6 +4,7 @@ import type {AssembleRequest, AssembleValue, ColorDetailValue, Envelope, Materia
 import {recordCompile} from '@/features/perf/counter.server';
 import {LruCache, previewCache, probeCache} from '@/lib/api/cache.mjs';
 import {createCatalogReadCache} from './catalog-read-cache.mjs';
+import {createComponentVerdictCache} from './component-verdict-cache.mjs';
 import {previewKeyOf} from '@/lib/api/preview-keys.mjs';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {listAllMaterials} from './material-library.mjs';
@@ -39,6 +40,7 @@ export const assembleDesign = (request: AssembleRequest): Envelope<AssembleValue
 };
 
 type ComponentsValue = {css: string; html: string; standalone: string; manifest: Record<string, any>};
+const componentVerdicts = createComponentVerdictCache();
 export const assembleComponents = (request: Record<string, unknown>): Envelope<ComponentsValue> => {
   const key = previewKeyOf({kind: 'components', request, width: null});
   const hit = previewCache.get(key) as Envelope<ComponentsValue> | undefined;
@@ -46,8 +48,18 @@ export const assembleComponents = (request: Record<string, unknown>): Envelope<C
   recordCompile('assembleComponents');
   const result = call<ComponentsValue>('assembleComponents', request);
   if (result.ok) previewCache.set(key, result);
+  componentVerdicts.record(key, result);
   return result;
 };
+
+/** Exact Core verdict for a choice, without retaining unused full render output. */
+export function probeComponents(request: Record<string, unknown>): {ok: true} | {ok: false; reason: string} {
+  const key = previewKeyOf({kind: 'components', request, width: null});
+  return componentVerdicts.probe(key, () => previewCache.get(key), () => {
+    recordCompile('assembleComponents');
+    return call<ComponentsValue>('assembleComponents', request);
+  }) as {ok: true} | {ok: false; reason: string};
+}
 
 const domainContexts: Record<string, {id: string; label: string; purpose: string}> = service.DOMAIN_CONTEXTS;
 export const domainContextsForPurpose = (purpose: string) => Object.values(domainContexts).filter(domain => domain.purpose === purpose);
