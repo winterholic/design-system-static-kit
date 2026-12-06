@@ -171,3 +171,7 @@
 .compactPreview input { min-height:2rem; }
 .compactPreview .chart { padding:var(--space-1); }
 .compactPreview .chart svg { max-height:3rem; margin:0; }
+
+/* Keep the selected, assembled result above the long comparison inventory. */
+.previewArea { padding:var(--space-4); border:1px solid var(--color-line); border-radius:var(--radius); min-width:0; }
+.current > span:nth-child(3) { color:var(--color-muted); font-size:var(--text-xs); overflow-wrap:anywhere; }

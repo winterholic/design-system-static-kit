@@ -49,3 +49,12 @@ export function typeCatalogPage(value, pageCount) {
 export function typeCatalogFamily(item) {
   return item.tags?.find(tag => ['general-product', 'enterprise', 'finance', 'developer', 'marketing', 'editorial', 'commerce', 'mobile', 'education', 'experimental'].includes(tag)) ?? 'general-product';
 }
+
+// Existing query-only links retain their combined legacy view. New links opt into
+// one focused workspace; a bare entry is the lightweight catalog.
+export function readTypeWorkspace(params) {
+  const view = params.get('view');
+  if (['catalog','specimen','compare'].includes(view)) return view;
+  if (params.has('system') || params.has('with')) return 'legacy';
+  return 'catalog';
+}

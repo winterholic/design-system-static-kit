@@ -28,3 +28,10 @@ This package changes the component list, not all of the above. CI/browser valida
 - Legacy detail Variants/States/Sizes now show bounded live Core comparisons (2 wide/mobile or 4 other specimens per page) on a selected registered axis; other axis values and content stay fixed. Valid choices can open Playground; diagnostics remain authoritative. Density is reachable under Sizes. Abort superseded preview fetches and request broad availability only in Playground.
 - Purpose family comparisons use the same geometry classification and offer links preserving each compared selection. Existing complete visual-family list remains lazy SVG; per-axis purpose paging and chart-specific multi-data examples are still follow-up work. No fabricated render, compiler change or validation relaxation.
 - Add unit and browser coverage; run results pending. Previous Web runs were superseded, so no full green CI claim.
+
+## Phase 4 — color and typography workspaces (2026-12-06)
+
+- Materials has one color workbench entry rather than separate top-level palette/token destinations, and one typography entry. Keep legacy routes and their default behavior.
+- Color set comparison places the selected actual Core assembly above the 25-set inventory, exposes the next token/Studio actions only on successful assembly, and moves detailed palette metadata below the comparison. Selection summary includes palette, set and mode. No changes to palette matching, role tokens or export bytes.
+- Typography provides explicit catalog/specimen/compare URL workspaces. New specimen links mount only the specimen; compare mounts only the comparison; catalog uses a lightweight selection summary. Existing URLs without view that carry system/with retain combined legacy behavior for compatibility. Catalog filtering retains comparison/system/webfont state.
+- Unit and browser regression coverage added; CI pending. Remaining: user visual walkthrough and more detailed type-specific specimen design, token-layer lazy mounting, custom color handoff expansion.

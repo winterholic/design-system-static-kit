@@ -11,7 +11,7 @@ import {renderSrc} from '@/features/platform/render-url';
 import {TypeCompare, TYPE_COMPARE_SCENARIOS, type TypeQuery} from '@/features/platform/TypeCompare';
 import {typeDomainContext, typeDomainScenario} from '@/features/platform/type-scenarios.mjs';
 import {shortId, first} from '@/features/platform/labels';
-import {legacyTypeCatalogHref, normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogMode, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE} from '@/features/platform/type-catalog-state.mjs';
+import {legacyTypeCatalogHref, normalizeTypeSelection, typeCatalogFamily, typeCatalogHref, typeCatalogMode, typeCatalogPage, TYPE_CATALOG_PAGE_SIZE, readTypeWorkspace} from '@/features/platform/type-catalog-state.mjs';
 import styles from '@/features/platform/platform.module.css';
 
 export const metadata = {title: '타이포그래피 · Materials', description: '41개 타이포 시스템을 같은 문장으로 찾고, Core Specimen과 네 시스템 비교로 확인합니다.'};
@@ -59,8 +59,12 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
   const page = typeCatalogPage(first(search.page), pageCount);
   const visible = filtered.slice((page - 1) * TYPE_CATALOG_PAGE_SIZE, page * TYPE_CATALOG_PAGE_SIZE);
   const rawQuery = params.toString();
+  const workspace = readTypeWorkspace(params);
+  const showCatalog = workspace === 'catalog' || workspace === 'legacy';
+  const showCompare = workspace === 'compare' || workspace === 'legacy';
+  const showSpecimen = workspace === 'specimen' || workspace === 'legacy';
   const askedSystem = first(search.system);
-  const selectedId = askedSystem && validIds.has(askedSystem) ? `type-system:${askedSystem}` : null;
+  const selectedId = showSpecimen && askedSystem && validIds.has(askedSystem) ? `type-system:${askedSystem}` : null;
   const webfontsOn = first(search.webfonts) === '1';
   const selected = selectedId ? typographySpecimen(selectedId, {webfonts: webfontsOn}) : undefined;
   const scenarioAsked = first(search.scenario) || ({doc: 'editorial', dash: 'erp'} as Record<string, string>)[first(search.sample) ?? ''] || 'saas';
@@ -97,6 +101,13 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
 
   return <PageShell eyebrow="Materials · Typography" title="타이포그래피 카탈로그" lead="같은 제목과 본문으로 41개 시스템을 훑고, 한 시스템의 27개 역할과 실제 Core 컴파일 결과를 확인합니다.">
     <MaterialsNav current="typography" />
+    <nav className={styles.typeWorkspaceNav} aria-label="타이포그래피 작업대">
+      <Link href={typeCatalogHref(rawQuery, {view: 'catalog'})} prefetch={false} aria-current={workspace === 'catalog' ? 'page' : undefined}>카탈로그</Link>
+      <Link href={typeCatalogHref(rawQuery, {view: 'specimen'})} prefetch={false} aria-current={workspace === 'specimen' ? 'page' : undefined}>상세 Specimen</Link>
+      <Link href={typeCatalogHref(rawQuery, {view: 'compare'})} prefetch={false} aria-current={workspace === 'compare' ? 'page' : undefined}>비교 ({selection.length}/4)</Link>
+    </nav>
+    {showCatalog ? <>
+    {workspace === 'catalog' && selection.length ? <p className={styles.meta}>선택한 {selection.length}개 시스템 · <Link href={typeCatalogHref(rawQuery, {view: 'compare'})} prefetch={false}>비교 결과 바로 보기</Link></p> : null}
     <p className={styles.meta}>전체 {all.length}개 시스템 · 첫 화면은 최대 {TYPE_CATALOG_PAGE_SIZE}개 카드만 읽습니다. 타이포 데이터와 상세 Specimen은 카드 목록에서 컴파일하지 않습니다.</p>
 
     <form method="get" action="/materials/typography" className={styles.materialFilters} aria-label="타이포그래피 검색과 계열 필터">
@@ -108,7 +119,10 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
           <option value="">모든 계열</option>{FAMILIES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
-      {selection.map(id => <input key={id} type="hidden" name="with" value={id} />)}
+      {workspace === 'catalog' ? <input type="hidden" name="view" value="catalog" /> : null}
+      {selection.length ? <input type="hidden" name="with" value={selection.join(',')} /> : null}
+      {askedSystem ? <input type="hidden" name="system" value={askedSystem} /> : null}
+      {webfontsOn ? <input type="hidden" name="webfonts" value="1" /> : null}
       <input type="hidden" name="scenario" value={scenario} /><input type="hidden" name="width" value={width} /><input type="hidden" name="mode" value={mode} />
       <button className={styles.chipLink} type="submit">필터 적용</button>
     </form>
@@ -121,7 +135,7 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
         const titleRole = detail?.roles?.['heading-1'] ?? {};
         const bodyRole = detail?.roles?.['body-md'] ?? {};
         const active = selection.includes(shortId(item.id));
-        const detailHref = typeCatalogHref(rawQuery, {system: shortId(item.id)});
+        const detailHref = typeCatalogHref(rawQuery, {system: shortId(item.id), view: 'specimen'});
         const styleFor = (role: any): CSSProperties => ({fontFamily: role.fontFamily, fontSize: role.size, fontWeight: role.weight, lineHeight: role.lineHeight, letterSpacing: `${role.trackingEm ?? 0}em`});
         return <li key={item.id} className={styles.typeCatalogCard} data-system={shortId(item.id)}>
           <div className={styles.typeCardHead}><span className={styles.tag}>{FAMILY_LABEL[typeCatalogFamily(item)] ?? '일반 프로덕트'}</span><span className={styles.tag}>{DENSITY_LABEL[detail?.density] ?? '보통'}</span></div>
@@ -137,8 +151,8 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
             <div><dt>라벨</dt><dd className={styles.typeLabel}>Active · 처리 완료</dd></div>
           </dl>
           <div className={styles.typeCardActions}>
-            {active ? <Link className={styles.chipLink} href={typeCatalogHref(rawQuery, {with: selection.filter(id => id !== shortId(item.id)).join(',')})}>비교에서 빼기</Link>
-              : selection.length < 4 ? <Link className={styles.chipLink} href={typeCatalogHref(rawQuery, {with: [...selection, shortId(item.id)].join(',')})}>비교에 추가</Link>
+            {active ? <Link className={styles.chipLink} href={typeCatalogHref(rawQuery, {with: selection.filter(id => id !== shortId(item.id)).join(','), view: workspace === 'legacy' ? null : 'catalog'})}>비교에서 빼기</Link>
+              : selection.length < 4 ? <Link className={styles.chipLink} href={typeCatalogHref(rawQuery, {with: [...selection, shortId(item.id)].join(','), view: workspace === 'legacy' ? null : 'catalog'})}>비교에 추가</Link>
                 : <button className={styles.chipLink} type="button" disabled aria-label="네 개 선택 한도에 도달해 추가할 수 없음">비교 4/4</button>}
             <Link className={styles.chipLink} href={detailHref}>Specimen 열기</Link>
           </div>
@@ -152,7 +166,12 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
       {page < pageCount ? <Link className={styles.chipLink} href={typeCatalogHref(rawQuery, {page: String(page + 1)})}>다음</Link> : <span aria-disabled="true">다음</span>}
     </nav> : null}
 
-    <TypeCompare query={compareQuery} />
+    </> : null}
+    {showCompare ? <TypeCompare query={compareQuery} /> : workspace === 'catalog' ? <section className={styles.typeSelectionTray} data-testid="type-compare" aria-label="선택한 비교 시스템">
+      <div><strong>{selection.length}/4개 선택</strong><p>{selection.length ? selection.map(id => all.find(item => shortId(item.id) === id)?.label ?? id).join(' · ') : '카탈로그에서 비교할 시스템을 추가하세요.'}</p></div>
+      <Link href={typeCatalogHref(rawQuery, {view: 'compare'})} prefetch={false} className={styles.chipLink}>비교 작업대 열기</Link>
+    </section> : null}
+    {workspace === 'specimen' && !selectedId ? <p className="note">먼저 <Link href={typeCatalogHref(rawQuery, {view: 'catalog'})}>카탈로그에서 서체 시스템을 선택</Link>하세요.</p> : null}
 
     {selected && selectedId ? <section className={styles.typeSpecimen} data-testid="type-specimen" aria-labelledby="specimen-title">
       {selected.webfont.css ? <style>{selected.webfont.css}</style> : null}

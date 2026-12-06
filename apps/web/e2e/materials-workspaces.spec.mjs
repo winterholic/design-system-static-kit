@@ -1,0 +1,31 @@
+import {expect,test} from '@playwright/test';
+test('typography workspaces mount only requested content and preserve selection',async({page})=>{
+  await page.goto('/materials/typography');
+  await expect(page.getByTestId('type-catalog-grid')).toBeVisible();
+  await expect(page.getByTestId('type-grid')).toHaveCount(0);
+  await page.getByRole('link',{name:'비교에 추가'}).first().click();
+  await expect(page.getByTestId('type-compare')).toContainText('1/4개 선택');
+  await expect(page.getByTestId('type-grid')).toHaveCount(0);
+  await page.getByRole('link',{name:'Specimen 열기'}).first().click();
+  await expect(page.getByTestId('type-specimen')).toBeVisible();
+  await expect(page.getByTestId('type-catalog-grid')).toHaveCount(0);
+  await expect(page.getByTestId('type-compare')).toHaveCount(0);
+  await page.getByRole('navigation',{name:'타이포그래피 작업대'}).getByRole('link',{name:/비교/}).click();
+  await expect(page.getByTestId('type-compare')).toBeVisible();
+  await expect(page.getByTestId('type-grid')).toBeVisible();
+  await expect(page.getByTestId('type-specimen')).toHaveCount(0);
+  await expect(page.getByTestId('type-catalog-grid')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByTestId('type-specimen')).toBeVisible();
+});
+test('selected color assembly precedes set inventory and continues to tokens',async({page})=>{
+  await page.goto('/materials/color?palette=static-kit&set=standard&tab=sets');
+  const selected=page.getByTestId('token-preview');
+  await expect(selected).toBeVisible();
+  const list=page.getByTestId('set-list');
+  await expect(list.locator(':scope > li')).toHaveCount(25);
+  expect(await selected.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('[data-testid="set-list"]')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.getByRole('link',{name:'전체 색상 토큰 보기'}).click();
+  await expect(page.getByTestId('color-token-list')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=static-kit.*set=standard/);
+});

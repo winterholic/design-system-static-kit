@@ -29,17 +29,13 @@ export default function MaterialsPage() {
       {platformReady() ? (
         <ul className={`${styles.cards} ${styles.cardsWide}`} data-testid="platform-materials">
           <li className={styles.card}>
-            <h2>팔레트와 서브토큰 세트</h2>
-            <p>팔레트 {palettes.length}개와 세트 {materials('subtoken-set').length}개를 나란히 비교하고, 내 색도 시험합니다.</p>
+            <h2>색상 작업대</h2>
+            <p>팔레트 {palettes.length}개와 서브토큰 세트 {materials('subtoken-set').length}개를 비교하고 실제 색상 토큰을 확인합니다.</p>
             <div className={styles.strip} aria-hidden="true" data-testid="overview-palette-swatches">
               {[...swatches.values()].map(({id, color}) => <span key={id} data-palette-id={id} className={styles.stripChip} style={{background: color}} />)}
             </div>
             <div className={styles.cardLink}><ButtonLink href="/materials/palettes">팔레트 비교하기</ButtonLink></div>
-          </li>
-          <li className={styles.card}>
-            <h2>타이포 시스템</h2>
-            <p>시스템 {typeSystems}개를 같은 샘플로 나란히 놓고 모바일·데스크톱 크기로 봅니다.</p>
-            <div className={styles.cardLink}><ButtonLink href="/materials/typography">글자 비교하기</ButtonLink></div>
+            <div><ButtonLink href="/materials/color" variant="secondary">색 보기</ButtonLink></div>
           </li>
           <li className={styles.card}>
             <h2>스타일 맥락</h2>
@@ -49,17 +45,17 @@ export default function MaterialsPage() {
         </ul>
       ) : null}
       <ul className={styles.cards}>
-        <li className={styles.card}>
+        {!platformReady() ? <li className={styles.card}>
           <h2>색 토큰</h2>
           <p>원본 시드 {count.colorSeeds}개에서 계산한 50–950 램프와 역할·상태·부품 토큰 {count.colorTokens}개를 라이트와 다크로 비교합니다.</p>
           <div className={styles.strip} aria-hidden="true">{color.seeds.map(s => <span key={s.id} className={styles.stripChip} style={{background: s.hex}} />)}</div>
           <div className={styles.cardLink}><ButtonLink href="/materials/color" variant="secondary">색 보기</ButtonLink></div>
-        </li>
+        </li> : null}
         <li className={styles.card}>
           <h2>타이포그래피</h2>
           <p>{typeSystems}개 타이포 시스템을 같은 제목·본문으로 비교하고, 한 시스템의 27개 역할과 버튼·입력·표 적용 결과, 네 시스템 동시 비교를 봅니다.</p>
           <p className={styles.cardMeta}>한글과 영문, 숫자, 코드가 섞여도 줄바꿈이 무너지지 않는지 봅니다.</p>
-          <div className={styles.cardLink}><ButtonLink href="/materials/typography" variant="secondary">타이포그래피 보기</ButtonLink></div>
+          <div className={styles.cardLink}><ButtonLink href="/materials/typography">타이포그래피 보기</ButtonLink></div>
         </li>
         <li className={styles.card}>
           <h2>기초 재료</h2>

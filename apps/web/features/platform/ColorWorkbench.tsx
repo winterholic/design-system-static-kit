@@ -65,8 +65,8 @@ export function ColorWorkbench(props:Props) {
   const seedState=normalizeSeedInput(seedText);
 
   return <div className={styles.workbench} data-testid="color-workbench">
-    <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>210개 팔레트에서 시작해 호환 근거, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
-      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 25개</span>}
+    <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>{palettes.length}개 팔레트에서 시작해 호환 세트, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
+      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 {sets.length}개</span>}
     </div>
     <nav className={styles.tabs} role="tablist" aria-label="색상 작업대 단계">
       {tabs.map(t=><Link key={t.id} href={share(t.id)} prefetch={false} role="tab" aria-selected={activeTab===t.id} aria-controls={`color-panel-${t.id}`} id={`color-tab-${t.id}`} className={styles.tab}>{t.label}</Link>)}
@@ -95,8 +95,14 @@ export function ColorWorkbench(props:Props) {
       {!palette ? <div className={styles.empty}><strong>먼저 팔레트를 선택하세요.</strong><Link href={share('library')} prefetch={false}>팔레트 라이브러리 열기</Link></div> : <>
         <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
-        {paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
+        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}>{assembled ? <><Link href={share('tokens')} prefetch={false}>전체 색상 토큰 보기</Link><Link href={studioHref} prefetch={false}>Studio에서 열기</Link></> : null}<button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
+          {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
+          {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
+          <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
+          <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
+        </section> : <p className={styles.error} role="status">호환되는 세트를 선택하면 실제 조립 미리보기가 표시됩니다.</p>}
+        <div className={styles.libraryTop}><div><h3>서브토큰 세트 비교</h3><p>같은 팔레트와 예시 화면에서 역할 배분의 차이를 비교합니다. 추천 순위와 호환 여부는 별개입니다.</p></div></div>
         <ul className={styles.setGrid} data-testid="set-list">{sets.map(set=>{
           const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
           const vars=candidate?.modes?.[mode]?.vars??{};
@@ -107,15 +113,10 @@ export function ColorWorkbench(props:Props) {
             {accepted && candidate.modes[mode] ? <TokenDrivenPreview tokens={vars} compact /> : null}
             {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
             {denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}
-            {accepted ? <Link href={setHref(set.id)} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
+            {accepted ? <Link href={setHref(set.id)} prefetch={false} scroll={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
         })}</ul>
-        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}><Link href={studioHref} prefetch={false}>Studio에서 열기</Link><button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
-          {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
-          {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
-          <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
-          <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
-        </section> : <p className={styles.error} role="status">호환되는 세트를 선택하면 실제 조립 미리보기가 표시됩니다.</p>}
+        {paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
       </>}</section> : null}
 
     {activeTab==='tokens' ? <section id="color-panel-tokens" role="tabpanel" aria-labelledby="color-tab-tokens" className={styles.panel}>
