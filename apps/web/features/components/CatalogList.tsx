@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {CATALOG_CATEGORIES, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
+import {studioForChartPreset} from '../materials/studio-link';
 import styles from './components.module.css';
 
 type Material = {
@@ -126,6 +127,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
                   <span className={styles.detailLink}>상세 보기 <span aria-hidden="true">→</span></span>
                 </div>
               </Link>
+              {material.kind === 'chart-preset' ? <Link href={studioForChartPreset(material.id)} prefetch={false} className={styles.detailLink}>Studio에서 조립 시험</Link> : null}
             </li>;
           })}
         </ul>

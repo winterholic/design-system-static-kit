@@ -5,7 +5,7 @@ import {pregeneratedProbe} from '@/features/explore/previews.server';
 import {readState, requestOf, withMaterialChoice, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {material, materials, probeDesign} from '@/features/platform/platform.server';
 import {chartPresetChoices} from '@/features/platform/chart-compare.server';
-import {withChartPreset} from '@/features/platform/chart-compare.mjs';
+import {chartComparisonState} from '@/features/platform/chart-compare.mjs';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {renderSrc} from '@/features/platform/render-url';
 import {PURPOSES, shortId} from '@/features/platform/labels';
@@ -53,26 +53,24 @@ function Field({name, label, value, options, includeAuto = false}: {name: string
 }
 
 /** 이 축을 option 값으로 바꾼 조립 요청. 나머지 필터는 그대로다. 요청을 만들 수 없으면 null. */
-function requestFor(state: AssembleState, axis: Axis, value: string): AssembleRequest | null {
-  if (axis.kind === 'chart-preset') {
-    const base = requestOf(state);
-    return base ? withChartPreset(base as Record<string, unknown>, idOf(axis, value)) as AssembleRequest : null;
-  }
-  return requestOf(withMaterialChoice(state, axis.key, idOf(axis, value)));
+type ChartSampleMode = 'common' | 'preset';
+const stateFor = (state: AssembleState, axis: Axis, value: string, sampleMode: ChartSampleMode = 'common'): AssembleState =>
+  axis.kind === 'chart-preset' ? chartComparisonState(state, idOf(axis, value), sampleMode) : withMaterialChoice(state, axis.key, idOf(axis, value));
+function requestFor(state: AssembleState, axis: Axis, value: string, sampleMode: ChartSampleMode = 'common'): AssembleRequest | null {
+  return requestOf(stateFor(state, axis, value, sampleMode));
 }
-const stateFor = (state: AssembleState, axis: Axis, value: string) => axis.kind === 'chart-preset' ? state : withMaterialChoice(state, axis.key, idOf(axis, value));
 
 const probeComparison = (request: AssembleRequest) =>
   pregeneratedProbe(request, EXPLORE_COMPARE_PREVIEW_SIZE.width) ?? probeDesign(request);
 
 /** Core 가 이 선택을 받는지 시험해 못 받으면 이유를 붙인다. layout 은 페이지 패턴이 있는 재료만 조립 요청으로 고를 수 있다. */
-function withReasons(state: AssembleState, axis: Axis, options: Option[]): Option[] {
+function withReasons(state: AssembleState, axis: Axis, options: Option[], sampleMode: ChartSampleMode): Option[] {
   return options.map(option => {
     if (axis.kind === 'layout' && !(option.value in LAYOUT_PAGE_PATTERN)) {
       const reuses = (material(idOf(axis, option.value))?.reuses as string[] | undefined) ?? [];
       return {...option, reason: `${option.label}는 페이지 전체 패턴이 아니라 ${reuses.length ? reuses.join(', ') : '부분 구성'} 단위라서 조립 요청의 레이아웃(pattern)으로 고를 수 없습니다.`};
     }
-    const request = requestFor(state, axis, option.value);
+    const request = requestFor(state, axis, option.value, sampleMode);
     if (!request) return {...option, reason: '페이지 목적을 먼저 고르세요.'};
     const probe = probeComparison(request);
     return probe.ok ? option : {...option, reason: probe.reason};
@@ -83,14 +81,15 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   const query = await searchParams;
   const params = new URLSearchParams(Object.entries(query).flatMap(([key, value]) => Array.isArray(value) ? value.map(item => [key, item]) : value === undefined ? [] : [[key, value]]) as [string, string][]);
   const read = readState(params);
-  const requested: AssembleState = {...read, purpose: read.purpose ?? 'saas-landing'};
+  const requested: AssembleState = {...read, purpose: read.purpose ?? (first(query.compare) === 'chart' ? 'work-dashboard' : 'saas-landing')};
+  const sampleMode: ChartSampleMode = first(query.chartSample) === 'preset' ? 'preset' : 'common';
   const axes = AXES as readonly Axis[];
   const compareKey = first(query.compare) === 'density' ? 'spacing' : first(query.compare);
   const selectedAxis = axes.find(axis => axis.key === compareKey) ?? axes.find(axis => axis.key === 'palette')!;
   // 시각 패밀리는 배치된 컴포넌트에 입혀지는 재료라 컴포넌트가 없으면 두 결과가 같다. 카드 컴포넌트를 양쪽에 똑같이 놓고 비교한다(Core 가 받을 때만).
   const familyHost = selectedAxis.key === 'family' && !requested.component && ((candidate: AssembleState) => { const r = requestOf(candidate); return r && probeDesign(r).ok; })({...requested, component: FAMILY_HOST});
   const state: AssembleState = familyHost ? {...requested, component: FAMILY_HOST} : requested;
-  const options = withReasons(state, selectedAxis, choices(selectedAxis));
+  const options = withReasons(state, selectedAxis, choices(selectedAxis), sampleMode);
   const usable = options.filter(option => !option.reason);
   const baseValue = selectedAxis.kind === 'chart-preset' ? '' : (state[paramOf(selectedAxis) as keyof AssembleState] as string | null) ?? '';
   // 주소의 left·right 가 이 축에 없으면(축을 바꿔 다시 보낸 경우) 이 축의 쓸 수 있는 선택으로 채운다.
@@ -99,9 +98,9 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   const sides = [leftValue, rightValue].map(value => {
     const option = options.find(o => o.value === value);
     if (!option) return null;
-    const request = requestFor(state, selectedAxis, value);
+    const request = requestFor(state, selectedAxis, value, sampleMode);
     const probe = request ? probeComparison(request) : null;
-    return {option, request, probe, studio: probe?.ok && selectedAxis.kind !== 'chart-preset' ? writeState({...stateFor(state, selectedAxis, value), step: 'swap'}) : null};
+    return {option, request, probe, studio: probe?.ok ? writeState({...stateFor(state, selectedAxis, value, sampleMode), step: selectedAxis.kind === 'chart-preset' ? 'content' : 'swap'}) : null};
   });
   return <PageShell eyebrow="Explore · Materials" title="재료 조합 비교" lead="등록된 재료를 골라 같은 페이지 목적에 적용합니다. 비교 결과는 Core 조립·검증을 거친 선택 두 개만 보여 줍니다.">
     <p><Link href="/explore">완성 디자인 목록으로 돌아가기</Link></p>
@@ -110,6 +109,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
       {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choices(axis)} includeAuto />)}
       <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choices(axes.find(axis => axis.key === 'mode')!)} includeAuto />
       <Field name="compare" label="비교할 축" value={selectedAxis.key} options={axes.map(axis => ({value: axis.key, label: axis.label}))} />
+      {selectedAxis.kind === 'chart-preset' ? <Field name="chartSample" label="차트 데이터" value={sampleMode} options={[{value: 'common', label: '동일한 월별 매출'}, {value: 'preset', label: '프리셋별 등록 예제'}]} /> : null}
       <Field name="left" label="왼쪽 재료" value={leftValue} options={options} />
       <Field name="right" label="오른쪽 재료" value={rightValue} options={options} />
       <button className={styles.chipLink} type="submit">조건 적용하고 비교</button>
@@ -118,7 +118,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
     <section aria-labelledby="compare-results" className={styles.materialResults} data-testid="compare-results" data-axis={selectedAxis.key}>
       <h2 className="section-title" id="compare-results">{selectedAxis.label} 비교</h2>
       {selectedAxis.key === 'family' && state.component ? <p className={styles.meta} data-testid="family-host">시각 패밀리는 컴포넌트에 입히는 재료라서 두 결과에 같은 컴포넌트({materials('base-component').find(m => shortId(m.id) === state.component)?.label ?? state.component}) 3개를 놓았습니다.</p> : null}
-      <p className={styles.meta}>{selectedAxis.kind === 'chart-preset' ? '같은 월별 매출 데이터를 두 시각화에 넣었고 나머지 조건은 같습니다.' : `같은 목적·나머지 재료를 유지하고 ${selectedAxis.label}만 바꿨습니다.`}</p>
+      <p className={styles.meta}>{selectedAxis.kind === 'chart-preset' ? (sampleMode === 'preset' ? '각 프리셋의 등록 예제 데이터와 옵션을 사용합니다. 서로 다른 데이터를 사용하므로 수치 자체를 비교하는 모드는 아닙니다.' : '같은 월별 매출 데이터를 두 시각화에 넣었고 나머지 조건은 같습니다.') : `같은 목적·나머지 재료를 유지하고 ${selectedAxis.label}만 바꿨습니다.`}</p>
       <div className={styles.materialPair}>
         {sides.map((side, index) => side ? <article className={styles.materialResult} key={`${index}-${side.option.value}`} data-testid="compare-result" data-side={index === 0 ? 'left' : 'right'} data-value={side.option.value} data-request={side.request ? JSON.stringify(side.request) : undefined}>
           <h3>{index === 0 ? '기준' : '비교'} · {side.option.label}</h3>

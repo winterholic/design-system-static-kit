@@ -10,3 +10,9 @@ export function withChartPreset(request, presetId) {
   const content = {...(request.content ?? {}), charts: [{preset: presetId, ...structuredClone(CHART_SAMPLE)}]};
   return {...request, content};
 }
+
+// The exact comparison input is also the editable Studio state. Preset mode
+// omits overrides so Core resolves the registered sample without substitution.
+export function chartComparisonState(state, presetId, sampleMode = 'common') {
+  return {...state, chartPreset: presetId.replace(/^chart-preset:/, ''), chartData: sampleMode === 'preset' ? null : JSON.stringify(CHART_SAMPLE), chartList: null};
+}

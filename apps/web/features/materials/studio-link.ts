@@ -18,3 +18,9 @@ export const studioForTypeSystem = (id: string, purpose = 'saas-landing', option
   if (!/^[a-z0-9-]{1,64}$/.test(type)) return writeState({step: 'purpose'});
   return writeState({purpose, type, ...(options.domainContext ? {domainContext: options.domainContext} : {}), ...(options.mode ? {mode: options.mode} : {}), ...(options.scenario ? {typeScenario: options.scenario} : {}), ...(options.device ? {device: options.device} : {}), step: 'swap'});
 };
+
+/** Open the registered chart with its own example in the real page editor. */
+export const studioForChartPreset = (id: string) => {
+  if (!/^chart-preset:[a-z0-9][a-z0-9-]{0,63}$/.test(id)) return writeState({step: 'purpose'});
+  return writeState({purpose: 'work-dashboard', layout: 'dashboard-grid', chartPreset: id.slice('chart-preset:'.length), step: 'content'});
+};
