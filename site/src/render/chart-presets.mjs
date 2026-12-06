@@ -195,9 +195,24 @@ function niceScale(values, {zero = true, axis = {}, intervals = 4} = {}) {
 }
 
 /** 값 라벨 위치만 정한다. 어느 값에 달지는 labels 옵션(values·extremes·last)이 정한다. */
-function tagValues(out, n, items) {
+function tagValues(out, n, items, occupied = [], bounds = {}) {
   const picked = pickLabels(items.map(item => item.v), n.labels ?? 'none');
-  items.forEach((item, i) => { if (picked.has(i)) out.push(txt(item.x, item.y, fmtTick(item.v), {anchor: 'middle', cls: 'ch-v'})); });
+  const W = bounds.W ?? CHART_W, H = bounds.H ?? 220;
+  items.forEach((item, i) => {
+    if (!picked.has(i)) return;
+    const label = fmtTick(item.v) + (item.suffix ?? ''), half = textWidth(label) / 2 + 2;
+    if (half * 2 > W - 4) return;
+    const x = clamp(item.x, half + 2, W - half - 2);
+    // Prefer the intended label position, then nearby alternatives. If none fit,
+    // preserve the complete value in the data table instead of overlapping text.
+    for (const dy of [0, -14, 14, -28, 28]) {
+      const y = item.y + dy, rect = {l: x - half, r: x + half, t: y - 13, b: y + 3};
+      if (rect.t < 0 || rect.b > H || occupied.some(o => rect.l < o.r && rect.r > o.l && rect.t < o.b && rect.b > o.t)) continue;
+      occupied.push(rect);
+      out.push(txt(x, y, label, {anchor: 'middle', cls: 'ch-v'}));
+      break;
+    }
+  });
 }
 
 /** 범주 x 값 y 축 틀: 격자, 눈금 라벨, 기준선, 범주 라벨. 라벨이 칸보다 길면 tickPlan이 건너뛰거나 줄인다(전체 이름은 데이터 표에 있다). */
@@ -243,22 +258,24 @@ export function renderExtendedChart(n, id) {
           const bx = normalized ? g.left + ci * g.slot + (g.slot - bw) / 2 : g.X(ci) + (si - (series.length - 1) / 2) * bw - bw / 2;
           const by = normalized ? g.Y(running + value) : g.Y(value);
           out.push(`<rect data-series="${si}" x="${num(bx)}" y="${num(by)}" width="${num(bw)}" height="${num(h)}" rx="2" class="ch-bar" style="fill:${COLOR(si)}"><title>${escape(label)} · ${escape(item.name)}: ${value}${unit ? ` ${escape(unit)}` : ''}</title></rect>`);
-          if (normalized) running += value; else tags.push({v: value, x: bx + bw / 2, y: by - 4});
+          if (normalized) { if (value > 0) tags.push({v: value, suffix: '%', x: bx + bw / 2, y: by + h / 2 + 4}); running += value; }
+          else tags.push({v: value, x: bx + bw / 2, y: by - 4});
         });
       });
-      if (!normalized) tagValues(out, n, tags);
+      tagValues(out, n, tags, [], {W, H});
       legend = seriesLegend(series); break;
     }
     case 'multi-line': case 'step-line': {
       const scale = niceScale(series.flatMap(item => item.values), {axis: n.axis});
       const {g, out: frame} = cartesianFrame(n, {W, H, scale, labels: cats});
       out.push(...frame);
+      const occupied = [];
       series.forEach((item, si) => {
         const pts = item.values.map((value, i) => [g.X(i), g.Y(value)]);
         const path = n.kind === 'step-line' ? pts.flatMap((p, i) => i ? [[p[0], pts[i - 1][1]], p] : [p]) : pts;
         out.push(`<path data-series="${si}" d="${path.map((p, i) => `${i ? 'L' : 'M'}${num(p[0])} ${num(p[1])}`).join('')}" class="ch-line" style="stroke:${COLOR(si)}"${DASH[si] ? ` stroke-dasharray="${DASH[si]}"` : ''}/>`);
         pts.forEach((p, i) => out.push(`<g class="ch-point" style="color:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${item.values[i]}${unit ? ` ${escape(unit)}` : ''}</title>${marker(si, p[0], p[1], (si % 6) + 1)}</g>`));
-        if (series.length === 1 || n.labels === 'last') tagValues(out, n, pts.map((p, i) => ({v: item.values[i], x: p[0], y: p[1] - 8})));
+        tagValues(out, n, pts.map((p, i) => ({v: item.values[i], x: p[0], y: p[1] - 8})), occupied, {W, H});
       });
       legend = series.length > 1 || mode === 'bottom' || mode === 'right' ? seriesLegend(series) : ''; break;
     }
@@ -266,12 +283,13 @@ export function renderExtendedChart(n, id) {
       const scale = niceScale(stacked, {axis: n.axis});
       const {g, out: frame} = cartesianFrame(n, {W, H, scale, labels: cats});
       out.push(...frame);
-      let below = cats.map(() => 0);
+      let below = cats.map(() => 0); const occupied = [];
       series.forEach((item, si) => {
         const next = below.map((value, i) => value + item.values[i]);
         const upper = next.map((value, i) => `${num(g.X(i))},${num(g.Y(value))}`), lower = below.map((value, i) => `${num(g.X(i))},${num(g.Y(value))}`).reverse();
-        below = next;
         out.push(`<polygon data-series="${si}" points="${[...upper, ...lower].join(' ')}" fill="${COLOR(si)}" fill-opacity=".72" stroke="${COLOR(si)}" stroke-width="1.5"><title>${escape(item.name)}</title></polygon>`);
+        tagValues(out, n, item.values.map((v, i) => ({v, x: g.X(i), y: (g.Y(next[i]) + g.Y(below[i])) / 2 + 4})), occupied, {W, H});
+        below = next;
       });
       legend = seriesLegend(series); break;
     }
@@ -389,12 +407,14 @@ export function renderExtendedChart(n, id) {
           item.values.forEach((value, i) => { const bx = g.X(i) + (bi - (bars.length - 1) / 2) * bw - bw / 2; out.push(`<rect data-series="${si}" x="${num(bx)}" y="${num(Math.min(g.Y(0), g.Y(value)))}" width="${num(bw)}" height="${num(Math.abs(g.Y(0) - g.Y(value)))}" rx="2" class="ch-bar" style="fill:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${value}</title></rect>`); tags.push({v: value, x: bx + bw / 2, y: g.Y(value) - 4}); });
         }
       });
-      tagValues(out, n, tags);
+      const occupied = [];
+      tagValues(out, n, tags, occupied, {W, H});
       series.forEach((item, si) => {
         if (item.mark !== 'line') return;
         const pts = item.values.map((value, i) => [g.X(i), g.top + g.ph - (value - right.lo) / right.span * g.ph]);
         out.push(`<path data-series="${si}" d="${pts.map((p, i) => `${i ? 'L' : 'M'}${num(p[0])} ${num(p[1])}`).join('')}" class="ch-line" style="stroke:${COLOR(si)}"/>`);
         pts.forEach((p, i) => out.push(`<g class="ch-point" style="color:${COLOR(si)}"><title>${escape(cats[i])} · ${escape(item.name)}: ${item.values[i]}</title>${marker(1, p[0], p[1], (si % 6) + 1)}</g>`));
+        tagValues(out, n, pts.map((p, i) => ({v: item.values[i], x: p[0], y: p[1] - 8})), occupied, {W, H});
       });
       legend = seriesLegend(series, item => item.mark === 'line' ? ' (선 · 오른쪽 축)' : ' (막대 · 왼쪽 축)'); break;
     }

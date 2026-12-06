@@ -130,3 +130,18 @@ test('extended chart attributes reflect grid and explicit single-series legend',
   assert.match(step, /data-legend="right"/);
   assert.match(step, /class="kit-legend"/);
 });
+
+test('value labels are no longer ignored by stacked and multi-series charts', () => {
+  for (const kind of ['normalized-stacked-bar', 'multi-line', 'stacked-area', 'combination']) {
+    const preset = chartPresetMaterials.find(m => m.ext.chartKind === kind);
+    const none = renderChartPreset(preset.id, {labels: 'none'});
+    const values = renderChartPreset(preset.id, {labels: 'values'});
+    const last = renderChartPreset(preset.id, {labels: 'last'});
+    assert.equal(typeof values, 'string', kind);
+    const count = html => (html.match(/class="ch-v"/g) ?? []).length;
+    assert.equal(count(none), 0, kind);
+    assert.ok(count(values) > 0, kind);
+    assert.ok(count(last) > 0 && count(last) <= count(values), kind);
+    assert.equal(values, renderChartPreset(preset.id, {labels: 'values'}), kind);
+  }
+});
