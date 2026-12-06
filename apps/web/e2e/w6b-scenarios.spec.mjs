@@ -221,7 +221,9 @@ for (const width of [390, 1280]) {
       // 시각 패밀리 전부 비교: 칸 수는 Core 에 등록된 시각 패밀리 수와 같아야 한다(4종 고정이 아니다). 칸마다 보이는 이름이 있어야 한다.
       const registered = service.listPlatformMaterials({kind: 'family', limit: 200});
       expect(registered.ok).toBe(true);
+      await page.getByRole('tab', {name: 'Variants', exact: true}).click();
       const compare = page.getByTestId('visual-compare');
+      await expect(compare).toBeVisible();
       expect(registered.value.items.length).toBeGreaterThanOrEqual(12);
       expect(await compare.locator('li[data-visual]').count()).toBe(registered.value.items.length);
       for (const row of registered.value.items) await expect(compare.locator(`li[data-visual="${row.id.slice('family:'.length)}"] h3`)).toHaveText(row.label);
@@ -233,6 +235,7 @@ for (const width of [390, 1280]) {
       expect(bold.html).toContain('data-purpose="card.pricing"');
 
       // 개별 값은 유효하지만 이 목적 패밀리에서는 금지인 상태는 미리 비활성이고 이유가 보인다
+      await page.getByRole('tab', {name: 'Playground', exact: true}).click();
       const states = page.locator('ul[data-axis="p_state"]');
       const selected = states.getByRole('link', {name: /selected/});
       await expect(selected).toHaveAttribute('aria-disabled', 'true');
@@ -264,13 +267,16 @@ for (const width of [390, 1280]) {
       const mainReq = JSON.parse(Buffer.from(new URL(mainSrc, 'http://x').searchParams.get('r'), 'base64url').toString());
       const main = componentsOf(mainReq);
       await expectSameBytes(request, mainSrc, main.standalone);
+      await page.getByRole('tab', {name: 'Code', exact: true}).click();
       const dl = page.getByRole('list', {name: '내려받기'});
+      await expect(dl).toBeVisible();
       await expectSameBytes(request, await dl.getByRole('listitem').filter({hasText: 'CSS'}).locator('a').getAttribute('href'), main.css);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'HTML 조각'}).getAttribute('href'), main.html);
       await expectSameBytes(request, await dl.getByRole('link', {name: '완성 HTML 문서'}).getAttribute('href'), main.standalone);
       await expectSameBytes(request, await dl.getByRole('link', {name: 'manifest(JSON)'}).getAttribute('href'), JSON.stringify(main.manifest, null, 2) + '\n');
       await expect(page.getByTestId('code-html')).toContainText('data-family="bold"');
 
+      await page.getByRole('tab', {name: 'Playground', exact: true}).click();
       // 데스크톱·모바일 미리보기 전환은 주소가 가진다
       await page.getByRole('link', {name: '모바일 390'}).click();
       await expect(page).toHaveURL(/device=390/);

@@ -16,3 +16,9 @@
 5. Home and overall visual coherence, real browser walkthrough and performance regressions.
 
 This package changes the component list, not all of the above. CI/browser validation is required; no actual user acceptance or measured speedup is claimed.
+
+## Phase 2 — purpose detail tabs (2026-12-06)
+
+- Adopt the existing detail tab vocabulary for purpose families. Keep legacy direct links opening Playground, preserve normalized selection in tab URLs and browser history. Overview, Variants, States, Sizes, Code, Accessibility and Composition now mount only when requested; unsupported size/state tabs are hidden. Tokens remain unadvertised until a real selected token export contract is available.
+- Move full visual-family comparison and HTML/code downloads out of the initial editor. Compare registered variant/state/size values through exact Core verdicts and real render endpoints; keep rejected values and reasons visible. Playground and Composition retain verified Studio handoff. No new renderer or bypass.
+- Add tab unit tests and browser test, migrate the existing W6-b exact byte comparison to explicit tabs. CI remains required. Further refinement: bounded specimen paging, type-specific geometry, selected token export and legacy detail interaction alignment.
