@@ -20,7 +20,61 @@ const registry = {
   types: listAllMaterials(service.listPlatformMaterials, 'type-system').map(x => x.id),
 };
 
-test('125 registered purpose families evaluate deterministically: exactly 49 allowed and 76 denied for Studio handoff', () => {
+// Frozen pre-expansion success set from the committed 49/125 handoff baseline.
+// Keep the identity of every previously working family, not just a count.
+const PRE_EXPANSION_HANDOFFS = [
+  "purpose:card.activity",
+  "purpose:card.article",
+  "purpose:card.comparison",
+  "purpose:card.dashboard-widget",
+  "purpose:card.feature",
+  "purpose:card.financial-asset",
+  "purpose:card.gallery",
+  "purpose:card.integration",
+  "purpose:card.kpi",
+  "purpose:card.notification",
+  "purpose:card.pricing",
+  "purpose:card.product",
+  "purpose:card.profile",
+  "purpose:card.review",
+  "purpose:card.status",
+  "purpose:feedback.callout",
+  "purpose:feedback.circular-progress",
+  "purpose:feedback.confirm",
+  "purpose:feedback.error",
+  "purpose:feedback.loading-overlay",
+  "purpose:feedback.progress",
+  "purpose:feedback.status-indicator",
+  "purpose:feedback.warning",
+  "purpose:info.accordion",
+  "purpose:info.avatar",
+  "purpose:info.avatar-group",
+  "purpose:info.counter",
+  "purpose:info.keyboard-shortcut",
+  "purpose:info.metadata-row",
+  "purpose:info.notification-indicator",
+  "purpose:info.stat-comparison",
+  "purpose:info.status-badge",
+  "purpose:media.audio-player",
+  "purpose:media.carousel",
+  "purpose:media.figure-caption",
+  "purpose:media.file-preview",
+  "purpose:media.image-comparison",
+  "purpose:media.responsive-image",
+  "purpose:table.diff",
+  "purpose:table.inspector",
+  "purpose:table.tree",
+  "purpose:work.approval-panel",
+  "purpose:work.comment-thread",
+  "purpose:work.dashboard-kpi-grid",
+  "purpose:work.data-summary",
+  "purpose:work.permission-matrix",
+  "purpose:work.task-list",
+  "purpose:work.user-management-table",
+  "purpose:work.workflow-steps"
+];
+
+test('all registered purpose families retain previous successful handoffs and report actual availability', () => {
   assert.equal(families.length, 125, 'Total 125 purpose families registered');
 
   const evaluations = families.map(family => ({
@@ -31,8 +85,10 @@ test('125 registered purpose families evaluate deterministically: exactly 49 all
   const allowed = evaluations.filter(e => e.allowed);
   const denied = evaluations.filter(e => !e.allowed);
 
-  assert.equal(allowed.length, 49, `Expected 49 allowed, got ${allowed.length}`);
-  assert.equal(denied.length, 76, `Expected 76 denied, got ${denied.length}`);
+  const acceptedIds = new Set(allowed.map(item => item.id));
+  assert.deepEqual(PRE_EXPANSION_HANDOFFS.filter(id => !acceptedIds.has(id)), [], 'No previously accepted purpose family may regress');
+  assert.equal(allowed.length + denied.length, families.length);
+  console.info(`Studio handoff: ${allowed.length}/${families.length} accepted, ${denied.length} denied`);
 
   // Allowed families must have accepted handoff with 0 pcontentIssues and preserve purpose ID in Core HTML output
   for (const item of allowed) {

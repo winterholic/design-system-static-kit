@@ -3,6 +3,7 @@ import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Button, Input, Select, Textarea, type SelectOption} from '@/ui';
 import {CONTENT_FIELDS, CHART_DATA_LIMIT, CHART_LIST_LIMIT, MAX_STUDIO_CHARTS, chartListInput, type ChartDraft, type ChartState} from './assemble-state';
+import {chartEditorValues, patchChartEditorValue} from './chart-editor.mjs';
 import styles from './platform.module.css';
 import {completeOptionBatch, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
 
@@ -119,13 +120,16 @@ const dataObject = (raw: string): Record<string, unknown> | null => {
 };
 const objectRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
-function ChartFields({entry, index, onChange}: {entry: ChartDraft; index: number; onChange: (data: string) => void}) {
-  const current = dataObject(entry.data);
+function ChartFields({entry, sample, index, onChange}: {entry: ChartDraft; sample: string; index: number; onChange: (data: string) => void}) {
+  const current = chartEditorValues(entry.data, sample);
   if (!current) return null;
-  const patch = (key: string, value: unknown) => onChange(JSON.stringify({...current, [key]: value}, null, 2));
+  const patch = (key: string, value: unknown) => {
+    const next = patchChartEditorValue(entry.data, key, value);
+    if (next !== null) onChange(next);
+  };
   const categories = Array.isArray(current.categories) && current.categories.every(v => typeof v === 'string') ? current.categories as string[] : null;
   const series = Array.isArray(current.series) ? current.series : [];
-  const ordinary = series.length > 0 && series.every(item => objectRecord(item) && Array.isArray(item.values) && item.values.every(v => typeof v === 'number' || v === null));
+  const ordinary = series.length > 0 && series.every((item: unknown) => objectRecord(item) && Array.isArray(item.values) && item.values.every((v: unknown) => typeof v === 'number' || v === null));
   const fieldId = (key: string) => `studio-chart-${index}-${key}`;
   return <>
     {(['title', 'caption', 'unit'] as const).map(key => <Input key={key} id={fieldId(key)} label={{title: '제목', caption: '설명', unit: '단위'}[key]} value={typeof current[key] === 'string' ? current[key] as string : ''} onChange={e => patch(key, e.target.value)} />)}
@@ -168,7 +172,7 @@ export function AssembleChartForm({state, options}: {state: ChartState; options:
     {entries.map((entry, i) => <div key={i} className={styles.form}>
       <h4>차트 {i + 1}</h4>
       <Select id={`studio-chart-preset-${i}`} label="차트 유형" value={entry.preset} options={options} onChange={preset => update(i, {preset, data: sample(preset)})} />
-      <ChartFields entry={entry} index={i} onChange={data => update(i, {data})} />
+      <ChartFields entry={entry} sample={sample(entry.preset)} index={i} onChange={data => update(i, {data})} />
       <details><summary>고급 데이터 및 옵션 (JSON)</summary><Textarea id={`studio-chart-data-${i}`} label="차트 JSON" mono rows={10} value={entry.data} hint={`차트별 최대 ${CHART_DATA_LIMIT}자, 전체 최대 ${CHART_LIST_LIMIT}자. Core가 데이터 형태를 검증합니다.`} onChange={e => update(i, {data: e.target.value})} /></details>
       <div className={styles.formRow}><Button type="button" size="sm" onClick={() => {setEntries(items => items.filter((_, j) => j !== i)); setError(null);}}>차트 삭제</Button><Button type="button" size="sm" onClick={() => update(i, {data: sample(entry.preset)})}>예제 데이터 복원</Button></div>
     </div>)}

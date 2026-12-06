@@ -76,7 +76,7 @@ for (const family of families) {
   const stage = !attempts.length ? 'no-compatible-pattern' : !planned ? 'placement-blocked' : planOnly ? 'planned-only' : successful ? 'verified' : 'execution-blocked';
   rows.push({
     id: family.id, group: family.group, contexts: family.contexts, parents: family.parents,
-    planned, verified: successful, stage,
+    planned, verified: planOnly ? null : successful, stage,
     plannedRoutes: routes.filter(route => route.plan.ok).length,
     executedRoutes: routes.filter(route => route.execution).length,
     verifiedRoutes: routes.filter(route => route.execution?.ok).length,
