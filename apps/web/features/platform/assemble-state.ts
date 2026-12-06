@@ -19,7 +19,7 @@ export type AssembleState = {
   surface: string | null; motion: string | null; background: string | null; media: string | null; spat: string | null;
   /** 사용자가 고친 콘텐츠(이름·제목·소개). 요청의 content 로 들어간다. */
   content: Record<string, string>;
-  chartPreset?: string | null; chartData?: string | null;
+  chartPreset?: string | null; chartData?: string | null; chartList?: string | null;
   /** 다른 페이지 유형으로 바꾸기 전 확인을 기다리는 값 */
   pending: string | null;
 };
@@ -120,6 +120,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
     purposeSlot: purposeFamily ? pick(q, 'pcslot') : null,
     chartPreset: q.get('chart') === null ? null : q.get('chart')!.slice(0, 100),
     chartData: q.get('chartData') === null ? null : q.get('chartData')!.slice(0, CHART_DATA_LIMIT + 1),
+    chartList: q.get('charts') === null ? null : q.get('charts')!.slice(0, CHART_LIST_LIMIT + 1),
     pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
     pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
     pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent, pcontentIssues,
@@ -139,6 +140,7 @@ export function writeState(state: Partial<AssembleState>): string {
   if (state.device === 390) q.set('device', '390');
   if (state.chartPreset !== null && state.chartPreset !== undefined) q.set('chart', state.chartPreset);
   if (state.chartData) q.set('chartData', state.chartData);
+  if (state.chartList != null) q.set('charts', state.chartList);
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
   for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
   for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, String(v));
@@ -181,11 +183,40 @@ export function chartInput(state: Pick<AssembleState, 'chartPreset' | 'chartData
   return {chart: {...data, preset: 'chart-preset:' + state.chartPreset}, error: null};
 }
 
+export const MAX_STUDIO_CHARTS = 6;
+export const CHART_LIST_LIMIT = 6000;
+export type ChartDraft = {preset: string; data: string};
+export type ChartState = Pick<AssembleState, 'chartPreset' | 'chartData' | 'chartList'>;
+
+/** The legacy single-chart URL and the new ordered list share one transport contract. */
+export function chartListInput(state: ChartState): {entries: ChartDraft[]; charts: Record<string, unknown>[]; error: string | null} {
+  const fail = (error: string, entries: ChartDraft[] = []) => ({entries, charts: [], error});
+  let entries: ChartDraft[];
+  if (state.chartList != null) {
+    if (state.chartPreset != null || state.chartData) return fail('단일 차트와 다중 차트 URL을 동시에 사용할 수 없습니다.');
+    if (state.chartList.length > CHART_LIST_LIMIT) return fail('차트 목록이 URL 전송 길이 제한을 넘었습니다.');
+    let parsed: unknown;
+    try { parsed = JSON.parse(state.chartList); } catch { return fail('차트 목록이 올바른 JSON이 아닙니다.'); }
+    if (!Array.isArray(parsed) || parsed.length > MAX_STUDIO_CHARTS || parsed.some(entry => !entry || typeof entry !== 'object' || Array.isArray(entry) || typeof entry.preset !== 'string' || typeof entry.data !== 'string' || Object.keys(entry).some(key => !['preset', 'data'].includes(key)))) return fail('차트 목록은 최대 6개의 preset/data 항목이어야 합니다.');
+    entries = parsed;
+  } else {
+    if (state.chartPreset == null && !state.chartData) return {entries: [], charts: [], error: null};
+    entries = [{preset: state.chartPreset ?? '', data: state.chartData ?? ''}];
+  }
+  const charts: Record<string, unknown>[] = [];
+  for (const [index, entry] of entries.entries()) {
+    const parsed = chartInput({chartPreset: entry.preset, chartData: entry.data});
+    if (parsed.error || !parsed.chart) return fail(`차트 ${index + 1}: ${parsed.error ?? '프리셋을 선택하세요.'}`, entries);
+    charts.push(parsed.chart);
+  }
+  return {entries, charts, error: null};
+}
+
 export function requestOf(state: AssembleState, candidates = 1): AssembleRequest | null {
   const content = contentRequest(state.purpose, state.content);
-  const selectedChart = chartInput(state);
-  if (!state.purpose || selectedChart.error) return null;
-  if (selectedChart.chart) content.charts = [selectedChart.chart];
+  const selectedCharts = chartListInput(state);
+  if (!state.purpose || selectedCharts.error) return null;
+  if (selectedCharts.charts.length) content.charts = selectedCharts.charts;
   const selectedScenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
   const scenario = selectedScenario?.purpose === state.purpose ? selectedScenario : null;
   const scenarioContent = scenario?.content ?? {};

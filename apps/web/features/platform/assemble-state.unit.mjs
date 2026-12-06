@@ -384,3 +384,32 @@ test('invalid chart transport does not fall back to the default page', () => {
   assert.ok(requestOf(original));
   assert.equal(requestOf(original).content?.charts, undefined);
 });
+
+test('multiple Studio charts keep order, individual overrides and Blueprint output', () => {
+  const entries = [
+    {preset: 'finance-monthly-close', data: JSON.stringify({title: '월말 잔액'})},
+    {preset: 'marketing-channel-share', data: JSON.stringify({title: '채널 비중'})},
+  ];
+  const initial = stateFrom(new URLSearchParams({purpose: 'work-dashboard', layout: 'dashboard-grid', charts: JSON.stringify(entries)}).toString());
+  const restored = stateFrom(new URL(writeState({...initial, step: 'export'}), 'http://localhost').search);
+  const request = requestOf(restored);
+  assert.deepEqual(request.content.charts, entries.map(({preset, data}) => ({...JSON.parse(data), preset: 'chart-preset:' + preset})));
+  const result = assembleDesign(request, {include: ['standalone', 'css', 'blueprint']});
+  assert.ok(result.ok, JSON.stringify(result.errors));
+  const value = result.value.candidates[0].value;
+  assert.match(value.standalone, /data-kind="line"/);
+  assert.match(value.standalone, /data-kind="donut"/);
+  const replay = service.compileBlueprint(value.blueprint, {include: ['html', 'css']});
+  assert.ok(replay.ok, JSON.stringify(replay.errors));
+  assert.equal(replay.value.html, value.standalone);
+  assert.equal(replay.value.css, value.css);
+});
+test('multi-chart URL rejects malformed, oversized, mixed and over-capacity input atomically', () => {
+  const entry = {preset: 'finance-monthly-close', data: '{}'};
+  for (const charts of ['{', 'null', JSON.stringify(Array(7).fill(entry)), JSON.stringify([entry, {...entry, data: '['}]), 'x'.repeat(6001)]) {
+    const state = stateFrom(new URLSearchParams({purpose: 'work-dashboard', charts}).toString());
+    assert.equal(requestOf(state), null);
+    assert.equal(requestOf(stateFrom(new URL(writeState(state), 'http://localhost').search)), null);
+  }
+  assert.equal(requestOf(stateFrom(new URLSearchParams({purpose: 'work-dashboard', charts: JSON.stringify([entry]), chart: entry.preset}).toString())), null);
+});
