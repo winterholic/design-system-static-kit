@@ -3,8 +3,9 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {CATALOG_CATEGORIES, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
+import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
+import {catalogPresentation, CATEGORY_DESCRIPTIONS} from './catalog-presentation.mjs';
 import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
 import {studioForChartPreset} from '../materials/studio-link';
 import styles from './components.module.css';
@@ -103,12 +104,14 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
           </select>
         </label>
       </form>
+      <div className={styles.catalogWorkspace}>
       <CategoryTabs selected={category} counts={counts} onSelect={value => route({category: value, q: '', page: 1})} />
-      <div id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading}>
+      <div className={styles.catalogContent} id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading}>
         <div className={styles.catalogHeading}>
           <h2>{q ? '검색 결과' : categoryLabel}</h2>
           <p className={styles.count} data-testid="components-count" data-total={total} role="status" aria-live="polite">{loading ? '불러오는 중…' : `${total}개 재료`}</p>
         </div>
+        <p className={styles.catalogDescription}>{q ? '전체 재료에서 검색한 결과입니다. 각 항목에서 실제 렌더와 상세 명세를 확인할 수 있습니다.' : CATEGORY_DESCRIPTIONS[category as keyof typeof CATEGORY_DESCRIPTIONS]}</p>
         {error ? <p role="alert">{error}</p> : null}
         {!loading && !error && rows.length === 0 ? <div className={styles.empty}>
           <p>{q ? '검색 결과가 없습니다.' : `${categoryLabel} 재료가 아직 없습니다.`}</p>
@@ -119,14 +122,16 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
             const hasFamilyPreviews = Object.keys(material.previewUrlsByFamily ?? {}).length > 0;
             const preview = hasFamilyPreviews ? material.previewUrlsByFamily[activeFamily] : material.previewUrl;
             const related = classificationLabels(material);
-            return <li className={styles.catalogCard} key={material.id}>
+            return <li className={styles.catalogCard} data-presentation={catalogPresentation(material, category)} key={material.id}>
               <Link className={styles.catalogCardLink} href={material.url || '/materials'} prefetch={false}>
                 {preview ? <div className={styles.catalogPreview} data-preview="static"><img src={preview} alt={`${material.label} ${activeFamily} 대표 렌더`} loading="lazy" decoding="async" /></div>
                   : <div className={styles.catalogPreviewUnavailable} data-preview="unavailable">{hasFamilyPreviews ? '이 패밀리의 미리보기 없음' : '사전 생성 미리보기 없음'}</div>}
                 <div className={styles.catalogCardBody}>
+                  <p className={styles.catalogKind}>{KIND_LABELS[material.kind as keyof typeof KIND_LABELS] ?? material.kind}</p>
                   <h3>{material.label}</h3>
                   <p className={styles.catalogPurpose}>{material.purpose}</p>
-                  <p className={styles.catalogStats}>변형 {material.variantsCount} · 지원 상태 {material.statesCount} · {material.qualityStatus === 'verified' ? '검증됨' : '구현됨'}</p>
+                  <p className={styles.catalogStats}>변형 {material.variantsCount} · 지원 상태 {material.statesCount}</p>
+                  <p className={styles.catalogQuality}>{material.qualityStatus === 'verified' ? '검증됨' : '구현됨'}</p>
                   <p className={styles.catalogRelated} aria-label="관련 카테고리">{related.join(' · ')}</p>
                   <span className={styles.detailLink}>상세 보기 <span aria-hidden="true">→</span></span>
                 </div>
@@ -140,6 +145,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
           <span>{Math.min(page, pages)} / {pages}</span>
           <button type="button" onClick={() => route({page: page + 1})} disabled={page >= pages}>다음</button>
         </nav> : null}
+      </div>
       </div>
     </section>
   );
