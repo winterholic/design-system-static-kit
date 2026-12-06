@@ -210,7 +210,7 @@ function cartesianFrame(n, {H, scale, labels, right = 12, rightTicks = null}) {
 const seriesLegend = (series, suffix = () => '') => legendItems(series.map((item, i) => [swatchOf(i), `${item.name}${suffix(item)}`]));
 
 /** 확장 형태 SVG. 모든 형태가 축·범례·값 표기 중 그 형태에 맞는 것을 SVG 안(또는 옆 범례)에 직접 그린다. 상호작용 없이도 읽혀야 하므로 title 툴팁에만 기대지 않는다. */
-function renderExtendedChart(n, id) {
+export function renderExtendedChart(n, id) {
   const cats = n.categories ?? [], series = n.series ?? [], unit = n.unit ?? '';
   const compact = n.density === 'compact', mode = n.legend ?? 'auto';
   const out = []; let H = compact ? 180 : 220, W = 360, viewBox = null, legend = '', svgClass = '';

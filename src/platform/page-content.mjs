@@ -287,19 +287,28 @@ function fillMobile(ctx) {
   }
 }
 
+const CHART_INPUT_FIELDS = Object.freeze(['title', 'caption', 'unit', 'categories', 'series', 'xLabel', 'yLabel', 'axis', 'dataType', 'grid', 'labels', 'legend', 'density', 'responsive', 'bins']);
 function chartNode(ctx, spec, i) {
   const path = `$.content.charts[${i}]`;
-  if (!plain(spec)) { ctx.fail('P_PAGE_CHART', path, '차트는 {preset?, kind?, title?, caption?, unit?, categories?, series?} 객체입니다'); return null; }
+  if (!plain(spec)) { ctx.fail('P_PAGE_CHART', path, '차트는 프리셋 또는 차트 데이터 객체입니다'); return null; }
+  const allowed = new Set(['preset', 'kind', 'state', 'stateText', ...CHART_INPUT_FIELDS]);
+  for (const k of Object.keys(spec)) if (!allowed.has(k)) { ctx.fail('P_PAGE_CHART', path + '.' + k, '지원하지 않는 차트 속성: ' + k); return null; }
+  if (spec.preset !== undefined && (typeof spec.preset !== 'string' || !spec.preset.trim())) { ctx.fail('P_PAGE_CHART', path + '.preset', '프리셋 id는 비어 있지 않은 문자열입니다'); return null; }
+  if (spec.kind !== undefined && typeof spec.kind !== 'string') { ctx.fail('P_PAGE_CHART', path + '.kind', 'kind는 문자열입니다'); return null; }
+  for (const k of ['categories', 'series']) if (spec[k] !== undefined && !Array.isArray(spec[k])) { ctx.fail('P_PAGE_CHART', path + '.' + k, k + '는 배열입니다'); return null; }
+  if (spec.axis !== undefined && !plain(spec.axis)) { ctx.fail('P_PAGE_CHART', path + '.axis', 'axis는 객체입니다'); return null; }
   const id = spec.preset ? (spec.preset.startsWith('chart-preset:') ? spec.preset : `chart-preset:${spec.preset}`) : null;
-  const data = pick(spec, ['title', 'caption', 'unit', 'categories', 'series']);
+  const data = pick(spec, CHART_INPUT_FIELDS);
   let node;
   if (id) {
     node = resolveChartPreset(id, data);
     if (node.errors) { ctx.fail('P_PAGE_CHART', path, node.errors.map(e => e.message).join(' ')); return null; }
+    if (spec.kind !== undefined && spec.kind !== node.kind) { ctx.fail('P_PAGE_CHART', path + '.kind', '프리셋의 차트 형태를 다른 kind로 변경할 수 없습니다'); return null; }
     ctx.note('chart', id, `차트 프리셋 ${id}(${node.kind})를 그대로 배치한다. 프로파일 차트 형태 제한은 이 경로에 없다`);
   } else {
     node = {type: 'chart', kind: spec.kind ?? 'bar', ...data};
-    for (const f of ['title', 'categories', 'series']) if (node[f] === undefined) { ctx.fail('P_PAGE_CHART', path, `프리셋 없이 차트를 놓으려면 title·kind·categories·series가 필요합니다(${f} 없음)`); return null; }
+    const required = ['title', 'series', ...(['scatter', 'bubble', 'histogram'].includes(node.kind) ? [] : ['categories'])];
+    for (const f of required) if (node[f] === undefined) { ctx.fail('P_PAGE_CHART', path + '.' + f, '프리셋 없이 차트를 놓으려면 ' + f + '가 필요합니다'); return null; }
   }
   return node;
 }
@@ -424,7 +433,7 @@ function fillDashboard(ctx) {
       }
     }
   }
-  const charts = (c.charts ?? []).map((s, i) => {
+  const charts = (Array.isArray(c.charts) ? c.charts : []).map((s, i) => {
     const st = plain(s) && s.state !== undefined ? regionState(ctx, s, `$.content.charts[${i}]`, false) : null;
     if (!st) return chartNode(ctx, s, i);
     if (c.charts.length !== 1 || c.list !== undefined) { ctx.fail('P_PAGE_CONTENT', `$.content.charts[${i}].state`, '차트의 상태 화면은 차트가 하나이고 목록이 없을 때 단독 배치로만 둡니다(격자·보조 영역 안에는 상태 화면을 넣을 수 없습니다)'); return null; }

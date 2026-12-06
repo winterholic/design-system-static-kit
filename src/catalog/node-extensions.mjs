@@ -1,6 +1,6 @@
 import {nodeSpecs, nodeTypes, str, en, arr, num, obj, iconEnum} from './nodes.mjs';
 import {atLeast} from './expression.mjs';
-import {CHART_FORM_KINDS, CHART_DATA_TYPES, CHART_GRIDS, CHART_LABELS, CHART_LEGENDS, CHART_DENSITIES, CHART_RESPONSIVE} from './chart-rules.mjs';
+import {CHART_FORM_KINDS, CHART_PLATFORM_KINDS, CHART_DATA_TYPES, CHART_GRIDS, CHART_LABELS, CHART_LEGENDS, CHART_DENSITIES, CHART_RESPONSIVE} from './chart-rules.mjs';
 import {buttonContract} from '../materials/button.mjs';
 import {inputContract} from '../materials/input.mjs';
 import {cardContract} from '../materials/card.mjs';
@@ -108,6 +108,19 @@ export const NODE_SPEC_EXTENSIONS = deepFreeze({
       example: {type: 'data-table', id: 'projects', title: '프로젝트', columns: [{id: 'name', label: '프로젝트'}, {id: 'status', label: '상태'}], rows: [{name: '재료 플랫폼', status: '진행'}, {name: '차트 확장', status: '완료'}]},
     },
     ...COMPONENT_EXTENSIONS,
+  },
+  '2.7.0': {
+    chart: {
+      fields: {
+        kind: en(...CHART_BASE_KINDS, ...CHART_EXTENDED_KINDS, ...CHART_PLATFORM_KINDS),
+        categories: arr(str(64), 1, 12),
+        series: arr(obj({
+          name: str(40), values: arr(N, 1, 12), points: arr(obj({x: N, y: N, size: num(0, 1000000)}, ['x', 'y']), 1, 12),
+          candles: arr(obj({open: N, high: N, low: N, close: N}), 2, 12), roles: arr(en('delta', 'total'), 2, 12), samples: arr(N, 5, 200),
+          quartiles: obj({min: N, q1: N, median: N, q3: N, max: N}), target: N, mark: en('bar', 'line'),
+        }, ['name']), 1, 8),
+      },
+    },
   },
 });
 

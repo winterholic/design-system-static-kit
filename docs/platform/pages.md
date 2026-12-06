@@ -60,7 +60,7 @@ assemblePage({
 - `dashboard-grid`의 `insights`, `erp-workspace`의 `work`를 명시하면 폼·업무 패턴·본문용 버튼을 기존 데이터 콘텐츠와 함께 등록된 `aside` 및 `section`으로 조립할 수 있다. 기존 표·차트·목록을 삭제하지 않으며, 기존 콘텐츠가 비어 있으면 해당 패턴의 뼈대를 사용한다. 페이지 맥락·컴포넌트 계약 및 슬롯 용량은 그대로 적용한다.
 - 넣지 못하면 다른 곳에 놓지 않고 이유와 대안 슬롯을 낸다: 없는 슬롯, 받지 않는 슬롯, 놓을 수 없는 컴포넌트, 격자 1칸.
 - 노드는 패밀리의 고정 축(`preset`)과 열린 축(`props`)을 합쳐 만든다. 고정 축을 바꾸려는 `props`는 `P_ATTR_LOCKED`, 계약이 금지한 조합은 `P_REL_CONTRACT`다. 렌더된 카드에는 `data-family`가 붙고 패밀리 모양 변수는 그 범위에만 있다.
-- 차트: `content.charts[].preset`은 차트 프리셋 29개 중 하나이고 노드는 `resolveChartPreset`이 만든다. 프로파일 경로가 막던 형태 제한과 "기본 차트 위치" 제한이 없어, 프로파일에 적힌 프리셋 7개가 모두 조립된다. `title`·`categories`·`series`·`unit`을 주면 프리셋의 예시 데이터를 덮는다. 프리셋 없이 `kind`·`title`·`categories`·`series`로도 놓는다.
+- 차트: 등록된 44개 프리셋을 `content.charts[].preset`으로 요청한다. 기존 29개와 확장 15개는 Blueprint 2.7.0에서 실제 차트 노드로 조립된다(확장 형태는 2.6.0 이하에서 열지 않는다). `title`, `caption`, `unit`, `categories`, `series`, `xLabel`, `yLabel`, `axis`, `dataType`, `grid`, `labels`, `legend`, `density`, `responsive`, `bins`를 전달하며, 형태별 데이터 제약은 기존 렌더러의 계약을 적용한다. 일부 시각 옵션의 지원 여부는 형태별 렌더러에 따른다. 프리셋과 상충하는 `kind`, 미등록 키 및 잘못된 자료형은 명시적으로 거부한다. 프리셋 없이도 `kind`·`title`·`series`와 필요한 범주를 전달할 수 있다. 실제 성공 수는 `node scripts/audit-page-chart-presets.mjs`로 측정한다(기본 CI에 전체 스캔을 넣지 않는다).
 
 ## 5. 후보
 

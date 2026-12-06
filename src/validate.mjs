@@ -1,5 +1,6 @@
 import {nodeSpecAt, nodeExtended, nodeSince, nodeTypeKnown} from './catalog/node-extensions.mjs';
-import {chartDiagnostics, levelsOf} from './catalog/chart-rules.mjs';
+import {chartDiagnostics, levelsOf, CHART_PLATFORM_KINDS} from './catalog/chart-rules.mjs';
+import {validateChartPresetData} from './render/chart-presets.mjs';
 import {profileErrors} from './profiles/check.mjs';
 import {materialsSchema} from './catalog/materials-field.mjs';
 import {FEATURED_COLUMNS, FEATURED_MIN_CHILDREN, NARROW_CELL_OK, PULL_PARENTS, BLEED_RATIOS} from './catalog/expression.mjs';
@@ -155,11 +156,13 @@ export function validateBlueprint(input) {
     types.add(n.type); firstSeen[n.type] ??= path;
     // 2.6.0 data-table은 페이지 유형 규칙에서 table과 같은 자리를 채운다(대시보드·데이터 페이지의 "표" 요구).
     if (n.type === 'data-table') { types.add('table'); firstSeen.table ??= path; }
-    const spec = nodeSpecAt(n.type, input.catalogVersion);
+    const platformChart = n.type === 'chart' && input.catalogVersion === '2.7.0' && CHART_PLATFORM_KINDS.includes(n.kind);
+    const spec = nodeSpecAt(n.type, n.type === 'chart' && input.catalogVersion === '2.7.0' && !platformChart ? '2.6.0' : input.catalogVersion);
     const properties = {type: {const: n.type}, ...spec.fields};
     if (spec.children) properties.children = {type: 'array', items: {}, minItems: spec.min, maxItems: spec.max};
+    const beforeShape = errors.length;
     value(n, {type: 'object', properties, required: requiredOf(spec)}, path);
-    checks(n, path, ancestors);
+    checks(n, path, ancestors, errors.length === beforeShape);
     const surfaced = n.type === 'section' && ['tint', 'inverse'].includes(n.surface);
     if (surfaced) surfaceStack.push(path);
     if (spec.children && Array.isArray(n.children)) for (let i = 0; i < n.children.length && count <= limits.nodes; i++) node(n.children[i], `${path}.children[${i}]`, n.type, depth + 1, [...ancestors, n.type]);
@@ -191,7 +194,7 @@ export function validateBlueprint(input) {
     }
   }
   const A_ = Array.isArray;
-  function checks(n, path, ancestors) {
+  function checks(n, path, ancestors, shapeValid) {
     const t = n.type, A = Array.isArray, parent = ancestors.at(-1);
     // 2.5.0 표현력 문법(ADR 0010): 출력이 고정된 2.4.0 이하는 문법을 넓히지 않는다. 새 필드·새 enum 값은 거부한다.
     if (!expr) for (const f of SINCE_FIELDS) if (f.node === t && Object.hasOwn(n, f.field) && (!f.values || f.values.includes(n[f.field]))) error(`${path}.${f.field}`, f.values ? 'ENUM' : 'UNKNOWN_KEY', `${t}.${f.field}${f.values ? '=' + n[f.field] : ''}는 카탈로그 2.5.0부터 쓸 수 있습니다(kit migrate <입력> <출력> --to 2.5.0).`);
@@ -327,7 +330,19 @@ export function validateBlueprint(input) {
       if (n.series.length > 1 && n.kind === 'bars-h' && n.series.length > 3) error(path + '.series', 'CHART_SHAPE', '계열은 3개 이하입니다.');
     }
     // 새 차트 형태(stacked-bar·scatter·heatmap·sparkline)와 축 필드는 확장 명세가 켜진 카탈로그 버전(node-extensions.mjs)에서만 검사한다.
-    if (t === 'chart' && nodeExtended('chart', input.catalogVersion)) {
+    if (t === 'chart' && input.catalogVersion === '2.7.0' && CHART_PLATFORM_KINDS.includes(n.kind)) {
+      // These forms have their own data shape and semantic rules; the legacy chart
+      // validator assumes values or scatter points and would reject valid gauges/boxes.
+      if (shapeValid) {
+        const field = n.kind === 'bubble' ? 'points' : n.kind === 'box-plot' ? 'quartiles' : 'values';
+        const keys = new Set(['name', field, ...(n.kind === 'bullet' ? ['target'] : []), ...(n.kind === 'combination' ? ['mark'] : [])]);
+        for (const [i, series] of (n.series ?? []).entries()) {
+          for (const k of Object.keys(series)) if (!keys.has(k)) error(`${path}.series[${i}].${k}`, 'CHART_SHAPE', `${n.kind}은 ${k} 데이터를 사용하지 않습니다.`);
+          if (n.kind === 'combination' && !series.mark) error(`${path}.series[${i}].mark`, 'CHART_SHAPE', 'combination 계열에는 bar 또는 line이 필요합니다.');
+        }
+        for (const e of validateChartPresetData(n.kind, n)) error(path, e.code, e.message);
+      }
+    } else if (t === 'chart' && nodeExtended('chart', input.catalogVersion)) {
       const series = A(n.series) ? n.series : [], categories = A(n.categories) ? n.categories : [];
       const pointKind = n.kind === 'scatter', ownShape = ['candlestick', 'ohlc', 'histogram'].includes(n.kind); // 자기 데이터 필드(candles·samples)의 모양은 chartDiagnostics가 본다
       if (!series.length) error(path + '.series', 'CHART_SHAPE', '차트 계열이 하나 이상 필요합니다.');

@@ -68,9 +68,11 @@ const freeze = value => { if (value && typeof value === 'object' && !Object.isFr
  * `$defs`는 그 버전에서 새로 생기거나 넓어진 노드의 전체 정의(차트 새 형태·축 필드, select-control, data-table), `children`은 그 버전에서 새로 받는 자식 목록(부모 → 추가 type).
  * 키는 JSON Schema 키워드가 아니라 주석이므로 표준 검증기는 무시하고, 검증기(src/validate.mjs)는 `nodeSpecAt(type, catalogVersion)`으로 같은 표를 직접 읽는다.
  */
-function extensionSchemas() {
+function extensionSchemas(catalogVersion) {
   const out = {};
   for (const [version, table] of Object.entries(NODE_SPEC_EXTENSIONS)) {
+    // Keep the published pre-platform schema snapshot byte-for-byte unchanged.
+    if (version === PLATFORM_CATALOG_VERSION && catalogVersion !== PLATFORM_CATALOG_VERSION) continue;
     const defs = {}, children = {};
     for (const type of Object.keys(table)) {
       const spec = nodeSpecAt(type, version);
@@ -85,7 +87,7 @@ function extensionSchemas() {
   return out;
 }
 
-export function blueprintSchema() {
+export function blueprintSchema({catalogVersion} = {}) {
   const defs = {};
   for (const [type, spec] of Object.entries(nodeSpecs)) {
     const properties = {type: {const: type}, ...spec.fields};
@@ -101,7 +103,7 @@ export function blueprintSchema() {
       ...style, chrome: chromeSpec, tree: {$ref: '#/$defs/page'},
     }, ['version', 'catalogVersion', 'name', 'theme', 'palette', 'mode', 'pageType', ...styleAxes, 'tree']),
     $defs: defs,
-    'x-extensions': extensionSchemas(),
+    'x-extensions': extensionSchemas(catalogVersion),
   };
 }
 

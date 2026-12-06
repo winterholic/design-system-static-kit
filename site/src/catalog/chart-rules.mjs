@@ -9,6 +9,8 @@ export const CHART_W = 360, CHART_W_SCROLL = 600, CHART_FONT = 13;
 export const CHART_MIN_RENDER_WIDTH = 280, CHART_MIN_EFFECTIVE_FONT = 10;
 
 export const CHART_FORM_KINDS = Object.freeze(['candlestick', 'ohlc', 'waterfall', 'funnel', 'histogram']);
+/** The additional preset renderers are available to opt-in platform Blueprints only. */
+export const CHART_PLATFORM_KINDS = Object.freeze(['grouped-bar', 'normalized-stacked-bar', 'multi-line', 'step-line', 'stacked-area', 'pie', 'bubble', 'treemap', 'radar', 'gauge', 'bullet', 'box-plot', 'combination', 'calendar-heatmap', 'progress-chart']);
 export const CHART_DATA_TYPES = Object.freeze(['time', 'category', 'part-to-whole', 'process', 'distribution', 'relationship']);
 export const CHART_GRIDS = Object.freeze(['horizontal', 'vertical', 'both', 'none']);
 export const CHART_LABELS = Object.freeze(['none', 'values', 'extremes', 'last']);

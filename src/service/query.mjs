@@ -247,7 +247,7 @@ export function getSchema(q) {
       // 연산별 인자 스키마는 편집 계층에 선언되어 있지 않다. 지어내지 않고 연산 이름과 호출 모양만 낸다.
       return ok({$schema: DRAFT, title: 'Static Kit edit steps', type: 'array', items: {type: 'object', additionalProperties: false, properties: {op: {enum: [...opNames]}, args: {type: 'object'}}, required: ['op']}, 'x-note': '연산별 args의 검사는 각 연산이 한다. 실패하면 errors에 코드·경로·hint가 담긴다.'});
     }
-    const full = blueprintSchema();
+    const full = blueprintSchema({catalogVersion: q.catalogVersion});
     let schema, defs = null;
     if (q.target === 'blueprint') {
       schema = full; defs = full.$defs;

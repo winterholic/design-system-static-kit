@@ -1,6 +1,8 @@
 import {e, icon, button, href, initials, stateMarkup, num, statusDot, STATUS_HEADER, cplOf, vlOf, flowAttrs} from './util.mjs';
 import {mediaArt as rawMediaArt, ornamentArt as rawOrnamentArt, ratioCss, portrait, heroDeco} from './art.mjs';
 import {renderChart} from './chart.mjs';
+import {renderExtendedChart} from './chart-presets.mjs';
+import {CHART_PLATFORM_KINDS} from '../catalog/chart-rules.mjs';
 import {highlight} from './highlight.mjs';
 import {bentoPlan, layoutRev, FLOW_BUDGETS, loneFields} from '../layout.mjs';
 import {SPACE} from '../spacing.mjs';
@@ -208,7 +210,7 @@ export function makeRenderer(b, design = null) {
   R.team = (n, d, id) => `<section class="kit-team" aria-labelledby="${id}-title">${heading(d, n.title, id)}<ul${contentFlow(n, n.members.length, 4, 'dense')}>${n.members.map(m => `<li><span class="kit-avatar" data-art="portrait" aria-hidden="true">${portrait(m.name)}</span><div><strong>${e(m.name)}</strong><span class="kit-muted">${e(m.role)}</span>${m.bio ? `<p>${e(m.bio)}</p>` : ''}</div></li>`).join('')}</ul></section>`;
   R.code = n => `<figure class="kit-code"><figcaption><span>${e(n.label)} <span class="kit-muted">${n.language}</span></span><button class="kit-copy" type="button" data-copy aria-label="${e(n.label)} 코드 복사"><span class="kit-copy-idle">${icon('copy')}복사</span><span class="kit-copy-done">${icon('check')}복사됨</span></button><span class="kit-sr" role="status" aria-live="polite" data-copy-status></span></figcaption><pre tabindex="0"><code>${highlight(n.code, n.language)}</code></pre></figure>`;
   R.properties = (n, d, id) => `<section class="kit-props" data-layout="${n.layout ?? 'stacked'}" aria-labelledby="${id}-title">${heading(d, n.title, id)}<dl>${n.items.map(x => `<div><dt>${e(x.label)}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
-  R.chart = (n, d, id) => renderChart(n, id, {fillAssignedWidth: Boolean(design)});
+  R.chart = (n, d, id) => CHART_PLATFORM_KINDS.includes(n.kind) ? renderExtendedChart(n, id) : renderChart(n, id, {fillAssignedWidth: Boolean(design)});
   R.progress = n => `<div class="kit-progress"><div class="kit-progress-head"><span id="pr-${ctx.seq}">${e(n.label)}</span><strong>${n.value}%</strong></div><div class="kit-track" role="progressbar" aria-labelledby="pr-${ctx.seq}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n.value}"${n.detail ? ` aria-valuetext="${e(n.detail)}"` : ''}>${bar(n.value, n.tone)}</div>${n.detail ? `<p class="kit-muted">${e(n.detail)}</p>` : ''}</div>`;
   R['empty-state'] = (n, d, id) => `<section class="kit-empty" data-kind="${n.kind}"${['error', 'forbidden', 'offline', 'maintenance'].includes(n.kind) ? ' role="alert"' : ' role="status"'} aria-labelledby="${id}-title">${CODE[n.kind] ? `<p class="kit-empty-code" aria-hidden="true">${CODE[n.kind]}</p>` : `<div class="kit-empty-art">${ornamentArt(o, 240, 160) || ''}<span class="kit-empty-icon">${icon(n.icon ?? EMPTY_ICON[n.kind])}</span></div>`}${heading(d, n.title, id)}<p>${e(n.body)}</p>${n.action ? button(n.action) : ''}</section>`;
   R.skeleton = n => `<div class="kit-skeleton" data-variant="${n.variant}" role="status" aria-busy="true" aria-label="${e(n.label)}">${n.variant === 'card' ? '<i class="sk-img"></i><i></i><i class="sk-short"></i>' : n.variant === 'table' ? '<i></i><i></i><i></i><i></i>' : n.variant === 'list' ? '<i></i><i class="sk-short"></i><i></i><i class="sk-short"></i>' : '<i></i><i></i><i class="sk-short"></i>'}</div>`;

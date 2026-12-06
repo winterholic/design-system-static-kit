@@ -106,6 +106,8 @@ const CHART_W = 360, CHART_W_SCROLL = 600, CHART_FONT = 13;
 const CHART_MIN_RENDER_WIDTH = 280, CHART_MIN_EFFECTIVE_FONT = 10;
 
 const CHART_FORM_KINDS = Object.freeze(['candlestick', 'ohlc', 'waterfall', 'funnel', 'histogram']);
+/** The additional preset renderers are available to opt-in platform Blueprints only. */
+const CHART_PLATFORM_KINDS = Object.freeze(['grouped-bar', 'normalized-stacked-bar', 'multi-line', 'step-line', 'stacked-area', 'pie', 'bubble', 'treemap', 'radar', 'gauge', 'bullet', 'box-plot', 'combination', 'calendar-heatmap', 'progress-chart']);
 const CHART_DATA_TYPES = Object.freeze(['time', 'category', 'part-to-whole', 'process', 'distribution', 'relationship']);
 const CHART_GRIDS = Object.freeze(['horizontal', 'vertical', 'both', 'none']);
 const CHART_LABELS = Object.freeze(['none', 'values', 'extremes', 'last']);
@@ -452,6 +454,7 @@ function chartOptions(n) {
 exports.CHART_W = CHART_W;
 exports.CHART_MIN_RENDER_WIDTH = CHART_MIN_RENDER_WIDTH;
 exports.CHART_FORM_KINDS = CHART_FORM_KINDS;
+exports.CHART_PLATFORM_KINDS = CHART_PLATFORM_KINDS;
 exports.CHART_DATA_TYPES = CHART_DATA_TYPES;
 exports.CHART_GRIDS = CHART_GRIDS;
 exports.CHART_LABELS = CHART_LABELS;
@@ -975,9 +978,11 @@ const freeze = value => { if (value && typeof value === 'object' && !Object.isFr
  * `$defs`는 그 버전에서 새로 생기거나 넓어진 노드의 전체 정의(차트 새 형태·축 필드, select-control, data-table), `children`은 그 버전에서 새로 받는 자식 목록(부모 → 추가 type).
  * 키는 JSON Schema 키워드가 아니라 주석이므로 표준 검증기는 무시하고, 검증기(src/validate.mjs)는 `nodeSpecAt(type, catalogVersion)`으로 같은 표를 직접 읽는다.
  */
-function extensionSchemas() {
+function extensionSchemas(catalogVersion) {
   const out = {};
   for (const [version, table] of Object.entries(NODE_SPEC_EXTENSIONS)) {
+    // Keep the published pre-platform schema snapshot byte-for-byte unchanged.
+    if (version === PLATFORM_CATALOG_VERSION && catalogVersion !== PLATFORM_CATALOG_VERSION) continue;
     const defs = {}, children = {};
     for (const type of Object.keys(table)) {
       const spec = nodeSpecAt(type, version);
@@ -992,7 +997,7 @@ function extensionSchemas() {
   return out;
 }
 
-function blueprintSchema() {
+function blueprintSchema({catalogVersion} = {}) {
   const defs = {};
   for (const [type, spec] of Object.entries(nodeSpecs)) {
     const properties = {type: {const: type}, ...spec.fields};
@@ -1008,7 +1013,7 @@ function blueprintSchema() {
       ...style, chrome: chromeSpec, tree: {$ref: '#/$defs/page'},
     }, ['version', 'catalogVersion', 'name', 'theme', 'palette', 'mode', 'pageType', ...styleAxes, 'tree']),
     $defs: defs,
-    'x-extensions': extensionSchemas(),
+    'x-extensions': extensionSchemas(catalogVersion),
   };
 }
 
@@ -1308,7 +1313,7 @@ exports.materialsSchema = materialsSchema;
 __defs["catalog/node-extensions.mjs"] = function (exports, __m) {
 const {nodeSpecs, nodeTypes, str, en, arr, num, obj, iconEnum} = __m("catalog/nodes.mjs");
 const {atLeast} = __m("catalog/expression.mjs");
-const {CHART_FORM_KINDS, CHART_DATA_TYPES, CHART_GRIDS, CHART_LABELS, CHART_LEGENDS, CHART_DENSITIES, CHART_RESPONSIVE} = __m("catalog/chart-rules.mjs");
+const {CHART_FORM_KINDS, CHART_PLATFORM_KINDS, CHART_DATA_TYPES, CHART_GRIDS, CHART_LABELS, CHART_LEGENDS, CHART_DENSITIES, CHART_RESPONSIVE} = __m("catalog/chart-rules.mjs");
 const {buttonContract} = __m("materials/button.mjs");
 const {inputContract} = __m("materials/input.mjs");
 const {cardContract} = __m("materials/card.mjs");
@@ -1416,6 +1421,19 @@ const NODE_SPEC_EXTENSIONS = deepFreeze({
       example: {type: 'data-table', id: 'projects', title: '프로젝트', columns: [{id: 'name', label: '프로젝트'}, {id: 'status', label: '상태'}], rows: [{name: '재료 플랫폼', status: '진행'}, {name: '차트 확장', status: '완료'}]},
     },
     ...COMPONENT_EXTENSIONS,
+  },
+  '2.7.0': {
+    chart: {
+      fields: {
+        kind: en(...CHART_BASE_KINDS, ...CHART_EXTENDED_KINDS, ...CHART_PLATFORM_KINDS),
+        categories: arr(str(64), 1, 12),
+        series: arr(obj({
+          name: str(40), values: arr(N, 1, 12), points: arr(obj({x: N, y: N, size: num(0, 1000000)}, ['x', 'y']), 1, 12),
+          candles: arr(obj({open: N, high: N, low: N, close: N}), 2, 12), roles: arr(en('delta', 'total'), 2, 12), samples: arr(N, 5, 200),
+          quartiles: obj({min: N, q1: N, median: N, q3: N, max: N}), target: N, mark: en('bar', 'line'),
+        }, ['name']), 1, 8),
+      },
+    },
   },
 });
 
@@ -24781,19 +24799,28 @@ function fillMobile(ctx) {
   }
 }
 
+const CHART_INPUT_FIELDS = Object.freeze(['title', 'caption', 'unit', 'categories', 'series', 'xLabel', 'yLabel', 'axis', 'dataType', 'grid', 'labels', 'legend', 'density', 'responsive', 'bins']);
 function chartNode(ctx, spec, i) {
   const path = `$.content.charts[${i}]`;
-  if (!plain(spec)) { ctx.fail('P_PAGE_CHART', path, '차트는 {preset?, kind?, title?, caption?, unit?, categories?, series?} 객체입니다'); return null; }
+  if (!plain(spec)) { ctx.fail('P_PAGE_CHART', path, '차트는 프리셋 또는 차트 데이터 객체입니다'); return null; }
+  const allowed = new Set(['preset', 'kind', 'state', 'stateText', ...CHART_INPUT_FIELDS]);
+  for (const k of Object.keys(spec)) if (!allowed.has(k)) { ctx.fail('P_PAGE_CHART', path + '.' + k, '지원하지 않는 차트 속성: ' + k); return null; }
+  if (spec.preset !== undefined && (typeof spec.preset !== 'string' || !spec.preset.trim())) { ctx.fail('P_PAGE_CHART', path + '.preset', '프리셋 id는 비어 있지 않은 문자열입니다'); return null; }
+  if (spec.kind !== undefined && typeof spec.kind !== 'string') { ctx.fail('P_PAGE_CHART', path + '.kind', 'kind는 문자열입니다'); return null; }
+  for (const k of ['categories', 'series']) if (spec[k] !== undefined && !Array.isArray(spec[k])) { ctx.fail('P_PAGE_CHART', path + '.' + k, k + '는 배열입니다'); return null; }
+  if (spec.axis !== undefined && !plain(spec.axis)) { ctx.fail('P_PAGE_CHART', path + '.axis', 'axis는 객체입니다'); return null; }
   const id = spec.preset ? (spec.preset.startsWith('chart-preset:') ? spec.preset : `chart-preset:${spec.preset}`) : null;
-  const data = pick(spec, ['title', 'caption', 'unit', 'categories', 'series']);
+  const data = pick(spec, CHART_INPUT_FIELDS);
   let node;
   if (id) {
     node = resolveChartPreset(id, data);
     if (node.errors) { ctx.fail('P_PAGE_CHART', path, node.errors.map(e => e.message).join(' ')); return null; }
+    if (spec.kind !== undefined && spec.kind !== node.kind) { ctx.fail('P_PAGE_CHART', path + '.kind', '프리셋의 차트 형태를 다른 kind로 변경할 수 없습니다'); return null; }
     ctx.note('chart', id, `차트 프리셋 ${id}(${node.kind})를 그대로 배치한다. 프로파일 차트 형태 제한은 이 경로에 없다`);
   } else {
     node = {type: 'chart', kind: spec.kind ?? 'bar', ...data};
-    for (const f of ['title', 'categories', 'series']) if (node[f] === undefined) { ctx.fail('P_PAGE_CHART', path, `프리셋 없이 차트를 놓으려면 title·kind·categories·series가 필요합니다(${f} 없음)`); return null; }
+    const required = ['title', 'series', ...(['scatter', 'bubble', 'histogram'].includes(node.kind) ? [] : ['categories'])];
+    for (const f of required) if (node[f] === undefined) { ctx.fail('P_PAGE_CHART', path + '.' + f, '프리셋 없이 차트를 놓으려면 ' + f + '가 필요합니다'); return null; }
   }
   return node;
 }
@@ -24918,7 +24945,7 @@ function fillDashboard(ctx) {
       }
     }
   }
-  const charts = (c.charts ?? []).map((s, i) => {
+  const charts = (Array.isArray(c.charts) ? c.charts : []).map((s, i) => {
     const st = plain(s) && s.state !== undefined ? regionState(ctx, s, `$.content.charts[${i}]`, false) : null;
     if (!st) return chartNode(ctx, s, i);
     if (c.charts.length !== 1 || c.list !== undefined) { ctx.fail('P_PAGE_CONTENT', `$.content.charts[${i}].state`, '차트의 상태 화면은 차트가 하나이고 목록이 없을 때 단독 배치로만 둡니다(격자·보조 영역 안에는 상태 화면을 넣을 수 없습니다)'); return null; }
@@ -28928,6 +28955,7 @@ exports.resolveChartPreset = resolveChartPreset;
 exports.CHART_COLOR_ROLE_VARS = CHART_COLOR_ROLE_VARS;
 exports.chartColorRoleVars = chartColorRoleVars;
 exports.applyChartColorRoles = applyChartColorRoles;
+exports.renderExtendedChart = renderExtendedChart;
 exports.renderChartPreset = renderChartPreset;
 };
 __defs["render/chart.mjs"] = function (exports, __m) {
@@ -29552,6 +29580,8 @@ __defs["render/nodes.mjs"] = function (exports, __m) {
 const {e, icon, button, href, initials, stateMarkup, num, statusDot, STATUS_HEADER, cplOf, vlOf, flowAttrs} = __m("render/util.mjs");
 const {mediaArt: rawMediaArt, ornamentArt: rawOrnamentArt, ratioCss, portrait, heroDeco} = __m("render/art.mjs");
 const {renderChart} = __m("render/chart.mjs");
+const {renderExtendedChart} = __m("render/chart-presets.mjs");
+const {CHART_PLATFORM_KINDS} = __m("catalog/chart-rules.mjs");
 const {highlight} = __m("render/highlight.mjs");
 const {bentoPlan, layoutRev, FLOW_BUDGETS, loneFields} = __m("layout.mjs");
 const {SPACE} = __m("spacing.mjs");
@@ -29759,7 +29789,7 @@ function makeRenderer(b, design = null) {
   R.team = (n, d, id) => `<section class="kit-team" aria-labelledby="${id}-title">${heading(d, n.title, id)}<ul${contentFlow(n, n.members.length, 4, 'dense')}>${n.members.map(m => `<li><span class="kit-avatar" data-art="portrait" aria-hidden="true">${portrait(m.name)}</span><div><strong>${e(m.name)}</strong><span class="kit-muted">${e(m.role)}</span>${m.bio ? `<p>${e(m.bio)}</p>` : ''}</div></li>`).join('')}</ul></section>`;
   R.code = n => `<figure class="kit-code"><figcaption><span>${e(n.label)} <span class="kit-muted">${n.language}</span></span><button class="kit-copy" type="button" data-copy aria-label="${e(n.label)} 코드 복사"><span class="kit-copy-idle">${icon('copy')}복사</span><span class="kit-copy-done">${icon('check')}복사됨</span></button><span class="kit-sr" role="status" aria-live="polite" data-copy-status></span></figcaption><pre tabindex="0"><code>${highlight(n.code, n.language)}</code></pre></figure>`;
   R.properties = (n, d, id) => `<section class="kit-props" data-layout="${n.layout ?? 'stacked'}" aria-labelledby="${id}-title">${heading(d, n.title, id)}<dl>${n.items.map(x => `<div><dt>${e(x.label)}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
-  R.chart = (n, d, id) => renderChart(n, id, {fillAssignedWidth: Boolean(design)});
+  R.chart = (n, d, id) => CHART_PLATFORM_KINDS.includes(n.kind) ? renderExtendedChart(n, id) : renderChart(n, id, {fillAssignedWidth: Boolean(design)});
   R.progress = n => `<div class="kit-progress"><div class="kit-progress-head"><span id="pr-${ctx.seq}">${e(n.label)}</span><strong>${n.value}%</strong></div><div class="kit-track" role="progressbar" aria-labelledby="pr-${ctx.seq}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n.value}"${n.detail ? ` aria-valuetext="${e(n.detail)}"` : ''}>${bar(n.value, n.tone)}</div>${n.detail ? `<p class="kit-muted">${e(n.detail)}</p>` : ''}</div>`;
   R['empty-state'] = (n, d, id) => `<section class="kit-empty" data-kind="${n.kind}"${['error', 'forbidden', 'offline', 'maintenance'].includes(n.kind) ? ' role="alert"' : ' role="status"'} aria-labelledby="${id}-title">${CODE[n.kind] ? `<p class="kit-empty-code" aria-hidden="true">${CODE[n.kind]}</p>` : `<div class="kit-empty-art">${ornamentArt(o, 240, 160) || ''}<span class="kit-empty-icon">${icon(n.icon ?? EMPTY_ICON[n.kind])}</span></div>`}${heading(d, n.title, id)}<p>${e(n.body)}</p>${n.action ? button(n.action) : ''}</section>`;
   R.skeleton = n => `<div class="kit-skeleton" data-variant="${n.variant}" role="status" aria-busy="true" aria-label="${e(n.label)}">${n.variant === 'card' ? '<i class="sk-img"></i><i></i><i class="sk-short"></i>' : n.variant === 'table' ? '<i></i><i></i><i></i><i></i>' : n.variant === 'list' ? '<i></i><i class="sk-short"></i><i></i><i class="sk-short"></i>' : '<i></i><i></i><i class="sk-short"></i>'}</div>`;
@@ -31388,7 +31418,8 @@ exports.typographyMarkdown = typographyMarkdown;
 };
 __defs["validate.mjs"] = function (exports, __m) {
 const {nodeSpecAt, nodeExtended, nodeSince, nodeTypeKnown} = __m("catalog/node-extensions.mjs");
-const {chartDiagnostics, levelsOf} = __m("catalog/chart-rules.mjs");
+const {chartDiagnostics, levelsOf, CHART_PLATFORM_KINDS} = __m("catalog/chart-rules.mjs");
+const {validateChartPresetData} = __m("render/chart-presets.mjs");
 const {profileErrors} = __m("profiles/check.mjs");
 const {materialsSchema} = __m("catalog/materials-field.mjs");
 const {FEATURED_COLUMNS, FEATURED_MIN_CHILDREN, NARROW_CELL_OK, PULL_PARENTS, BLEED_RATIOS} = __m("catalog/expression.mjs");
@@ -31544,11 +31575,13 @@ function validateBlueprint(input) {
     types.add(n.type); firstSeen[n.type] ??= path;
     // 2.6.0 data-table은 페이지 유형 규칙에서 table과 같은 자리를 채운다(대시보드·데이터 페이지의 "표" 요구).
     if (n.type === 'data-table') { types.add('table'); firstSeen.table ??= path; }
-    const spec = nodeSpecAt(n.type, input.catalogVersion);
+    const platformChart = n.type === 'chart' && input.catalogVersion === '2.7.0' && CHART_PLATFORM_KINDS.includes(n.kind);
+    const spec = nodeSpecAt(n.type, n.type === 'chart' && input.catalogVersion === '2.7.0' && !platformChart ? '2.6.0' : input.catalogVersion);
     const properties = {type: {const: n.type}, ...spec.fields};
     if (spec.children) properties.children = {type: 'array', items: {}, minItems: spec.min, maxItems: spec.max};
+    const beforeShape = errors.length;
     value(n, {type: 'object', properties, required: requiredOf(spec)}, path);
-    checks(n, path, ancestors);
+    checks(n, path, ancestors, errors.length === beforeShape);
     const surfaced = n.type === 'section' && ['tint', 'inverse'].includes(n.surface);
     if (surfaced) surfaceStack.push(path);
     if (spec.children && Array.isArray(n.children)) for (let i = 0; i < n.children.length && count <= limits.nodes; i++) node(n.children[i], `${path}.children[${i}]`, n.type, depth + 1, [...ancestors, n.type]);
@@ -31580,7 +31613,7 @@ function validateBlueprint(input) {
     }
   }
   const A_ = Array.isArray;
-  function checks(n, path, ancestors) {
+  function checks(n, path, ancestors, shapeValid) {
     const t = n.type, A = Array.isArray, parent = ancestors.at(-1);
     // 2.5.0 표현력 문법(ADR 0010): 출력이 고정된 2.4.0 이하는 문법을 넓히지 않는다. 새 필드·새 enum 값은 거부한다.
     if (!expr) for (const f of SINCE_FIELDS) if (f.node === t && Object.hasOwn(n, f.field) && (!f.values || f.values.includes(n[f.field]))) error(`${path}.${f.field}`, f.values ? 'ENUM' : 'UNKNOWN_KEY', `${t}.${f.field}${f.values ? '=' + n[f.field] : ''}는 카탈로그 2.5.0부터 쓸 수 있습니다(kit migrate <입력> <출력> --to 2.5.0).`);
@@ -31716,7 +31749,19 @@ function validateBlueprint(input) {
       if (n.series.length > 1 && n.kind === 'bars-h' && n.series.length > 3) error(path + '.series', 'CHART_SHAPE', '계열은 3개 이하입니다.');
     }
     // 새 차트 형태(stacked-bar·scatter·heatmap·sparkline)와 축 필드는 확장 명세가 켜진 카탈로그 버전(node-extensions.mjs)에서만 검사한다.
-    if (t === 'chart' && nodeExtended('chart', input.catalogVersion)) {
+    if (t === 'chart' && input.catalogVersion === '2.7.0' && CHART_PLATFORM_KINDS.includes(n.kind)) {
+      // These forms have their own data shape and semantic rules; the legacy chart
+      // validator assumes values or scatter points and would reject valid gauges/boxes.
+      if (shapeValid) {
+        const field = n.kind === 'bubble' ? 'points' : n.kind === 'box-plot' ? 'quartiles' : 'values';
+        const keys = new Set(['name', field, ...(n.kind === 'bullet' ? ['target'] : []), ...(n.kind === 'combination' ? ['mark'] : [])]);
+        for (const [i, series] of (n.series ?? []).entries()) {
+          for (const k of Object.keys(series)) if (!keys.has(k)) error(`${path}.series[${i}].${k}`, 'CHART_SHAPE', `${n.kind}은 ${k} 데이터를 사용하지 않습니다.`);
+          if (n.kind === 'combination' && !series.mark) error(`${path}.series[${i}].mark`, 'CHART_SHAPE', 'combination 계열에는 bar 또는 line이 필요합니다.');
+        }
+        for (const e of validateChartPresetData(n.kind, n)) error(path, e.code, e.message);
+      }
+    } else if (t === 'chart' && nodeExtended('chart', input.catalogVersion)) {
       const series = A(n.series) ? n.series : [], categories = A(n.categories) ? n.categories : [];
       const pointKind = n.kind === 'scatter', ownShape = ['candlestick', 'ohlc', 'histogram'].includes(n.kind); // 자기 데이터 필드(candles·samples)의 모양은 chartDiagnostics가 본다
       if (!series.length) error(path + '.series', 'CHART_SHAPE', '차트 계열이 하나 이상 필요합니다.');
