@@ -82,3 +82,6 @@
 .materialAction { margin-top:auto; display:inline-flex; align-items:center; min-height:var(--tap-min); font-size:var(--text-sm); font-weight:var(--weight-strong); }
 @media (min-width:900px) { .materialGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4); } }
 @media (max-width:480px) { .hero { gap:var(--space-4); } .gallery { grid-template-columns:1fr; } .startCard { padding:var(--space-3); } }
+
+/* A compact two-column entry card cannot fit a long descriptive label at 320px. */
+@media (max-width:359px) { .start { grid-template-columns:minmax(0,1fr); } }

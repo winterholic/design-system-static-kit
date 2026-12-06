@@ -24,6 +24,14 @@ async function settle(page){
   catch{return false;}
 }
 const scenarios=[
+  {id:'explore-compare',path:'/explore/materials',ready:'[data-testid="compare-result"]',act:async(page,step)=>{
+    await step('axis-switch',async()=>{
+      await page.getByRole('combobox',{name:'비교할 축'}).selectOption('surface');
+      await page.getByRole('button',{name:'조건 적용하고 비교'}).click();
+      await expect(page.getByTestId('compare-results')).toHaveAttribute('data-axis','surface',{timeout:120000});
+      await expect(page.getByTestId('compare-result')).toHaveCount(2);
+    });
+  }},
   {id:'studio-swap',path:'/studio/assemble?purpose=work-dashboard&step=swap&c_title=Performance%20fixture',ready:'#s-palette',act:async(page,step)=>{
     await step('device-switch',async()=>{
       await page.getByRole('link',{name:'모바일 390',exact:true}).click();

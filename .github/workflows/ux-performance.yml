@@ -1,0 +1,39 @@
+name: UX performance evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Measure production interactions
+        env:
+          DSK_PERF_METRICS: '1'
+          API_RATE_BUDGET: '120'
+        run: |
+          npm --workspace apps/web run start -- -p 4310 > /tmp/dsk-ux-perf-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$GITHUB_SHA" --out /tmp/dsk-ux-perf.json --runs 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-performance-evidence
+          path: |
+            /tmp/dsk-ux-perf.json
+            /tmp/dsk-ux-perf-server.log
+          retention-days: 14

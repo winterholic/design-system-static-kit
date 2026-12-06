@@ -22,7 +22,9 @@ test('Explore browse modes isolate gallery and actual registered groups',async({
   await expect(page.getByTestId('platform-cases')).toBeVisible();
   await expect(page.locator('ul[aria-labelledby="explore-all"]')).toHaveCount(0);
   await nav.getByRole('link',{name:'재료 비교'}).click();
-  await expect(page.getByTestId('compare-results')).toBeVisible();
+  await expect(page).toHaveURL(/\/explore\/materials(?:\?|$)/, {timeout:30_000});
+  await expect(page.getByTestId('compare-results')).toBeVisible({timeout:30_000});
+  await expect(page.getByTestId('compare-result')).toHaveCount(2);
   await expect(page.getByRole('group',{name:'비교할 조건'})).toBeVisible();
   await expect(page.getByRole('group',{name:/공통 재료/})).toBeVisible();
 });
