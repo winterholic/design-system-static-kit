@@ -37,6 +37,11 @@ export const PURPOSE_PLACEMENTS = Object.freeze([
   {purpose: 'editorial-docs', layout: 'docs-reference', slot: 'body', label: '문서 · 본문'},
   {purpose: 'commerce', layout: 'commerce-listing', slot: 'catalog', label: '커머스 · 상품 목록'},
   {purpose: 'commerce', layout: 'commerce-detail', slot: 'info', label: '커머스 · 상품 정보'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'items', label: '모바일 앱 · 목록'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'action', label: '모바일 앱 · 주요 동작'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'filter', label: '모바일 앱 · 필터'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-form', slot: 'form', label: '모바일 앱 · 인증 폼'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-form', slot: 'help', label: '모바일 앱 · 도움말'},
 ].map(item => Object.freeze({...item, id: [item.purpose, item.layout, item.slot].join(':')})));
 
 export const purposePlacementOf = id => PURPOSE_PLACEMENTS.find(item => item.id === id);
@@ -52,12 +57,14 @@ const PLACEMENT_CONTEXT = Object.freeze({
   'erp-workspace': 'listing', 'admin-settings': 'settings',
   'editorial-article': 'article', 'docs-reference': 'docs',
   'commerce-listing': 'commerce', 'commerce-detail': 'commerce',
+  'mobile-navigation': 'listing', 'mobile-form': 'auth',
 });
 const PREFERRED_SLOTS = Object.freeze({
   table: ['detail', 'work', 'panels', 'body', 'info', 'sections'],
   form: ['panels', 'insights', 'sections', 'body', 'info', 'work', 'detail'],
   work: ['insights', 'detail', 'work', 'panels', 'kpis'],
   card: ['kpis', 'catalog', 'sections', 'insights', 'body', 'info'],
+  mobile: ['items', 'action', 'form', 'help', 'insights', 'body', 'info'],
 });
 
 /** @param {{group: string, contexts: string[]}} family */
@@ -69,5 +76,5 @@ export function singlePlacementCandidates(family) {
   };
   return PURPOSE_PLACEMENTS
     .filter(item => family.contexts.includes('any') || family.contexts.includes(PLACEMENT_CONTEXT[item.layout]))
-    .sort((a, b) => rank(a.slot) - rank(b.slot));
+    .sort((a, b) => (family.group === 'mobile' ? Number(b.domainContext === 'mobile-app') - Number(a.domainContext === 'mobile-app') : 0) || rank(a.slot) - rank(b.slot));
 }

@@ -853,3 +853,28 @@ test('single-instance discovery can assemble a default business table rejected b
   assert.equal(discovered.handoff.request.components.length, 1);
   assert.match(discovered.handoff.result.value.candidates[0].value.html, /data-purpose="table\.business"/);
 });
+
+test('mobile placement candidates retain the mobile domain across detail, Studio and Core request', async () => {
+  const {singlePlacementCandidates, purposePlacementOf} = await import('./material-library.mjs');
+  const family = families.find(item => item.id === 'purpose:mobile.list-cell');
+  assert.ok(family);
+  const candidates = singlePlacementCandidates(family);
+  assert.equal(candidates[0].id, 'work-dashboard:mobile-navigation:items');
+  const placement = purposePlacementOf(candidates[0].id);
+  assert.equal(placement.domainContext, 'mobile-app');
+  const cq = readCQ({placement: placement.id, device: '390'}, family, registry);
+  const requests = [];
+  // Isolate the URL/transport contract; actual Core availability remains authoritative.
+  const stub = {assembleComponents: () => ({ok: true}), assembleDesign(request) { requests.push(request); return {ok: true}; }};
+  const result = evaluatePurposeStudioHandoff({family, cq, service: stub, registry});
+  assert.equal(result.allowed, true, result.handoffReason);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].domainContext, 'mobile-app');
+  assert.equal(requests[0].pattern, 'mobile-navigation');
+  assert.equal(requests[0].components.length, 1);
+  assert.equal(requests[0].components[0].slot, 'items');
+  const state = readState(new URL(result.handoff.href, 'http://localhost').searchParams, registry);
+  assert.deepEqual(requestOf(state), requests[0]);
+  const back = new URL(purposeDetailHref(state, family), 'http://localhost');
+  assert.equal(back.searchParams.get('placement'), placement.id);
+});

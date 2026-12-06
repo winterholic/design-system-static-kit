@@ -137,7 +137,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
 
   const matchingPurposes = PURPOSES.filter(purpose => family.contexts?.includes('any') || family.contexts?.includes(purpose.context));
   const pagePurposes = matchingPurposes.length ? matchingPurposes : PURPOSES;
-  /** @param {(typeof PURPOSES)[number]} pagePurpose @param {{layout?: string, purposeSlot?: string, device?: 390 | 1280}} [placement] */
+  /** @param {(typeof PURPOSES)[number]} pagePurpose @param {{layout?: string, purposeSlot?: string, device?: 390 | 1280, domainContext?: string}} [placement] */
   const checkHandoff = (pagePurpose, placement = {}) => {
     const state = {
       purpose: pagePurpose.id, step: 'compare', palette: currentCq.palette, set: currentCq.set,
@@ -164,7 +164,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   /** @param {ReturnType<typeof checkHandoff>} attempt */
   const accepted = attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0;
   const handoffAttempts = discoverSingle ? [] : target && targetPurpose
-    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot})]
+    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot, ...(target.domainContext ? {domainContext: target.domainContext} : {})})]
     : pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
   let handoff = handoffAttempts.find(accepted);
   if (discoverSingle) {
@@ -173,7 +173,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
     for (const destination of singlePlacementCandidates(family)) {
       const pagePurpose = PURPOSES.find(p => p.id === destination.purpose);
       if (!pagePurpose) continue;
-      const attempt = checkHandoff(pagePurpose, {layout: destination.layout, purposeSlot: destination.slot});
+      const attempt = checkHandoff(pagePurpose, {layout: destination.layout, purposeSlot: destination.slot, ...(destination.domainContext ? {domainContext: destination.domainContext} : {})});
       handoffAttempts.push(attempt);
       if (accepted(attempt)) { handoff = attempt; break; }
       if (attempt.normalized.pcontentIssues.length) break;
