@@ -808,3 +808,48 @@ test('an explicit unknown placement never falls back to an automatic successful 
   assert.equal(evaluated.handoffAttempts.length, 0);
   assert.match(evaluated.handoffReason, /등록되지 않은/);
 });
+
+
+test('single-instance discovery recovers a dense table without changing its selected visual or content', () => {
+  const family = families.find(item => item.id === 'purpose:table.dense');
+  const cq = readCQ({visual: 'dense-enterprise', placement: 'single-auto', device: '390', p_sortable: 'false'}, family, registry);
+  let designCalls = 0;
+  const counted = {...service, assembleDesign(request) { designCalls++; return service.assembleDesign(request); }};
+  const result = evaluatePurposeStudioHandoff({family, cq, service: counted, registry});
+  assert.equal(result.allowed, true, result.handoffReason);
+  assert.equal(designCalls, 1, 'table detail is tried first and search stops on success');
+  assert.equal(result.handoffAttempts.length, 1);
+  const state = result.handoff.normalized;
+  assert.equal(state.purposeSlot, 'detail');
+  assert.equal(state.device, 390);
+  assert.deepEqual(result.handoff.request.components, [{
+    purpose: family.id, id: 'purpose-1', slot: 'detail', family: 'family:dense-enterprise',
+    variant: cq.variant, props: cq.props, content: contentOf(family, cq),
+  }]);
+  assert.match(result.handoff.result.value.candidates[0].value.html, /data-purpose="table\.dense"/);
+});
+
+test('single-instance discovery respects context and does not change incompatible visuals', async () => {
+  const {singlePlacementCandidates, PURPOSE_PLACEMENTS} = await import('./material-library.mjs');
+  const table = families.find(item => item.id === 'purpose:table.dense');
+  const candidates = singlePlacementCandidates(table);
+  assert.equal(candidates[0].id, 'work-dashboard:dashboard-grid:detail');
+  assert.ok(candidates.every(item => item.layout === 'dashboard-grid'));
+  assert.ok(candidates.length < PURPOSE_PLACEMENTS.length);
+  const cq = readCQ({visual: 'soft', placement: 'single-auto'}, table, registry);
+  const result = evaluatePurposeStudioHandoff({family: table, cq, service: {...service, assembleDesign() { assert.fail('invalid detail must not compile pages'); }}, registry});
+  assert.equal(result.allowed, false);
+  assert.equal(result.detailAccepted, false);
+  assert.equal(result.handoffAttempts.length, 0);
+});
+
+test('single-instance discovery can assemble a default business table rejected by the legacy three-instance flow', () => {
+  const family = families.find(item => item.id === 'purpose:table.business');
+  const legacy = evaluatePurposeStudioHandoff({family, service, registry});
+  assert.equal(legacy.allowed, false);
+  const cq = readCQ({placement: 'single-auto'}, family, registry);
+  const discovered = evaluatePurposeStudioHandoff({family, cq, service, registry});
+  assert.equal(discovered.allowed, true, discovered.handoffReason);
+  assert.equal(discovered.handoff.request.components.length, 1);
+  assert.match(discovered.handoff.result.value.candidates[0].value.html, /data-purpose="table\.business"/);
+});

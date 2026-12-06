@@ -40,3 +40,34 @@ export const PURPOSE_PLACEMENTS = Object.freeze([
 ].map(item => Object.freeze({...item, id: [item.purpose, item.layout, item.slot].join(':')})));
 
 export const purposePlacementOf = id => PURPOSE_PLACEMENTS.find(item => item.id === id);
+
+
+/** User-requested deterministic discovery; distinct from legacy three-instance automatic placement. */
+export const SINGLE_AUTO_PLACEMENT = 'single-auto';
+
+// Page types are the actual template page types, not the broad Studio purpose labels.
+// Keep this projection in sync with the Core profile/template catalog.
+const PLACEMENT_CONTEXT = Object.freeze({
+  'marketing-landing': 'landing', 'dashboard-grid': 'dashboard',
+  'erp-workspace': 'listing', 'admin-settings': 'settings',
+  'editorial-article': 'article', 'docs-reference': 'docs',
+  'commerce-listing': 'commerce', 'commerce-detail': 'commerce',
+});
+const PREFERRED_SLOTS = Object.freeze({
+  table: ['detail', 'work', 'panels', 'body', 'info', 'sections'],
+  form: ['panels', 'sections', 'body', 'info', 'work', 'detail'],
+  work: ['detail', 'work', 'panels', 'insights', 'kpis'],
+  card: ['kpis', 'catalog', 'sections', 'insights', 'body', 'info'],
+});
+
+/** @param {{group: string, contexts: string[]}} family */
+export function singlePlacementCandidates(family) {
+  const preference = Object.hasOwn(PREFERRED_SLOTS, family.group) ? PREFERRED_SLOTS[family.group] : [];
+  const rank = slot => {
+    const index = preference.indexOf(slot);
+    return index < 0 ? preference.length : index;
+  };
+  return PURPOSE_PLACEMENTS
+    .filter(item => family.contexts.includes('any') || family.contexts.includes(PLACEMENT_CONTEXT[item.layout]))
+    .sort((a, b) => rank(a.slot) - rank(b.slot));
+}

@@ -11,7 +11,7 @@ import {assembleComponents, assembleDesign, materials, platformReady, purposeFam
 import {renderSrc} from '@/features/platform/render-url';
 import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {shortId} from '@/features/platform/labels';
-import {PURPOSE_PLACEMENTS} from '@/features/platform/material-library.mjs';
+import {PURPOSE_PLACEMENTS, SINGLE_AUTO_PLACEMENT} from '@/features/platform/material-library.mjs';
 import styles from '@/features/platform/platform.module.css';
 
 type Props = {params: Promise<{group: string; name: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
@@ -121,8 +121,8 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       ) : null}
 
       <h2 className="section-title">이 컴포넌트로 페이지 조립</h2>
-      <QuerySelect id="q-purpose-placement" label="페이지 배치 위치" param="placement" value={cq.placement ?? ''} placeholder="자동 배치" options={PURPOSE_PLACEMENTS.map(p => ({value: p.id, label: p.label}))} />
-      <p className={styles.meta}>위치를 지정하면 컴포넌트 한 개를 해당 슬롯에 배치할 수 있는지 Core가 검사합니다. 다른 위치로 자동 대체하지 않습니다.</p>
+      <QuerySelect id="q-purpose-placement" label="페이지 배치 위치" param="placement" value={cq.placement ?? ''} placeholder="자동 배치" options={[{value: SINGLE_AUTO_PLACEMENT, label: '단일 컴포넌트 · 적합한 위치 찾기'}, ...PURPOSE_PLACEMENTS.map(p => ({value: p.id, label: p.label}))]} />
+      <p className={styles.meta}>단일 컴포넌트의 적합한 위치를 찾거나 직접 지정할 수 있습니다. Core가 실제 페이지 조립을 승인한 위치만 사용하며, 직접 지정한 위치는 자동 대체하지 않습니다.</p>
       <Suspense fallback={<p className={styles.meta} role="status">Studio 전달을 확인하는 중입니다. 선택한 변형·속성·콘텐츠를 유지하고 있습니다.</p>}>
         <PurposeStudioHandoffDisplay
           family={fam}

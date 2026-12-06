@@ -1,6 +1,6 @@
 import {PURPOSES, shortId} from './labels.mjs';
 import {readState, requestOf, writeState} from './assemble-state.ts';
-import {purposePlacementOf} from './material-library.mjs';
+import {purposePlacementOf, SINGLE_AUTO_PLACEMENT, singlePlacementCandidates} from './material-library.mjs';
 
 /** @typedef {import('./types').PurposeFamily} PurposeFamily */
 /** @typedef {{visual: string, variant: Record<string, string>, props: Record<string, string | boolean>, content: Record<string, unknown>, palette: string | null, set: string | null, type: string | null, mode: 'light' | 'dark', device: 390 | 1280, placement?: string | null}} CQ */
@@ -154,18 +154,31 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   };
   // Explicit placement requests one instance at precisely the chosen location.
   // Never silently substitute an automatic destination when that request fails.
-  const target = currentCq.placement ? purposePlacementOf(currentCq.placement) : null;
+  const discoverSingle = currentCq.placement === SINGLE_AUTO_PLACEMENT;
+  const target = currentCq.placement && !discoverSingle ? purposePlacementOf(currentCq.placement) : null;
   const targetPurpose = target && PURPOSES.find(purpose => purpose.id === target.purpose);
-  if (currentCq.placement && (!target || !targetPurpose)) {
+  if (currentCq.placement && !discoverSingle && (!target || !targetPurpose)) {
     return {allowed: false, detailAccepted: true, detailCore, handoff: null,
       handoffFailure: null, handoffReason: '등록되지 않은 페이지 배치 위치입니다. 배치 위치를 다시 선택하세요.', handoffAttempts: []};
   }
-  const handoffAttempts = target && targetPurpose
-    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot})]
-    : pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
   /** @param {ReturnType<typeof checkHandoff>} attempt */
   const accepted = attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0;
+  const handoffAttempts = discoverSingle ? [] : target && targetPurpose
+    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot})]
+    : pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
   let handoff = handoffAttempts.find(accepted);
+  if (discoverSingle) {
+    // Try only context-matched registered slots, one at a time. Stop as soon as Core
+    // approves a complete page; do not change visual, materials, content or props.
+    for (const destination of singlePlacementCandidates(family)) {
+      const pagePurpose = PURPOSES.find(p => p.id === destination.purpose);
+      if (!pagePurpose) continue;
+      const attempt = checkHandoff(pagePurpose, {layout: destination.layout, purposeSlot: destination.slot});
+      handoffAttempts.push(attempt);
+      if (accepted(attempt)) { handoff = attempt; break; }
+      if (attempt.normalized.pcontentIssues.length) break;
+    }
+  }
   // A dense table variant can occupy the dashboard's single detail slot.
   if (!currentCq.placement && !handoff && family.id === 'purpose:table.dense' && currentCq.visual === 'dense-enterprise') {
     const dashboard = pagePurposes.find(pagePurpose => pagePurpose.id === 'work-dashboard');
@@ -178,5 +191,10 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   const handoffFailure = handoffAttempts.find(attempt => !attempt.result?.ok)?.result;
   const handoffReason = handoffAttempts.find(attempt => attempt.normalized.pcontentIssues.length)?.normalized.pcontentIssues.join(' ')
     ?? (handoffFailure && !handoffFailure.ok ? [...new Set(handoffFailure.errors.map(error => `${error.code}: ${error.message}`))].join(' ') : null);
-  return {allowed: Boolean(handoff), detailAccepted: true, detailCore, handoff: handoff ?? null, handoffFailure: handoffFailure ?? null, handoffReason, handoffAttempts};
+  const reason = discoverSingle && !handoff
+    ? handoffAttempts.length
+      ? `단일 배치 위치 ${handoffAttempts.length}곳을 확인했지만 조립 가능한 위치를 찾지 못했습니다. ${handoffReason ?? ''}`.trim()
+      : '이 컴포넌트의 페이지 유형에 맞는 단일 배치 후보가 아직 없습니다.'
+    : handoffReason;
+  return {allowed: Boolean(handoff), detailAccepted: true, detailCore, handoff: handoff ?? null, handoffFailure: handoffFailure ?? null, handoffReason: reason, handoffAttempts};
 }
