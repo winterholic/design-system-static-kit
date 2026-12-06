@@ -2,7 +2,7 @@
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {useState} from 'react';
 import {Button, Input, Select, type SelectOption} from '@/ui';
-import {contentFormPatch} from './component-view-state';
+import {contentFormPatch} from './content-form-state';
 import styles from './platform.module.css';
 
 /** 주소 쿼리를 바꾸는 컨트롤. 상태는 주소가 가지므로 새로고침·뒤로 가기·공유에서 같은 화면이 열린다(replace 라서 history 항목이 늘지 않는다). */

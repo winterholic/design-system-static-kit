@@ -5,6 +5,7 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
+import {PurposeTypeSelect} from '@/features/platform/PurposeTypeSelect';
 import {contextOf, contentOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {PurposeStudioHandoffDisplay} from '@/features/platform/PurposeStudioHandoffDisplay';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
@@ -46,7 +47,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   const propOk = (axis: string, value: string | boolean) => probe(fam, cq, c => ({...c, props: {...c.props, [axis]: value}}));
   const setFit = recommend({kind: 'subtoken-set', selected: cq.palette ? [`palette:${cq.palette}`] : []});
   const setBlocked = new Map((setFit.ok ? setFit.value.blocked : []).map(b => [b.id, b.blocked.map(x => x.reason).join(' ')]));
-  const typeProbe = (id: string) => probe(fam, cq, {type: shortId(id)});
+  const typeQuery = cqHref('', fam, cq).replace(/^\?/, '');
 
   const chip = (label: string, href: string, current: boolean, p: {ok: boolean; reason?: string}) => (
     <li key={label}>
@@ -83,7 +84,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           <section aria-labelledby="c-materials"><h2 id="c-materials" className={styles.ctlTitle}>색과 서체</h2>
             <QuerySelect id="q-palette" label="팔레트" param="palette" value={cq.palette ?? ''} placeholder="맥락 기본" resets={['set']} options={palettes.map(p => ({value: shortId(p.id), label: p.label}))} />
             <QuerySelect id="q-set" label="서브토큰 세트" param="set" value={cq.set ?? ''} placeholder="맥락 기본" options={sets.map(s => ({value: shortId(s.id), label: s.label, ...(setBlocked.get(s.id) ? {disabled: true, reason: setBlocked.get(s.id)} : {})}))} />
-            <QuerySelect id="q-type" label="타이포 시스템" param="type" value={cq.type ?? ''} placeholder="맥락 기본" options={types.map(t => { const p = typeProbe(t.id); return {value: shortId(t.id), label: t.label, ...(p.ok ? {} : {disabled: true, reason: p.reason})}; })} />
+            <PurposeTypeSelect key={`${base}?${typeQuery}`} base={base} query={typeQuery} value={cq.type ?? ''} options={types.map(t => ({value: shortId(t.id), label: t.label}))} />
             <ul className={styles.chips} aria-label="색 모드">{(['light', 'dark'] as const).map(m => chip(m === 'dark' ? '다크' : '라이트', here({mode: m}), cq.mode === m, {ok: true}))}</ul>
           </section>
           <section aria-labelledby="c-content"><h2 id="c-content" className={styles.ctlTitle}>콘텐츠</h2><ContentForm key={JSON.stringify(cq.content)} fields={stringFields} />

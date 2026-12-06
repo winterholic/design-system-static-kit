@@ -45,3 +45,9 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 
 - Split exact component compatibility verdicts from complete rendered envelopes. Variant, property and type probes now retain compact successes and deterministic rejects in a bounded 2 MiB / 2048-entry cache rather than displacing full preview documents. The selected component is assembled first; visual comparison still retains actual render output. Request keys include full material/content state and engine/catalog versions. Service-missing/internal-error results are not intentionally cached.
 - Disable speculative Next prefetch for purpose detail chips, retaining navigation and rejection semantics. Added independent cache reuse and eviction tests. Cold type choice evaluation remains synchronous; deferring it requires a separate interaction and parity change. No runtime timing claimed.
+
+## Deferred component type selection and client boundary (pass 7)
+
+- Purpose detail no longer probes every type system in its initial server render. The dropdown checks visible rows through the exact component Core request and compact verdict cache, in batches of at most twelve. Pending and failed checks cannot be selected. Keyed normalized CQ scope and request cancellation isolate old responses. The API validates registered type IDs and preserves all other component fields.
+- Extract the pure content form patch helper from component-view-state so QueryControls has no dependency on purpose-handoff or assemble-state. Keep the previous export for callers. This reduces the client dependency graph, not a measured bundle-size claim.
+- Added Core parity and malformed batch tests and updated W6-b selection waits. No generated files or parity gates changed; actual browser performance and CI remain unverified.

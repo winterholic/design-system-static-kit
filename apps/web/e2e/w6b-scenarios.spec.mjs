@@ -59,7 +59,12 @@ const expectHandoffContent = async (page, fields) => {
 };
 const chooseQueryOption = async (page, id, value, param) => {
   await page.locator(`#${id}`).click();
-  await page.locator(`[data-select-popup="${id}"] [role="option"][data-value="${value}"]`).click();
+  const option = page.locator(`[data-select-popup="${id}"] [role="option"][data-value="${value}"]`);
+  if (id === 'q-type') {
+    await option.evaluate(node => node.scrollIntoView({block:'center'}));
+    await expect(option).toHaveAttribute('data-option-verdict', 'checked', {timeout:60_000});
+  }
+  await option.click();
   await expect(page).toHaveURL(new RegExp(`${param}=${value}`));
 };
 
