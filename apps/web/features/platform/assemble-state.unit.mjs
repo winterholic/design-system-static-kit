@@ -355,3 +355,32 @@ test('Studio preserves the product domain through edits and restores it from the
   assert.equal(disallowed.ok, false);
   assert.ok(disallowed.errors.some(error => error.code === 'P_CONTEXT_PURPOSE_MISMATCH'));
 });
+
+test('Studio chart selection and typed overrides survive navigation and reach the actual page compiler', () => {
+  const data = {title: '실제 매출', categories: ['1월', '2월', '3월'], series: [{name: '신규', values: [10, 20, 30]}, {name: '기존', values: [5, 8, 12]}], labels: 'values'};
+  const query = new URLSearchParams({purpose: 'work-dashboard', layout: 'dashboard-grid', chart: 'analytics-grouped-bar', chartData: JSON.stringify(data), c_title: '월별 실적'});
+  const first = stateFrom(query.toString());
+  const next = stateFrom(new URL(writeState({...first, step: 'export'}), 'http://localhost').search);
+  const request = requestOf(next);
+  assert.deepEqual(request.content.charts, [{...data, preset: 'chart-preset:analytics-grouped-bar'}]);
+  assert.equal(request.content.title, '월별 실적');
+  const result = assembleDesign(request, {include: ['standalone', 'blueprint', 'css']});
+  assert.ok(result.ok, JSON.stringify(result.errors));
+  const value = result.value.candidates[0].value;
+  assert.match(value.standalone, /data-kind="grouped-bar"/);
+  assert.match(value.standalone, /실제 매출/);
+  const replay = service.compileBlueprint(value.blueprint, {include: ['html', 'css']});
+  assert.ok(replay.ok, JSON.stringify(replay.errors));
+  assert.equal(replay.value.html, value.standalone);
+  assert.equal(replay.value.css, value.css);
+});
+test('invalid chart transport does not fall back to the default page', () => {
+  for (const chartData of ['{', '[]', '{"preset":"other"}', 'x'.repeat(2001)]) {
+    const state = stateFrom(new URLSearchParams({purpose: 'work-dashboard', chart: 'analytics-grouped-bar', chartData}).toString());
+    assert.equal(requestOf(state), null);
+    assert.equal(requestOf(stateFrom(new URL(writeState(state), 'http://localhost').search)), null);
+  }
+  const original = stateFrom('purpose=work-dashboard');
+  assert.ok(requestOf(original));
+  assert.equal(requestOf(original).content?.charts, undefined);
+});

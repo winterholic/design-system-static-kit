@@ -19,6 +19,7 @@ export type AssembleState = {
   surface: string | null; motion: string | null; background: string | null; media: string | null; spat: string | null;
   /** 사용자가 고친 콘텐츠(이름·제목·소개). 요청의 content 로 들어간다. */
   content: Record<string, string>;
+  chartPreset?: string | null; chartData?: string | null;
   /** 다른 페이지 유형으로 바꾸기 전 확인을 기다리는 값 */
   pending: string | null;
 };
@@ -117,6 +118,8 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
     component: pick(q, 'component'), cvisual: pick(q, 'cvisual'), ctitle: (q.get('ctitle') ?? '').slice(0, 40) || null,
     purposeComponent: purposeFamily ? purposeComponent : null,
     purposeSlot: purposeFamily ? pick(q, 'pcslot') : null,
+    chartPreset: q.get('chart') === null ? null : q.get('chart')!.slice(0, 100),
+    chartData: q.get('chartData') === null ? null : q.get('chartData')!.slice(0, CHART_DATA_LIMIT + 1),
     pvisual: purposeFamily && requestedVisual && registry!.visuals.includes(`family:${requestedVisual}`) ? requestedVisual : null,
     pvariant: purposeFamily ? readAxes(q, 'pcv_', purposeFamily.variants) : {},
     pprops: purposeFamily ? readAxes(q, 'pcp_', purposeFamily.props) : {}, pcontent, pcontentIssues,
@@ -134,6 +137,8 @@ export function writeState(state: Partial<AssembleState>): string {
   }
   if (state.pvisual) q.set('pcvisual', state.pvisual);
   if (state.device === 390) q.set('device', '390');
+  if (state.chartPreset !== null && state.chartPreset !== undefined) q.set('chart', state.chartPreset);
+  if (state.chartData) q.set('chartData', state.chartData);
   for (const [f, v] of Object.entries(state.content ?? {})) q.set(`c_${f}`, v);
   for (const [axis, v] of Object.entries(state.pvariant ?? {})) q.set(`pcv_${axis}`, v);
   for (const [axis, v] of Object.entries(state.pprops ?? {})) q.set(`pcp_${axis}`, String(v));
@@ -163,9 +168,24 @@ export function writeState(state: Partial<AssembleState>): string {
 }
 
 /** 요청에 쓰는 재료 id(접두 붙임). */
+export const CHART_DATA_LIMIT = 2000;
+/** Transport validation only; chart shape, fields and values belong to Core. */
+export function chartInput(state: Pick<AssembleState, 'chartPreset' | 'chartData'>): {chart: Record<string, unknown> | null; error: string | null} {
+  if (state.chartPreset == null && !state.chartData) return {chart: null, error: null};
+  if (!state.chartPreset || !ID.test(state.chartPreset)) return {chart: null, error: '유효한 차트 프리셋을 선택하세요.'};
+  if ((state.chartData?.length ?? 0) > CHART_DATA_LIMIT) return {chart: null, error: '차트 데이터는 최대 ' + CHART_DATA_LIMIT + '자까지 전달할 수 있습니다.'};
+  let data: unknown;
+  try { data = state.chartData?.trim() ? JSON.parse(state.chartData) : {}; }
+  catch { return {chart: null, error: '차트 데이터가 올바른 JSON이 아닙니다.'}; }
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.hasOwn(data, 'preset')) return {chart: null, error: '차트 데이터는 preset을 포함하지 않는 JSON 객체여야 합니다.'};
+  return {chart: {...data, preset: 'chart-preset:' + state.chartPreset}, error: null};
+}
+
 export function requestOf(state: AssembleState, candidates = 1): AssembleRequest | null {
   const content = contentRequest(state.purpose, state.content);
-  if (!state.purpose) return null;
+  const selectedChart = chartInput(state);
+  if (!state.purpose || selectedChart.error) return null;
+  if (selectedChart.chart) content.charts = [selectedChart.chart];
   const selectedScenario = state.typeScenario ? SCENARIOS[state.typeScenario] : null;
   const scenario = selectedScenario?.purpose === state.purpose ? selectedScenario : null;
   const scenarioContent = scenario?.content ?? {};

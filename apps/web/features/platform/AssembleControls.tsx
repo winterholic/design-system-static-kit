@@ -1,8 +1,8 @@
 'use client';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Button, Input, Select, type SelectOption} from '@/ui';
-import {CONTENT_FIELDS} from './assemble-state';
+import {Button, Input, Select, Textarea, type SelectOption} from '@/ui';
+import {CONTENT_FIELDS, CHART_DATA_LIMIT, chartInput} from './assemble-state';
 import styles from './platform.module.css';
 import {completeOptionBatch, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
 
@@ -110,4 +110,27 @@ export function AssembleContentForm({values}: {values: Record<string, string>}) 
       <div className={styles.formRow}><Button type="submit" variant="primary" size="sm">콘텐츠 적용</Button></div>
     </form>
   );
+}
+
+export type StudioChartOption = {value: string; label: string; sample: string};
+export function AssembleChartForm({preset, data, options}: {preset?: string | null; data?: string | null; options: StudioChartOption[]}) {
+  const nav = useNav();
+  const [selected, setSelected] = useState(preset ?? '');
+  const [draft, setDraft] = useState(data ?? '');
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { setSelected(preset ?? ''); setDraft(data ?? ''); setError(null); }, [preset, data]);
+  const apply = () => {
+    if (!selected) { nav.set({chart: null, chartData: null}, 'replace'); return; }
+    const checked = chartInput({chartPreset: selected, chartData: draft});
+    if (checked.error) { setError(checked.error); return; }
+    const compact = draft.trim() ? JSON.stringify(JSON.parse(draft)) : null;
+    setError(null);
+    nav.set({chart: selected, chartData: compact}, 'replace');
+  };
+  return <form className={styles.form} aria-label="차트 편집" onSubmit={e => {e.preventDefault(); apply();}}>
+    <h3>차트 프리셋</h3>
+    <Select id="studio-chart-preset" label="차트 유형" value={selected} options={options} placeholder="기본 차트 유지" onChange={value => {setSelected(value); setDraft(options.find(option => option.value === value)?.sample ?? ''); setError(null);}} />
+    {selected ? <Textarea id="studio-chart-data" label="차트 데이터 및 옵션 (JSON)" mono rows={10} value={draft} hint={`최대 ${CHART_DATA_LIMIT}자. 빈 값은 프리셋 기본값을 사용합니다. 형태별 데이터 검증은 Core에서 수행합니다.`} error={error ?? undefined} onChange={e => {setDraft(e.target.value); setError(null);}} /> : null}
+    <div className={styles.formRow}><Button type="submit" variant="primary" size="sm">차트 적용</Button><Button type="button" size="sm" onClick={() => {setSelected(''); setDraft(''); setError(null); nav.set({chart: null, chartData: null}, 'replace');}}>기본 차트로 되돌리기</Button></div>
+  </form>;
 }

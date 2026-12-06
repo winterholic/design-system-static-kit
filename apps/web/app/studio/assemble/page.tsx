@@ -2,10 +2,10 @@ import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
-import {AssembleContentForm, BackButton, SwapSelect} from '@/features/platform/AssembleControls';
-import {STEPS, STEP_LABEL, changePurpose, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
+import {AssembleChartForm, AssembleContentForm, BackButton, SwapSelect, type StudioChartOption} from '@/features/platform/AssembleControls';
+import {STEPS, STEP_LABEL, changePurpose, chartInput, purposeContentReady, purposeDetailHref, readState, requestOf, withQueryChoice, writeState, type AssembleState, type Step} from '@/features/platform/assemble-state';
 import {assembleDesign, domainContextsForPurpose, material, materials, platformReady, probeDesign, purposeFamilies, recommend} from '@/features/platform/platform.server';
-import {renderSrc} from '@/features/platform/render-url';
+import {renderSrc, encodeRequest, MAX_REQUEST_TOKEN} from '@/features/platform/render-url';
 import {LAYOUT_PAGE_PATTERN} from '@/features/platform/material-library.mjs';
 import {resolveOptionList, resolveOptionProbe} from '@/features/platform/studio-option-verdict.mjs';
 import {PURPOSES, purposeOf, shortId} from '@/features/platform/labels';
@@ -64,7 +64,8 @@ export default async function AssemblePage({searchParams}: Props) {
   const s = {...state, step};
   const here = (patch: Partial<AssembleState>) => writeState({...s, pending: null, ...patch});
   const req = requestOf(s);
-  const edited = Object.keys(s.content).length > 0;
+  const edited = Object.keys(s.content).length > 0 || Boolean(s.chartPreset);
+  const chartError = chartInput(s).error ?? (s.chartPreset && req && encodeRequest({...req, candidates: 4}).length > MAX_REQUEST_TOKEN ? '차트와 현재 재료를 포함한 미리보기 요청이 길이 제한을 넘었습니다. 데이터를 줄여 주세요.' : null);
   const purposeContentIsReady = purposeContentReady(s);
   const detailHref = purposeDetailHref(s, purposeList.ok ? purposeList.value.items.find(f => f.id === `purpose:${s.purposeComponent}`) : undefined);
 
@@ -81,6 +82,8 @@ export default async function AssemblePage({searchParams}: Props) {
           <p>URL에서 일부 콘텐츠를 읽지 못해 미리보기와 내보내기를 막았습니다. {s.pcontentIssues.join(' ')}</p>
           {detailHref ? <p><Link href={detailHref} prefetch={false} className={styles.chipLink} data-testid="repair-purpose-content">{purpose?.label ?? '목적 재료'} 상세에서 선택과 콘텐츠 수정</Link></p> : null}
         </section>
+      ) : chartError ? (
+        <section className="note" data-testid="chart-input-issues"><p role="alert">{chartError}</p><AssembleChartForm preset={s.chartPreset} data={s.chartData} options={chartOptions()} /></section>
       ) : (
         <>
           {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
@@ -314,6 +317,15 @@ function SwapStep({state, here}: StepProps) {
   );
 }
 
+/** Registry examples only; no web-side chart renderer. */
+function chartOptions(): StudioChartOption[] {
+  return materials('chart-preset').map(m => {
+    const example = (material(m.id)?.examples as Record<string, unknown>[] | undefined)?.[0];
+    const sample = example ? Object.fromEntries(Object.entries(example).filter(([key]) => !['type', 'kind', 'preset'].includes(key))) : {};
+    return {value: shortId(m.id), label: m.label, sample: JSON.stringify(sample, null, 2)};
+  });
+}
+
 function ContentStep({state}: {state: AssembleState}) {
   const purpose = purposeOf(state.purpose)!;
   const request = requestOf(state)!;
@@ -322,7 +334,7 @@ function ContentStep({state}: {state: AssembleState}) {
     <section aria-labelledby="content-title">
       <h2 className="section-title" id="content-title">문구를 고쳐 보세요</h2>
       <div className={styles.split}>
-        <div className={styles.controls}><AssembleContentForm values={state.content} /></div>
+        <div className={styles.controls}><AssembleContentForm values={state.content} />{state.purpose === 'work-dashboard' || state.chartPreset ? <AssembleChartForm preset={state.chartPreset} data={state.chartData} options={chartOptions()} /> : null}</div>
         <div className={styles.stage}>
           {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
           <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>
