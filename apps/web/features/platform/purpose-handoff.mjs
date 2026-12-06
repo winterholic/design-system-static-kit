@@ -139,7 +139,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
       purpose: pagePurpose.id, step: 'compare', palette: currentCq.palette, set: currentCq.set,
       type: currentCq.type, mode: currentCq.mode, purposeComponent: shortId(family.id),
       pvisual: currentCq.visual, pvariant: currentCq.variant, pprops: currentCq.props,
-      pcontent: contentOf(family, currentCq), ...placement,
+      pcontent: contentOf(family, currentCq), device: currentCq.device, ...placement,
     };
     const href = writeState(state);
     const query = new URL(href, 'http://localhost').searchParams;

@@ -13,6 +13,14 @@ try {
   baselineModule = null;
 }
 
+/** The preview width is presentation state, not a Core assembly input. */
+function withPreviewDevice(href, device) {
+  if (device !== 390) return href;
+  const url = new URL(href, 'http://localhost');
+  url.searchParams.set('device', '390');
+  return `${url.pathname}${url.search}`;
+}
+
 /**
  * RSC 렌더링용 고속 동기 기준선 캐시 확인.
  * Core 조립 fallback을 실행하지 않고, 서명·버전·기본 선택이 일치할 때만 캐시된 결과를 즉시 반환한다.
@@ -44,7 +52,7 @@ export function getCachedPurposeStudioHandoffBaseline({family, cq, registry}) {
     return {
       hit: true,
       allowed: cached.allowed,
-      handoff: cached.allowed ? {pagePurpose: cached.pagePurpose, href: cached.href} : null,
+      handoff: cached.allowed ? {pagePurpose: cached.pagePurpose, href: withPreviewDevice(cached.href, currentCq.device)} : null,
       handoffReason: cached.handoffReason,
     };
   }

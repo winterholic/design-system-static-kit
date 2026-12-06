@@ -7,7 +7,7 @@ import {listAllMaterials} from './material-library.mjs';
 import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
-import {readState, requestOf, writeState} from './assemble-state.ts';
+import {readState, requestOf, writeState, purposeDetailHref} from './assemble-state.ts';
 
 const listed = listAllMaterials(service.listPlatformMaterials, 'purpose-family');
 const families = listed.map(row => service.getPlatformMaterial({id: row.id}).value);
@@ -165,6 +165,8 @@ test('selected pricing handoff preserves the live Core decision and href through
   assert.equal(displayed.handoff.pagePurpose.label, live.handoff.pagePurpose.label);
   assert.equal(displayed.handoff.href, live.handoff.href);
   assert.equal(displayed.handoff.href.includes('pcvisual=bold'), true, 'the selected visual must reach the assembly URL');
+  assert.equal(new URL(live.handoff.href, 'http://localhost').searchParams.get('device'), '390');
+  assert.equal(live.handoff.normalized.device, 390);
   assert.equal(live.detailCore.ok, true, 'the selected pricing panel remains Core validated');
   assert.equal(live.handoff.result.ok, true, 'the selected assembly remains Core validated');
   assert.ok(live.handoff.result.value.candidates[0].value.html.includes('data-family="bold"'));
@@ -751,4 +753,24 @@ test('a valid slot name outside the page pattern is rejected by Core', () => {
   const result = service.assembleDesign(request);
   assert.equal(result.ok, false);
   assert.ok(result.errors.some(error => error.code === 'P_PAGE_SLOT' && error.path === '$.components[0].slot'));
+});
+
+
+test('default purpose handoff preserves mobile preview through the cached link and repair roundtrip', () => {
+  const family = families.find(f => f.id === 'purpose:card.pricing');
+  const cq = readCQ({device: '390'}, family, registry);
+  const cached = getCachedPurposeStudioHandoffBaseline({family, cq, registry});
+  const desktop = getCachedPurposeStudioHandoffBaseline({family, cq: readCQ({}, family, registry), registry});
+  assert.equal(cached.hit, true);
+  assert.equal(cached.allowed, true);
+  assert.equal(desktop.hit, true);
+  assert.equal(desktop.allowed, true);
+  const mobileState = readState(new URL(cached.handoff.href, 'http://localhost').searchParams, registry);
+  const desktopState = readState(new URL(desktop.handoff.href, 'http://localhost').searchParams, registry);
+  assert.equal(mobileState.device, 390);
+  assert.equal(desktopState.device, 1280);
+  assert.deepEqual(requestOf(mobileState), requestOf(desktopState));
+  const back = new URL(purposeDetailHref(mobileState, family), 'http://localhost');
+  assert.equal(back.searchParams.get('device'), '390');
+  assert.equal(readCQ(Object.fromEntries(back.searchParams), family, registry).device, 390);
 });

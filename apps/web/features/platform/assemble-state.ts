@@ -221,6 +221,7 @@ export function purposeDetailHref(state: AssembleState, purposeFamily?: PurposeF
   if (state.set) q.set('set', state.set);
   if (state.type) q.set('type', state.type);
   if (state.mode) q.set('mode', state.mode);
+  if (state.device === 390) q.set('device', '390');
   const query = q.toString();
   return `/components/purpose/${group}/${name}${query ? `?${query}` : ''}`;
 }
