@@ -184,7 +184,7 @@ if(values.extended)scenarios.push(
       await expect(page.getByTestId('components-list').locator('[data-presentation="chart"]').first()).toBeVisible();
       await search.clear();
     });
-    await step('catalog-roundtrip',async()=>{
+    const roundtrip=async()=>{
       const panel=page.getByTestId('components-list');
       const tabs=page.getByRole('tablist',{name:'컴포넌트 카테고리'});
       for(let i=0;i<3;i++){
@@ -197,7 +197,9 @@ if(values.extended)scenarios.push(
         await expect(panel.locator('[data-presentation="chart"]').first()).toBeVisible();
         await expect(panel).toHaveAttribute('aria-busy','false');
       }
-    });
+    };
+    await step('catalog-roundtrip',roundtrip);
+    await step('catalog-roundtrip-warm',roundtrip);
   }},
   {id:'button-specimens',path:'/components/button-control?tab=variants',ready:'[data-testid="specimen-gallery"] [data-specimen]',act:async(page,step)=>{
     const cells=page.getByTestId('specimen-gallery').locator('[data-specimen]');
@@ -231,7 +233,7 @@ try{
       const preSettled=await network.settle();
       const pendingBefore=network.pending();
       const before=await counters();requests=[];
-      const memoryBefore=action==='catalog-roundtrip'?await retainedMemory(session):null;
+      const memoryBefore=action.startsWith('catalog-roundtrip')?await retainedMemory(session):null;
       const beforeRenderer=await rendererMetrics(session);
       const start=performance.now();
       const detail=await fn();
@@ -244,6 +246,8 @@ try{
       const sample={scenario:scenario.id,viewport:viewport.width,run,action,readyMs,settled,preSettled,postSettled,
         ...(!settled?{pendingBefore,pendingAfter}:{}),
         requests:requests.length,rscRequests:requests.filter(r=>r.rsc).length,
+        svgRequests:requests.filter(r=>{const url=new URL(r.url);return url.pathname.endsWith('.svg')||url.searchParams.get('part')==='svg';}).length,
+        studioPreviewWidths:requests.flatMap(r=>{const url=new URL(r.url);return url.pathname==='/platform/render'&&url.searchParams.get('part')==='svg'?[url.searchParams.get('w')]:[];}),
         optionRequests:requests.filter(r=>/\/(?:option-availability|type-availability)(?:\?|$)/.test(r.url)).length,
         coreCalls:after.total-before.total,
         assembleDesign:after.assembleDesign-before.assembleDesign,
@@ -294,9 +298,9 @@ for(const viewport of [390,1280])for(const scenario of scenarios){
       .filter(key=>objects.length&&objects.every(obj=>Number.isFinite(obj?.[key])))
       .map(key=>[key,median(objects.map(obj=>obj[key]))]));
     const resources=action==='entry'?aggregate(rows.map(row=>row.resources)):undefined;
-    const retention=action==='catalog-roundtrip'?{before:aggregate(rows.map(row=>row.retention?.before)),after:aggregate(rows.map(row=>row.retention?.after)),delta:aggregate(rows.map(row=>row.retention?.delta))}:undefined;
+    const retention=action.startsWith('catalog-roundtrip')?{before:aggregate(rows.map(row=>row.retention?.before)),after:aggregate(rows.map(row=>row.retention?.after)),delta:aggregate(rows.map(row=>row.retention?.delta))}:undefined;
     summary.push({scenario:scenario.id,viewport,action,samples:rows.length,expected:runs,
-      ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
+      ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','svgRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
       renderer, ...(scroll?{scroll}:{}), ...(resources?{resources}:{}), ...(retention?{retention}:{})});
   }
 }
