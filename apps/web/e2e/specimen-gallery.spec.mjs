@@ -6,6 +6,7 @@ test('button variants show a bounded real comparison and can open a selected spe
   await expect(gallery).toHaveAttribute('data-geometry','compact');
   await expect(gallery.locator('[data-specimen]').first()).toBeVisible();
   expect(await gallery.locator('[data-specimen]').count()).toBeLessThanOrEqual(4);
+  await gallery.locator('[data-specimen]').first().scrollIntoViewIfNeeded();
   await expect(gallery.locator('iframe').first()).toBeVisible();
   await gallery.getByRole('button',{name:'Playground에서 사용'}).first().click();
   await expect(page).toHaveURL(/tab=playground/);
@@ -23,5 +24,23 @@ test('data table size comparison uses full width and at most two live specimens'
   const gallery = page.getByTestId('specimen-gallery');
   await expect(gallery).toHaveAttribute('data-geometry','wide');
   expect(await gallery.locator('[data-specimen]').count()).toBeLessThanOrEqual(2);
+  await gallery.locator('[data-specimen]').first().scrollIntoViewIfNeeded();
   await expect(gallery.locator('iframe').first()).toBeVisible();
+});
+
+test('mobile specimen previews mount near the viewport and stay mounted when revisited', async ({page}) => {
+  await page.setViewportSize({width:390,height:400});
+  await page.goto('/components/button-control?tab=variants');
+  const cells=page.getByTestId('specimen-gallery').locator('[data-specimen]');
+  const first=cells.first(), last=cells.last();
+  expect(await cells.count()).toBeGreaterThan(1);
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toHaveAttribute('data-preview-mounted','true');
+  await expect(first.locator('iframe')).toBeVisible();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toHaveAttribute('data-preview-mounted','true');
+  await expect(first).toHaveAttribute('data-preview-mounted','true');
+  const before=await first.locator('iframe').getAttribute('src');
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator('iframe')).toHaveAttribute('src',before);
 });
