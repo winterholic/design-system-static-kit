@@ -6,7 +6,7 @@ const rows=['# Frontend interaction benchmark','',`Before: \`${before.commit}\` 
 '| Scenario | Width | Action | Samples before/after | UI ready ms before → after | Core calls before → after | RSC requests before → after |','|---|---:|---|---:|---:|---:|---:|'];
 for(const a of after.summary){
   const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
-  const valid=b?.samples===b?.expected&&a.samples===a.expected;
+  const valid=Boolean(b&&b.samples===b.expected&&a.samples===a.expected);
   const pair=key=>valid?`${b[key]} → ${a[key]}`:'incomplete';
   rows.push(`| ${a.scenario} | ${a.viewport} | ${a.action} | ${b?.samples??0}/${a.samples} | ${pair('readyMs')} | ${pair('coreCalls')} | ${pair('rscRequests')} |`);
 }
@@ -15,7 +15,7 @@ rows.push('', '## Renderer work', '', 'Chromium CDP metrics are interval deltas 
 '|---|---:|---|---:|---:|---:|---:|---:|---:|');
 for(const a of after.summary){
   const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
-  const valid=b?.samples===b?.expected&&a.samples===a.expected;
+  const valid=Boolean(b&&b.samples===b.expected&&a.samples===a.expected);
   const pair=key=>valid&&Number.isFinite(b?.renderer?.[key])&&Number.isFinite(a.renderer?.[key])?`${b.renderer[key]} → ${a.renderer[key]}`:'not comparable';
   rows.push(`| ${a.scenario} | ${a.viewport} | ${a.action} | ${pair('TaskDurationMs')} | ${pair('ScriptDurationMs')} | ${pair('LayoutDurationMs')} | ${pair('RecalcStyleDurationMs')} | ${pair('JSHeapUsedSize')} | ${pair('Nodes')} |`);
 }
@@ -24,7 +24,7 @@ rows.push('', '## Document scroll probe', '', 'Reversible document scrolling aft
 '|---|---:|---:|---:|---:|---:|---:|');
 for(const a of after.summary.filter(row=>row.action==='document-scroll')){
   const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
-  const valid=b?.scroll?.samples===b?.expected&&a.scroll?.samples===a.expected;
+  const valid=Boolean(b&&b.scroll?.samples===b.expected&&a.scroll?.samples===a.expected);
   const pair=key=>valid&&Number.isFinite(b?.scroll?.[key])&&Number.isFinite(a.scroll?.[key])?`${b.scroll[key]} → ${a.scroll[key]}`:'not comparable';
   rows.push(`| ${a.scenario} | ${a.viewport} | ${b?.scroll?.samples??0}/${a.scroll?.samples??0} | ${pair('distancePx')} | ${pair('p95FrameMs')} | ${pair('slowFrames')} | ${pair('maxFrameMs')} |`);
 }
