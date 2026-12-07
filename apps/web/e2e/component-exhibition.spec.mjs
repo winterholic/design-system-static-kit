@@ -106,3 +106,29 @@ test('catalog page readiness belongs to the loaded chunk, not only the URL', asy
   await page.goBack();
   await expect(panel).toHaveAttribute('data-loaded-page','1');
 });
+
+
+test('chart exhibition uses content-addressed derivatives and retains original assets', async ({page,request}) => {
+  const response=await request.get('/chart-catalog-previews/manifest.json');
+  expect(response.ok()).toBe(true);
+  const manifest=await response.json();
+  expect(manifest.items.length).toBeGreaterThan(0);
+  expect(manifest.afterBytes).toBeLessThan(manifest.beforeBytes);
+  const byUrl=new Map(manifest.items.map(item=>[item.candidate,item]));
+  await page.goto('/components?category=charts');
+  const panel=page.getByTestId('components-list');
+  await expect(panel).toHaveAttribute('data-loaded-page','1');
+  const urls=await panel.locator('img').evaluateAll(images=>images.map(img=>new URL(img.src).pathname));
+  expect(urls.length).toBeGreaterThan(0);
+  for(const url of urls){
+    expect(url).toMatch(/^\/chart-catalog-previews\/[0-9a-f]{64}\.svg$/);
+    expect(byUrl.has(url)).toBe(true);
+  }
+  const item=byUrl.get(urls[0]);
+  const original=await request.get(item.original), optimized=await request.get(item.candidate);
+  expect(original.ok()).toBe(true);
+  expect(optimized.ok()).toBe(true);
+  expect((await original.body()).length).toBe(item.beforeBytes);
+  expect((await optimized.body()).length).toBe(item.afterBytes);
+  expect(optimized.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+});

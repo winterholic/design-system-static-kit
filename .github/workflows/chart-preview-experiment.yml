@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'apps/web/scripts/chart-preview-css.mjs'
+      - 'apps/web/scripts/generate-chart-catalog-previews.mjs'
+      - 'apps/web/scripts/sync-static.mjs'
+      - 'site/previews/**'
       - 'scripts/perf/chart-preview-css.mjs'
       - 'scripts/perf/chart-preview-css.test.mjs'
       - 'scripts/perf/chart-preview-candidates.mjs'
@@ -27,7 +31,6 @@ jobs:
       - run: npm ci
       - run: node --test scripts/perf/chart-preview-css.test.mjs
       - run: npm --workspace apps/web run build
-      - run: node scripts/perf/chart-preview-candidates.mjs apps/web/public
       - run: npx playwright install --with-deps chromium
       - name: Compare image pixels and scroll intervals
         run: |
@@ -36,7 +39,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for n in $(seq 1 90); do
-            if curl -fsS http://127.0.0.1:4310/chart-preview-candidates/manifest.json >/dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:4310/chart-catalog-previews/manifest.json >/dev/null; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
             sleep 1
           done

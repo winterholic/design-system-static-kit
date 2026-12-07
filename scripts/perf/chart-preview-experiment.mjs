@@ -5,17 +5,17 @@ import {createHash} from 'node:crypto';
 const [base,out='perf-evidence/chart-experiment']=process.argv.slice(2);
 if(!base)throw Error('Pass production server URL');
 await mkdir(out,{recursive:true});
-const response=await fetch(base+'/chart-preview-candidates/manifest.json');
+const response=await fetch(base+'/chart-catalog-previews/manifest.json');
 if(!response.ok)throw Error('Candidate manifest unavailable');
 const manifest=await response.json();
-const paths=new Map(manifest.items.map(item=>[item.original,item.candidate]));
+const paths=new Map(manifest.items.flatMap(item=>[[item.original,item],[item.candidate,item]]));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const browser=await chromium.launch({headless:true});
 const parity=[],samples=[];
 try{
   // Test as an external img, not as a standalone SVG document.
   const page=await browser.newPage({viewport:{width:900,height:600},deviceScaleFactor:1});
-  await page.goto(base+'/chart-preview-candidates/manifest.json');
+  await page.goto(base+'/chart-catalog-previews/manifest.json');
   await page.setContent('<style>body{margin:0;background:#fff}img{display:block;object-fit:contain}</style><img alt="preview">');
   for(const item of manifest.items)for(const geometry of [{width:item.width,height:item.height},{width:280,height:180}]){
     const img=page.locator('img');
@@ -51,8 +51,11 @@ try{
       await p.route('**/catalog-chunks/charts-1.json',async route=>{
         const upstream=await route.fetch();
         const chunk=await upstream.json();
-        if(arm==='candidate')for(const material of chunk.materials){
-          if(material.kind==='chart-preset'&&paths.has(material.previewUrl))material.previewUrl=paths.get(material.previewUrl);
+        for(const material of chunk.materials){
+          if(material.kind!=='chart-preset')continue;
+          const item=paths.get(material.previewUrl);
+          if(!item)throw Error('Missing chart derivative '+material.id);
+          material.previewUrl=arm==='candidate'?item.candidate:item.original;
         }
         await route.fulfill({response:upstream,json:chunk});
       });
@@ -64,7 +67,7 @@ try{
       await expect(panel).toHaveAttribute('data-loaded-page','1');
       await expect(panel).toHaveAttribute('aria-busy','false');
       const images=await panel.locator('img').evaluateAll(els=>els.map(el=>new URL(el.src).pathname));
-      if(!images.length||images.some(path=>!path.startsWith(arm==='candidate'?'/chart-preview-candidates/':'/previews/')))throw Error('Incorrect experiment image arm '+arm);
+      if(!images.length||images.some(path=>!path.startsWith(arm==='candidate'?'/chart-catalog-previews/':'/previews/')))throw Error('Incorrect experiment image arm '+arm);
       await p.waitForLoadState('networkidle');
       const metrics=async()=>Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
       const intervals=[];
