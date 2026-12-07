@@ -177,3 +177,9 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 
 - Experiment 47829379640 passed 88 screenshot comparisons (44 charts at two geometries); original 2,400,482 bytes, candidate 1,462,253 bytes. Mobile decoded SVG bytes 1,315,152 → 803,504; frame p95 essentially unchanged. The next Web build now generates content-hashed derivatives only for registered chart previews and rewrites copied catalog/search rows. Original site/, preview routes, Core and export bytes remain unchanged. The experiment now tests the actual generated deployment derivatives and explicitly switches both arms. New build, Web and pixel-parity CI still required.
 - Web 47829379657: boundary 9/9, unit 243/243, general E2E 434/435, matrix 30/30; ERP selection first RSC 5948 ms exceeded the existing 5000 ms budget. Do not relax it. Explore comparison 47828225516: first mobile entry 14545 → 1708 ms and 212 → 2 Core calls. Studio swap first entry remained ~5022 ms. ERP/Studio latency diagnosis remains open.
+
+
+## Studio cold search work reduction (2026-12-08)
+
+- Core page exploration used an eager all-set check for each palette even though this preliminary gate only needs one passing set; the remaining pairs required by recommendation/evaluation are still checked in those stages. Short-circuit after the first passing set, preserving the full list and first reason when all fail. Memoize request-local type binding viability across repeated palette/set loops. No reduced beam, relation checks, candidate limit or ranking change.
+- Generate the same diversity ordering lazily as assembly requests candidates. Full diversify output is unchanged; a single-result Studio request no longer eagerly ranks the unused suffix. Added regression tests for early exit, failure text, no-check/empty cases and independent greedy order. Core/Verify byte regeneration, Web 5s assertion and production timing still need rerun. No latency improvement or closure claim yet.

@@ -142,22 +142,35 @@ function basesOf(plan, env) {
   return [...new Set([...requested, ...auto])].sort();
 }
 
+/** Existential pre-beam gate; subsequent recommendation and relation checks remain intact. */
+export function paletteViability(id, sets, mode, graph) {
+  let firstFailure;
+  for (const set of sets) {
+    const failed = graph.runChecks(id, set.id, {mode}).find(r => !r.ok);
+    if (!failed) return null;
+    firstFailure ??= failed;
+  }
+  return firstFailure ? [{code: 'P_CHECK_PALETTE_SUBTOKEN', with: sets.map(x => x.id).join(', '), reason: `어느 서브토큰 세트와도 결합하지 못한다: ${firstFailure.reason}`}] : null;
+}
+
 /** 조합 후보. 순서는 결정적이다(종류별 추천 순위 × 빔). */
 export function exploreCandidates(plan, intent, env) {
   const diagnostics = [], blocked = [], combos = [], attrErrors = [];
   const axisAnchors = pageAxisIds(plan);
   const bases = basesOf(plan, env);
   const sets = env.registry.kind('subtoken-set').filter({context: plan.context});
-  const palettes = listKind(env, intent, plan, {slot: 'palette', kind: 'palette', requested: intent.palette, selected: axisAnchors, limit: BEAM.palette, blocked, diagnostics, attrErrors, viable: id => {
-    const reasons = sets.map(set => env.graph.runChecks(id, set.id, {mode: plan.axes.mode}).find(r => !r.ok));
-    return reasons.length && reasons.every(Boolean) ? [{code: 'P_CHECK_PALETTE_SUBTOKEN', with: sets.map(x => x.id).join(', '), reason: `어느 서브토큰 세트와도 결합하지 못한다: ${reasons[0].reason}`}] : null;
-  }});
+  const palettes = listKind(env, intent, plan, {slot: 'palette', kind: 'palette', requested: intent.palette, selected: axisAnchors, limit: BEAM.palette, blocked, diagnostics, attrErrors, viable: id => paletteViability(id, sets, plan.axes.mode, env.graph)});
+  // Type binding depends only on the registered type record, not palette or set.
+  const typeViability = new Map();
   for (const palette of palettes) {
     const setPicks = listKind(env, intent, plan, {slot: 'subtokenSet', kind: 'subtoken-set', requested: intent.subtokenSet, selected: [palette.id, ...axisAnchors], limit: BEAM.subtokenSet, blocked, diagnostics: [], attrErrors});
     for (const set of setPicks) {
       const types = listKind(env, intent, plan, {slot: 'typeSystem', kind: 'type-system', requested: intent.typeSystem, selected: [palette.id, set.id, ...axisAnchors], limit: BEAM.typeSystem, blocked, diagnostics: [], attrErrors, viable: id => {
-        const errors = bindType(env.registry.get(id)).errors ?? [];
-        return errors.length ? errors.map(e => ({code: typeErrorCode(e.code), with: id, reason: e.message})) : null;
+        if (!typeViability.has(id)) {
+          const errors = bindType(env.registry.get(id)).errors ?? [];
+          typeViability.set(id, errors.length ? errors.map(e => ({code: typeErrorCode(e.code), with: id, reason: e.message})) : null);
+        }
+        return typeViability.get(id);
       }});
       for (const type of types) {
         let famOptions = [{}];
@@ -194,7 +207,11 @@ const uniqBlocked = list => uniq(list).sort((a, b) => a.kind.localeCompare(b.kin
 
 /** 점수 순으로 하나씩 고르되, 이미 고른 후보와 같은 재료를 많이 공유하면 감점한다(결정적: 동점이면 앞선 쪽). */
 export function diversify(passing) {
-  const out = [];
+  return [...diversifyInOrder(passing)];
+}
+
+/** Same greedy order, generated only as far as the assembler consumes. */
+export function* diversifyInOrder(passing) {
   const rest = passing.map(candidate => ({
     candidate,
     shared: 0,
@@ -217,10 +234,9 @@ export function diversify(passing) {
       if (adjusted > bestAdj) { bestAdj = adjusted; best = i; }
     });
     const [chosen] = rest.splice(best, 1);
-    out.push({...chosen.candidate, adjusted: chosen.candidate.score - DIVERSITY_PENALTY * chosen.shared});
+    yield {...chosen.candidate, adjusted: chosen.candidate.score - DIVERSITY_PENALTY * chosen.shared};
     for (const candidate of rest) candidate.shared = Math.max(candidate.shared, shared(candidate.signature, chosen.signature));
   }
-  return out;
 }
 
 const selectionOf = (combo, intent) => ({styleContext: intent.styleContext, palette: combo.palette.id, subtokenSet: combo.subtokenSet.id, typeSystem: combo.typeSystem.id, families: Object.fromEntries(Object.entries(combo.families).map(([b, f]) => [b, f.id]))});
@@ -460,14 +476,14 @@ export function assemblePage(request, env) {
   const evaluated = ex.combos.map(combo => ({combo, ...evaluateCombo(plan, intent, env, combo)}));
   const blocked = [...ex.blocked, ...style.blocked];
   for (const e of evaluated.filter(x => !x.relations.ok)) blocked.push({combination: e.selection, blocked: e.relations.violations.map(v => ({code: v.code, reason: v.reason, with: v.to === v.from ? v.from : `${v.from} × ${v.to}`}))});
-  const passing = diversify(evaluated.filter(x => x.relations.ok).sort((a, b) => b.score - a.score || key(a.selection).localeCompare(key(b.selection))));
+  const passing = evaluated.filter(x => x.relations.ok).sort((a, b) => b.score - a.score || key(a.selection).localeCompare(key(b.selection)));
   if (!passing.length) {
     const first = evaluated[0].relations.violations;
     return stageFail(PAGE_STAGES[3], first.map(v => diag(v.code, '$selection', `${v.from} × ${v.to}: ${v.reason}`)), {plan: summarizePlan(plan), blocked, decisions: planned.decisions});
   }
 
   const candidates = [], seen = new Set(), limit = intent.candidates;
-  for (const e of passing) {
+  for (const e of diversifyInOrder(passing)) {
     if (candidates.length >= limit) break;
     if (blocked.filter(b => b.combination).length > 64) break;
     const r = assembleCombo(plan, intent, env, e.combo, e);
