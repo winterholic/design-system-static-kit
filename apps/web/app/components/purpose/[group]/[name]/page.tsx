@@ -108,7 +108,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
             <ul className={styles.chips} aria-label="화면 폭">{([1280, 390] as const).map(d => chip(d === 1280 ? '데스크톱 1280' : '모바일 390', here({device: d}), cq.device === d, {ok: true}))}</ul>
           </div>
           {mainOut?.ok
-            ? <div data-testid="main-preview"><Thumb interactive src={renderSrc(main, {kind: 'components'})} title={`${fam.label} ${cq.visual} 패밀리 ${cq.device}px`} width={cq.device} height={cq.device === 390 ? 640 : 520} /></div>
+            ? <div data-testid="main-preview"><Thumb interactive retainOnScroll src={renderSrc(main, {kind: 'components'})} title={`${fam.label} ${cq.visual} 패밀리 ${cq.device}px`} width={cq.device} height={cq.device === 390 ? 640 : 520} /></div>
             : <p className="note" role="alert">{mainOut && !mainOut.ok ? mainOut.errors.map(e => e.message).join(' ') : ''}</p>}
           <p className={styles.meta}>{fam.responsive.behavior}</p>
         </div>
