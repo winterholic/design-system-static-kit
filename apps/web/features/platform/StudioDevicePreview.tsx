@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
 import {usePathname, useSearchParams} from 'next/navigation';
-import type {ComponentProps, ReactNode} from 'react';
+import type {ComponentProps, CSSProperties, ReactNode} from 'react';
 import {studioDeviceOf, studioHrefWithDevice} from './studio-device-state.mjs';
 import styles from './platform.module.css';
+import thumbStyles from '../explore/thumb.module.css';
 
 /** Use only for links which retain the current preview device, not links
  * that intentionally select a different device or leave the assembly flow. */
@@ -13,10 +14,10 @@ export function StudioDeviceLink({href, ...props}: Omit<ComponentProps<typeof Li
   return <Link {...props} href={studioHrefWithDevice(href, device)} />;
 }
 
-/** Next's native history integration updates search params without an RSC
- * request. Both preview nodes were described by the server from one Core
- * request; only the active node mounts and requests its image. */
-export function StudioDevicePreview({desktop, mobile, error}: {desktop?:ReactNode; mobile?:ReactNode; error?:ReactNode}) {
+/** Pass one exact render URL, not two server-rendered eager image elements.
+ * React can emit resource hints while serializing even an inactive element.
+ * Width/height remain presentation-only; the validated Core request is unchanged. */
+export function StudioDevicePreview({src, title, error}: {src?:string; title?:string; error?:ReactNode}) {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.toString();
@@ -33,6 +34,14 @@ export function StudioDevicePreview({desktop, mobile, error}: {desktop?:ReactNod
           }}>{width === 1280 ? '데스크톱 1280' : '모바일 390'}</a></li>;
       })}
     </ul>
-    {error ?? (device === 390 ? mobile : desktop)}
+    {error ?? (src ? <StudioPreviewImage src={src} title={title ?? '조립 미리보기'} width={device} /> : null)}
   </>;
+}
+
+function StudioPreviewImage({src,title,width}: {src:string; title:string; width:390|1280}) {
+  const height=width===390?844:800;
+  const url=`${src}&part=svg&w=${width}&h=${height}`;
+  return <div className={thumbStyles.box} style={{aspectRatio:`${width} / ${height}`,'--w':`${width}px`,'--h':`${height}px`} as CSSProperties} data-preview="dynamic">
+    <img src={url} alt={`${title} ${width}px`} width={width} height={height} loading="eager" decoding="async" className={thumbStyles.image} />
+  </div>;
 }
