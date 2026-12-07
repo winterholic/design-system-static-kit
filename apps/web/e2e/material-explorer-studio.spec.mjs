@@ -91,7 +91,10 @@ const resultRequests = async page => {
 const expectImagesPainted = async (page, count = 2) => {
   const images = page.locator('[data-testid=compare-result] img');
   await expect(images).toHaveCount(count);
-  await expect.poll(() => images.evaluateAll(nodes => nodes.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
 };
 const compareFor = async (page, url, axis, {left, right} = {}) => {
   await page.goto(url);
