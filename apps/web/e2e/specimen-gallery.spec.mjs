@@ -37,10 +37,14 @@ test('mobile specimen previews mount near the viewport and stay mounted when rev
   await first.scrollIntoViewIfNeeded();
   await expect(first).toHaveAttribute('data-preview-mounted','true');
   await expect(first.locator('iframe')).toBeVisible();
+  const before=await first.locator('iframe').getAttribute('src');
+  // Only assert a deferred mount when the last card is actually beyond the
+  // observer margin; the fixture's variant count can grow or shrink.
+  const far=await last.evaluate(el=>el.getBoundingClientRect().top>innerHeight+200);
+  if(far)await expect(last).toHaveAttribute('data-preview-mounted','false');
   await last.scrollIntoViewIfNeeded();
   await expect(last).toHaveAttribute('data-preview-mounted','true');
   await expect(first).toHaveAttribute('data-preview-mounted','true');
-  const before=await first.locator('iframe').getAttribute('src');
   await first.scrollIntoViewIfNeeded();
   await expect(first.locator('iframe')).toHaveAttribute('src',before);
 });
