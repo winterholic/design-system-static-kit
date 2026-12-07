@@ -1,0 +1,49 @@
+name: Chart preview rendering experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/perf/chart-preview-css.mjs'
+      - 'scripts/perf/chart-preview-css.test.mjs'
+      - 'scripts/perf/chart-preview-candidates.mjs'
+      - 'scripts/perf/chart-preview-experiment.mjs'
+      - '.github/workflows/chart-preview-experiment.yml'
+permissions:
+  contents: read
+concurrency:
+  group: chart-preview-experiment-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/perf/chart-preview-css.test.mjs
+      - run: npm --workspace apps/web run build
+      - run: node scripts/perf/chart-preview-candidates.mjs apps/web/public
+      - run: npx playwright install --with-deps chromium
+      - name: Compare image pixels and scroll intervals
+        run: |
+          mkdir -p perf-evidence/chart-experiment
+          (cd apps/web && exec env API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310) > perf-evidence/chart-experiment/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for n in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4310/chart-preview-candidates/manifest.json >/dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 1
+          done
+          node scripts/perf/chart-preview-experiment.mjs http://127.0.0.1:4310 perf-evidence/chart-experiment
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chart-preview-experiment
+          path: perf-evidence/chart-experiment/
+          retention-days: 14
