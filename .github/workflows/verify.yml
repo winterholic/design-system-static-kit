@@ -47,8 +47,13 @@ jobs:
       - name: Regenerate coverage evidence
         id: coverage
         run: npm run coverage:materials
+      - name: Regenerate dependent evidence documents
+        run: |
+          node docs/platform/evidence/components/build.mjs
+          node scripts/materials/chart-presets-evidence.mjs
+          node tests/platform-style-doc.mjs --write
       - name: Check committed coverage bytes
-        run: git diff --exit-code -- docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json apps/web/features/platform/purpose-handoff-data.mjs
+        run: git diff --exit-code -- docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json apps/web/features/platform/purpose-handoff-data.mjs docs/platform/components.md docs/evidence/materials/chart-presets.html docs/platform/style-contexts.md
       - uses: actions/upload-artifact@v4
         if: always() && steps.coverage.outcome == 'success'
         with:
@@ -56,6 +61,9 @@ jobs:
           path: |
             docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json
             apps/web/features/platform/purpose-handoff-data.mjs
+            docs/platform/components.md
+            docs/evidence/materials/chart-presets.html
+            docs/platform/style-contexts.md
           retention-days: 14
   generated:
     runs-on: ubuntu-latest

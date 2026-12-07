@@ -545,16 +545,16 @@
 | `analytics-multiline` | multi-line (trend) | time | analytics | dashboard | 5 | horizontal·none·bottom·comfortable·fit | analytics-combination-volume, analytics-stacked-area, analytics-traffic-lines |
 | `finance-step-rate` | step-line (trend) | time | finance | dashboard | 5 | horizontal·none·none·comfortable·fit | analytics-combination-volume, analytics-multiline, analytics-stacked-area |
 | `analytics-stacked-area` | stacked-area (trend) | time | analytics | dashboard | 5 | horizontal·none·bottom·comfortable·fit | analytics-combination-volume, analytics-multiline, analytics-traffic-lines |
-| `marketing-channel-pie` | pie (composition) | part-to-whole | marketing | dashboard | 13 | horizontal·none·none·comfortable·fit | analytics-growth-bridge, erp-budget-bridge, erp-cost-breakdown |
-| `analytics-bubble-segments` | bubble (relationship) | relationship | analytics | dashboard | 5 | horizontal·none·none·comfortable·fit | analytics-cohort-scatter, analytics-radar-capability, finance-gauge-risk |
-| `erp-treemap-costs` | treemap (composition) | part-to-whole | erp | data | 5 | horizontal·none·none·comfortable·fit | analytics-growth-bridge, erp-budget-bridge, erp-cost-breakdown |
+| `marketing-channel-pie` | pie (composition) | part-to-whole | marketing | dashboard | 13 | none·none·bottom·comfortable·fit | analytics-growth-bridge, erp-budget-bridge, erp-cost-breakdown |
+| `analytics-bubble-segments` | bubble (relationship) | relationship | analytics | dashboard | 5 | horizontal·none·bottom·comfortable·fit | analytics-cohort-scatter, analytics-radar-capability, finance-gauge-risk |
+| `erp-treemap-costs` | treemap (composition) | part-to-whole | erp | data | 5 | none·none·bottom·comfortable·fit | analytics-growth-bridge, erp-budget-bridge, erp-cost-breakdown |
 | `analytics-radar-capability` | radar (relationship) | relationship | analytics | dashboard | 5 | horizontal·none·bottom·comfortable·fit | analytics-bubble-segments, analytics-cohort-scatter, finance-gauge-risk |
-| `finance-gauge-risk` | gauge (relationship) | relationship | finance | dashboard | 4 | horizontal·none·none·comfortable·fit | analytics-bubble-segments, analytics-cohort-scatter, analytics-radar-capability |
-| `erp-bullet-target` | bullet (comparison) | category | erp | dashboard | 4 | horizontal·none·none·comfortable·fit | analytics-feature-adoption, analytics-grouped-bar, erp-inventory-aging |
+| `finance-gauge-risk` | gauge (relationship) | relationship | finance | dashboard | 4 | none·none·none·comfortable·fit | analytics-bubble-segments, analytics-cohort-scatter, analytics-radar-capability |
+| `erp-bullet-target` | bullet (comparison) | category | erp | dashboard | 4 | none·none·bottom·comfortable·fit | analytics-feature-adoption, analytics-grouped-bar, erp-inventory-aging |
 | `finance-box-volatility` | box-plot (distribution) | distribution | finance | data | 5 | horizontal·none·bottom·comfortable·fit | analytics-session-histogram, erp-lead-time-histogram |
 | `analytics-combination-volume` | combination (trend) | time | analytics | dashboard | 5 | horizontal·none·bottom·comfortable·fit | analytics-multiline, analytics-stacked-area, analytics-traffic-lines |
-| `erp-calendar-activity` | calendar-heatmap (distribution) | time | erp | data | 3 | horizontal·none·bottom·comfortable·fit | analytics-retention-heatmap, operations-activity-heatmap, analytics-combination-volume |
-| `erp-progress-completion` | progress-chart (process) | process | erp | dashboard | 4 | horizontal·none·none·comfortable·fit | marketing-conversion-funnel, analytics-feature-adoption, erp-inventory-aging |
+| `erp-calendar-activity` | calendar-heatmap (distribution) | time | erp | data | 3 | none·none·bottom·comfortable·fit | analytics-retention-heatmap, operations-activity-heatmap, analytics-combination-volume |
+| `erp-progress-completion` | progress-chart (process) | process | erp | dashboard | 4 | none·none·none·comfortable·fit | marketing-conversion-funnel, analytics-feature-adoption, erp-inventory-aging |
 <!-- /generated:chart-presets -->
 
 ### 5.3 프로필에 적힌 프리셋의 결과
