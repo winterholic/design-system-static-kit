@@ -57,3 +57,29 @@ test('mobile chart SVG previews reserve layout space before and after scrolling'
   expect(Math.abs(finalSize.height-firstSize.height)).toBeLessThanOrEqual(2);
   expect(Math.abs(await measure()-initialHeight)).toBeLessThanOrEqual(2);
 });
+
+
+test('catalog query changes use local history and reuse loaded chunks without RSC', async ({page}) => {
+  await page.goto('/components?category=charts');
+  const panel=page.getByTestId('components-list');
+  const tabs=page.getByRole('tablist',{name:'컴포넌트 카테고리'});
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  const seen=[];
+  page.on('request',request=>seen.push({url:request.url(),rsc:request.headers().rsc==='1'}));
+  await tabs.getByRole('tab',{name:/버튼/}).click();
+  await expect(page).toHaveURL(/category=buttons/);
+  await expect(panel.locator('[data-presentation="compact"]').first()).toBeVisible();
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  await page.goBack();
+  await expect(page).toHaveURL(/category=charts/);
+  await expect(panel.locator('[data-presentation="chart"]').first()).toBeVisible();
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  await page.goForward();
+  await expect(page).toHaveURL(/category=buttons/);
+  await expect(panel.locator('[data-presentation="compact"]').first()).toBeVisible();
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  await page.getByRole('combobox',{name:'시각 패밀리'}).selectOption('family:elevated-material');
+  await expect(page).toHaveURL(/family=family%3Aelevated-material/);
+  expect(seen.filter(r=>r.rsc||new URL(r.url).searchParams.has('_rsc'))).toEqual([]);
+  expect(seen.filter(r=>new URL(r.url).pathname.startsWith('/catalog-chunks/')).map(r=>new URL(r.url).pathname)).toEqual(['/catalog-chunks/buttons-1.json']);
+});
