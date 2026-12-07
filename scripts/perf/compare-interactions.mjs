@@ -128,6 +128,25 @@ const scenarios=[
       await expect(page.getByTestId('swap-preview').locator('img')).toHaveAttribute('width','390',{timeout:120000});
       await expect(page).toHaveURL(/device=390/);
     });
+    // Exact interaction that exceeded the existing Web 5s assertion.
+    // Extended checkpoints support the same context selector; historical mode
+    // remains comparable without introducing a new mandatory action.
+    if(values.extended)await step('domain-context-erp',async()=>{
+      const trigger=page.locator('#s-domain-context');
+      await trigger.click();
+      const responsePromise=page.waitForResponse(response=>{
+        const url=new URL(response.url());
+        return url.pathname==='/studio/assemble'&&url.searchParams.get('domainContext')==='erp'&&response.request().headers().rsc==='1';
+      });
+      const started=performance.now();
+      await page.getByRole('option',{name:'ERP 업무 화면',exact:true}).click();
+      const response=await responsePromise;
+      const firstRscMs=Math.round(performance.now()-started);
+      if(!response.ok())throw Error('ERP RSC '+response.status());
+      await expect(trigger).toHaveAttribute('data-value','erp',{timeout:120000});
+      await expect(page.getByTestId('swap-preview')).toBeVisible();
+      return {firstRscMs};
+    });
   }},
   {id:'studio-erp',path:'/studio/assemble?purpose=work-dashboard&step=swap&domainContext=erp',ready:'#s-shell',act:async(page,step)=>{
     const trigger=page.locator('#s-shell');
@@ -251,6 +270,7 @@ try{
         domNodes:await page.evaluate(()=>document.querySelectorAll('*').length),
         renderer:rendererDelta(beforeRenderer,afterRenderer)};
       if(action==='document-scroll')sample.scroll=detail;
+      if(action==='domain-context-erp')sample.firstRscMs=detail.firstRscMs;
       if(memoryBefore){
         const memoryAfter=await retainedMemory(session);
         sample.retention={before:memoryBefore,after:memoryAfter,delta:Object.fromEntries(Object.keys(memoryBefore).map(key=>[key,memoryAfter[key]-memoryBefore[key]]))};
