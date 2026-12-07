@@ -91,7 +91,14 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   const state: AssembleState = familyHost ? {...requested, component: FAMILY_HOST} : requested;
   // All option checks and the two output cards use the same exact request
   // and verdict within this server render, without a second Core/cache lookup.
-  const choicesByAxis = new Map(axes.map(axis => [axis.key, choices(axis)]));
+  const choicesByAxis = new Map<Axis['key'], Option[]>();
+  const choicesFor = (axis: Axis) => {
+    const known = choicesByAxis.get(axis.key);
+    if (known) return known;
+    const list = choices(axis);
+    choicesByAxis.set(axis.key, list);
+    return list;
+  };
   const resolved = new Map<string, {request: AssembleRequest | null; probe: ReturnType<typeof probeComparison> | null}>();
   const resolve = (value: string) => {
     const known = resolved.get(value);
@@ -101,7 +108,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
     resolved.set(value, result);
     return result;
   };
-  const options = withReasons(selectedAxis, choicesByAxis.get(selectedAxis.key) ?? [], resolve);
+  const options = withReasons(selectedAxis, choicesFor(selectedAxis), resolve);
   const usable = options.filter(option => !option.reason);
   const baseValue = selectedAxis.kind === 'chart-preset' ? '' : (state[paramOf(selectedAxis) as keyof AssembleState] as string | null) ?? '';
   // 주소의 left·right 가 이 축에 없으면(축을 바꿔 다시 보낸 경우) 이 축의 쓸 수 있는 선택으로 채운다.
@@ -124,8 +131,8 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
       <Field name="right" label="오른쪽 재료" value={rightValue} options={options} />
       </fieldset>
       <fieldset className={styles.compareFixed}><legend>공통 재료 · 두 화면에 동일하게 적용</legend>
-      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choicesByAxis.get(axis.key) ?? []} includeAuto />)}
-      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choicesByAxis.get('mode') ?? []} includeAuto />
+      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choicesFor(axis)} includeAuto />)}
+      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choicesFor(axes.find(axis => axis.key === 'mode')!)} includeAuto />
       </fieldset>
       <button className={styles.chipLink} type="submit">조건 적용하고 비교</button>
     </form>
