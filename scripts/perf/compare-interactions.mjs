@@ -91,6 +91,35 @@ async function scrollProbe(page){
       slowFrames:frames.filter(ms=>ms>33.34).length,maxFrameMs:Math.round(Math.max(0,...frames)*100)/100};
   });
 }
+// Entry resource costs are browser observations, not the complete build
+// output or isolated React hydration/paint duration. Keep cache hits and
+// unavailable timing sizes distinguishable.
+async function entryResources(page){
+  return page.evaluate(()=>{
+    const groups={script:{count:0,known:0,transfer:0,decoded:0},css:{count:0,known:0,transfer:0,decoded:0},svg:{count:0,known:0,transfer:0,decoded:0}};
+    for(const entry of performance.getEntriesByType('resource')){
+      const url=new URL(entry.name,location.href);
+      if(url.origin!==location.origin)continue;
+      const kind=/\\.js$/i.test(url.pathname)||entry.initiatorType==='script'?'script':/\\.css$/i.test(url.pathname)?'css':/\\.svg$/i.test(url.pathname)||url.searchParams.get('part')==='svg'?'svg':null;
+      if(!kind)continue;
+      const g=groups[kind];g.count++;
+      if(entry.decodedBodySize>0||entry.encodedBodySize>0||entry.transferSize>0){
+        g.known++;g.transfer+=entry.transferSize;g.decoded+=entry.decodedBodySize;
+      }
+    }
+    return Object.fromEntries(Object.entries(groups).flatMap(([kind,g])=>[
+      [kind+'Requests',g.count],[kind+'KnownSizes',g.known],
+      ...(g.count===g.known?[[kind+'TransferBytes',g.transfer],[kind+'DecodedBytes',g.decoded]]:[])
+    ]));
+  });
+}
+async function retainedMemory(session){
+  // Diagnostic only: forced GC after identical route checkpoints, not peak
+  // memory or a leak verdict. CDP reports the attached Chromium renderer.
+  await session.send('HeapProfiler.collectGarbage');
+  const [heap,dom]=await Promise.all([session.send('Runtime.getHeapUsage'),session.send('Memory.getDOMCounters')]);
+  return {heapBytes:heap.usedSize,documents:dom.documents,nodes:dom.nodes,jsEventListeners:dom.jsEventListeners};
+}
 const scenarios=[
   {id:'explore-compare',path:'/explore/materials',ready:'[data-testid="compare-result"]',act:async(page,step)=>{
     await step('axis-switch',async()=>{
@@ -153,6 +182,21 @@ if(values.extended)scenarios.push(
       await search.pressSequentially('chart',{delay:20});
       await expect(search).toHaveValue('chart');
       await expect(page.getByTestId('components-list').locator('[data-presentation="chart"]').first()).toBeVisible();
+      await search.clear();
+    });
+    await step('catalog-roundtrip',async()=>{
+      const panel=page.getByTestId('components-list');
+      const tabs=page.getByRole('tablist',{name:'컴포넌트 카테고리'});
+      for(let i=0;i<3;i++){
+        await tabs.getByRole('tab',{name:/버튼/}).click();
+        await expect(page).toHaveURL(/category=buttons/);
+        await expect(panel.locator('[data-presentation="compact"]').first()).toBeVisible();
+        await expect(panel).toHaveAttribute('aria-busy','false');
+        await tabs.getByRole('tab',{name:/차트/}).click();
+        await expect(page).toHaveURL(/category=charts/);
+        await expect(panel.locator('[data-presentation="chart"]').first()).toBeVisible();
+        await expect(panel).toHaveAttribute('aria-busy','false');
+      }
     });
   }},
   {id:'button-specimens',path:'/components/button-control?tab=variants',ready:'[data-testid="specimen-gallery"] [data-specimen]',act:async(page,step)=>{
@@ -176,6 +220,7 @@ try{
     // Separate browser contexts; server process/cache remains warm across
     // samples. Only the first navigation of the process is server-cold.
     const context=await browser.newContext({viewport});
+    await context.addInitScript(()=>performance.setResourceTimingBufferSize(2000));
     const page=await context.newPage();page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
     const session=await context.newCDPSession(page);
     await session.send('Performance.enable');
@@ -186,6 +231,7 @@ try{
       const preSettled=await network.settle();
       const pendingBefore=network.pending();
       const before=await counters();requests=[];
+      const memoryBefore=action==='catalog-roundtrip'?await retainedMemory(session):null;
       const beforeRenderer=await rendererMetrics(session);
       const start=performance.now();
       const detail=await fn();
@@ -205,9 +251,14 @@ try{
         domNodes:await page.evaluate(()=>document.querySelectorAll('*').length),
         renderer:rendererDelta(beforeRenderer,afterRenderer)};
       if(action==='document-scroll')sample.scroll=detail;
+      if(memoryBefore){
+        const memoryAfter=await retainedMemory(session);
+        sample.retention={before:memoryBefore,after:memoryAfter,delta:Object.fromEntries(Object.keys(memoryBefore).map(key=>[key,memoryAfter[key]-memoryBefore[key]]))};
+      }
       if(action==='entry'){
         const nav=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return n?{ttfb:n.responseStart-n.requestStart,domContentLoaded:n.domContentLoadedEventEnd}:null;});
         sample.navigation=nav;
+        sample.resources=await entryResources(page);
       }
       observations.push(sample);console.log(JSON.stringify(sample));
     };
@@ -239,9 +290,14 @@ for(const viewport of [390,1280])for(const scenario of scenarios){
     const scrollRows=selected.filter(row=>row.action===action&&row.scroll?.scrollable&&row.scroll.frameSamples>0);
     const scroll=action==='document-scroll'?{samples:scrollRows.length,networkSettledSamples:scrollRows.filter(row=>row.settled).length,
       ...(scrollRows.length?Object.fromEntries(['p95FrameMs','slowFrames','maxFrameMs','distancePx'].map(key=>[key,median(scrollRows.map(row=>row.scroll[key]))])):{})}:undefined;
+    const aggregate=(objects)=>Object.fromEntries([...new Set(objects.flatMap(obj=>Object.keys(obj??{})))]
+      .filter(key=>objects.length&&objects.every(obj=>Number.isFinite(obj?.[key])))
+      .map(key=>[key,median(objects.map(obj=>obj[key]))]));
+    const resources=action==='entry'?aggregate(rows.map(row=>row.resources)):undefined;
+    const retention=action==='catalog-roundtrip'?{before:aggregate(rows.map(row=>row.retention?.before)),after:aggregate(rows.map(row=>row.retention?.after)),delta:aggregate(rows.map(row=>row.retention?.delta))}:undefined;
     summary.push({scenario:scenario.id,viewport,action,samples:rows.length,expected:runs,
       ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
-      renderer, ...(scroll?{scroll}:{})});
+      renderer, ...(scroll?{scroll}:{}), ...(resources?{resources}:{}), ...(retention?{retention}:{})});
   }
 }
 const errors=observations.filter(x=>x.error||x.settled===false);
