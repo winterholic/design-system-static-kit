@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
@@ -26,7 +26,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState(q);
   const [error, setError] = useState('');
-  const payloadCache = useRef(createCatalogPayloadCache()).current;
+  const [payloadCache] = useState(() => createCatalogPayloadCache());
   const categoryCount = counts[category] ?? 0;
   const activeFamily = familyOptions.some(option => option.id === family) ? family : 'family:soft';
 
@@ -89,6 +89,34 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
   };
   const changeFamily = (value: string) => route({family: value, page});
 
+  // Search input and loading/status changes must not rebuild the SVG card tree.
+  // Category, committed rows and visual family remain the exact display inputs.
+  const cards = useMemo(() => (
+    <ul className={styles.catalogGrid}>
+          {rows.map(material => {
+            const hasFamilyPreviews = Object.keys(material.previewUrlsByFamily ?? {}).length > 0;
+            const preview = hasFamilyPreviews ? material.previewUrlsByFamily[activeFamily] : material.previewUrl;
+            const related = classificationLabels(material);
+            return <li className={styles.catalogCard} data-presentation={catalogPresentation(material, category)} key={material.id}>
+              <Link className={styles.catalogCardLink} href={material.url || '/materials'} prefetch={false}>
+                {preview ? <div className={styles.catalogPreview} data-preview="static"><img src={preview} alt={`${material.label} ${activeFamily} 대표 렌더`} loading="lazy" decoding="async" /></div>
+                  : <div className={styles.catalogPreviewUnavailable} data-preview="unavailable">{hasFamilyPreviews ? '이 패밀리의 미리보기 없음' : '사전 생성 미리보기 없음'}</div>}
+                <div className={styles.catalogCardBody}>
+                  <p className={styles.catalogKind}>{KIND_LABELS[material.kind as keyof typeof KIND_LABELS] ?? material.kind}</p>
+                  <h3>{material.label}</h3>
+                  <p className={styles.catalogPurpose}>{material.purpose}</p>
+                  <p className={styles.catalogStats}>변형 {material.variantsCount} · 지원 상태 {material.statesCount}</p>
+                  <p className={styles.catalogQuality}>{material.qualityStatus === 'verified' ? '검증됨' : '구현됨'}</p>
+                  <p className={styles.catalogRelated} aria-label="관련 카테고리">{related.join(' · ')}</p>
+                  <span className={styles.detailLink}>상세 보기 <span aria-hidden="true">→</span></span>
+                </div>
+              </Link>
+              {material.kind === 'chart-preset' ? <Link href={studioForChartPreset(material.id)} prefetch={false} className={styles.detailLink}>Studio에서 조립 시험</Link> : null}
+            </li>;
+          })}
+        </ul>
+  ), [rows, category, activeFamily]);
+
   return (
     <section className={styles.catalog} data-first-page-pending={loading && category === 'all' && !q && page === 1 ? 'true' : undefined}>
       <form className={styles.catalogToolbar} role="search" aria-label="컴포넌트 전체 검색" onSubmit={submitSearch}>
@@ -117,29 +145,7 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
           <p>{q ? '검색 결과가 없습니다.' : `${categoryLabel} 재료가 아직 없습니다.`}</p>
           {q ? <p>전체 재료 색인에서 이름, 목적, 태그를 검색합니다.</p> : <p>레지스트리에 재료가 등록되면 이 카테고리에 자동으로 표시됩니다.</p>}
         </div> : null}
-        <ul className={styles.catalogGrid}>
-          {rows.map(material => {
-            const hasFamilyPreviews = Object.keys(material.previewUrlsByFamily ?? {}).length > 0;
-            const preview = hasFamilyPreviews ? material.previewUrlsByFamily[activeFamily] : material.previewUrl;
-            const related = classificationLabels(material);
-            return <li className={styles.catalogCard} data-presentation={catalogPresentation(material, category)} key={material.id}>
-              <Link className={styles.catalogCardLink} href={material.url || '/materials'} prefetch={false}>
-                {preview ? <div className={styles.catalogPreview} data-preview="static"><img src={preview} alt={`${material.label} ${activeFamily} 대표 렌더`} loading="lazy" decoding="async" /></div>
-                  : <div className={styles.catalogPreviewUnavailable} data-preview="unavailable">{hasFamilyPreviews ? '이 패밀리의 미리보기 없음' : '사전 생성 미리보기 없음'}</div>}
-                <div className={styles.catalogCardBody}>
-                  <p className={styles.catalogKind}>{KIND_LABELS[material.kind as keyof typeof KIND_LABELS] ?? material.kind}</p>
-                  <h3>{material.label}</h3>
-                  <p className={styles.catalogPurpose}>{material.purpose}</p>
-                  <p className={styles.catalogStats}>변형 {material.variantsCount} · 지원 상태 {material.statesCount}</p>
-                  <p className={styles.catalogQuality}>{material.qualityStatus === 'verified' ? '검증됨' : '구현됨'}</p>
-                  <p className={styles.catalogRelated} aria-label="관련 카테고리">{related.join(' · ')}</p>
-                  <span className={styles.detailLink}>상세 보기 <span aria-hidden="true">→</span></span>
-                </div>
-              </Link>
-              {material.kind === 'chart-preset' ? <Link href={studioForChartPreset(material.id)} prefetch={false} className={styles.detailLink}>Studio에서 조립 시험</Link> : null}
-            </li>;
-          })}
-        </ul>
+        {cards}
         {pages > 1 ? <nav className={styles.pager} aria-label="쪽 이동">
           <button type="button" onClick={() => route({page: page - 1})} disabled={page <= 1}>이전</button>
           <span>{Math.min(page, pages)} / {pages}</span>
