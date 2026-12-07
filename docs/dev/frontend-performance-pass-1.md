@@ -144,3 +144,12 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 
 
 - Completed Web 47786005429 general E2E: 431 passed, 1 skipped, 1 failed (mobile W6b full purpose-family pagination). The old test waited for the URL and a generic non-busy state; with native history that can observe the previous committed page before React sees the new query. Expose the successful chunk's actual page as data-loaded-page, bind pager controls to that page (including clamped direct URLs), and wait for the exact loaded page in the full inventory assertion. Add a delayed-chunk regression ensuring old rows are not exposed once the new query is committed. This addresses the observed race hypothesis without weakening the full registry equality assertion; rerun Web to confirm.
+
+
+## Speculative route work and palette filter isolation (2026-12-07)
+
+- At pass entry, Verify 47791468558 had generated success; remaining coverage/Core/static-browser jobs, Web 47791468729 and low-CPU comparison 47791175760 were still running. Do not claim new stress evidence or the coverage/pagination fixes are verified yet.
+- Last completed comparison 47784648308 observed 8 RSC requests at mobile palette entry and 2 at purpose pricing entry. The remaining default Next Link prefetch in MaterialsNav, SiteFooter and the purpose detail return link is a concrete source of speculative route work. Disable prefetch on those links and on styles-page filters/Studio handoffs; navigation remains enabled on explicit click. Evaluate the exact count with the next production measurement rather than assuming all prior requests came from these links.
+- Palette workbench constructs search/facet indices only on the library tab and memoizes the current slice and seed parsing. No registry filtering rules or Core compatibility checks change.
+- Added a production mobile regression: observe RSC requests during initial palette entry, scrolling and local search, require none, then navigate to the selected palette's set view. Existing zero-compile, bounded previews and full catalog checks remain intact. New test and full browser verification pending.
+- One fast-forward commit for this pass; the running performance workflow is not retriggered because its script/workflow paths are unchanged. Use its results as evidence for the previous checkpoint only. Avoid arbitrary timing thresholds before obtaining stable low-CPU observations.

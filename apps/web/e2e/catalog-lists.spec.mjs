@@ -390,3 +390,28 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await noHorizontalOverflow(page, '뒤로 가기 뒤');
   });
 }
+
+
+// Production Next can fetch RSC payloads just because a link enters the viewport.
+// Catalog navigation must not schedule unrelated page assembly before a user acts.
+test('palette browsing does not prefetch unrelated RSC routes on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const unsolicited=[];
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(request.headers().rsc==='1'||url.searchParams.has('_rsc'))unsolicited.push(url.pathname+url.search);
+  });
+  await page.goto('/materials/palettes',{waitUntil:'networkidle'});
+  await expect(page.getByTestId('palette-list').locator('li').first()).toBeVisible();
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+  // Deliberate observation window for viewport-triggered speculative requests.
+  await page.waitForTimeout(1000);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await page.getByRole('searchbox').fill('zinc');
+  await expect(page.getByTestId('palette-list').locator('[data-palette="zinc-minimal"]')).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(unsolicited,'idle, scroll and local filtering should not fetch an RSC page').toEqual([]);
+  await page.getByTestId('palette-list').locator('[data-palette="zinc-minimal"]').click();
+  await expect(page).toHaveURL(/palette=zinc-minimal/);
+  await expect(page.getByTestId('set-list')).toBeVisible();
+});

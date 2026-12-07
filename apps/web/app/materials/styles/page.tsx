@@ -35,7 +35,7 @@ function OtherMaterials({purposeId, kind, content, hrefFor}: {purposeId: string;
     <section id="other" aria-labelledby="other-title" data-testid="other-materials">
       <h2 className="section-title" id="other-title">표면·모션·배경·미디어·상태 패턴</h2>
       <p className="prose">스타일 맥락이 고르는 값을 하나씩 직접 골라 같은 페이지에 적용한 결과입니다. 이 페이지 유형이나 맥락과 맞지 않는 재료는 이유와 함께 보입니다.</p>
-      <ul className={styles.chips} aria-label="재료 종류">{OTHER_KINDS.map(k => <li key={k.id}><Link href={hrefFor(k.id)} replace scroll={false} aria-current={k.id === kind ? 'true' : undefined}>{k.label}</Link></li>)}</ul>
+      <ul className={styles.chips} aria-label="재료 종류">{OTHER_KINDS.map(k => <li key={k.id}><Link href={hrefFor(k.id)} prefetch={false} replace scroll={false} aria-current={k.id === kind ? 'true' : undefined}>{k.label}</Link></li>)}</ul>
       <ul className={styles.grid} data-cols="3" style={{marginTop: 'var(--space-4)'}}>
         {items.map(m => {
           const request = requestFor(m);
@@ -45,7 +45,7 @@ function OtherMaterials({purposeId, kind, content, hrefFor}: {purposeId: string;
               <h3>{m.label}</h3>
               {probe.ok ? <Thumb src={renderSrc(request as never)} title={`${m.label} 적용`} /> : <p className="note" role="status">{probe.reason}</p>}
               <p className={styles.meta}>맥락 {(m.contexts ?? []).join(', ')}</p>
-              {probe.ok ? <Link className={styles.chipLink} href={writeState(studioPatch(purposeId, kind, m))}>Studio에서 쓰기</Link> : null}
+              {probe.ok ? <Link className={styles.chipLink} href={writeState(studioPatch(purposeId, kind, m))} prefetch={false}>Studio에서 쓰기</Link> : null}
             </li>
           );
         })}
@@ -87,12 +87,12 @@ export default async function StylesPage({searchParams}: Props) {
       <MaterialsNav current="styles" />
       <div className={styles.toolbar}>
         <div className={`${styles.seg} ${matStyles.purposeSeg}`} role="group" aria-label="페이지 유형">
-          {PURPOSES.map(p => <Link key={p.id} href={q({purpose: p.id, with: []})} replace scroll={false} className={`${styles.segItem} ${matStyles.purposeSegItem}`} aria-current={p.id === purpose.id ? 'true' : undefined}>{p.label}</Link>)}
+          {PURPOSES.map(p => <Link key={p.id} href={q({purpose: p.id, with: []})} prefetch={false} replace scroll={false} className={`${styles.segItem} ${matStyles.purposeSegItem}`} aria-current={p.id === purpose.id ? 'true' : undefined}>{p.label}</Link>)}
         </div>
       </div>
       <p className={styles.meta}>{purpose.label}에 맞는 스타일 맥락 {fitting.length}개 중 최대 4개를 골라 비교합니다.</p>
       <ul className={styles.chips} aria-label="비교할 스타일 맥락">
-        {fitting.map(m => <li key={m.id}><Link href={q({with: toggle(shortId(m.id))})} replace scroll={false} aria-current={current.includes(shortId(m.id)) ? 'true' : undefined}>{m.label}</Link></li>)}
+        {fitting.map(m => <li key={m.id}><Link href={q({with: toggle(shortId(m.id))})} prefetch={false} replace scroll={false} aria-current={current.includes(shortId(m.id)) ? 'true' : undefined}>{m.label}</Link></li>)}
       </ul>
       <ul className={styles.grid} data-cols="3" data-testid="style-grid" style={{marginTop: 'var(--space-5)'}}>
         {chosen.map(m => {
@@ -105,7 +105,7 @@ export default async function StylesPage({searchParams}: Props) {
               {probe.ok ? <Thumb src={renderSrc(request)} title={`${m.label} 스타일 맥락의 ${purpose.label}`} /> : <p className="note" role="status">{probe.errors.map(e => e.message).join(' ')}</p>}
               {mood.length ? <p className={styles.meta}>{mood.join(' · ')}</p> : null}
               {probe.ok ? <ul className={styles.reasons}>{(probe.value.decisions ?? []).filter(d => d.source === 'style-context').slice(0, 3).map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))}</li>)}</ul> : null}
-              {probe.ok ? <Link className={styles.chipLink} href={writeState({purpose: purpose.id, style: shortId(m.id), step: 'compare'})}>Studio에서 쓰기</Link> : null}
+              {probe.ok ? <Link className={styles.chipLink} href={writeState({purpose: purpose.id, style: shortId(m.id), step: 'compare'})} prefetch={false}>Studio에서 쓰기</Link> : null}
             </li>
           );
         })}

@@ -35,8 +35,8 @@ export function ColorWorkbench(props:Props) {
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
   },[palette?.id,selectedSet,mode,props.entry]);
   const activeTab=query.tab;
-  const paletteSearch=useMemo(()=>palettes.map(p=>({p,text:`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase(),group:groupOf(p)})),[palettes]);
-  const facets=useMemo(()=>({groups:unique(palettes.map(groupOf)),tones:unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)),contexts:unique(palettes.flatMap(p=>p.contexts??[]))}),[palettes]);
+  const paletteSearch=useMemo(()=>activeTab==='library'?palettes.map(p=>({p,text:`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase(),group:groupOf(p)})):[],[activeTab,palettes]);
+  const facets=useMemo(()=>activeTab==='library'?({groups:unique(palettes.map(groupOf)),tones:unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)),contexts:unique(palettes.flatMap(p=>p.contexts??[]))}):({groups:[],tones:[],contexts:[]}),[activeTab,palettes]);
   const filtered=useMemo(()=>{
     if(activeTab!=='library')return [];
     const needle=query.q.toLowerCase();
@@ -44,7 +44,7 @@ export function ColorWorkbench(props:Props) {
   },[activeTab,paletteSearch,query.q,query.group,query.tone,query.context]);
   const saturationFiltered=useMemo(()=>filterPalettesBySaturation(filtered,query.saturation) as Material[],[filtered,query.saturation]);
   const pageCount=Math.max(1,Math.ceil(saturationFiltered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
-  const visible=visiblePalettePage(saturationFiltered,page) as Material[];
+  const visible=useMemo(()=>visiblePalettePage(saturationFiltered,page) as Material[],[saturationFiltered,page]);
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
   const tokenMap=useMemo(()=>colorVars((assembled as any)?.tokens),[assembled]);
   const tokenEntries=useMemo(()=>activeTab==='tokens'?Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value)):[],[activeTab,tokenMap]);
@@ -62,7 +62,7 @@ export function ColorWorkbench(props:Props) {
   const toDtcg=(value:string)=>({$value:{colorSpace:'srgb',components:hexComponents(value),hex:value},$type:'color'});
   const dtcg=()=>JSON.stringify({$schema:'https://design-tokens.github.io/community-group/format/',$extensions:{'com.static-kit.core-assembly-request':assemblyRequest},primitive:Object.fromEntries(Object.entries(palette?.seeds??{}).map(([key,value])=>[key,toDtcg(value)])),color:Object.fromEntries(tokenEntries.map(([key,value])=>[designTokenName(key),toDtcg(value)]))},null,2);
   const download=(name:string,body:string,type:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(a.href);};
-  const seedState=normalizeSeedInput(seedText);
+  const seedState=useMemo(()=>normalizeSeedInput(seedText),[seedText]);
 
   return <div className={styles.workbench} data-testid="color-workbench">
     <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>{palettes.length}개 팔레트에서 시작해 호환 세트, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
