@@ -23,6 +23,56 @@ async function settle(page){
   try{await page.waitForLoadState('networkidle',{timeout:15000});return true;}
   catch{return false;}
 }
+// Chromium counters supplement UI-ready time with actual renderer work.
+// Counters are sampled across the same settled interaction interval.
+const durationMetrics = ['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration'];
+const countMetrics = ['LayoutCount','RecalcStyleCount'];
+async function rendererMetrics(session){
+  const {metrics}=await session.send('Performance.getMetrics');
+  return Object.fromEntries(metrics.map(({name,value})=>[name,value]));
+}
+function rendererDelta(before,after){
+  const result={};
+  for(const key of [...durationMetrics,...countMetrics]){
+    if(Number.isFinite(before[key])&&Number.isFinite(after[key])&&after[key]>=before[key])
+      result[key+(durationMetrics.includes(key)?'Ms':'')]=Math.round((after[key]-before[key])*(durationMetrics.includes(key)?1000:1)*100)/100;
+  }
+  for(const key of ['JSHeapUsedSize','Nodes','Documents'])if(Number.isFinite(after[key]))result[key]=after[key];
+  return result;
+}
+// A fixed-duration, reversible document scroll measures delivered animation
+// frame intervals, not display FPS or touch-input latency. Short pages are
+// explicitly marked non-scrollable instead of reporting an artificial zero.
+async function scrollProbe(page){
+  return page.evaluate(async()=>{
+    const root=document.scrollingElement;
+    if(!root)return {scrollable:false};
+    const max=Math.max(0,root.scrollHeight-root.clientHeight);
+    if(max<100)return {scrollable:false,rangePx:max};
+    const original=root.scrollTop;
+    const from=Math.min(original,max);
+    const target=from<max/2?Math.min(max,from+1600):Math.max(0,from-1600);
+    const frames=[];
+    const move=(start,end)=>new Promise(resolve=>{
+      let first=null,last=null;
+      function tick(now){
+        if(first===null)first=now;
+        if(last!==null)frames.push(now-last);
+        last=now;
+        const progress=Math.min(1,(now-first)/650);
+        root.scrollTo({top:start+(end-start)*progress,behavior:'instant'});
+        if(progress<1)requestAnimationFrame(tick);else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
+    try{await move(from,target);await move(target,from);}
+    finally{root.scrollTo({top:original,behavior:'instant'});}
+    const sorted=frames.toSorted((a,b)=>a-b);
+    return {scrollable:true,rangePx:max,distancePx:Math.abs(target-from)*2,frameSamples:frames.length,
+      p95FrameMs:Math.round((sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0)*100)/100,
+      slowFrames:frames.filter(ms=>ms>33.34).length,maxFrameMs:Math.round(Math.max(0,...frames)*100)/100};
+  });
+}
 const scenarios=[
   {id:'explore-compare',path:'/explore/materials',ready:'[data-testid="compare-result"]',act:async(page,step)=>{
     await step('axis-switch',async()=>{
@@ -84,23 +134,29 @@ try{
     // samples. Only the first navigation of the process is server-cold.
     const context=await browser.newContext({viewport});
     const page=await context.newPage();page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
+    const session=await context.newCDPSession(page);
+    await session.send('Performance.enable');
     let requests=[];
     page.on('request',r=>requests.push({url:r.url(),type:r.resourceType(),rsc:r.headers().rsc==='1'}));
     const step=async(action,fn)=>{
       await settle(page);
       const before=await counters();requests=[];
+      const beforeRenderer=await rendererMetrics(session);
       const start=performance.now();
-      await fn();
+      const detail=await fn();
       const readyMs=Math.round(performance.now()-start);
       const settled=await settle(page);
       const after=await counters();
+      const afterRenderer=await rendererMetrics(session);
       const sample={scenario:scenario.id,viewport:viewport.width,run,action,readyMs,settled,
         requests:requests.length,rscRequests:requests.filter(r=>r.rsc).length,
         optionRequests:requests.filter(r=>/\/(?:option-availability|type-availability)(?:\?|$)/.test(r.url)).length,
         coreCalls:after.total-before.total,
         assembleDesign:after.assembleDesign-before.assembleDesign,
         assembleComponents:after.assembleComponents-before.assembleComponents,
-        domNodes:await page.evaluate(()=>document.querySelectorAll('*').length)};
+        domNodes:await page.evaluate(()=>document.querySelectorAll('*').length),
+        renderer:rendererDelta(beforeRenderer,afterRenderer)};
+      if(action==='document-scroll')sample.scroll=detail;
       if(action==='entry'){
         const nav=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return n?{ttfb:n.responseStart-n.requestStart,domContentLoaded:n.domContentLoadedEventEnd}:null;});
         sample.navigation=nav;
@@ -114,6 +170,7 @@ try{
         await page.locator(scenario.ready).first().waitFor({state:'visible'});
       });
       await scenario.act(page,step);
+      await step('document-scroll',()=>scrollProbe(page));
     }catch(error){
       observations.push({scenario:scenario.id,viewport:viewport.width,run,error:String(error.message??error)});
       console.error(scenario.id,viewport.width,run,error.message);
@@ -125,8 +182,15 @@ for(const viewport of [390,1280])for(const scenario of scenarios){
   const selected=observations.filter(x=>x.scenario===scenario.id&&x.viewport===viewport);
   for(const action of [...new Set(selected.map(x=>x.action).filter(Boolean))]){
     const rows=selected.filter(x=>x.action===action&&x.settled);
+    const renderer=Object.fromEntries([...durationMetrics.map(key=>key+'Ms'),...countMetrics,'JSHeapUsedSize','Nodes','Documents']
+      .filter(key=>rows.length&&rows.every(row=>Number.isFinite(row.renderer?.[key])))
+      .map(key=>[key,median(rows.map(row=>row.renderer[key]))]));
+    const scrollRows=rows.filter(row=>row.scroll?.scrollable&&row.scroll.frameSamples>0);
+    const scroll=action==='document-scroll'?{samples:scrollRows.length,
+      ...(scrollRows.length?Object.fromEntries(['p95FrameMs','slowFrames','maxFrameMs','distancePx'].map(key=>[key,median(scrollRows.map(row=>row.scroll[key]))])):{})}:undefined;
     summary.push({scenario:scenario.id,viewport,action,samples:rows.length,expected:runs,
-      ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{})});
+      ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
+      renderer, ...(scroll?{scroll}:{})});
   }
 }
 const errors=observations.filter(x=>x.error||x.settled===false);
