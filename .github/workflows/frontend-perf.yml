@@ -57,7 +57,9 @@ jobs:
               sleep 1
             done
             if [ "$ready" = 1 ]; then
-              node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" || result=1
+              extra=()
+              if [ "$variant" = current ]; then extra+=(--extended); fi
+              node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" "${extra[@]}" || result=1
             else
               echo "$variant server failed to start"
               result=1
