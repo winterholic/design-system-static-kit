@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {Button, ButtonLink} from '@/ui';
 import {startUrl} from '@/features/studio/url';
@@ -8,7 +8,7 @@ import {PLAYGROUND_KEYS, variantKey} from '@/lib/api/variant-keys.mjs';
 import {CopyBlock} from './CopyBlock';
 import {SpecimenGallery} from './SpecimenGallery';
 import {legacySpecimenGroups, specimenGeometry} from './specimen-model.mjs';
-import {buildTabs, exportedSources, isCurrentRenderVerdict, playgroundAxes, renderResponseVerdict} from './detail-model.mjs';
+import {buildTabs, exportedSources, isCurrentRenderVerdict, playgroundAxes, previewRequestDelay, renderResponseVerdict} from './detail-model.mjs';
 import type {ComponentView} from './spec.server';
 import type {PlaygroundOption} from './playground.server';
 import styles from './components.module.css';
@@ -58,13 +58,16 @@ function Preview({type, selection, width, onVerdict, label, height = 420, onChoo
   const [verdict, setVerdict] = useState<RenderVerdict | null>(null);
   const currentVerdict = isCurrentRenderVerdict(verdict, src) ? verdict : null;
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previousSrc = useRef<string | null>(null);
   useEffect(() => {
     let live = true;
     let objectUrl: string | null = null;
     const controller = new AbortController();
     setVerdict(null);
     setPreviewUrl(null);
-    fetch(src, {cache: 'no-store', signal: controller.signal}).then(async response => {
+    const delay = previewRequestDelay(previousSrc.current, src);
+    previousSrc.current = src;
+    const request = () => fetch(src, {cache: 'no-store', signal: controller.signal}).then(async response => {
       const body = await response.text();
       const next = renderResponseVerdict({
         requestUrl: src,
@@ -88,8 +91,11 @@ function Preview({type, selection, width, onVerdict, label, height = 420, onChoo
       setVerdict(failed);
       onVerdict?.(failed);
     });
+    const timer = delay ? window.setTimeout(request, delay) : null;
+    if (!delay) void request();
     return () => {
       live = false;
+      if (timer !== null) window.clearTimeout(timer);
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
@@ -97,7 +103,7 @@ function Preview({type, selection, width, onVerdict, label, height = 420, onChoo
   return currentVerdict && !currentVerdict.ok
     ? <p className={styles.note} data-testid="core-preview-diagnostic" role="status">렌더되지 않았습니다. Core 검증 결과: {currentVerdict.reason}</p>
     // key 로 새 iframe 을 만든다. 같은 iframe 의 src 를 바꾸면 부모 세션 히스토리에 항목이 늘어 뒤로 가기가 iframe 만 되돌린다.
-    : previewUrl ? <><iframe key={src} title={label ?? `${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height, marginInline: width === 390 ? 'auto' : undefined}} />{currentVerdict?.ok && onChoose ? <Button variant="secondary" onClick={onChoose}>Playground에서 사용</Button> : null}</> : <p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p>;
+    : currentVerdict?.ok && previewUrl ? <><iframe key={src} title={label ?? `${type} 컴파일 미리보기`} className={styles.frame} src={previewUrl} style={{width, maxWidth: '100%', height, marginInline: width === 390 ? 'auto' : undefined}} />{currentVerdict?.ok && onChoose ? <Button variant="secondary" onClick={onChoose}>Playground에서 사용</Button> : null}</> : <div style={{minHeight: height, width, maxWidth: '100%', marginInline: width === 390 ? 'auto' : undefined}}><p className={styles.note} role="status">Core 선택을 확인하고 있습니다.</p></div>;
 }
 
 function AxisControl({axis, label = AXIS_LABELS[axis], options, value, disabledReason, onChange}: {axis: string; label?: string; options: (string | number | boolean | PlaygroundOption)[]; value: string; disabledReason?: string; onChange: (value: string) => void}) {
@@ -126,7 +132,7 @@ export function ComponentDetailTabs({view, note}: Props) {
   const urlSelection = useMemo(() => initialSelection(view, new URLSearchParams(search)), [view, search]);
   const [draftContent, setDraftContent] = useState<string | null>(null);
   useEffect(() => setDraftContent(null), [search]);
-  const selection: Selection = draftContent === null ? urlSelection : {...urlSelection, exampleText: draftContent};
+  const selection: Selection = useMemo(() => draftContent === null ? urlSelection : {...urlSelection, exampleText: draftContent}, [urlSelection, draftContent]);
   const [axisOptions, setAxisOptions] = useState(view.playground.axes);
   const [specimenAxis, setSpecimenAxis] = useState('');
   const [renderVerdict, setRenderVerdict] = useState<RenderVerdict | null>(null);
@@ -138,26 +144,28 @@ export function ComponentDetailTabs({view, note}: Props) {
   useEffect(() => {
     if (view.detail || activeTab !== 'playground') return;
     let live = true;
+    const controller = new AbortController();
     const query = new URLSearchParams({selection: availabilityRequest});
-    fetch(`/components/${view.type}/availability?${query}`, {cache: 'no-store'}).then(async response => {
+    fetch(`/components/${view.type}/availability?${query}`, {cache: 'no-store', signal: controller.signal}).then(async response => {
       if (!response.ok) return;
       const result = await response.json();
       if (live && result.axes) setAxisOptions(result.axes);
     }).catch(() => {});
-    return () => { live = false; };
+    return () => { live = false; controller.abort(); };
   }, [availabilityRequest, view.type, view.detail, activeTab]);
 
   useEffect(() => {
     if (activeTab !== 'code') return;
     const query = new URLSearchParams({selection: JSON.stringify(selection)});
     let live = true;
+    const controller = new AbortController();
     setExportResult(null); setExportError(null);
-    fetch(`/components/${view.type}/export?${query}`, {cache: 'no-store'}).then(async response => {
+    fetch(`/components/${view.type}/export?${query}`, {cache: 'no-store', signal: controller.signal}).then(async response => {
       if (!response.ok) throw new Error((await response.text()) || `Core 컴파일 오류 (${response.status})`);
       const payload = await response.json();
       if (live) setExportResult(exportedSources(payload.files));
     }).catch(error => { if (live) setExportError(error instanceof Error ? error.message : '내보내기 결과를 읽지 못했습니다.'); });
-    return () => { live = false; };
+    return () => { live = false; controller.abort(); };
   }, [activeTab, selection, view.type]);
 
   const updateUrl = (tab: string, nextSelection = selection, nextViewport = viewport) => {
