@@ -307,7 +307,7 @@ function chartNode(ctx, spec, i) {
     ctx.note('chart', id, `차트 프리셋 ${id}(${node.kind})를 그대로 배치한다. 프로파일 차트 형태 제한은 이 경로에 없다`);
   } else {
     node = {type: 'chart', kind: spec.kind ?? 'bar', ...data};
-    const required = ['title', 'series', ...(['scatter', 'bubble', 'histogram'].includes(node.kind) ? [] : ['categories'])];
+    const required = ['title', 'caption', 'series', ...(['scatter', 'bubble', 'histogram'].includes(node.kind) ? [] : ['categories'])];
     for (const f of required) if (node[f] === undefined) { ctx.fail('P_PAGE_CHART', path + '.' + f, '프리셋 없이 차트를 놓으려면 ' + f + '가 필요합니다'); return null; }
   }
   return node;
