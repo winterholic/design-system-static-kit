@@ -651,3 +651,23 @@ test('Explore 재료 비교는 예전 공유 링크(left=palette:… 같은 전�
   await expect(page.getByTestId('compare-results')).toHaveAttribute('data-axis', 'spacing');
   await expect(page.getByTestId('compare-result')).toHaveCount(2);
 });
+
+
+for(const width of [1280,390])test('Studio requests only the selected SVG viewport on direct entry '+width,async({page})=>{
+  const seen=[];
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(url.pathname==='/platform/render'&&url.searchParams.get('part')==='svg')seen.push(Number(url.searchParams.get('w')));
+  });
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap'+(width===390?'&device=390':''));
+  const preview=page.getByTestId('swap-preview').locator('img');
+  await expect(preview).toHaveAttribute('width',String(width));
+  await expect.poll(()=>preview.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  expect(seen).toContain(width);
+  expect(seen.every(value=>value===width)).toBe(true);
+  const other=width===390?1280:390;
+  await page.getByRole('link',{name:other===390?'모바일 390':'데스크톱 1280',exact:true}).click();
+  await expect(preview).toHaveAttribute('width',String(other));
+  await expect.poll(()=>preview.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  expect(seen).toContain(other);
+});
