@@ -3,6 +3,7 @@ import {memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState
 import {createPortal} from 'react-dom';
 import {Field, describedBy, useFieldIds, type FieldChrome} from './Field';
 import {cx} from './cx';
+import {sameSelectPlacement, groupSelectOptions} from './select-layout.mjs';
 import styles from './ui.module.css';
 
 export type SelectOption = {
@@ -77,7 +78,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   const narrow = useNarrow(open);
   const inView = useRef<string[]>([]);
   const reportInView = useRef(onOptionsInView);
-  const observedValues = onOptionsInView ? options.map(option => option.value).join('\0') : '';
+  const observedValues = useMemo(() => onOptionsInView && open ? options.map(option => option.value).join('\0') : '', [Boolean(onOptionsInView), open, options]);
   const observePopup = Boolean(onOptionsInView && open && placement);
 
   useEffect(() => {
@@ -96,8 +97,10 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
         if (entry.isIntersecting && entry.intersectionRatio >= 0.01) visible.add(entry.target);
         else visible.delete(entry.target);
       }
-      inView.current = rows.filter(row => visible.has(row)).map(row => row.dataset.value!);
-      reportInView.current?.(inView.current);
+      const next = rows.filter(row => visible.has(row)).map(row => row.dataset.value!);
+      if (next.length === inView.current.length && next.every((value, index) => value === inView.current[index])) return;
+      inView.current = next;
+      reportInView.current?.(next);
     }, {root, threshold: 0.01});
     rows.forEach(row => observer.observe(row));
     return () => {
@@ -109,16 +112,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
 
   const selected = options.findIndex(o => o.value === value);
   const shown = selected >= 0 ? options[selected].label : value !== '' ? value : null;
-  const groups = useMemo(() => {
-    const out: {name: string | null; items: {option: SelectOption; index: number}[]}[] = [];
-    options.forEach((option, index) => {
-      const name = option.group ?? null;
-      let g = out.find(x => x.name === name);
-      if (!g) { g = {name, items: []}; out.push(g); }
-      g.items.push({option, index});
-    });
-    return out;
-  }, [options]);
+  const groups = useMemo(() => open ? groupSelectOptions(options) as {name: string | null; items: {option: SelectOption; index: number}[]}[] : [], [open, options]);
 
   const firstEnabled = useCallback(() => Math.max(0, options.findIndex(o => !o.disabled)), [options]);
   const openList = useCallback((at?: number) => {
@@ -144,31 +138,40 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   // 목록 위치. 아래 공간이 모자라면 위로 연다. 스크롤·크기 변화 때 다시 잰다.
   useLayoutEffect(() => {
     if (!open) return;
+    let frame = 0;
+    const commitPlacement = (next: Placement) => setPlacement(previous => sameSelectPlacement(previous, next) ? previous : next);
     const place = () => {
+      frame = 0;
+      if (window.matchMedia(NARROW).matches) { commitPlacement({mode: 'sheet'}); return; }
       const r = triggerRef.current?.getBoundingClientRect();
       if (!r) return;
-      if (window.matchMedia(NARROW).matches) { setPlacement({mode: 'sheet'}); return; }
       const gap = 4, margin = 8, want = 320;
       const below = window.innerHeight - r.bottom - gap - margin, above = r.top - gap - margin;
       const up = below < Math.min(want, 200) && above > below;
       const width = Math.min(Math.max(r.width, 200), window.innerWidth - 2 * margin);
       const left = Math.min(Math.max(r.left, margin), window.innerWidth - width - margin);
-      setPlacement({mode: 'popover', left, width, maxHeight: Math.max(120, Math.min(want, up ? above : below)), ...(up ? {bottom: window.innerHeight - r.top + gap} : {top: r.bottom + gap})});
+      commitPlacement({mode: 'popover', left, width, maxHeight: Math.max(120, Math.min(want, up ? above : below)), ...(up ? {bottom: window.innerHeight - r.top + gap} : {top: r.bottom + gap})});
     };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     place();
-    window.addEventListener('resize', place);
+    window.addEventListener('resize', schedule);
     const placeOnScroll = (event: Event) => {
-      if (event.target instanceof Node && listRef.current?.contains(event.target)) return;
-      place();
+      if (window.matchMedia(NARROW).matches || event.target instanceof Node && listRef.current?.contains(event.target)) return;
+      schedule();
     };
     window.addEventListener('scroll', placeOnScroll, true);
-    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', placeOnScroll, true); };
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', placeOnScroll, true);
+    };
   }, [open, narrow]);
 
+  const placementMode = placement?.mode;
   useEffect(() => {
-    if (!open) return;
+    if (!open || !placementMode) return;
     document.getElementById(optId(active))?.scrollIntoView({block: 'nearest'});
-  }, [open, active, placement]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, active, placementMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return;

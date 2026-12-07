@@ -1,6 +1,6 @@
 'use client';
 import {useSearchParams} from 'next/navigation';
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Select, type SelectOption} from '@/ui';
 import {useNav} from './use-assemble-nav';
 import {studioOptionQuery} from './studio-device-state.mjs';
@@ -35,7 +35,7 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
     controllers?.forEach(controller => controller.abort());
     inFlight.current.delete(scope);
   }, [scope]);
-  const requestVerdicts = async (values: string[]) => {
+  const requestVerdicts = useCallback(async (values: string[]) => {
     const controller = new AbortController();
     const controllers = inFlight.current.get(scope) ?? new Set<AbortController>();
     controllers.add(controller);
@@ -52,7 +52,7 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
       controllers.delete(controller);
       if (!controllers.size && inFlight.current.get(scope) === controllers) inFlight.current.delete(scope);
     }
-  };
+  }, [scope, query, param]);
   const defaultFailure = 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.';
   const validate = async () => {
     if (!validateBeforeSelect || currentVerdict?.status === 'ready' || active.current) return;
@@ -77,13 +77,13 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
       if (sequence.current === current) active.current = false;
     }
   };
-  const validateVisible = (values: string[]) => {
+  const mutable = useMemo(() => new Set(visibleQueue ? options.filter(option => option.value && !option.immutable).map(option => option.value) : []), [options, visibleQueue]);
+  const validateVisible = useCallback((values: string[]) => {
     const epoch = sequence.current;
-    const mutable = new Set(options.filter(option => option.value && !option.immutable).map(option => option.value));
     void visibleQueue?.show(values.filter(value => mutable.has(value)), async (batch: string[]) => {
       if (sequence.current !== epoch) return false;
       const update = (fn: (state: NonNullable<typeof currentVerdict>) => NonNullable<typeof currentVerdict>) => {
-        setVerdict(previous => sequence.current === epoch ? fn(optionVerdictForScope(previous, options, scope, epoch)) : previous);
+        setVerdict(previous => sequence.current === epoch && latestScope.current === scope ? fn(optionVerdictForScope(previous, options, scope, epoch)) : previous);
       };
       update(state => ({...state, status: 'checking'}));
       try {
@@ -95,7 +95,7 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
         return false;
       }
     });
-  };
+  }, [visibleQueue, mutable, options, scope, requestVerdicts]);
   const selectedOptions = validateBeforeSelect && currentVerdict ? currentVerdict.options : options;
   const statusHint = currentVerdict?.status === 'checking' || (currentVerdict?.status === 'pending' && currentVerdict.sequence > 0)
     ? '현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.'
