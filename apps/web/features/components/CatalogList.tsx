@@ -2,8 +2,8 @@
 
 import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import Link from 'next/link';
-import {useRouter} from 'next/navigation';
-import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials} from './catalog-model.mjs';
+import {useSearchParams} from 'next/navigation';
+import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials, readCatalogQuery} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
 import {catalogPresentation, CATEGORY_DESCRIPTIONS} from './catalog-presentation.mjs';
 import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
@@ -16,16 +16,24 @@ type Material = {
   qualityStatus: 'implemented' | 'verified'; relatedCategories: string[]; url: string;
 };
 type Chunk = {category: string; itemCount: number; page: number; pages: number; materials: Material[]};
+const EMPTY_ROWS: Material[] = [];
 type Props = {category: string; q: string; page: number; family: string; counts: Record<string, number>; familyOptions: {id: string; label: string}[]};
 
-export function CatalogList({category, q, page, family, counts, familyOptions}: Props) {
-  const router = useRouter();
-  const [rows, setRows] = useState<Material[]>([]);
-  const [total, setTotal] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(true);
+export function CatalogList({category: initialCategory, q: initialQ, page: initialPage, family: initialFamily, counts, familyOptions}: Props) {
+  // Catalog metadata is fixed for this build. Query changes affect only static
+  // client-side chunks; native history integrates with Next's search params.
+  const params = useSearchParams();
+  const {category, q, page} = params ? readCatalogQuery(params) : {category: initialCategory, q: initialQ, page: initialPage};
+  const family = params ? params.get('family') ?? 'family:soft' : initialFamily;
+  const requestKey = JSON.stringify([category, q, page]);
+  const [result, setResult] = useState<{key: string; rows: Material[]; total: number; pages: number; error: string} | null>(null);
+  const current = result?.key === requestKey ? result : null;
+  const rows = current?.rows ?? EMPTY_ROWS;
+  const total = current?.total ?? 0;
+  const pages = current?.pages ?? 1;
+  const loading = !current;
+  const error = current?.error ?? '';
   const [searchValue, setSearchValue] = useState(q);
-  const [error, setError] = useState('');
   const [payloadCache] = useState(() => createCatalogPayloadCache());
   const categoryCount = counts[category] ?? 0;
   const activeFamily = familyOptions.some(option => option.id === family) ? family : 'family:soft';
@@ -33,8 +41,6 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
   useEffect(() => setSearchValue(q), [q]);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError('');
     const categoryPages = Math.max(1, Math.ceil(categoryCount / 24));
     const requestedPage = q ? page : Math.min(page, categoryPages);
     const source = q
@@ -54,20 +60,13 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
       if (controller.signal.aborted) return;
       const start = (chunk.page - 1) * 24;
       const materials = q ? chunk.materials.slice(start, start + 24) : chunk.materials;
-      setRows(materials);
-      setTotal(chunk.itemCount);
-      setPages(chunk.pages);
-      setLoading(false);
+      setResult({key: requestKey, rows: materials, total: chunk.itemCount, pages: chunk.pages, error: ''});
     }).catch(reason => {
       if (controller.signal.aborted || reason.name === 'AbortError') return;
-      setError(reason.message ?? '카탈로그를 불러오지 못했습니다.');
-      setRows([]);
-      setTotal(0);
-      setPages(1);
-      setLoading(false);
+      setResult({key: requestKey, rows: EMPTY_ROWS, total: 0, pages: 1, error: reason.message ?? '카탈로그를 불러오지 못했습니다.'});
     });
     return () => controller.abort();
-  }, [category, q, page, categoryCount, payloadCache]);
+  }, [category, q, page, categoryCount, payloadCache, requestKey]);
 
   const categoryLabel = CATALOG_CATEGORIES.find(item => item.id === category)?.label ?? '전체';
   const route = (next: {category?: string; q?: string; page?: number; family?: string}) => {
@@ -81,7 +80,8 @@ export function CatalogList({category, q, page, family, counts, familyOptions}: 
     if (nextPage > 1) params.set('page', String(nextPage));
     if (nextFamily !== 'family:soft') params.set('family', nextFamily);
     const search = params.toString();
-    router.push(search ? `/components?${search}` : '/components', {scroll: false});
+    const href = search ? `/components?${search}` : '/components';
+    if (href !== window.location.pathname + window.location.search) window.history.pushState(null, '', href);
   };
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
