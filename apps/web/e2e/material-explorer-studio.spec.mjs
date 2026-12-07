@@ -671,3 +671,20 @@ for(const width of [1280,390])test('Studio requests only the selected SVG viewpo
   await expect.poll(()=>preview.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   expect(seen).toContain(other);
 });
+
+
+test('default Explore palette comparison uses compact build evidence rather than a full runtime Core sweep',async({page,request})=>{
+  const evidence=await request.get('/explore-palette-verdicts.json');
+  expect(evidence.ok()).toBe(true);
+  const index=await evidence.json();
+  await request.post('/api/dev/perf-counters');
+  await page.goto('/explore/materials');
+  await expect(page.getByTestId('compare-result')).toHaveCount(2);
+  const options=page.getByRole('combobox',{name:'왼쪽 재료'}).locator('option');
+  expect(await options.count()).toBe(Object.keys(index.verdicts).length);
+  await expectImagesPainted(page);
+  const result=await (await request.get('/api/dev/perf-counters')).json();
+  expect(result.enabled).toBe(true);
+  // The two actual preview renders may compile. The other options must not.
+  expect(result.counters.assembleDesign).toBeLessThanOrEqual(2);
+});

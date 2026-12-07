@@ -3,6 +3,7 @@
 import {cp, mkdir, rm, readdir} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {writePaletteIndex} from './generate-palette-index.mjs';
+import {writeExplorePaletteVerdicts} from './generate-explore-palette-verdicts.mjs';
 
 const web = resolve(import.meta.dirname, '..');
 const site = resolve(web, '../../site');
@@ -22,4 +23,5 @@ await cp(join(site, 'combos/render.html'), join(out, 'combos/render.html'));
 for (const single of ['catalog-index.json', 'search-index.json']) await cp(join(site, single), join(out, single));
 await cp(fontAssets, join(out, 'fonts'), {recursive: true});
 await writePaletteIndex(out);
+await writeExplorePaletteVerdicts(out);
 console.log(`SYNCED ${trees.join(', ')}, docs/*.html, combos/render.html, catalog-index.json, fonts → apps/web/public`);

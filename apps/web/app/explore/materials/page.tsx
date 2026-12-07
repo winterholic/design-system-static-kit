@@ -3,6 +3,8 @@ import {PageShell} from '@/shell/PageShell';
 import {ExploreNav} from '@/features/explore/ExploreNav';
 import {Thumb} from '@/features/explore/Thumb';
 import {pregeneratedProbe} from '@/features/explore/previews.server';
+import {prebuiltComparePaletteProbe} from '@/features/explore/compare-palette-verdicts.server';
+import {DEFAULT_COMPARE_PURPOSE} from '@/features/explore/compare-palette-verdicts.mjs';
 import {readState, requestOf, withMaterialChoice, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {material, materials, probeDesign} from '@/features/platform/platform.server';
 import {chartPresetChoices} from '@/features/platform/chart-compare.server';
@@ -62,7 +64,7 @@ function requestFor(state: AssembleState, axis: Axis, value: string, sampleMode:
 }
 
 const probeComparison = (request: AssembleRequest) =>
-  pregeneratedProbe(request, EXPLORE_COMPARE_PREVIEW_SIZE.width) ?? probeDesign(request);
+  pregeneratedProbe(request, EXPLORE_COMPARE_PREVIEW_SIZE.width) ?? prebuiltComparePaletteProbe(request) ?? probeDesign(request);
 
 /** Core 가 이 선택을 받는지 시험해 못 받으면 이유를 붙인다. layout 은 페이지 패턴이 있는 재료만 조립 요청으로 고를 수 있다. */
 function withReasons(axis: Axis, options: Option[], resolve: (value: string) => {request: AssembleRequest | null; probe: ReturnType<typeof probeComparison> | null}): Option[] {
@@ -81,7 +83,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   const query = await searchParams;
   const params = new URLSearchParams(Object.entries(query).flatMap(([key, value]) => Array.isArray(value) ? value.map(item => [key, item]) : value === undefined ? [] : [[key, value]]) as [string, string][]);
   const read = readState(params);
-  const requested: AssembleState = {...read, purpose: read.purpose ?? (first(query.compare) === 'chart' ? 'work-dashboard' : 'saas-landing')};
+  const requested: AssembleState = {...read, purpose: read.purpose ?? (first(query.compare) === 'chart' ? 'work-dashboard' : DEFAULT_COMPARE_PURPOSE)};
   const sampleMode: ChartSampleMode = first(query.chartSample) === 'preset' ? 'preset' : 'common';
   const axes = AXES as readonly Axis[];
   const compareKey = first(query.compare) === 'density' ? 'spacing' : first(query.compare);
