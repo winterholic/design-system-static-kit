@@ -196,7 +196,7 @@ const EXPECTED_REJECTIONS = [
 
 test('explicit body slots assemble ordinary purpose buttons without changing legacy auto placement', () => {
   const family = getPurposeFamily('purpose:button.primary');
-  const component = {purpose: family.id, family: 'family:quiet', id: 'body-action', variant: family.example.variant, props: family.example.props, content: {...family.example.content, label: '변경 저장'}};
+  const component = {purpose: family.id, family: 'family:soft', id: 'body-action', variant: family.example.variant, props: family.example.props, content: {...family.example.content, label: '변경 저장'}};
   const base = {purpose: 'saas-landing', pattern: 'marketing-landing', candidates: 1};
   const implicit = assembleDesign({...base, components: [component]});
   assert.equal(implicit.ok, false);
