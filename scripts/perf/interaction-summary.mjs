@@ -36,6 +36,20 @@ for(const a of after.summary.filter(a=>!before.summary.some(b=>b.scenario===a.sc
   const complete=a.samples===a.expected;
   rows.push(`| ${a.scenario} | ${a.viewport} | ${a.action} | ${a.samples}/${a.expected} | ${metric(complete?a.readyMs:undefined)} | ${metric(complete?a.renderer?.TaskDurationMs:undefined)} | ${metric(complete?a.renderer?.JSHeapUsedSize:undefined)} | ${metric(a.scroll?.samples===a.expected?a.scroll?.p95FrameMs:undefined)} | ${metric(a.scroll?.networkSettledSamples)} |`);
 }
+rows.push('', '## Entry resource evidence', '', 'Same-origin Resource Timing entries observed through entry network drain; not total build size or isolated hydration cost. Cached transfers may be zero; unknown sizes are omitted.', '',
+'| Scenario | Width | Build | Samples | JS requests | JS transfer bytes | JS decoded bytes | CSS transfer bytes | SVG transfer bytes |',
+'|---|---:|---|---:|---:|---:|---:|---:|---:|');
+for(const [label,build] of [['before',before],['after',after]])for(const a of build.summary.filter(row=>row.action==='entry')){
+  const metric=key=>a.samples===a.expected&&Number.isFinite(a.resources?.[key])?String(a.resources[key]):'unavailable';
+  rows.push(`| ${a.scenario} | ${a.viewport} | ${label} | ${a.samples}/${a.expected} | ${metric('scriptRequests')} | ${metric('scriptTransferBytes')} | ${metric('scriptDecodedBytes')} | ${metric('cssTransferBytes')} | ${metric('svgTransferBytes')} |`);
+}
+rows.push('', '## Catalog round-trip retention', '', 'Three category round trips in the same browser context, with forced Chromium GC at each checkpoint. This diagnostic is not peak memory, process RSS, or proof of a leak.', '',
+'| Scenario | Width | Samples | Heap bytes before → after | Heap delta bytes | Documents delta | Nodes delta | JS listeners delta |',
+'|---|---:|---:|---:|---:|---:|---:|---:|');
+for(const a of after.summary.filter(row=>row.action==='catalog-roundtrip')){
+  const metric=(part,key)=>a.samples===a.expected&&Number.isFinite(a.retention?.[part]?.[key])?String(a.retention[part][key]):'unavailable';
+  rows.push(`| ${a.scenario} | ${a.viewport} | ${a.samples}/${a.expected} | ${metric('before','heapBytes')} → ${metric('after','heapBytes')} | ${metric('delta','heapBytes')} | ${metric('delta','documents')} | ${metric('delta','nodes')} | ${metric('delta','jsEventListeners')} |`);
+}
 rows.push('',`Failed or unsettled samples: before ${before.errors.length}, after ${after.errors.length}. Missing/incomplete comparisons are not speedup claims.`);
 await writeFile(out,rows.join('\n')+'\n');
 if(before.errors.length||after.errors.length)process.exitCode=1;
