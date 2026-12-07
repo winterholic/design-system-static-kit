@@ -27078,23 +27078,32 @@ function validateChartPresetData(kind, chart) {
     if (!(q.min <= q.q1 && q.q1 <= q.median && q.median <= q.q3 && q.q3 <= q.max)) add('CHART_ORDER', `계열 ${i + 1}의 five-number summary 순서가 잘못되었습니다.`);
   }
   if (pointKinds.has(kind)) for (const [i, item] of series.entries()) {
-    if (!Array.isArray(item?.points) || !item.points.length || item.points.some(point => !finite(point?.x) || !finite(point?.y) || kind === 'bubble' && (!finite(point?.size) || point.size <= 0))) add('CHART_SHAPE', `${kind} 계열 ${i + 1}의 점 좌표${kind === 'bubble' ? '와 양수 size' : ''}가 필요합니다.`);
+    if (!Array.isArray(item?.points) || !item.points.length || item.points.some(point => !point || typeof point !== 'object' || Array.isArray(point) || !Object.hasOwn(point, 'x') || !Object.hasOwn(point, 'y'))) {
+      add('CHART_SHAPE', `${kind} 계열 ${i + 1}의 점 좌표가 필요합니다.`);
+    } else if (item.points.some(point => !finite(point.x) || !finite(point.y))) {
+      add(kind === 'scatter' ? 'CHART_VALUE' : 'CHART_SHAPE', `${kind} 계열 ${i + 1}의 점 좌표는 유한한 숫자여야 합니다.`);
+    } else if (kind === 'bubble' && item.points.some(point => !finite(point.size) || point.size <= 0)) {
+      add('CHART_SHAPE', 'bubble 점에는 양수 size가 필요합니다.');
+    }
   }
   if (kind === 'histogram' && series.some(item => !Array.isArray(item?.samples) || item.samples.length < 2 || item.samples.some(value => !finite(value)))) add('CHART_SHAPE', 'histogram은 유한한 표본 두 개 이상이 필요합니다.');
   if (kind === 'candlestick' || kind === 'ohlc') for (const [i, item] of series.entries()) {
     const candles = item?.candles;
-    if (!Array.isArray(candles) || candles.length !== categories.length || candles.some(c => !['open', 'high', 'low', 'close'].every(key => finite(c?.[key])))) add('CHART_SHAPE', `${kind} 계열 ${i + 1}에 범주별 OHLC 값이 필요합니다.`);
-    else if (candles.some(c => c.low > Math.min(c.open, c.close) || c.high < Math.max(c.open, c.close) || c.low > c.high)) add('CHART_ORDER', `${kind}의 각 캔들은 low ≤ open·close ≤ high여야 합니다.`);
+    if (!Array.isArray(candles) || candles.length !== categories.length || candles.some(c => !c || typeof c !== 'object' || Array.isArray(c) || !['open', 'high', 'low', 'close'].every(key => Object.hasOwn(c, key)))) add('CHART_SHAPE', `${kind} 계열 ${i + 1}에 범주별 OHLC 값이 필요합니다.`);
+    else if (candles.some(c => !['open', 'high', 'low', 'close'].every(key => finite(c[key])))) add('CHART_VALUE', `${kind} OHLC 값은 유한한 숫자여야 합니다.`);
+    else if (candles.some(c => c.low > Math.min(c.open, c.close) || c.high < Math.max(c.open, c.close) || c.low > c.high)) add('CHART_OHLC', `${kind}의 각 캔들은 low ≤ open·close ≤ high여야 합니다.`);
   }
   // Subsequent semantic checks assume the shape and numeric fields are valid.
   if (errors.length) return errors;
   if (EXTENDED_KINDS.has(kind) && chart.responsive === 'scroll' && !PLATFORM_CHART_SCROLL_KINDS.includes(kind)) add('CHART_OPTION', `${kind}은 가로 스크롤을 지원하지 않습니다.`);
   if (kind === 'calendar-heatmap' && series.some(item => !Array.isArray(item.values) || item.values.length !== 7)) add('CHART_SHAPE', 'calendar-heatmap의 각 주는 7일의 값이 필요합니다.');
-  if (['grouped-bar', 'normalized-stacked-bar', 'stacked-bar', 'stacked-area', 'pie', 'treemap', 'radar', 'progress-chart', 'calendar-heatmap', 'heatmap'].includes(kind) && series.some(item => item.values?.some(value => value < 0))) add('CHART_DOMAIN', `${kind}은 음수 값을 허용하지 않습니다.`);
+  if (kind === 'stacked-bar' && series.some(item => item.values?.some(value => value < 0))) add('CHART_SHAPE', 'stacked-bar는 음이 아닌 값만 지원합니다.');
+  if (kind === 'donut' && (series.length !== 1 || series[0]?.values?.some(value => value < 0) || sum(series[0]?.values ?? []) <= 0)) add('CHART_SHAPE', 'donut은 음이 아닌 값의 계열 하나와 양수 합계가 필요합니다.');
+  if (['grouped-bar', 'normalized-stacked-bar', 'stacked-area', 'pie', 'treemap', 'radar', 'progress-chart', 'calendar-heatmap', 'heatmap'].includes(kind) && series.some(item => item.values?.some(value => value < 0))) add('CHART_DOMAIN', `${kind}은 음수 값을 허용하지 않습니다.`);
   if (percentTotals.has(kind) && series.length === 1 && series[0]?.values?.length && Math.abs(sum(series[0].values) - 100) > 1e-6) add('CHART_TOTAL', `${kind}의 비중 합계는 100%여야 합니다.`);
   if (kind === 'normalized-stacked-bar' && categories.some((_, i) => Math.abs(sum(series.map(item => item.values?.[i] ?? 0)) - 100) > 1e-6)) add('CHART_TOTAL', '100% 누적 막대는 모든 범주의 계열 합계가 100%여야 합니다.');
   if (kind === 'treemap' && series[0]?.values && sum(series[0].values) <= 0) add('CHART_TOTAL', 'treemap은 양수 면적 합계가 필요합니다.');
-  if (kind === 'funnel' && series.some(item => item.values?.some((value, i) => i > 0 && value > item.values[i - 1]))) add('CHART_ORDER', 'funnel 단계 값은 앞 단계보다 커질 수 없습니다.');
+  if (kind === 'funnel' && series.some(item => (item.values?.[0] ?? 0) <= 0 || item.values?.some((value, i) => value < 0 || i > 0 && value > item.values[i - 1]))) add('CHART_DATA_FIT', 'funnel은 양수 첫 단계와 음이 아닌 비증가 단계 값이 필요합니다.');
   if (kind === 'waterfall' && series[0]?.roles && series[0]?.values) {
     let running = 0;
     for (const [i, value] of series[0].values.entries()) {
