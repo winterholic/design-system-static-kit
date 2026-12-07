@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache, isCurrentRenderVerdict, renderDocumentVerdict, renderRequestIdentity, renderResponseVerdict} from './detail-model.mjs';
+import {DETAIL_TABS, buildTabs, visibleSlice, readDetailUrl, writeDetailUrl, exportedSources, createCompileCache, isCurrentRenderVerdict, renderDocumentVerdict, renderRequestIdentity, previewRequestDelay, renderResponseVerdict} from './detail-model.mjs';
 
 const view = overrides => ({
   type: 'button', material: {states: {values: ['default', 'disabled']}, variants: {size: ['sm', 'md'], appearance: ['solid', 'outline']}, defaults: {size: 'md', appearance: 'solid'}, tokens: ['color.action'], blueprint: {node: 'button'}},
@@ -82,4 +82,16 @@ test('Playground verdict는 최종 URL, 응답 identity와 컴파일 문서를 �
   assert.equal(rejectedChoice.ok, false, '404는 거부');
   assert.equal(rejectedChoice.reason, 'shape는 family:soft가 pill로 고정합니다', 'Core의 실제 거부 이유를 유지');
   assert.equal(verify({contentType: 'application/json'}).ok, false, '잘못된 MIME은 거부');
+});
+
+test('preview coalesces only text edits; initial, material and route changes stay immediate', () => {
+  const before = '/components/button/render?palette=zinc&exampleText=one';
+  const typed = '/components/button/render?exampleText=two&palette=zinc';
+  assert.equal(previewRequestDelay(null, before), 0);
+  assert.equal(previewRequestDelay(before, before), 0);
+  assert.equal(previewRequestDelay(before, typed), 250);
+  assert.equal(previewRequestDelay(typed, '/components/button/render?palette=zinc'), 250);
+  assert.equal(previewRequestDelay(before, '/components/button/render?palette=blue&exampleText=two'), 0);
+  assert.equal(previewRequestDelay(before, '/components/card/render?palette=zinc&exampleText=two'), 0);
+  assert.equal(previewRequestDelay(before, 'https://other.example/components/button/render?palette=zinc&exampleText=two'), 0);
 });
