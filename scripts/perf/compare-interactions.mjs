@@ -5,7 +5,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {parseArgs} from 'node:util';
 
-const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'}}});
+const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false}}});
 if (!values.url || !values.out || !values.commit) throw Error('Use --url --out --commit [--runs]');
 const base=values.url.replace(/\/$/,'');
 const runs=Math.max(3,Number(values.runs)||3);
@@ -144,6 +144,31 @@ const scenarios=[
     });
   }},
 ];
+// The redesigned exhibition is newer than the fixed historical baseline.
+// Measure these routes on current explicitly; do not fabricate a before row.
+if(values.extended)scenarios.push(
+  {id:'chart-catalog',path:'/components?category=charts',ready:'[data-testid="components-list"][aria-busy="false"] [data-presentation="chart"]',act:async(page,step)=>{
+    const search=page.getByRole('searchbox',{name:'검색'});
+    await step('draft-search',async()=>{
+      await search.pressSequentially('chart',{delay:20});
+      await expect(search).toHaveValue('chart');
+      await expect(page.getByTestId('components-list').locator('[data-presentation="chart"]').first()).toBeVisible();
+    });
+  }},
+  {id:'button-specimens',path:'/components/button-control?tab=variants',ready:'[data-testid="specimen-gallery"] [data-specimen]',act:async(page,step)=>{
+    const cells=page.getByTestId('specimen-gallery').locator('[data-specimen]');
+    await step('first-specimen',async()=>{
+      await cells.first().scrollIntoViewIfNeeded();
+      await expect(cells.first().locator('iframe')).toBeVisible({timeout:120000});
+    });
+    await step('visit-last-specimen',async()=>{
+      await cells.last().scrollIntoViewIfNeeded();
+      await expect(cells.last()).toHaveAttribute('data-preview-mounted','true',{timeout:120000});
+      await cells.first().scrollIntoViewIfNeeded();
+      await expect(cells.first().locator('iframe')).toBeVisible();
+    });
+  }},
+);
 const observations=[];
 const browser=await chromium.launch({headless:true});
 try{
