@@ -48,3 +48,22 @@ test('mobile specimen previews mount near the viewport and stay mounted when rev
   await first.scrollIntoViewIfNeeded();
   await expect(first.locator('iframe')).toHaveAttribute('src',before);
 });
+
+test('single purpose editor keeps the same iframe when scrolling away and back', async ({page}) => {
+  await page.setViewportSize({width:390,height:400});
+  await page.goto('/components/purpose/card/pricing');
+  const preview=page.getByTestId('main-preview');
+  const frame=preview.locator('iframe');
+  await preview.scrollIntoViewIfNeeded();
+  await expect(frame).toBeVisible();
+  const original=await frame.elementHandle();
+  if(!original)throw Error('Missing original purpose frame');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect.poll(()=>preview.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(640);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await expect(frame).toHaveCount(1);
+  await preview.scrollIntoViewIfNeeded();
+  await expect(frame).toBeVisible();
+  expect(await frame.evaluate((el,previous)=>el===previous,original)).toBe(true);
+  await original.dispose();
+});
