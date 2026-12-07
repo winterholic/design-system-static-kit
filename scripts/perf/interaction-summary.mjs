@@ -43,12 +43,18 @@ for(const [label,build] of [['before',before],['after',after]])for(const a of bu
   const metric=key=>a.samples===a.expected&&Number.isFinite(a.resources?.[key])?String(a.resources[key]):'unavailable';
   rows.push(`| ${a.scenario} | ${a.viewport} | ${label} | ${a.samples}/${a.expected} | ${metric('scriptRequests')} | ${metric('scriptTransferBytes')} | ${metric('scriptDecodedBytes')} | ${metric('cssTransferBytes')} | ${metric('svgTransferBytes')} |`);
 }
-rows.push('', '## Catalog round-trip retention', '', 'Three category round trips in the same browser context, with forced Chromium GC at each checkpoint. This diagnostic is not peak memory, process RSS, or proof of a leak.', '',
-'| Scenario | Width | Samples | Heap bytes before → after | Heap delta bytes | Documents delta | Nodes delta | JS listeners delta |',
-'|---|---:|---:|---:|---:|---:|---:|---:|');
-for(const a of after.summary.filter(row=>row.action==='catalog-roundtrip')){
+rows.push('', '## Catalog round-trip retention', '', 'Two consecutive intervals of three category round trips in the same browser context, with forced Chromium GC at each checkpoint. The second interval distinguishes further growth from initial cache warm-up. This diagnostic is not peak memory, process RSS, or proof of a leak.', '',
+'| Scenario | Width | Build | Interval | Samples | Heap bytes before → after | Heap delta bytes | Documents delta | Nodes delta | JS listeners delta |',
+'|---|---:|---|---|---:|---:|---:|---:|---:|---:|');
+for(const [label,build] of [['before',before],['after',after]])for(const a of build.summary.filter(row=>row.action.startsWith('catalog-roundtrip'))){
   const metric=(part,key)=>a.samples===a.expected&&Number.isFinite(a.retention?.[part]?.[key])?String(a.retention[part][key]):'unavailable';
-  rows.push(`| ${a.scenario} | ${a.viewport} | ${a.samples}/${a.expected} | ${metric('before','heapBytes')} → ${metric('after','heapBytes')} | ${metric('delta','heapBytes')} | ${metric('delta','documents')} | ${metric('delta','nodes')} | ${metric('delta','jsEventListeners')} |`);
+  rows.push(`| ${a.scenario} | ${a.viewport} | ${label} | ${a.action} | ${a.samples}/${a.expected} | ${metric('before','heapBytes')} → ${metric('after','heapBytes')} | ${metric('delta','heapBytes')} | ${metric('delta','documents')} | ${metric('delta','nodes')} | ${metric('delta','jsEventListeners')} |`);
+}
+rows.push('', '## SVG request counts', '', '| Scenario | Width | Action | Before → After |', '|---|---:|---|---:|');
+for(const a of after.summary){
+  const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
+  const valid=b&&b.samples===b.expected&&a.samples===a.expected&&Number.isFinite(b.svgRequests)&&Number.isFinite(a.svgRequests);
+  rows.push(`| ${a.scenario} | ${a.viewport} | ${a.action} | ${valid?`${b.svgRequests} → ${a.svgRequests}`:'not comparable'} |`);
 }
 rows.push('',`Failed or unsettled samples: before ${before.errors.length}, after ${after.errors.length}. Missing/incomplete comparisons are not speedup claims.`);
 await writeFile(out,rows.join('\n')+'\n');
