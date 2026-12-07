@@ -152,7 +152,9 @@
       "web:/studio/assemble#swap": {
         "role": "studio",
         "files": [
-          "apps/web/app/studio/assemble/page.tsx"
+          "apps/web/app/studio/assemble/page.tsx",
+          "apps/web/features/platform/AssembleControls.tsx",
+          "apps/web/app/api/studio/option-availability/route.ts"
         ],
         "proven": true,
         "materials": 330
@@ -161,7 +163,9 @@
         "role": "studio",
         "files": [
           "apps/web/app/studio/assemble/page.tsx",
-          "apps/web/features/platform/assemble-state.ts"
+          "apps/web/features/platform/assemble-state.ts",
+          "apps/web/features/platform/AssembleControls.tsx",
+          "apps/web/app/api/studio/option-availability/route.ts"
         ],
         "proven": true,
         "materials": 6

@@ -238,7 +238,7 @@ for (const viewport of VIEWPORTS) {
       // 업무 대시보드는 개요와 관리자 설정을 같은 목적에서 비교할 수 있다.
       await page.goto('/explore/materials?purpose=work-dashboard&compare=layout');
       const options = page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option');
-      expect(await options.count()).toBe(24);
+      await expect(options).toHaveCount(24);
       const states = await options.evaluateAll(nodes => nodes.map(n => ({value: n.value, disabled: n.disabled, title: n.title})));
       expect(states.filter(s => !s.disabled).map(s => s.value)).toEqual(['dashboard-grid', 'settings-layout']);
       expect(states.filter(s => s.disabled).every(s => s.title.length > 5), '비활성에는 모두 이유가 붙는다').toBe(true);
@@ -256,6 +256,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByTestId('compare-unavailable')).toHaveCount(2);
       // 디자인 맥락: 대시보드에 맞지 않는 맥락은 비활성이고 기본 쌍은 둘 다 그려진다.
       await page.goto('/explore/materials?purpose=work-dashboard&compare=style');
+      await expect(page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option').first()).toBeAttached();
       const style = await page.getByRole('combobox', {name: '왼쪽 재료'}).locator('option').evaluateAll(nodes => nodes.filter(n => n.disabled).map(n => n.title));
       expect(style.length).toBeGreaterThan(20);
       const [bank, cloud] = await resultRequests(page);

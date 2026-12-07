@@ -97,7 +97,10 @@ test('O rows read from the Material Coverage Manifest are served by materials wh
   assert.equal(rows.filter(row => row.coverage === 'direct').length, 8);
   assert.equal(rows.filter(row => row.coverage === 'variant').length, 2);
   for (const row of rows) {
-    assert.equal(row.status, 'catalog-visible', row.name);
+    // New placement support can promote a row to verified. Require matching
+    // manifest evidence rather than freezing an obsolete lower status.
+    assert.ok(['catalog-visible', 'verified'].includes(row.status), row.name);
+    if (row.status === 'verified') assert.ok(row.materialIds.some(id => manifest.materials.some(material => material.id === id && material.status === 'verified' && material.studioAssemblable)), `${row.name}: verified row has actual Studio evidence`);
     for (const materialId of row.materialIds) {
       const family = getPurposeFamily(materialId);
       assert.ok(family, `${row.name}: ${materialId} is registered`);

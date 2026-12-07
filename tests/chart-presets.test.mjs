@@ -171,7 +171,7 @@ test('the base chart node spec keeps its 2.4.0 and 2.5.0 contract; the new shape
   assert.equal(base.fields.unit.maxLength, 12);
   assert.equal(base.fields.categories.items.maxLength, 16);
   assert.deepEqual(Object.keys(base.fields.series.items.properties), ['name', 'values']);
-  assert.deepEqual(Object.keys(NODE_SPEC_EXTENSIONS), ['2.6.0']);
+  assert.deepEqual(Object.keys(NODE_SPEC_EXTENSIONS), ['2.6.0', '2.7.0']);
   assert.strictEqual(nodeSpecAt('chart', '2.4.0'), base);
   assert.strictEqual(nodeSpecAt('chart', '2.5.0'), base);
   assert.strictEqual(nodeSpecAt('chart', undefined), base);
@@ -195,7 +195,10 @@ test('only a Blueprint that selects catalogVersion 2.6.0 gets the new chart shap
 });
 
 test('the chart extension and the color-token 2.6.0 fields are judged by one gate: atLeast over VERSION_ORDER', () => {
-  for (const since of Object.keys(NODE_SPEC_EXTENSIONS)) assert.ok(VERSION_ORDER.includes(since), `${since} must be in VERSION_ORDER or its extension never turns on`);
+  // VERSION_ORDER is the frozen public 2.6 snapshot; the explicit platform version is included by atLeast.
+  for (const since of Object.keys(NODE_SPEC_EXTENSIONS)) assert.ok(atLeast(since, since), `${since} must be recognized by the shared gate`);
+  assert.ok(nodeSpecAt('chart', '2.7.0').fields.kind.enum.includes('bubble'));
+  assert.ok(!nodeSpecAt('chart', '2.6.0').fields.kind.enum.includes('bubble'));
   const color = TOP_LEVEL_SINCE_FIELDS.find(field => field.field === 'colorPalette');
   for (const version of [...VERSION_ORDER, '2.7.0', '2.6', undefined]) {
     assert.equal(nodeExtended('chart', version), atLeast(version, '2.6.0'), `chart extension at ${version}`);
@@ -304,7 +307,8 @@ test('each chart type rejects an input that violates its domain-specific data ru
 test('business chart schemas reject distorted part-to-whole totals and non-zero bar baselines', () => {
   const pie = chartPresetMaterials.find(material => material.ext.chartKind === 'pie');
   const pieInput = structuredClone(pie.examples[0]);
-  pieInput.series[0].values = [20, 30, 40];
+  // Keep category/series shape valid so the total diagnostic is isolated.
+  pieInput.series[0].values[0] += 1;
   assert.ok(validateChartPresetData('pie', pieInput).some(error => error.code === 'CHART_TOTAL'));
 
   const bar = chartPresetMaterials.find(material => material.ext.chartKind === 'bar');

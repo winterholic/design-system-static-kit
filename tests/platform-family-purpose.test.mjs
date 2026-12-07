@@ -200,7 +200,7 @@ test('explicit body slots assemble ordinary purpose buttons without changing leg
   const base = {purpose: 'saas-landing', pattern: 'marketing-landing', candidates: 1};
   const implicit = assembleDesign({...base, components: [component]});
   assert.equal(implicit.ok, false);
-  assert.ok(implicit.errors.some(error => error.code === 'P_PAGE_SLOT'));
+  assert.ok(implicit.errors.some(error => error.code === 'P_PAGE_SLOT'), JSON.stringify(implicit.errors));
   const explicit = assembleDesign({...base, components: [{...component, slot: 'sections'}]}, {include: ['html', 'blueprint', 'standalone', 'css']});
   assert.equal(explicit.ok, true, JSON.stringify(explicit.errors));
   const output = explicit.value.candidates[0].value;
@@ -230,7 +230,7 @@ test('body fallback does not silently turn a floating button into an inline cont
 test('explicit dashboard work tools share an aside with the requested chart and survive Blueprint replay', () => {
   const family = getPurposeFamily('purpose:work.search-toolbar');
   const request = {purpose: 'work-dashboard', pattern: 'dashboard-grid', candidates: 1,
-    content: {charts: [{kind: 'bar', title: '주간 작업 집계', categories: ['월', '화'], series: [{name: '완료', values: [3, 5]}]}]},
+    content: {charts: [{kind: 'bar', title: '주간 작업 집계', caption: '요일별 완료 작업 수', categories: ['월', '화'], series: [{name: '완료', values: [3, 5]}]}]},
     components: [{purpose: family.id, family: 'family:quiet', slot: 'insights', id: 'workspace-search', variant: family.example.variant, props: family.example.props, content: family.example.content}]};
   const result = assembleDesign(request, {include: ['html', 'standalone', 'css', 'blueprint']});
   assert.equal(result.ok, true, JSON.stringify(result.errors));
