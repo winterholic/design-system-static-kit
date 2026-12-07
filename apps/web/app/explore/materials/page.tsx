@@ -65,15 +65,14 @@ const probeComparison = (request: AssembleRequest) =>
   pregeneratedProbe(request, EXPLORE_COMPARE_PREVIEW_SIZE.width) ?? probeDesign(request);
 
 /** Core 가 이 선택을 받는지 시험해 못 받으면 이유를 붙인다. layout 은 페이지 패턴이 있는 재료만 조립 요청으로 고를 수 있다. */
-function withReasons(state: AssembleState, axis: Axis, options: Option[], sampleMode: ChartSampleMode): Option[] {
+function withReasons(axis: Axis, options: Option[], resolve: (value: string) => {request: AssembleRequest | null; probe: ReturnType<typeof probeComparison> | null}): Option[] {
   return options.map(option => {
     if (axis.kind === 'layout' && !(option.value in LAYOUT_PAGE_PATTERN)) {
       const reuses = (material(idOf(axis, option.value))?.reuses as string[] | undefined) ?? [];
       return {...option, reason: `${option.label}는 페이지 전체 패턴이 아니라 ${reuses.length ? reuses.join(', ') : '부분 구성'} 단위라서 조립 요청의 레이아웃(pattern)으로 고를 수 없습니다.`};
     }
-    const request = requestFor(state, axis, option.value, sampleMode);
-    if (!request) return {...option, reason: '페이지 목적을 먼저 고르세요.'};
-    const probe = probeComparison(request);
+    const {request, probe} = resolve(option.value);
+    if (!request || !probe) return {...option, reason: '페이지 목적을 먼저 고르세요.'};
     return probe.ok ? option : {...option, reason: probe.reason};
   });
 }
@@ -90,7 +89,19 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   // 시각 패밀리는 배치된 컴포넌트에 입혀지는 재료라 컴포넌트가 없으면 두 결과가 같다. 카드 컴포넌트를 양쪽에 똑같이 놓고 비교한다(Core 가 받을 때만).
   const familyHost = selectedAxis.key === 'family' && !requested.component && ((candidate: AssembleState) => { const r = requestOf(candidate); return r && probeDesign(r).ok; })({...requested, component: FAMILY_HOST});
   const state: AssembleState = familyHost ? {...requested, component: FAMILY_HOST} : requested;
-  const options = withReasons(state, selectedAxis, choices(selectedAxis), sampleMode);
+  // All option checks and the two output cards use the same exact request
+  // and verdict within this server render, without a second Core/cache lookup.
+  const choicesByAxis = new Map(axes.map(axis => [axis.key, choices(axis)]));
+  const resolved = new Map<string, {request: AssembleRequest | null; probe: ReturnType<typeof probeComparison> | null}>();
+  const resolve = (value: string) => {
+    const known = resolved.get(value);
+    if (known) return known;
+    const request = requestFor(state, selectedAxis, value, sampleMode);
+    const result = {request, probe: request ? probeComparison(request) : null};
+    resolved.set(value, result);
+    return result;
+  };
+  const options = withReasons(selectedAxis, choicesByAxis.get(selectedAxis.key) ?? [], resolve);
   const usable = options.filter(option => !option.reason);
   const baseValue = selectedAxis.kind === 'chart-preset' ? '' : (state[paramOf(selectedAxis) as keyof AssembleState] as string | null) ?? '';
   // 주소의 left·right 가 이 축에 없으면(축을 바꿔 다시 보낸 경우) 이 축의 쓸 수 있는 선택으로 채운다.
@@ -99,8 +110,7 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
   const sides = [leftValue, rightValue].map(value => {
     const option = options.find(o => o.value === value);
     if (!option) return null;
-    const request = requestFor(state, selectedAxis, value, sampleMode);
-    const probe = request ? probeComparison(request) : null;
+    const {request, probe} = resolve(value);
     return {option, request, probe, studio: probe?.ok ? writeState({...stateFor(state, selectedAxis, value, sampleMode), step: selectedAxis.kind === 'chart-preset' ? 'content' : 'swap'}) : null};
   });
   return <PageShell eyebrow="Explore · Materials" title="재료 조합 비교" lead="등록된 재료를 골라 같은 페이지 목적에 적용합니다. 비교 결과는 Core 조립·검증을 거친 선택 두 개만 보여 줍니다.">
@@ -114,8 +124,8 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
       <Field name="right" label="오른쪽 재료" value={rightValue} options={options} />
       </fieldset>
       <fieldset className={styles.compareFixed}><legend>공통 재료 · 두 화면에 동일하게 적용</legend>
-      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choices(axis)} includeAuto />)}
-      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choices(axes.find(axis => axis.key === 'mode')!)} includeAuto />
+      {axes.filter(axis => axis.key !== 'mode' && axis.key !== 'chart').map(axis => <Field key={axis.key} name={paramOf(axis)} label={axis.label} value={state[paramOf(axis) as keyof AssembleState] as string ?? ''} options={choicesByAxis.get(axis.key) ?? []} includeAuto />)}
+      <Field name="mode" label="라이트·다크" value={state.mode ?? ''} options={choicesByAxis.get('mode') ?? []} includeAuto />
       </fieldset>
       <button className={styles.chipLink} type="submit">조건 적용하고 비교</button>
     </form>
@@ -128,9 +138,9 @@ export default async function ExploreMaterialsPage({searchParams}: {searchParams
         {sides.map((side, index) => side ? <article className={styles.materialResult} key={`${index}-${side.option.value}`} data-testid="compare-result" data-side={index === 0 ? 'left' : 'right'} data-value={side.option.value} data-request={side.request ? JSON.stringify(side.request) : undefined}>
           <h3>{index === 0 ? '기준' : '비교'} · {side.option.label}</h3>
           {side.request && side.probe?.ok
-            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} {...EXPLORE_COMPARE_PREVIEW_SIZE} preview={{kind: 'assemble', request: side.request}} loading="eager" />
+            ? <Thumb src={renderSrc(side.request)} title={`${side.option.label} Core 조립 미리보기`} {...EXPLORE_COMPARE_PREVIEW_SIZE} preview={{kind: 'assemble', request: side.request}} loading={index === 0 ? "eager" : "lazy"} />
             : <p role="status" className="note" data-testid="compare-unavailable">이 조합은 선택할 수 없습니다. 이유: {side.option.reason ?? (side.probe && !side.probe.ok ? side.probe.reason : 'Core 검증 결과가 없습니다.')}</p>}
-          {side.studio ? <Link className={styles.chipLink} href={side.studio}>이 조합을 Studio에서 편집</Link> : null}
+          {side.studio ? <Link className={styles.chipLink} href={side.studio} prefetch={false}>이 조합을 Studio에서 편집</Link> : null}
         </article> : <p key={index} className={styles.meta}>이 축에 비교할 재료가 부족합니다.</p>)}
       </div>
     </section>
