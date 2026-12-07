@@ -17,11 +17,29 @@ async function counters(){
   if(!body.enabled)throw Error('Set DSK_PERF_METRICS=1 on the production server');
   return body.counters;
 }
-async function settle(page){
-  // UI ready is recorded first. Drain request bursts separately for the
-  // observed network and Core counters; failure to settle is not a zero.
-  try{await page.waitForLoadState('networkidle',{timeout:15000});return true;}
-  catch{return false;}
+// Track actual requests, including lazy images and child frames. Playwright's
+// navigation-level networkidle state is not a reliable per-action barrier.
+function requestTracker(page){
+  const pending=new Map();
+  let lastActivity=performance.now();
+  page.on('request',request=>{
+    pending.set(request,{url:request.url(),type:request.resourceType()});
+    lastActivity=performance.now();
+  });
+  const finish=request=>{pending.delete(request);lastActivity=performance.now();};
+  page.on('requestfinished',finish);
+  page.on('requestfailed',finish);
+  return {
+    pending:()=>[...pending.values()],
+    async settle(){
+      const deadline=performance.now()+15000;
+      while(performance.now()<deadline){
+        if(!pending.size&&performance.now()-lastActivity>=500)return true;
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      return false;
+    },
+  };
 }
 // Chromium counters supplement UI-ready time with actual renderer work.
 // Counters are sampled across the same settled interaction interval.
@@ -136,19 +154,24 @@ try{
     const page=await context.newPage();page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
     const session=await context.newCDPSession(page);
     await session.send('Performance.enable');
+    const network=requestTracker(page);
     let requests=[];
     page.on('request',r=>requests.push({url:r.url(),type:r.resourceType(),rsc:r.headers().rsc==='1'}));
     const step=async(action,fn)=>{
-      await settle(page);
+      const preSettled=await network.settle();
+      const pendingBefore=network.pending();
       const before=await counters();requests=[];
       const beforeRenderer=await rendererMetrics(session);
       const start=performance.now();
       const detail=await fn();
       const readyMs=Math.round(performance.now()-start);
-      const settled=await settle(page);
+      const postSettled=await network.settle();
+      const pendingAfter=network.pending();
+      const settled=preSettled&&postSettled;
       const after=await counters();
       const afterRenderer=await rendererMetrics(session);
-      const sample={scenario:scenario.id,viewport:viewport.width,run,action,readyMs,settled,
+      const sample={scenario:scenario.id,viewport:viewport.width,run,action,readyMs,settled,preSettled,postSettled,
+        ...(!settled?{pendingBefore,pendingAfter}:{}),
         requests:requests.length,rscRequests:requests.filter(r=>r.rsc).length,
         optionRequests:requests.filter(r=>/\/(?:option-availability|type-availability)(?:\?|$)/.test(r.url)).length,
         coreCalls:after.total-before.total,
@@ -185,8 +208,11 @@ for(const viewport of [390,1280])for(const scenario of scenarios){
     const renderer=Object.fromEntries([...durationMetrics.map(key=>key+'Ms'),...countMetrics,'JSHeapUsedSize','Nodes','Documents']
       .filter(key=>rows.length&&rows.every(row=>Number.isFinite(row.renderer?.[key])))
       .map(key=>[key,median(rows.map(row=>row.renderer[key]))]));
-    const scrollRows=rows.filter(row=>row.scroll?.scrollable&&row.scroll.frameSamples>0);
-    const scroll=action==='document-scroll'?{samples:scrollRows.length,
+    // Frame intervals are collected during the scroll, not during the later
+    // network drain. Preserve these independent measurements even when the
+    // request/counter sample is incomplete; the CI still fails on unsettled work.
+    const scrollRows=selected.filter(row=>row.action===action&&row.scroll?.scrollable&&row.scroll.frameSamples>0);
+    const scroll=action==='document-scroll'?{samples:scrollRows.length,networkSettledSamples:scrollRows.filter(row=>row.settled).length,
       ...(scrollRows.length?Object.fromEntries(['p95FrameMs','slowFrames','maxFrameMs','distancePx'].map(key=>[key,median(scrollRows.map(row=>row.scroll[key]))])):{})}:undefined;
     summary.push({scenario:scenario.id,viewport,action,samples:rows.length,expected:runs,
       ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
