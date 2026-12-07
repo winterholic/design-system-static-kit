@@ -23,18 +23,22 @@ export function LiveThumb({src, title, width = VIEW_W, height = VIEW_H, interact
     resize.observe(el);
     if (typeof IntersectionObserver === 'undefined') {
       setLive(true);
-      setVisited(true);
+      if (retainOnScroll) setVisited(true);
       return () => resize.disconnect();
     }
     const io = new IntersectionObserver(entries => {
       for (const entry of entries) {
         setLive(entry.isIntersecting);
-        if (entry.isIntersecting) setVisited(true);
+        if (retainOnScroll && entry.isIntersecting) {
+          setVisited(true);
+          io.disconnect();
+          break;
+        }
       }
     }, {rootMargin: '240px 0px'});
     io.observe(el);
     return () => { resize.disconnect(); io.disconnect(); };
-  }, [width]);
+  }, [width, retainOnScroll]);
 
   // Retain only the same exact request. A changed request resets its visit
   // state via the keyed wrapper at the call site.
