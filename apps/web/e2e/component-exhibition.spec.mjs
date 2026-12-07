@@ -32,3 +32,28 @@ for (const width of [390, 1280]) {
     await expect(inputTab).toHaveAttribute('aria-selected', 'true');
   });
 }
+
+
+test('mobile chart SVG previews reserve layout space before and after scrolling', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/components?category=charts');
+  const panel=page.getByTestId('components-list');
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  const previews=panel.locator('[data-preview="static"]');
+  expect(await previews.count()).toBeGreaterThan(1);
+  await page.evaluate(()=>document.fonts.ready);
+  const first=previews.first(), last=previews.last();
+  await first.scrollIntoViewIfNeeded();
+  const measure=()=>page.evaluate(()=>document.scrollingElement.scrollHeight);
+  const initialHeight=await measure();
+  const firstSize=await first.boundingBox();
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(()=>last.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await first.scrollIntoViewIfNeeded();
+  await expect.poll(()=>first.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  const finalSize=await first.boundingBox();
+  expect(firstSize).not.toBeNull();
+  expect(finalSize).not.toBeNull();
+  expect(Math.abs(finalSize.height-firstSize.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(await measure()-initialHeight)).toBeLessThanOrEqual(2);
+});
