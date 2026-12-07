@@ -41,6 +41,22 @@ export function renderRequestIdentity(value, base = 'http://static-kit.local') {
   return `${url.pathname}${query ? `?${query}` : ''}`;
 }
 
+// Coalesce text-only edits without delaying the initial render or a material change.
+// Exact render identity is still checked against the final request.
+export function previewRequestDelay(previous, next) {
+  if (!previous || !next || previous === next) return 0;
+  try {
+    const before = new URL(previous, 'http://static-kit.local');
+    const after = new URL(next, 'http://static-kit.local');
+    if (before.searchParams.get('exampleText') === after.searchParams.get('exampleText')) return 0;
+    before.searchParams.delete('exampleText');
+    after.searchParams.delete('exampleText');
+    return before.origin === after.origin && renderRequestIdentity(before.href) === renderRequestIdentity(after.href) ? 250 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function isSameRenderRequest(requestUrl, responseUrl, base) {
   try {
     const request = new URL(requestUrl, base);
