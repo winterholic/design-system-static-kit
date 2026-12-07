@@ -26,11 +26,12 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
   const {category, q, page} = params ? readCatalogQuery(params) : {category: initialCategory, q: initialQ, page: initialPage};
   const family = params ? params.get('family') ?? 'family:soft' : initialFamily;
   const requestKey = JSON.stringify([category, q, page]);
-  const [result, setResult] = useState<{key: string; rows: Material[]; total: number; pages: number; error: string} | null>(null);
+  const [result, setResult] = useState<{key: string; rows: Material[]; total: number; pages: number; page: number | null; error: string} | null>(null);
   const current = result?.key === requestKey ? result : null;
   const rows = current?.rows ?? EMPTY_ROWS;
   const total = current?.total ?? 0;
   const pages = current?.pages ?? 1;
+  const loadedPage = current?.page ?? null;
   const loading = !current;
   const error = current?.error ?? '';
   const [searchValue, setSearchValue] = useState(q);
@@ -60,10 +61,10 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
       if (controller.signal.aborted) return;
       const start = (chunk.page - 1) * 24;
       const materials = q ? chunk.materials.slice(start, start + 24) : chunk.materials;
-      setResult({key: requestKey, rows: materials, total: chunk.itemCount, pages: chunk.pages, error: ''});
+      setResult({key: requestKey, rows: materials, total: chunk.itemCount, pages: chunk.pages, page: chunk.page, error: ''});
     }).catch(reason => {
       if (controller.signal.aborted || reason.name === 'AbortError') return;
-      setResult({key: requestKey, rows: EMPTY_ROWS, total: 0, pages: 1, error: reason.message ?? '카탈로그를 불러오지 못했습니다.'});
+      setResult({key: requestKey, rows: EMPTY_ROWS, total: 0, pages: 1, page: null, error: reason.message ?? '카탈로그를 불러오지 못했습니다.'});
     });
     return () => controller.abort();
   }, [category, q, page, categoryCount, payloadCache, requestKey]);
@@ -134,7 +135,7 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
       </form>
       <div className={styles.catalogWorkspace}>
       <CategoryTabs selected={category} counts={counts} onSelect={value => route({category: value, q: '', page: 1})} />
-      <div className={styles.catalogContent} id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading}>
+      <div className={styles.catalogContent} id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading} data-loaded-page={loadedPage ?? undefined}>
         <div className={styles.catalogHeading}>
           <h2>{q ? '검색 결과' : categoryLabel}</h2>
           <p className={styles.count} data-testid="components-count" data-total={total} role="status" aria-live="polite">{loading ? '불러오는 중…' : `${total}개 재료`}</p>
@@ -146,10 +147,10 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
           {q ? <p>전체 재료 색인에서 이름, 목적, 태그를 검색합니다.</p> : <p>레지스트리에 재료가 등록되면 이 카테고리에 자동으로 표시됩니다.</p>}
         </div> : null}
         {cards}
-        {pages > 1 ? <nav className={styles.pager} aria-label="쪽 이동">
-          <button type="button" onClick={() => route({page: page - 1})} disabled={page <= 1}>이전</button>
-          <span>{Math.min(page, pages)} / {pages}</span>
-          <button type="button" onClick={() => route({page: page + 1})} disabled={page >= pages}>다음</button>
+        {pages > 1 && loadedPage !== null ? <nav className={styles.pager} aria-label="쪽 이동">
+          <button type="button" onClick={() => route({page: loadedPage - 1})} disabled={loadedPage <= 1}>이전</button>
+          <span>{loadedPage} / {pages}</span>
+          <button type="button" onClick={() => route({page: loadedPage + 1})} disabled={loadedPage >= pages}>다음</button>
         </nav> : null}
       </div>
       </div>

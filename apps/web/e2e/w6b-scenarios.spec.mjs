@@ -202,7 +202,9 @@ for (const width of [390, 1280]) {
       // 목록 카드는 상세 주소(/components/purpose/<묶음>/<이름>)를 가진다. 모든 쪽을 넘기며 목적 패밀리 카드의 주소를 모은다.
       const list = page.getByTestId('components-list');
       for (let n = 1; ; n++) {
-        await expect(list).not.toHaveAttribute('aria-busy', 'true');
+        // Native history changes the URL before React commits the matching chunk.
+        await expect(list).toHaveAttribute('data-loaded-page', String(n));
+        await expect(list).toHaveAttribute('aria-busy', 'false');
         for (const href of await list.locator('a[href^="/components/purpose/"]').evaluateAll(els => els.map(el => el.getAttribute('href')))) purposes.add(href.replace('/components/purpose/', '').split('/').join('.'));
         const next = page.getByRole('navigation', {name: '쪽 이동'}).getByRole('button', {name: '다음'});
         if (await next.isDisabled()) break;

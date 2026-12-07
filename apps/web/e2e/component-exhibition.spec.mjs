@@ -83,3 +83,26 @@ test('catalog query changes use local history and reuse loaded chunks without RS
   expect(seen.filter(r=>r.rsc||new URL(r.url).searchParams.has('_rsc'))).toEqual([]);
   expect(seen.filter(r=>new URL(r.url).pathname.startsWith('/catalog-chunks/')).map(r=>new URL(r.url).pathname)).toEqual(['/catalog-chunks/buttons-1.json']);
 });
+
+
+test('catalog page readiness belongs to the loaded chunk, not only the URL', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/components');
+  const panel=page.getByTestId('components-list');
+  await expect(panel).toHaveAttribute('data-loaded-page','1');
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route('**/catalog-chunks/all-2.json',async route=>{await gate;await route.continue();});
+  try{
+    await page.getByRole('navigation',{name:'쪽 이동'}).getByRole('button',{name:'다음'}).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(panel).toHaveAttribute('aria-busy','true');
+    await expect(panel).not.toHaveAttribute('data-loaded-page','1');
+    await expect(panel.locator('li')).toHaveCount(0);
+  }finally{release();}
+  await expect(panel).toHaveAttribute('data-loaded-page','2');
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  expect(await panel.locator('li').count()).toBeGreaterThan(0);
+  await page.goBack();
+  await expect(panel).toHaveAttribute('data-loaded-page','1');
+});
