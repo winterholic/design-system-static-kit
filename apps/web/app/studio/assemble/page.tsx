@@ -254,8 +254,7 @@ function SwapStep({state, here}: StepProps) {
         <div className={`${styles.stage} ${styles.studioPreviewStage}`} id="studio-swap-preview" aria-label="현재 조립 미리보기">
           {out.ok
             ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><StudioDevicePreview
-                desktop={<Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 1280px`} width={1280} height={800} loading="eager" />}
-                mobile={<Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 390px`} width={390} height={844} loading="eager" />} /></div>
+                src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div>
             : <StudioDevicePreview error={<div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><StudioDeviceLink href={writeState({...repaired.state, step: 'swap', pending: null})} prefetch={false} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</StudioDeviceLink></p> : null}</div>} />}
           {out.ok ? <details open className={styles.studioDecisionDetails}><summary>선택 및 추천 근거</summary><ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul></details> : null}
           <p><StudioDeviceLink href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</StudioDeviceLink></p>
