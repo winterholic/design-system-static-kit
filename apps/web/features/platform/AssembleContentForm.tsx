@@ -5,11 +5,6 @@ import {CONTENT_FIELDS} from './assemble-state';
 import {useNav} from './use-assemble-nav';
 import styles from './platform.module.css';
 
-export function BackButton() {
-  const nav = useNav();
-  return <Button size="sm" onClick={nav.back} data-testid="undo-step">이전 선택으로</Button>;
-}
-
 /** 콘텐츠 수정. 적용하면 주소의 c_* 쿼리가 바뀌고 미리보기가 같은 요청으로 다시 조립된다. */
 export function AssembleContentForm({values}: {values: Record<string, string>}) {
   const nav = useNav();
