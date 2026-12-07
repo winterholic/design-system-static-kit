@@ -195,10 +195,7 @@ test('only a Blueprint that selects catalogVersion 2.6.0 gets the new chart shap
 });
 
 test('the chart extension and the color-token 2.6.0 fields are judged by one gate: atLeast over VERSION_ORDER', () => {
-  // VERSION_ORDER is the frozen public 2.6 snapshot; the explicit platform version is included by atLeast.
   for (const since of Object.keys(NODE_SPEC_EXTENSIONS)) assert.ok(atLeast(since, since), `${since} must be recognized by the shared gate`);
-  assert.ok(nodeSpecAt('chart', '2.7.0').fields.kind.enum.includes('bubble'));
-  assert.ok(!nodeSpecAt('chart', '2.6.0').fields.kind.enum.includes('bubble'));
   const color = TOP_LEVEL_SINCE_FIELDS.find(field => field.field === 'colorPalette');
   for (const version of [...VERSION_ORDER, '2.7.0', '2.6', undefined]) {
     assert.equal(nodeExtended('chart', version), atLeast(version, '2.6.0'), `chart extension at ${version}`);
@@ -336,4 +333,10 @@ test('chart preset records resolve through the service registry, REST and MCP ma
   } finally {
     await client.close();
   }
+});
+
+// Keep published evidence line anchors stable; additional version checks live here.
+test('bubble chart is gated to the explicit platform 2.7 version', () => {
+  assert.ok(nodeSpecAt('chart', '2.7.0').fields.kind.enum.includes('bubble'));
+  assert.ok(!nodeSpecAt('chart', '2.6.0').fields.kind.enum.includes('bubble'));
 });
