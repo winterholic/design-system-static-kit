@@ -42,8 +42,9 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
       - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
-        if: always()
+        if: ${{ !cancelled() }}
         env:
+          WEB_PORT: '4311'
           API_RATE_BUDGET: '10000'
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
       - uses: actions/upload-artifact@v4
