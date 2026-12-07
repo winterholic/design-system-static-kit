@@ -194,13 +194,13 @@ const EXPECTED_REJECTIONS = [
 ];
 
 
-test('explicit body slots assemble ordinary purpose buttons without changing legacy auto placement', () => {
+test('automatic and explicit body slots assemble ordinary purpose buttons without allowing header placement', () => {
   const family = getPurposeFamily('purpose:button.primary');
   const component = {purpose: family.id, family: 'family:soft', id: 'body-action', variant: family.example.variant, props: family.example.props, content: {...family.example.content, label: '변경 저장'}};
   const base = {purpose: 'saas-landing', pattern: 'marketing-landing', candidates: 1};
-  const implicit = assembleDesign({...base, components: [component]});
-  assert.equal(implicit.ok, false);
-  assert.ok(implicit.errors.some(error => error.code === 'P_PAGE_SLOT'), JSON.stringify(implicit.errors));
+  const implicit = assembleDesign({...base, components: [component]}, {include: ['standalone', 'blueprint']});
+  assert.equal(implicit.ok, true, JSON.stringify(implicit.errors));
+  assert.match(implicit.value.candidates[0].value.standalone, /data-purpose="button\.primary"/);
   const explicit = assembleDesign({...base, components: [{...component, slot: 'sections'}]}, {include: ['html', 'blueprint', 'standalone', 'css']});
   assert.equal(explicit.ok, true, JSON.stringify(explicit.errors));
   const output = explicit.value.candidates[0].value;
