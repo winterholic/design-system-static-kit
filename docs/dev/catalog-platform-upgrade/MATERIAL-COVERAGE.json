@@ -153,7 +153,7 @@
         "role": "studio",
         "files": [
           "apps/web/app/studio/assemble/page.tsx",
-          "apps/web/features/platform/AssembleControls.tsx",
+          "apps/web/features/platform/SwapSelect.tsx",
           "apps/web/app/api/studio/option-availability/route.ts"
         ],
         "proven": true,
@@ -164,7 +164,7 @@
         "files": [
           "apps/web/app/studio/assemble/page.tsx",
           "apps/web/features/platform/assemble-state.ts",
-          "apps/web/features/platform/AssembleControls.tsx",
+          "apps/web/features/platform/SwapSelect.tsx",
           "apps/web/app/api/studio/option-availability/route.ts"
         ],
         "proven": true,
