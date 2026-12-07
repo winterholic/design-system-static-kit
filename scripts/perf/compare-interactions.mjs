@@ -4,11 +4,13 @@ import {performance} from 'node:perf_hooks';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {parseArgs} from 'node:util';
+import {summarizeEntryResources} from './resource-timing.mjs';
 
-const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false}}});
+const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false},stress:{type:'boolean',default:false}}});
 if (!values.url || !values.out || !values.commit) throw Error('Use --url --out --commit [--runs]');
 const base=values.url.replace(/\/$/,'');
 const runs=Math.max(3,Number(values.runs)||3);
+const profile=values.stress?'mobile-cpu4x':'standard';
 const median=xs=>{const a=xs.toSorted((x,y)=>x-y);return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;};
 async function counters(){
   const r=await fetch(base+'/api/dev/perf-counters',{cache:'no-store'});
@@ -61,58 +63,49 @@ function rendererDelta(before,after){
 // A fixed-duration, reversible document scroll measures delivered animation
 // frame intervals, not display FPS or touch-input latency. Short pages are
 // explicitly marked non-scrollable instead of reporting an artificial zero.
-async function scrollProbe(page){
-  return page.evaluate(async()=>{
+async function scrollProbe(page,{cycles=1,legMs=650,full=false}={}){
+  return page.evaluate(async({cycles,legMs,full})=>{
     const root=document.scrollingElement;
     if(!root)return {scrollable:false};
     const max=Math.max(0,root.scrollHeight-root.clientHeight);
     if(max<100)return {scrollable:false,rangePx:max};
     const original=root.scrollTop;
-    const from=Math.min(original,max);
-    const target=from<max/2?Math.min(max,from+1600):Math.max(0,from-1600);
-    const frames=[];
+    const from=full?0:Math.min(original,max);
+    const target=full?max:from<max/2?Math.min(max,from+1600):Math.max(0,from-1600);
+    const down=[],up=[];
+    let distancePx=0;
     const move=(start,end)=>new Promise(resolve=>{
       let first=null,last=null;
+      const frames=end>start?down:up;
+      let previous=root.scrollTop;
       function tick(now){
         if(first===null)first=now;
         if(last!==null)frames.push(now-last);
         last=now;
-        const progress=Math.min(1,(now-first)/650);
+        const progress=Math.min(1,(now-first)/legMs);
         root.scrollTo({top:start+(end-start)*progress,behavior:'instant'});
+        distancePx+=Math.abs(root.scrollTop-previous);
+        previous=root.scrollTop;
         if(progress<1)requestAnimationFrame(tick);else resolve();
       }
       requestAnimationFrame(tick);
     });
-    try{await move(from,target);await move(target,from);}
-    finally{root.scrollTo({top:original,behavior:'instant'});}
-    const sorted=frames.toSorted((a,b)=>a-b);
-    return {scrollable:true,rangePx:max,distancePx:Math.abs(target-from)*2,frameSamples:frames.length,
-      p95FrameMs:Math.round((sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0)*100)/100,
-      slowFrames:frames.filter(ms=>ms>33.34).length,maxFrameMs:Math.round(Math.max(0,...frames)*100)/100};
-  });
+    try{
+      if(full)root.scrollTo({top:0,behavior:'instant'});
+      for(let i=0;i<cycles;i++){await move(from,target);await move(target,from);}
+    }finally{root.scrollTo({top:original,behavior:'instant'});}
+    const all=[...down,...up];
+    const p95=frames=>{const sorted=frames.toSorted((a,b)=>a-b);return frames.length?Math.round(sorted[Math.ceil(sorted.length*.95)-1]*100)/100:null;};
+    const slow=frames=>frames.filter(ms=>ms>33.34).length;
+    return {scrollable:true,rangePx:max,distancePx:Math.round(distancePx),cycles,legMs,frameSamples:all.length,
+      p95FrameMs:p95(all),slowFrames:slow(all),maxFrameMs:all.length?Math.round(Math.max(...all)*100)/100:null,
+      downSamples:down.length,upSamples:up.length,downP95FrameMs:p95(down),upP95FrameMs:p95(up),downSlowFrames:slow(down),upSlowFrames:slow(up)};
+  },{cycles,legMs,full});
 }
 // Entry resource costs are browser observations, not the complete build
 // output or isolated React hydration/paint duration. Keep cache hits and
 // unavailable timing sizes distinguishable.
-async function entryResources(page){
-  return page.evaluate(()=>{
-    const groups={script:{count:0,known:0,transfer:0,decoded:0},css:{count:0,known:0,transfer:0,decoded:0},svg:{count:0,known:0,transfer:0,decoded:0}};
-    for(const entry of performance.getEntriesByType('resource')){
-      const url=new URL(entry.name,location.href);
-      if(url.origin!==location.origin)continue;
-      const kind=/\\.js$/i.test(url.pathname)||entry.initiatorType==='script'?'script':/\\.css$/i.test(url.pathname)?'css':/\\.svg$/i.test(url.pathname)||url.searchParams.get('part')==='svg'?'svg':null;
-      if(!kind)continue;
-      const g=groups[kind];g.count++;
-      if(entry.decodedBodySize>0||entry.encodedBodySize>0||entry.transferSize>0){
-        g.known++;g.transfer+=entry.transferSize;g.decoded+=entry.decodedBodySize;
-      }
-    }
-    return Object.fromEntries(Object.entries(groups).flatMap(([kind,g])=>[
-      [kind+'Requests',g.count],[kind+'KnownSizes',g.known],
-      ...(g.count===g.known?[[kind+'TransferBytes',g.transfer],[kind+'DecodedBytes',g.decoded]]:[])
-    ]));
-  });
-}
+async function entryResources(page){return page.evaluate(summarizeEntryResources);}
 async function retainedMemory(session){
   // Diagnostic only: forced GC after identical route checkpoints, not peak
   // memory or a leak verdict. CDP reports the attached Chromium renderer.
@@ -175,7 +168,7 @@ const scenarios=[
 ];
 // The redesigned exhibition is newer than the fixed historical baseline.
 // Measure these routes on current explicitly; do not fabricate a before row.
-if(values.extended)scenarios.push(
+if(values.extended||values.stress)scenarios.push(
   {id:'chart-catalog',path:'/components?category=charts',ready:'[data-testid="components-list"][aria-busy="false"] [data-presentation="chart"]',act:async(page,step)=>{
     const search=page.getByRole('searchbox',{name:'검색'});
     await step('draft-search',async()=>{
@@ -215,10 +208,12 @@ if(values.extended)scenarios.push(
     });
   }},
 );
+const selectedScenarios=values.stress?scenarios.filter(s=>['chart-catalog','palette-library','purpose-pricing','studio-swap'].includes(s.id)):scenarios;
+const viewports=values.stress?[{width:390,height:844}]:[{width:390,height:844},{width:1280,height:800}];
 const observations=[];
 const browser=await chromium.launch({headless:true});
 try{
-  for(const viewport of [{width:390,height:844},{width:1280,height:800}])for(const scenario of scenarios)for(let run=1;run<=runs;run++){
+  for(const viewport of viewports)for(const scenario of selectedScenarios)for(let run=1;run<=runs;run++){
     // Separate browser contexts; server process/cache remains warm across
     // samples. Only the first navigation of the process is server-cold.
     const context=await browser.newContext({viewport});
@@ -226,6 +221,7 @@ try{
     const page=await context.newPage();page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
     const session=await context.newCDPSession(page);
     await session.send('Performance.enable');
+    if(values.stress)await session.send('Emulation.setCPUThrottlingRate',{rate:4});
     const network=requestTracker(page);
     let requests=[];
     page.on('request',r=>requests.push({url:r.url(),type:r.resourceType(),rsc:r.headers().rsc==='1'}));
@@ -272,8 +268,17 @@ try{
         if(!response?.ok())throw Error('Entry HTTP '+response?.status());
         await page.locator(scenario.ready).first().waitFor({state:'visible'});
       });
-      await scenario.act(page,step);
-      await step('document-scroll',()=>scrollProbe(page));
+      if(values.stress){
+        // Start from the complete entry page, not a filtered short list.
+        await step('document-scroll',async()=>{
+          const result=await scrollProbe(page,{cycles:3,legMs:1500,full:true});
+          if(!result.scrollable||!result.downSamples||!result.upSamples)throw Error('Stress scroll lacks directional samples');
+          return result;
+        });
+      }else{
+        await scenario.act(page,step);
+        await step('document-scroll',()=>scrollProbe(page));
+      }
     }catch(error){
       observations.push({scenario:scenario.id,viewport:viewport.width,run,error:String(error.message??error)});
       console.error(scenario.id,viewport.width,run,error.message);
@@ -281,7 +286,7 @@ try{
   }
 }finally{await browser.close();}
 const summary=[];
-for(const viewport of [390,1280])for(const scenario of scenarios){
+for(const {width:viewport} of viewports)for(const scenario of selectedScenarios){
   const selected=observations.filter(x=>x.scenario===scenario.id&&x.viewport===viewport);
   for(const action of [...new Set(selected.map(x=>x.action).filter(Boolean))]){
     const rows=selected.filter(x=>x.action===action&&x.settled);
@@ -293,18 +298,19 @@ for(const viewport of [390,1280])for(const scenario of scenarios){
     // request/counter sample is incomplete; the CI still fails on unsettled work.
     const scrollRows=selected.filter(row=>row.action===action&&row.scroll?.scrollable&&row.scroll.frameSamples>0);
     const scroll=action==='document-scroll'?{samples:scrollRows.length,networkSettledSamples:scrollRows.filter(row=>row.settled).length,
-      ...(scrollRows.length?Object.fromEntries(['p95FrameMs','slowFrames','maxFrameMs','distancePx'].map(key=>[key,median(scrollRows.map(row=>row.scroll[key]))])):{})}:undefined;
+      ...(scrollRows.length?Object.fromEntries(['p95FrameMs','slowFrames','maxFrameMs','distancePx','rangePx','downP95FrameMs','upP95FrameMs','downSlowFrames','upSlowFrames','downSamples','upSamples'].filter(key=>scrollRows.every(row=>Number.isFinite(row.scroll[key]))).map(key=>[key,median(scrollRows.map(row=>row.scroll[key]))])):{})}:undefined;
     const aggregate=(objects)=>Object.fromEntries([...new Set(objects.flatMap(obj=>Object.keys(obj??{})))]
       .filter(key=>objects.length&&objects.every(obj=>Number.isFinite(obj?.[key])))
       .map(key=>[key,median(objects.map(obj=>obj[key]))]));
     const resources=action==='entry'?aggregate(rows.map(row=>row.resources)):undefined;
+    const navigation=action==='entry'?aggregate(rows.map(row=>row.navigation)):undefined;
     const retention=action.startsWith('catalog-roundtrip')?{before:aggregate(rows.map(row=>row.retention?.before)),after:aggregate(rows.map(row=>row.retention?.after)),delta:aggregate(rows.map(row=>row.retention?.delta))}:undefined;
     summary.push({scenario:scenario.id,viewport,action,samples:rows.length,expected:runs,
       ...(rows.length?Object.fromEntries(['readyMs','requests','rscRequests','optionRequests','svgRequests','coreCalls','assembleDesign','assembleComponents','domNodes'].map(key=>[key,median(rows.map(x=>x[key]))])):{}),
-      renderer, ...(scroll?{scroll}:{}), ...(resources?{resources}:{}), ...(retention?{retention}:{})});
+      renderer, ...(scroll?{scroll}:{}), ...(resources?{resources}:{}), ...(navigation?{navigation}:{}), ...(retention?{retention}:{})});
   }
 }
 const errors=observations.filter(x=>x.error||x.settled===false);
 await mkdir(dirname(values.out),{recursive:true});
-await writeFile(values.out,JSON.stringify({commit:values.commit,node:process.version,runs,summary,observations,errors},null,2)+'\n');
+await writeFile(values.out,JSON.stringify({commit:values.commit,node:process.version,profile,runs,summary,observations,errors},null,2)+'\n');
 if(errors.length)process.exitCode=1;

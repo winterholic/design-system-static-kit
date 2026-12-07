@@ -12,6 +12,8 @@ on:
     paths:
       - 'scripts/perf/compare-interactions.mjs'
       - 'scripts/perf/interaction-summary.mjs'
+      - 'scripts/perf/resource-timing.mjs'
+      - 'scripts/perf/resource-timing.test.mjs'
       - '.github/workflows/frontend-perf.yml'
 permissions:
   contents: read
@@ -28,7 +30,7 @@ jobs:
           path: current
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.baseline == 'historical' && '73b45c516652d201fe86a90dfd06913f97953d38' || '550b9b96b7c9be9febf731d1ba76644d45878afc' }}
+          ref: ${{ inputs.baseline == 'historical' && '73b45c516652d201fe86a90dfd06913f97953d38' || 'a40214bda7ee59170d8e548821e36ad4c0afccaf' }}
           path: baseline
       - uses: actions/setup-node@v4
         with:
@@ -46,6 +48,7 @@ jobs:
           npm ci
           npm --workspace apps/web run build
           npx playwright install --with-deps chromium
+          node --test scripts/perf/resource-timing.test.mjs
       - name: Measure both builds sequentially on the same runner
         shell: bash
         run: |
@@ -69,6 +72,10 @@ jobs:
               extra=()
               if [ "$variant" = current ] || [ "$commit" != 73b45c516652d201fe86a90dfd06913f97953d38 ]; then extra+=(--extended); fi
               node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" "${extra[@]}" || result=1
+              # Historical layouts are not comparable with the current full-page stress fixtures.
+              if [ "${{ inputs.baseline }}" != historical ]; then
+                node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant-stress.json" --stress || result=1
+              fi
             else
               echo "$variant server failed to start"
               result=1
@@ -80,6 +87,14 @@ jobs:
           if [ -f perf-evidence/baseline.json ] && [ -f perf-evidence/current.json ]; then
             node current/scripts/perf/interaction-summary.mjs perf-evidence/baseline.json perf-evidence/current.json perf-evidence/summary.md || result=1
             cat perf-evidence/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${{ inputs.baseline }}" != historical ]; then
+            if [ -f perf-evidence/baseline-stress.json ] && [ -f perf-evidence/current-stress.json ]; then
+              node current/scripts/perf/interaction-summary.mjs perf-evidence/baseline-stress.json perf-evidence/current-stress.json perf-evidence/stress-summary.md || result=1
+              cat perf-evidence/stress-summary.md >> "$GITHUB_STEP_SUMMARY"
+            else
+              result=1
+            fi
           fi
           exit "$result"
       - uses: actions/upload-artifact@v4

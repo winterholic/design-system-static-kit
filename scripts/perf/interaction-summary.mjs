@@ -2,7 +2,8 @@ import {readFile,writeFile} from 'node:fs/promises';
 const [beforePath,afterPath,out]=process.argv.slice(2);
 const before=JSON.parse(await readFile(beforePath,'utf8'));
 const after=JSON.parse(await readFile(afterPath,'utf8'));
-const rows=['# Frontend interaction benchmark','',`Before: \`${before.commit}\` · After: \`${after.commit}\``,'','Same runner, Node and Chromium; production builds; fresh browser context per sample, warm server across samples. UI-ready time is not INP. Only network-settled samples count for request and renderer comparisons; scroll frame intervals are independent.','',
+if((before.profile??'standard')!==(after.profile??'standard'))throw Error('Cannot compare different performance profiles');
+const rows=['# Frontend interaction benchmark','',`Before: \`${before.commit}\` · After: \`${after.commit}\``,'',`Profile: ${after.profile??'standard'}.`,'','Same runner, Node and Chromium; production builds; fresh browser context per sample, warm server across samples. UI-ready time is not INP. Only network-settled samples count for request and renderer comparisons; scroll frame intervals are independent.','',
 '| Scenario | Width | Action | Samples before/after | UI ready ms before → after | Core calls before → after | RSC requests before → after |','|---|---:|---|---:|---:|---:|---:|'];
 for(const a of after.summary){
   const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
@@ -27,6 +28,18 @@ for(const a of after.summary.filter(row=>row.action==='document-scroll')){
   const valid=Boolean(b&&b.scroll?.samples===b.expected&&a.scroll?.samples===a.expected);
   const pair=key=>valid&&Number.isFinite(b?.scroll?.[key])&&Number.isFinite(a.scroll?.[key])?`${b.scroll[key]} → ${a.scroll[key]}`:'not comparable';
   rows.push(`| ${a.scenario} | ${a.viewport} | ${b?.scroll?.samples??0}/${a.scroll?.samples??0} | ${b?.scroll?.networkSettledSamples??'—'}/${a.scroll?.networkSettledSamples??'—'} | ${pair('distancePx')} | ${pair('p95FrameMs')} | ${pair('slowFrames')} | ${pair('maxFrameMs')} |`);
+}
+rows.push('', '## Directional scroll and entry timing', '', 'Down/up frame intervals are measured separately; compare actual distance and range before interpreting. Mobile CPU 4x is a Chromium simulation, not real-device performance. TTFB and DOMContentLoaded are navigation observations, not hydration isolation.', '',
+'| Scenario | Width | Range px | Down p95 ms | Up p95 ms | Down >33.34 ms | Up >33.34 ms | TTFB ms | DCL ms |',
+'|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+for(const a of after.summary.filter(row=>row.action==='document-scroll')){
+  const b=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action===a.action);
+  const ae=after.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action==='entry');
+  const be=before.summary.find(x=>x.scenario===a.scenario&&x.viewport===a.viewport&&x.action==='entry');
+  const pair=(x,y,key,valid)=>valid&&Number.isFinite(x?.[key])&&Number.isFinite(y?.[key])?`${Math.round(x[key]*100)/100} → ${Math.round(y[key]*100)/100}`:'not comparable';
+  const valid=b?.scroll?.samples===b?.expected&&a.scroll?.samples===a.expected;
+  const navValid=be?.samples===be?.expected&&ae?.samples===ae?.expected;
+  rows.push(`| ${a.scenario} | ${a.viewport} | ${pair(b?.scroll,a.scroll,'rangePx',valid)} | ${pair(b?.scroll,a.scroll,'downP95FrameMs',valid)} | ${pair(b?.scroll,a.scroll,'upP95FrameMs',valid)} | ${pair(b?.scroll,a.scroll,'downSlowFrames',valid)} | ${pair(b?.scroll,a.scroll,'upSlowFrames',valid)} | ${pair(be?.navigation,ae?.navigation,'ttfb',navValid)} | ${pair(be?.navigation,ae?.navigation,'domContentLoaded',navValid)} |`);
 }
 rows.push('', '## Current-only scenarios', '', 'New routes with no matching historical baseline. These are absolute measurements, not improvement claims.', '',
 '| Scenario | Width | Action | Samples | UI ready ms | Task ms | Heap bytes | Scroll p95 ms | Network-settled scroll samples |',
