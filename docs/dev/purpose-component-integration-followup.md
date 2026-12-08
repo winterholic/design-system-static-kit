@@ -43,3 +43,8 @@ Prior Verify 47995540793: generated, coverage and both browser suites succeeded.
 ## Shell header integration review
 
 Core 748d0e5 and Studio eca0fcc implement the first explicit shell placement and landing sample. Review found a render-only gap: validated #features/#pricing logical links did not match section IDs s-features/s-pricing. Fix render projection only, scope sticky to the outer wrapper, reject undeclared nested menus and expand actual full-page regression assertions. No new default success count is claimed. Existing explicit replacement of template header actions (not caller content.nav) is the prior slice's decision; it needs user-visible disclosure before generalizing to additional shell types.
+
+
+## Seventh package — navigation drawer shell
+
+Audit 48000739979 at eca0fcc passed with 120/125 verified (102 default, 14 same-visual single, 2 alternate visual, 1 registered example, 1 shell example). Promote verified topbar to the route-identity floor. Main 4d334bf adds topbar anchor mapping and sticky geometry. Core 353e48f implements shell-drawer using the existing primary-navigation exclusivity contract, named renderer slot, actual links and explicit Studio example; add full-page modal interaction and replay tests. Core generated source and inline gallery synced. No claim of additional verified route until new audit and regression checks pass. Remaining sidebar, collapsible sidebar, bottom and FAB require their own geometry contracts.

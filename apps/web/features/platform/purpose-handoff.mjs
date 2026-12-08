@@ -84,6 +84,13 @@ export function topbarLandingExampleCQ(cq) {
     items: [{label:'소개',href:'#main',icon:'home',current:true},{label:'기능',href:'#features',icon:'grid'},{label:'요금',href:'#pricing',icon:'tag'},{label:'질문',href:'#faq',icon:'help-circle'}]}};
 }
 
+/** Explicit template-specific replacement; the ordinary placement search never
+ * rewrites the user's menu destinations. */
+export function drawerLandingExampleCQ(cq) {
+  const items = topbarLandingExampleCQ(cq).content.items;
+  return {...cq, placement: 'saas-landing:marketing-landing:shell-drawer', content: {...cq.content, items}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 

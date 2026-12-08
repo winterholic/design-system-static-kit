@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ} from './purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 import {readState, requestOf, writeState, purposeDetailHref} from './assemble-state.ts';
@@ -988,6 +988,21 @@ test('topbar example explicitly changes specimen links and preserves shell place
   assert.equal(result.allowed,true,result.handoffReason);
   assert.equal(result.handoff.request.shell,'topbar');
   assert.equal(result.handoff.request.components[0].slot,'shell-header');
+  assert.equal(result.handoff.normalized.device,390);
+  const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
+  assert.equal(back.searchParams.get('placement'),example.placement);
+  assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
+});
+
+
+test('drawer landing example retains explicit shell slot and actual navigation links across Studio URL',()=>{
+  const family=families.find(f=>f.id==='purpose:navigation.drawer');
+  const cq=readCQ({device:'390'},family,registry), example=drawerLandingExampleCQ(cq);
+  const url=new URL(cqHref('/components/purpose/navigation/drawer',family,example),'http://localhost');
+  const result=evaluatePurposeStudioHandoff({family,cq:readCQ(Object.fromEntries(url.searchParams),family,registry),service,registry});
+  assert.equal(result.allowed,true,result.handoffReason);
+  assert.equal(result.handoff.request.shell,'topbar');
+  assert.equal(result.handoff.request.components[0].slot,'shell-drawer');
   assert.equal(result.handoff.normalized.device,390);
   const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
   assert.equal(back.searchParams.get('placement'),example.placement);

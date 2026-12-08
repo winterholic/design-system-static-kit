@@ -44,3 +44,8 @@ Studio now offers the topbar-only shell-header destination for marketing-landing
 ### Render-level correctness follow-up
 
 The first shell implementation validated logical section hrefs but rendered them unchanged, while legacy section nodes have s-prefixed IDs. Map only shell render-copy brand/item fragments to the actual DOM IDs, leaving the saved Blueprint, Studio URL and isolated specimens unchanged. Scope sticky positioning to the outer purpose wrapper so the inner sticky header is not constrained by its own wrapper; static variant remains in normal flow. Reject nested submenu items (not declared by the topbar family) rather than letting unvalidated child destinations through; allow a disabled item with no destination. Tests check persisted logical href, matching DOM target, actual click/hash, sticky scroll position, unsafe URL rejection, and replay. Native device and CI evidence still pending.
+
+
+## Second vertical slice — navigation drawer
+
+Reuse the opt-in primary navigation contract for shell-drawer, allowed only for navigation.drawer on topbar-compatible pages. Mutually exclusive with shell-header, no body marker, same logical-to-rendered anchor mapping and link validation, existing brand retained, template header action replaced and legacy primary menu omitted. The existing registered EHI modal runtime supplies focus trap, Escape, backdrop, link-close and scroll unlock. Named internal drawer render slot; no caller HTML. Studio offers an explicit landing example, never rewrites existing links silently. Core/Blueprint, browser and URL tests added; verification pending. No change to other shell families. Existing topbar CSS and ordinary page output retained.

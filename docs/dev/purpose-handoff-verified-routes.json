@@ -1,6 +1,6 @@
 {
-  "sourceSha": "420cfc7ff0f9f34b60bb11d87a3fb422b36d2621",
-  "sourceRun": 47990459802,
+  "sourceSha": "eca0fcc1e8204718f4591d991f6d434b242a5da0",
+  "sourceRun": 48000739979,
   "scope": "At least one actual Core page handoff with purpose HTML and Blueprint replay; includes explicit alternative routes, not default compatibility.",
   "verified": [
     "purpose:button.close",
@@ -93,6 +93,7 @@
     "purpose:navigation.command-menu",
     "purpose:navigation.context-menu",
     "purpose:navigation.tabs",
+    "purpose:navigation.topbar",
     "purpose:overlay.contextual-help",
     "purpose:overlay.drawer",
     "purpose:overlay.dropdown-menu",

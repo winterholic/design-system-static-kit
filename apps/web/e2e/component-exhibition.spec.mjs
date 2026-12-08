@@ -211,3 +211,19 @@ test('topbar landing example exposes a verified Studio header destination',async
   expect(params.get('device')).toBe('390');
   expect(JSON.parse(params.get('pc_items')).map(x=>x.href)).toEqual(['#main','#features','#pricing','#faq']);
 });
+
+
+test('navigation drawer example exposes a verified Studio shell destination',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/components/purpose/navigation/drawer?tab=composition&device=390');
+  await page.getByTestId('drawer-landing-example').click();
+  await expect.poll(()=>new URL(page.url()).searchParams.get('placement')).toBe('saas-landing:marketing-landing:shell-drawer');
+  const handoff=page.getByTestId('to-assemble');
+  await expect(handoff).toBeVisible({timeout:90000});
+  const params=new URL(await handoff.getAttribute('href'),page.url()).searchParams;
+  expect(params.get('pcid')).toBe('navigation.drawer');
+  expect(params.get('pcslot')).toBe('shell-drawer');
+  expect(params.get('shell')).toBe('topbar');
+  expect(params.get('device')).toBe('390');
+  expect(JSON.parse(params.get('pc_items')).map(x=>x.href)).toEqual(['#main','#features','#pricing','#faq']);
+});
