@@ -144,7 +144,8 @@ test('global navigation and FAB are not admitted to generic body sections',()=>{
   for(const id of ['purpose:navigation.topbar','purpose:navigation.bottom','purpose:navigation.sidebar','purpose:navigation.collapsible-sidebar','purpose:navigation.drawer','purpose:button.fab']){
     const family=getPurposeFamily(id);
     const work=!family.contexts.includes('any')&&!family.contexts.includes('landing');
-    const result=assembleDesign({purpose:work?'work-dashboard':'saas-landing',pattern:work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:soft',slot:work?'panels':'sections',...family.example}]});
+    const bottom=id==='purpose:navigation.bottom';
+    const result=assembleDesign({purpose:bottom?'commerce':work?'work-dashboard':'saas-landing',pattern:bottom?'commerce-detail':work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:soft',slot:bottom?'info':work?'panels':'sections',...family.example}]});
     assert.equal(result.ok,false,id);
     assert.ok(result.errors.some(e=>e.code==='P_PAGE_SLOT'),id+': '+JSON.stringify(result.errors));
   }
@@ -164,4 +165,43 @@ test('embedded settings tabs preserve the required template forms when no page c
   assert.equal(replay.ok,true,JSON.stringify(replay.errors));
   assert.equal(replay.value.html,value.standalone);
   assert.equal(replay.value.css,value.css);
+});
+
+
+test('explicit topbar shell replaces only the header and replays without a body marker',()=>{
+  const family=getPurposeFamily('purpose:navigation.topbar');
+  const content={...family.example.content,brandHref:'#main',items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-header',id:'topbar-shell',...family.example,content};
+  const request={purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value, bp=value.blueprint;
+  assert.equal(bp.shell,'topbar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-header');
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/data-purpose="navigation.topbar"/g)??[]).length,1);
+  assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
+  assert.match(value.standalone,/<main class="kit-main" id="main"/);
+  assert.match(value.standalone,/<footer class="kit-footer"/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  for(const patch of [
+    {shell:'centered'},
+    {components:[component,{...component,id:'topbar-second'}]},
+    {components:[{...component,purpose:'purpose:button.fab'}]},
+    {content:{nav:[{label:'소개',href:'#main'}]}},
+    {components:[{...component,content:{...content,items:[{label:'소개',href:'#main'},{label:'없는 구역',href:'#missing-anchor'}]}}]},
+  ]){
+    const rejected=assembleDesign({...request,...patch});
+    assert.equal(rejected.ok,false,JSON.stringify(patch));
+  }
+  const duplicate=structuredClone(bp);
+  duplicate.materials.purposes.push({...duplicate.materials.purposes[0],uid:'other-topbar'});
+  assert.equal(compileBlueprint(duplicate).ok,false);
+  const marker=structuredClone(bp);
+  marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'});
+  assert.equal(compileBlueprint(marker).ok,false);
 });

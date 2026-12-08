@@ -47,7 +47,7 @@ const PURPOSE_COMMON = {
 const purposeItem = (id, content) => obj({id: {const: id}, ...PURPOSE_COMMON, content}, ['id', 'visual', 'content']);
 const GENERIC_PURPOSE = obj({
   id: {...MATERIAL_ID, not: {enum: ['purpose:form.settings', 'purpose:form.filter']}},
-  ...PURPOSE_COMMON, content: OPEN(TWO),
+  ...PURPOSE_COMMON, placement: en('shell-header'), content: OPEN(TWO),
 }, ['id', 'visual', 'content']);
 
 export function materialsSchema() {

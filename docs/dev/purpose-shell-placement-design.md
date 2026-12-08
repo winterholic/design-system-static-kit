@@ -31,3 +31,8 @@ These are proposal names, not existing API values. Treat one primary navigation 
 ## Scope of current work
 
 Regression repair and route-identity floor only. No new shell slot accepted by product yet. Do not count this document as feature implementation. Native mobile Safari acceptance and deployment are separate.
+
+
+## First vertical slice — Core implementation (verification pending)
+
+Opt-in Blueprint 2.7 generic purpose items now admit optional placement=shell-header. Absent placement retains existing body marker semantics. The public legacy schema remains frozen as documented in validate.mjs. Only one topbar, only topbar shell; explicit content.nav conflicts; the template header action is intentionally replaced, not the heading or footer. In replay chrome.nav is the footer shortcut source, chrome.action is forbidden, menu links must resolve to real section anchors, #main or HTTPS. Omitted brandHref resolves to #main only in the shell. Registered renderer output passes through a named shell slot, with no arbitrary HTML from the request. No registry kind or material ID changes. New tests cover rejection, marker ownership, replay and content preservation. Studio integration and browser coverage are the next part of this slice. Prior Verify 47995540793 had one failed negative test (bottom nav tested in settings instead of commerce); corrected the fixture. No new verified coverage claim yet.

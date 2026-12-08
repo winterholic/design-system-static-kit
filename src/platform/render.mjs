@@ -172,7 +172,8 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const pmarks = [];
   walk(b.tree.children, n => { const mm = n.type === 'metric' && typeof n.label === 'string' ? PURPOSE_MARK.exec(n.label) : null; if (mm) pmarks.push(Number(mm[1])); });
   const purposes = m.purposes ?? [];
-  if (pmarks.length !== purposes.length || pmarks.some(i => i >= purposes.length) || new Set(pmarks).size !== pmarks.length) {
+  const treePurposeCount = purposes.filter(p => p.placement === undefined).length;
+  if (pmarks.length !== treePurposeCount || pmarks.some(i => i >= purposes.length || purposes[i]?.placement !== undefined) || new Set(pmarks).size !== pmarks.length) {
     diagnostics.push(diag('MATERIALS_STATE', '$.materials.purposes', `트리의 목적 패밀리 표지 ${pmarks.length}개와 materials.purposes ${purposes.length}개가 맞지 않습니다`));
     return stop({page});
   }
@@ -181,7 +182,17 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  try { design = planComposition(b); body = renderTree(b, design, artLog); auditPage(design, artLog.arts); }
+  const shellHeaderIndex = purposes.findIndex(p => p.placement === 'shell-header');
+  let shellHeader = null;
+  if (shellHeaderIndex >= 0) {
+    const p = purposes[shellHeaderIndex];
+    shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content: {...p.content, brandHref: p.content.brandHref ?? '#main'}, id: p.uid});
+    if (!shellHeader.ok) {
+      for (const e of shellHeader.errors) diagnostics.push(diag(e.code, '$.materials.purposes[' + shellHeaderIndex + ']', e.message));
+      return stop({page});
+    }
+  }
+  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? {header: shellHeader.html} : null); auditPage(design, artLog.arts); }
   catch (e) { diagnostics.push(diag('P_RENDER', '$.tree', e.message)); return stop({page}); }
   const usedStateIds = [];
   for (const st of style.states) {
@@ -195,6 +206,10 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // 목적 패밀리 자리를 시각 패밀리로 렌더한 마크업으로 바꾼다(검사와 같은 함수). 쓰인 기반 컴포넌트와 패밀리 CSS를 모은다.
   const usedPurposes = [], usedBases = new Set();
   for (const [i, p] of purposes.entries()) {
+    if (i === shellHeaderIndex) {
+      usedPurposes.push(p); shellHeader.bases.forEach(x => usedBases.add(x));
+      continue;
+    }
     const label = `platform-purpose-${i}`;
     const re = new RegExp(`<dl[^>]*class="kit-metric"[^>]*><dt>${label}</dt><dd[^>]*>0</dd></dl>`, 'g');
     if ((body.match(re) ?? []).length !== 1) { diagnostics.push(diag('P_RENDER', '$.tree', `목적 패밀리 자리(${i})를 렌더 결과에서 한 번 찾지 못했습니다`)); return stop({page}); }
@@ -234,7 +249,8 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...[...usedBases].sort().map(x => reg.kind('base-component').implementation(x).styles).filter(x => !legacyCss.includes(x)),
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n';
+  const shellPurposeCss = shellHeader ? '\n@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);

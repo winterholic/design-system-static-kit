@@ -1289,7 +1289,7 @@ const PURPOSE_COMMON = {
 const purposeItem = (id, content) => obj({id: {const: id}, ...PURPOSE_COMMON, content}, ['id', 'visual', 'content']);
 const GENERIC_PURPOSE = obj({
   id: {...MATERIAL_ID, not: {enum: ['purpose:form.settings', 'purpose:form.filter']}},
-  ...PURPOSE_COMMON, content: OPEN(TWO),
+  ...PURPOSE_COMMON, placement: en('shell-header'), content: OPEN(TWO),
 }, ['id', 'visual', 'content']);
 
 function materialsSchema() {
@@ -25379,7 +25379,8 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const pmarks = [];
   walk(b.tree.children, n => { const mm = n.type === 'metric' && typeof n.label === 'string' ? PURPOSE_MARK.exec(n.label) : null; if (mm) pmarks.push(Number(mm[1])); });
   const purposes = m.purposes ?? [];
-  if (pmarks.length !== purposes.length || pmarks.some(i => i >= purposes.length) || new Set(pmarks).size !== pmarks.length) {
+  const treePurposeCount = purposes.filter(p => p.placement === undefined).length;
+  if (pmarks.length !== treePurposeCount || pmarks.some(i => i >= purposes.length || purposes[i]?.placement !== undefined) || new Set(pmarks).size !== pmarks.length) {
     diagnostics.push(diag('MATERIALS_STATE', '$.materials.purposes', `트리의 목적 패밀리 표지 ${pmarks.length}개와 materials.purposes ${purposes.length}개가 맞지 않습니다`));
     return stop({page});
   }
@@ -25388,7 +25389,17 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  try { design = planComposition(b); body = renderTree(b, design, artLog); auditPage(design, artLog.arts); }
+  const shellHeaderIndex = purposes.findIndex(p => p.placement === 'shell-header');
+  let shellHeader = null;
+  if (shellHeaderIndex >= 0) {
+    const p = purposes[shellHeaderIndex];
+    shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content: {...p.content, brandHref: p.content.brandHref ?? '#main'}, id: p.uid});
+    if (!shellHeader.ok) {
+      for (const e of shellHeader.errors) diagnostics.push(diag(e.code, '$.materials.purposes[' + shellHeaderIndex + ']', e.message));
+      return stop({page});
+    }
+  }
+  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? {header: shellHeader.html} : null); auditPage(design, artLog.arts); }
   catch (e) { diagnostics.push(diag('P_RENDER', '$.tree', e.message)); return stop({page}); }
   const usedStateIds = [];
   for (const st of style.states) {
@@ -25402,6 +25413,10 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // 목적 패밀리 자리를 시각 패밀리로 렌더한 마크업으로 바꾼다(검사와 같은 함수). 쓰인 기반 컴포넌트와 패밀리 CSS를 모은다.
   const usedPurposes = [], usedBases = new Set();
   for (const [i, p] of purposes.entries()) {
+    if (i === shellHeaderIndex) {
+      usedPurposes.push(p); shellHeader.bases.forEach(x => usedBases.add(x));
+      continue;
+    }
     const label = `platform-purpose-${i}`;
     const re = new RegExp(`<dl[^>]*class="kit-metric"[^>]*><dt>${label}</dt><dd[^>]*>0</dd></dl>`, 'g');
     if ((body.match(re) ?? []).length !== 1) { diagnostics.push(diag('P_RENDER', '$.tree', `목적 패밀리 자리(${i})를 렌더 결과에서 한 번 찾지 못했습니다`)); return stop({page}); }
@@ -25441,7 +25456,8 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...[...usedBases].sort().map(x => reg.kind('base-component').implementation(x).styles).filter(x => !legacyCss.includes(x)),
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n';
+  const shellPurposeCss = shellHeader ? '\n@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);
@@ -27843,9 +27859,9 @@ const {atLeast} = __m("catalog/expression.mjs");
 { const __r = __m("render/util.mjs"); exports.escapeHTML = __r.escapeHTML; }
 
 /** `report` (optional) receives the pictures placed on the page: [{place, kind, motif, key}] for the page rule P01. */
-function renderTree(b, design = null, report = null) {
+function renderTree(b, design = null, report = null, shellSlots = null) {
   const {render, ctx} = makeRenderer(b, design);
-  const html = renderShell(b, render(b.tree), design?.chrome);
+  const html = renderShell(b, render(b.tree), design?.chrome, shellSlots);
   if (report) report.arts = ctx.arts;
   return html;
 }
@@ -28491,7 +28507,7 @@ const DEFAULT_CHROME = {nav: [{label: '개요', href: '#main'}]};
 const mega = a => `<details class="kit-mega"><summary>${a.icon ? icon(a.icon) : ''}<span>${e(a.label)}</span>${icon('chevron-down')}</summary><div class="kit-mega-panel"><ul><li><a href="${href(a.href)}"><strong>${e(a.label)} 전체 보기</strong></a></li>${a.mega.map(m => `<li><a href="${href(m.href)}"${m.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}><strong>${e(m.label)}</strong>${m.description ? `<span>${e(m.description)}</span>` : ''}</a></li>`).join('')}</ul></div></details>`;
 const link = (a, current) => `<a href="${href(a.href)}"${a.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}${current ? ' aria-current="page"' : ''}>${a.icon ? icon(a.icon) : ''}<span>${e(a.label)}</span></a>`;
 
-function renderShell(b, body, headerDesign = null) {
+function renderShell(b, body, headerDesign = null, shellSlots = null) {
   const chrome = b.chrome ?? DEFAULT_CHROME, items = chrome.nav ?? DEFAULT_CHROME.nav;
   const marked = items.findIndex(x => x.current), firstCurrent = marked > -1 ? marked : items.findIndex(x => x.href === '#main');
   const mark = e(chrome.brandMark ?? [...b.name.trim()][0] ?? 'W');
@@ -28504,7 +28520,7 @@ function renderShell(b, body, headerDesign = null) {
     : `<nav class="kit-nav" aria-label="주요 메뉴"${items.some(a => a.mega) ? ' data-mega' : ''}><ul>${items.map(li).join('')}</ul></nav>`;
   const act = chrome.action ? `<a class="kit-button kit-header-action" data-variant="primary" href="${href(chrome.action.href)}"${chrome.action.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}>${e(chrome.action.label)}</a>` : '';
   const masthead = b.shell === 'masthead' ? '<p class="kit-dateline">정적 데모 · Static Kit</p>' : '';
-  const header = `<header class="kit-header">${masthead}${headerDesign ? `<div class="kit-header-primary">${brand}${act}</div>${nav}` : `${brand}${nav}${act}`}</header>`;
+  const header = shellSlots?.header ?? `<header class="kit-header">${masthead}${headerDesign ? `<div class="kit-header-primary">${brand}${act}</div>${nav}` : `${brand}${nav}${act}`}</header>`;
   const links = chrome.footerLinks ?? [];
   const footerLinks = links.length ? `<ul class="kit-footer-links">${links.map(l => `<li><a href="${href(l.href)}"${l.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}>${e(l.label)}</a></li>`).join('')}</ul>` : '';
   const note = e(chrome.footerNote ?? `${b.name} · Static Kit ${b.catalogVersion}`);
@@ -30184,6 +30200,25 @@ function validateBlueprint(input) {
     if (items.filter(x => x.variant === 'primary').length > 1) error(path, 'PRIMARY_ACTION', '주 액션은 그룹당 하나입니다.');
     items.forEach(a => { if (Object.hasOwn(a, 'href')) checkLink(a.href, path); checkLabel(a.label, path); });
   };
+
+  // Explicit opt-in 2.7 shell placement; validate actual navigation targets.
+  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && p.placement === 'shell-header') : [];
+  if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '상단 셸 목적 패밀리는 하나만 허용합니다.');
+  for (const p of shellPurposes) {
+    const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
+    if (p.id !== 'purpose:navigation.topbar') error(path + '.id', 'SHELL_PURPOSE_KIND', 'shell-header에는 navigation.topbar만 허용합니다.');
+    if (input.shell !== 'topbar') error('$.shell', 'SHELL_PURPOSE_AXIS', 'shell-header는 topbar 셸에서만 허용합니다.');
+    if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', 'shell-header와 별도 chrome.action은 함께 쓸 수 없습니다.');
+    if (plain(p.content)) {
+      checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
+      if (Array.isArray(p.content.items)) {
+        if (p.content.items.length > (navLimits.topbar ?? 6)) error(path + '.content.items', 'NAV_COUNT', '상단 셸 메뉴가 내비 항목 상한을 넘습니다.');
+        p.content.items.forEach((item, i) => {
+          if (plain(item)) { checkLink(item.href, path + '.content.items[' + i + '].href'); checkLabel(item.label, path + '.content.items[' + i + '].label'); }
+        });
+      }
+    }
+  }
 
   // ---- chrome ----
   if (plain(input.chrome)) {

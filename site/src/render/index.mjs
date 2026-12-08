@@ -15,9 +15,9 @@ import {atLeast} from '../catalog/expression.mjs';
 export {escapeHTML} from './util.mjs';
 
 /** `report` (optional) receives the pictures placed on the page: [{place, kind, motif, key}] for the page rule P01. */
-export function renderTree(b, design = null, report = null) {
+export function renderTree(b, design = null, report = null, shellSlots = null) {
   const {render, ctx} = makeRenderer(b, design);
-  const html = renderShell(b, render(b.tree), design?.chrome);
+  const html = renderShell(b, render(b.tree), design?.chrome, shellSlots);
   if (report) report.arts = ctx.arts;
   return html;
 }

@@ -710,6 +710,7 @@ function placeWorkspaceTools(ctx, slot, list) {
 function placeComponents(ctx, requested) {
   const items = requested.map((c, i) => ({c, i, path: `$.components[${i}]`}));
   const groups = new Map();
+  let shellHeader = false;
   const pageType = templates[ctx.pattern.template].pageType;
   for (const it of items) {
     const purpose = it.c.purpose ? getPurposeFamily(it.c.purpose) : null;
@@ -717,6 +718,15 @@ function placeComponents(ctx, requested) {
     const type = nodeTypeOfBase(base);
     if (purpose && !purpose.contexts.includes('any') && !purpose.contexts.includes(pageType)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.purpose`, `${purpose.id}는 ${pageType} 페이지용이 아닙니다(어울리는 페이지 유형: ${purpose.contexts.join(', ')})`, purpose.contexts); continue; }
     if (!purpose && !baseIsPlaceable(it.c.base)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.base`, `${it.c.base}는 페이지 노드로 놓을 수 없습니다(노드 문법에 없는 컴포넌트). 놓을 수 있는 컴포넌트: ${placeableBases(ctx).join(', ')}`, placeableBases(ctx)); continue; }
+    if (it.c.slot === 'shell-header') {
+      if (purpose?.id !== 'purpose:navigation.topbar' || shellHeader || !ctx.pattern.shells.includes('topbar') || !pageTypes[pageType].shells.includes('topbar')) {
+        ctx.fail('P_PAGE_SLOT', it.path + '.slot', 'shell-header는 topbar 셸의 단일 navigation.topbar 전용 위치입니다.'); continue;
+      }
+      if (ctx.intent.content.nav !== undefined) { ctx.fail('P_PAGE_SLOT', it.path + '.slot', 'shell-header와 별도 content.nav는 함께 지정할 수 없습니다.'); continue; }
+      shellHeader = true;
+      ctx.note('shell-header', purpose.id, '등록된 상단 메뉴가 기본 셸 머리를 명시적으로 대체합니다.');
+      continue;
+    }
     const fits = ctx.slots.filter(s => s.id !== 'header' && slotFit(s, type));
     const sectionFits = ctx.slots.filter(s => explicitSectionFit(s, purpose, it.c));
     const workspaceFits = ctx.slots.filter(s => explicitWorkspaceFit(ctx, s, purpose, it.c));
@@ -886,7 +896,8 @@ export function planPage(intent, env) {
   const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
   const domainCtx = intent.context ? getDomainContext(intent.context) : null;
   const prefs = axis => (sc?.axisPreferences?.[axis] ?? []).map(v => [v, 'style-context']);
-  choose('shell', shells, intent.shell, [...prefs('shell'), [theme.defaults.shell, 'style-context']]);
+  const hasShellHeader = intent.components.some(c => c.slot === 'shell-header');
+  choose('shell', shells, intent.shell, [...(hasShellHeader ? [['topbar', 'content']] : []), ...prefs('shell'), [theme.defaults.shell, 'style-context']]);
   choose('width', widths, intent.width, [...prefs('width'), [theme.defaults.width, 'style-context']]);
   const dense = (c => (c.kpis?.length ?? 0) >= 7 || (c.table?.rows?.length ?? 0) > TABLE_TOOLBAR_ROWS)(intent.content);
   choose('density', axes.density, intent.density, [
@@ -901,6 +912,7 @@ export function planPage(intent, env) {
   if (diagnostics.length) return {plan: null, diagnostics, decisions};
   const fixes = resolveAxisConflicts({axesOut, sources, allowed: {shell: shells, width: widths, density: axes.density}, intent, env, context: tpl.pageType});
   if (fixes.errors.length) return {plan: null, diagnostics: fixes.errors, decisions};
+  if (hasShellHeader && axesOut.shell !== 'topbar') return {plan: null, diagnostics: [diag('P_PAGE_SLOT', '$.shell', 'shell-header는 topbar 셸을 필요로 합니다.')], decisions};
   if (domainCtx) decisions.push({slot: 'context.domain', id: domainCtx.id, source: 'intent', reason: `도메인 맥락 ${domainCtx.label} 적용: 기본 패턴 ${domainCtx.patterns[0]}, 기본 밀도 ${domainCtx.defaultDensity}`});
   for (const a of ['shell', 'width', 'density']) decisions.push({slot: `layout.${a}`, id: axesOut[a], source: sources[a], reason: fixes.notes[a] ?? axisReason(a, axesOut[a], sources[a], intent, theme)});
   for (const a of Object.keys(fixes.notes)) if (!['shell', 'width', 'density'].includes(a)) decisions.push({slot: `layout.${a}`, id: axesOut[a], source: sources[a], reason: fixes.notes[a]});
