@@ -122,6 +122,13 @@
 .catalogCard[data-presentation='control'] .catalogPreview { min-height: 120px; aspect-ratio: 2 / 1; }
 .catalogCard[data-presentation='wide'] .catalogPreview { min-height: 180px; aspect-ratio: 2 / 1; }
 .catalogCard[data-presentation='chart'] .catalogPreview { min-height: 180px; aspect-ratio: 16 / 10; }
+/* The WebKit 390px controlled comparison found that skipping/re-entering
+   chart image paint is substantially slower than keeping the box visible.
+   Scope this to single-column chart cards; retain native lazy image loading,
+   fixed geometry, and containment on other specimens and desktop layouts. */
+@media (max-width: 599px) {
+  .catalogCard[data-presentation='chart'] .catalogPreview { content-visibility: visible; }
+}
 .catalogCard[data-presentation='mobile'] .catalogPreview { min-height: 240px; aspect-ratio: 3 / 4; }
 .catalogPreview img { object-fit: contain; min-width: 0; min-height: 0; }
 .catalogPreviewUnavailable { min-height: var(--tap-min); aspect-ratio: auto; padding: var(--space-3); text-align: center; }

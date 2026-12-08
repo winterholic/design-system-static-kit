@@ -85,7 +85,11 @@ test('WebKit chart SVG versus containment and fixed-geometry raster experiment',
           else await route.fulfill({response:await route.fetch()});
         });
         await ready(p);
-        if(arm==='no-containment')await p.addStyleTag({content:selector+'{content-visibility:visible!important}'});
+        // Force the historical SVG/raster arm back to auto; the production
+        // mobile SVG now uses visible. Keep the causal comparison intact.
+        if(arm!=='no-containment')await p.addStyleTag({content:selector+'{content-visibility:auto!important}'});
+        const computed=await p.locator(selector).first().evaluate(el=>getComputedStyle(el).contentVisibility);
+        expect(computed).toBe(arm==='no-containment'?'visible':'auto');
         // Keep screenshot capture out of timed loops. Record both first pass
         // and subsequent re-entry; viewport and scroll distance are identical.
         const result=await scroll(p);

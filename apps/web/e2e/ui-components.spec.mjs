@@ -22,12 +22,6 @@ test.describe('Select 키보드', () => {
     await expect(page.getByTestId('fruit-value')).toHaveText('선택값: banana');
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute('data-value', 'banana');
-    await trigger.tap();
-    await expect(listbox(page)).toBeVisible();
-    // The modal sheet covers the underlying heading; tap the actual backdrop.
-    await page.touchscreen.tap(12, 12);
-    await expect(listbox(page)).toBeHidden();
-    await expect(trigger).toHaveAttribute('data-value', 'banana');
   });
 
   test('Space·↓·↑로도 열리고 Esc는 값을 바꾸지 않고 닫는다', async ({page}) => {
@@ -161,6 +155,12 @@ test.describe('Select 모바일', () => {
     await expect(trigger).toBeFocused();
     await trigger.tap();
     await option.tap();
+    await expect(trigger).toHaveAttribute('data-value', 'banana');
+    await trigger.tap();
+    await expect(listbox(page)).toBeVisible();
+    // The modal sheet covers the underlying heading; tap the actual backdrop.
+    await page.touchscreen.tap(12, 12);
+    await expect(listbox(page)).toBeHidden();
     await expect(trigger).toHaveAttribute('data-value', 'banana');
   });
 

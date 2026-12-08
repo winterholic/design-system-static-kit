@@ -6,7 +6,8 @@ async function snapshot(page,session){
   await page.waitForLoadState('networkidle');
   await session.send('HeapProfiler.collectGarbage');
   const [heap,dom]=await Promise.all([session.send('Runtime.getHeapUsage'),session.send('Memory.getDOMCounters')]);
-  return {heapBytes:heap.usedSize,documents:dom.documents,nodes:dom.nodes,jsEventListeners:dom.jsEventListeners};
+  const historyLength=await page.evaluate(()=>history.length);
+  return {heapBytes:heap.usedSize,documents:dom.documents,nodes:dom.nodes,jsEventListeners:dom.jsEventListeners,historyLength};
 }
 async function soak(page,context,info,cycle,assertCheckpoint){
   const session=await context.newCDPSession(page);
@@ -25,6 +26,7 @@ async function soak(page,context,info,cycle,assertCheckpoint){
       }
     }
     expect(errors).toEqual([]);
+    if(info.title.includes('bounded history'))expect(checkpoints.at(-1).historyLength).toBe(checkpoints[0].historyLength);
   }finally{
     const samples=checkpoints.map(({round,...m})=>({round,metrics:m}));
     const intervals=samples.slice(1).map((s,i)=>({from:samples[i].round,to:s.round,delta:delta(samples[i].metrics,s.metrics)}));
@@ -36,7 +38,7 @@ async function soak(page,context,info,cycle,assertCheckpoint){
   }
 }
 
-test('24 mixed catalog round trips retain functional state and sample post-GC memory',async({page,context},info)=>{
+for(const fixedHistory of [false,true])test('24 mixed catalog round trips '+(fixedHistory?'with bounded history':'with normal history')+' retain functional state and sample post-GC memory',async({page,context},info)=>{
   test.setTimeout(300000);
   await page.setViewportSize({width:390,height:844});
   await page.goto('/components?category=charts');
@@ -67,6 +69,17 @@ test('24 mixed catalog round trips retain functional state and sample post-GC me
     await expect(panel.locator('[data-presentation="chart"]')).toHaveCount(20);
     await page.goBack();
     await chart();
+    if(fixedHistory){
+      // Undo the three other pushes so the next round replaces the same
+      // forward entries instead of retaining a growing navigation stack.
+      await page.goBack();
+      await expect(page).toHaveURL(/q=bubble/);
+      await page.goBack();
+      await expect(page).toHaveURL(/category=buttons/);
+      await expect(page).not.toHaveURL(/q=/);
+      await page.goBack();
+      await chart();
+    }
   },chart);
 });
 

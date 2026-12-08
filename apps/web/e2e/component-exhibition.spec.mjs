@@ -132,3 +132,26 @@ test('chart exhibition uses content-addressed derivatives and retains original a
   expect((await optimized.body()).length).toBe(item.afterBytes);
   expect(optimized.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
 });
+
+
+test('mobile charts retain ordinary paint while non-chart and desktop previews keep containment',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/components?category=charts');
+  const panel=page.getByTestId('components-list');
+  await expect(panel).toHaveAttribute('data-loaded-page','1');
+  const chart=panel.locator('[data-presentation="chart"] [data-preview="static"]').first();
+  await expect(chart).toBeVisible();
+  const supports=await page.evaluate(()=>CSS.supports('content-visibility','auto'));
+  if(supports){
+    await expect(chart).toHaveCSS('content-visibility','visible');
+    await page.setViewportSize({width:1280,height:800});
+    await expect(chart).toHaveCSS('content-visibility','auto');
+  }
+  await expect(chart.locator('img')).toHaveAttribute('loading','lazy');
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('tab',{name:/버튼/}).click();
+  await expect(panel).toHaveAttribute('aria-busy','false');
+  const button=panel.locator('[data-presentation="compact"] [data-preview="static"]').first();
+  await expect(button).toBeVisible();
+  if(supports)await expect(button).toHaveCSS('content-visibility','auto');
+});

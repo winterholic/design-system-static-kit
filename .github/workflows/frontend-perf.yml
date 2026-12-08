@@ -14,6 +14,7 @@ on:
       - 'src/platform/relations.mjs'
       - 'src/platform/color.mjs'
       - 'src/color-tokens.mjs'
+      - 'apps/web/features/components/components.module.css'
       - 'apps/web/scripts/chart-preview-css.mjs'
       - 'apps/web/scripts/generate-chart-catalog-previews.mjs'
       - 'scripts/perf/profile-core-assembly.mjs'
@@ -37,7 +38,7 @@ jobs:
           path: current
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.baseline == 'historical' && '73b45c516652d201fe86a90dfd06913f97953d38' || '01c100bd05eaea591881f89d0e64e6c7e49da2c6' }}
+          ref: ${{ inputs.baseline == 'historical' && '73b45c516652d201fe86a90dfd06913f97953d38' || 'f492f6ce5f4daeea02f014b26f568602d5c58b4f' }}
           path: baseline
       - uses: actions/setup-node@v4
         with:
