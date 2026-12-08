@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CATALOG_CATEGORIES, classifyCatalogMaterial, filterCatalogMaterials,
+  CATALOG_CATEGORIES, classifyCatalogMaterial, filterCatalogMaterials, catalogOverview,
   readCatalogQuery, writeCatalogQuery, paginateCatalogMaterials, classificationLabels, KIND_LABELS,
 } from './catalog-model.mjs';
 
@@ -60,4 +60,23 @@ test('search results always show a classification: the category when there is on
   assert.deepEqual(classificationLabels({kind: 'palette', relatedCategories: []}), ['팔레트']);
   assert.deepEqual(classificationLabels({kind: 'brand-new-kind'}), ['brand-new-kind'], 'an unknown kind is shown as is, never blank or "준비 중"');
   for (const kind of Object.keys(KIND_LABELS)) assert.ok(KIND_LABELS[kind].trim(), kind);
+});
+
+
+test('compact entry metadata preserves canonical category order, counts and family options', () => {
+  const index = {categories:[{id:'all',itemCount:3},{id:'charts',itemCount:1}],materials:[
+    {id:'family:z',kind:'family',label:'Z',previewUrl:'/large.svg'},
+    {id:'chart-preset:bar',kind:'chart-preset',label:'Bar'},
+    {id:'family:a',kind:'family',label:'A',tags:['large']},
+  ]};
+  assert.deepEqual(catalogOverview(index),{counts:{all:3,charts:1},familyOptions:[{id:'family:z',label:'Z'},{id:'family:a',label:'A'}]});
+});
+test('blank category query never inspects search text and returns a fresh array',()=>{
+  const row={relatedCategories:['buttons'],get label(){throw Error('Search text must not be read');}};
+  const other={relatedCategories:['charts']};
+  const materials=[row,other];
+  assert.deepEqual(filterCatalogMaterials(materials,{category:'buttons',q:'  '}),[row]);
+  const all=filterCatalogMaterials(materials);
+  assert.deepEqual(all,materials);
+  assert.notEqual(all,materials);
 });

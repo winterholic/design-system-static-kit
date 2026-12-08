@@ -62,10 +62,19 @@ export function classifyCatalogMaterial(material, manifest) {
   return CATALOG_CATEGORIES.filter(({id}) => id !== 'all' && categories.has(id)).map(({id}) => id);
 }
 
+/** Compact catalog entry metadata; no preview URLs, tags, or material rows retained. */
+export function catalogOverview(index) {
+  return {
+    counts: Object.fromEntries(index.categories.map(item => [item.id, item.itemCount])),
+    familyOptions: index.materials.filter(material => material.kind === 'family').map(material => ({id: material.id, label: material.label})),
+  };
+}
+
 export function filterCatalogMaterials(materials, {category = 'all', q = ''} = {}) {
   const terms = String(q).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  // Blank queries are category membership only; do not build searchable text.
+  if (!terms.length) return materials.filter(material => category === 'all' || material.relatedCategories?.includes(category));
   return materials.filter(material => {
-    if (!terms.length && category !== 'all' && !material.relatedCategories?.includes(category)) return false;
     const text = [material.id, material.label, material.purpose, material.kind, material.contexts?.join(' '), material.tags?.join(' '), material.categories?.join(' ')]
       .filter(Boolean).join(' ').toLocaleLowerCase();
     return terms.every(term => text.includes(term));
