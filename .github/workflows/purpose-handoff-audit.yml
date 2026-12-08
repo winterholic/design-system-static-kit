@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/audit-purpose-handoffs.mjs'
+      - 'src/platform/page-content.mjs'
+      - 'apps/web/features/platform/material-library.mjs'
+      - 'apps/web/features/platform/purpose-handoff.mjs'
       - '.github/workflows/purpose-handoff-audit.yml'
 permissions:
   contents: read
