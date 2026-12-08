@@ -331,6 +331,9 @@ export const paletteRamps = palette => Object.fromEntries(Object.entries(palette
 /** 계산 관계: 팔레트와 서브토큰 세트가 세트의 모든 모드에서 결합·대비를 통과하는가. */
 export const paletteSubtokenCheck = defineCheck({
   id: 'palette-subtoken', kinds: ['palette', 'subtoken-set'], reason: '세트의 모든 모드에서 필요한 원색이 있고 대비 게이트를 통과한다',
+  // bindColor reads only the registered palette/set and the requested mode.
+  // A missing/falsy mode retains the distinct all-modes check.
+  cacheContext: ctx => ctx.mode ? {mode: ctx.mode} : {},
   run(palette, set, ctx) {
     const modes = ctx.mode ? [ctx.mode] : set.modes;
     for (const mode of modes) { const r = bindColor(palette, set, mode); if (!r.ok) return {ok: false, reason: r.error?.message ?? `${mode} 대비 미달`}; }

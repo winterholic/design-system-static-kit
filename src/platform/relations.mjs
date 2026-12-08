@@ -14,10 +14,13 @@ import {baseIdOf} from './data/base-components.mjs';
 import {resolveContextFilter, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
-/** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다. */
-export function defineCheck({id, kinds, reason, run}) {
+/** 계산 관계. kinds: [종류A, 종류B]. run(a, b, ctx, registry) → {ok, reason, detail?}. 순수 함수여야 한다.
+ * Optional cacheContext(ctx) must preserve every context dependency of run; default is the entire context.
+ */
+export function defineCheck({id, kinds, reason, run, cacheContext}) {
   if (!/^[a-z][a-z0-9-]*$/.test(id) || !Array.isArray(kinds) || kinds.length !== 2 || typeof run !== 'function' || !reason) throw new Error('defineCheck: id, kinds[2], reason, run required');
-  return Object.freeze({id, kinds: Object.freeze([...kinds]), reason, run});
+  if (cacheContext !== undefined && typeof cacheContext !== 'function') throw new Error('defineCheck: cacheContext must be a function');
+  return Object.freeze({id, kinds: Object.freeze([...kinds]), reason, run, ...(cacheContext ? {cacheContext} : {})});
 }
 
 /** 조건은 모두 AND, 값 목록은 OR. 맥락에 그 키가 없으면 조건부 관계는 적용하지 않는다. */
@@ -95,6 +98,19 @@ export function createRelationGraph(registry, {checks = [], tokenUses = []} = {}
     addPair(e.from, e.to);
     if (e.from !== e.to) addPair(e.to, e.from);
   }
+  // Index only applicable checks. Unrelated material pairs must not consume
+  // cache entries or serialize context in the hot score/evaluate loops.
+  const checksByKind = new Map();
+  const indexCheck = (a, b, entry) => {
+    if (!checksByKind.has(a)) checksByKind.set(a, new Map());
+    add(checksByKind.get(a), b, entry);
+  };
+  checks.forEach((check, index) => {
+    const [a, b] = check.kinds;
+    const entry = {check, index};
+    indexCheck(a, b, entry);
+    if (a !== b) indexCheck(b, a, entry);
+  });
   const checkCache = new Map();
   const kindOf = id => registry.get(id)?.kind ?? null;
   const graph = {
@@ -109,21 +125,26 @@ export function createRelationGraph(registry, {checks = [], tokenUses = []} = {}
 
     /** 계산 관계 실행. 두 재료의 종류 쌍에 맞는 check만 돈다. [{check, a, b, ok, reason, detail}] */
     runChecks(a, b, ctx = {}) {
-      const cacheKey = JSON.stringify([a, b, ctx]);
-      const cached = checkCache.get(cacheKey);
-      if (cached) return cached.map(r => ({...r, detail: r.detail === null ? null : structuredClone(r.detail)}));
       const ma = registry.get(a), mb = registry.get(b);
       if (!ma || !mb) return [];
-      const result = checks.flatMap(c => {
+      const applicable = checksByKind.get(ma.kind)?.get(mb.kind);
+      if (!applicable?.length) return [];
+      return applicable.map(({check: c, index}) => {
+        // Match the original declared argument order. Same-kind checks
+        // remain directional; different-kind reverse queries can share.
         const [ka, kb] = c.kinds;
-        const pair = ma.kind === ka && mb.kind === kb ? [ma, mb] : ma.kind === kb && mb.kind === ka ? [mb, ma] : null;
-        if (!pair) return [];
-        const r = c.run(pair[0], pair[1], ctx, registry);
-        return [{check: c.id, a: pair[0].id, b: pair[1].id, ok: r.ok, reason: r.ok ? c.reason : r.reason, detail: r.detail ?? null}];
+        const pair = ma.kind === ka && mb.kind === kb ? [ma, mb] : [mb, ma];
+        const contextKey = c.cacheContext ? c.cacheContext(ctx) : ctx;
+        const cacheKey = JSON.stringify([index, pair[0].id, pair[1].id, contextKey]);
+        let result = checkCache.get(cacheKey);
+        if (!result) {
+          const r = c.run(pair[0], pair[1], ctx, registry);
+          result = {check: c.id, a: pair[0].id, b: pair[1].id, ok: r.ok, reason: r.ok ? c.reason : r.reason, detail: r.detail ?? null};
+          if (checkCache.size >= MAX_CACHED_CHECKS) checkCache.delete(checkCache.keys().next().value);
+          checkCache.set(cacheKey, result);
+        }
+        return {...result, detail: result.detail === null ? null : structuredClone(result.detail)};
       });
-      if (checkCache.size >= MAX_CACHED_CHECKS) checkCache.delete(checkCache.keys().next().value);
-      checkCache.set(cacheKey, result);
-      return result.map(r => ({...r, detail: r.detail === null ? null : structuredClone(r.detail)}));
     },
 
     /**
