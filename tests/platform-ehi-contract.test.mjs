@@ -121,7 +121,7 @@ test('explicit body interaction slots preserve content and replay through the ac
       candidates: 1,
       content: tabs ? {title: '기존 설정', list: {title: '기존 설정 목록', items: [{title: '알림 설정', description: '알림을 관리합니다'}]}, sections: [{title: '기존 본문', body: '기존 설정 설명'}]}
         : {title: '기존 제품', features: [{title: '기능 하나', body: '기존 설명 하나'}, {title: '기능 둘', body: '기존 설명 둘'}]},
-      components: [{purpose: id, family: 'family:quiet', slot: tabs ? 'panels' : 'sections', ...family.example, id: 'embedded-interaction'}],
+      components: [{purpose: id, family: 'family:soft', slot: tabs ? 'panels' : 'sections', ...family.example, id: 'embedded-interaction'}],
     };
     const result = assembleDesign(request, {include: ['standalone', 'css', 'blueprint']});
     assert.equal(result.ok, true, id + ': ' + JSON.stringify(result.errors));
@@ -144,8 +144,9 @@ test('global navigation and FAB are not admitted to generic body sections',()=>{
   for(const id of ['purpose:navigation.topbar','purpose:navigation.bottom','purpose:navigation.sidebar','purpose:navigation.collapsible-sidebar','purpose:navigation.drawer','purpose:button.fab']){
     const family=getPurposeFamily(id);
     const work=!family.contexts.includes('any')&&!family.contexts.includes('landing');
-    const result=assembleDesign({purpose:work?'work-dashboard':'saas-landing',pattern:work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:quiet',slot:work?'panels':'sections',...family.example}]});
+    const result=assembleDesign({purpose:work?'work-dashboard':'saas-landing',pattern:work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:soft',slot:work?'panels':'sections',...family.example}]});
     assert.equal(result.ok,false,id);
+    assert.ok(result.errors.some(e=>e.code==='P_PAGE_SLOT'),id+': '+JSON.stringify(result.errors));
   }
 });
 

@@ -283,7 +283,7 @@ for (const width of WIDTHS) {
         const result=assembleDesign({
           purpose:tabs?'work-dashboard':'saas-landing',pattern:tabs?'admin-settings':'marketing-landing',candidates:1,
           content:tabs?{title:'기존 설정',list:{title:'기존 설정 목록',items:[{title:'알림 설정',description:'알림을 관리합니다'}]},sections:[{title:'기존 본문',body:'기존 설정 설명'}]}:{title:'기존 제품',features:[{title:'기능 하나',body:'기존 설명 하나'},{title:'기능 둘',body:'기존 설명 둘'}]},
-          components:[{purpose:id,family:'family:quiet',slot:tabs?'panels':'sections',...family.example,id:'embedded-interaction'}],
+          components:[{purpose:id,family:'family:soft',slot:tabs?'panels':'sections',...family.example,id:'embedded-interaction'}],
         },{include:['standalone']});
         expect(result.ok,JSON.stringify(result.errors)).toBe(true);
         await page.setContent(result.value.candidates[0].value.standalone);

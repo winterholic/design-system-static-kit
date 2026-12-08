@@ -4,7 +4,7 @@ import * as service from '../src/service/index.mjs';
 import {listAllMaterials,SINGLE_AUTO_PLACEMENT} from '../apps/web/features/platform/material-library.mjs';
 import {evaluatePurposeStudioHandoff,readCQ,VISUALS,registeredExampleCQ} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {HANDOFF_BASELINE} from '../apps/web/features/platform/purpose-handoff-data.mjs';
-import {writeFileSync,mkdirSync} from 'node:fs';
+import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 const out=process.argv[2]??'purpose-handoff-audit.json';
 const list=kind=>listAllMaterials(service.listPlatformMaterials,kind);
@@ -53,3 +53,7 @@ for(const family of registry.families){
 const counts=Object.fromEntries(['default','same-visual-single','different-visual-single','registered-example-single','blocked'].map(status=>[status,rows.filter(x=>x.status===status).length]));
 mkdirSync(dirname(out),{recursive:true});writeFileSync(out,JSON.stringify({total:rows.length,counts,rows},null,2)+'\n');
 console.log(JSON.stringify({purposeHandoffSummary:counts}));
+const previous=JSON.parse(readFileSync(new URL('../docs/dev/purpose-handoff-verified-routes.json',import.meta.url),'utf8'));
+const accepted=new Set(rows.filter(row=>row.status!=='blocked').map(row=>row.id));
+const regressions=previous.verified.filter(id=>!accepted.has(id));
+if(regressions.length)throw Error('Previously verified handoff routes regressed: '+regressions.join(', '));

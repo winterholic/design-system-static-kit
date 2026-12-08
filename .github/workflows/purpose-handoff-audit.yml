@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - 'scripts/audit-purpose-handoffs.mjs'
+      - 'docs/dev/purpose-handoff-verified-routes.json'
+      - 'src/platform/render.mjs'
+      - 'src/platform/page.mjs'
+      - 'src/platform/families/**'
+      - 'src/render/shell.mjs'
+      - 'apps/web/features/platform/assemble-state.ts'
       - 'src/platform/page-content.mjs'
       - 'apps/web/features/platform/material-library.mjs'
       - 'apps/web/features/platform/purpose-handoff.mjs'
