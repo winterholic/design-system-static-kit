@@ -129,7 +129,12 @@ export function validateBlueprint(input) {
       if (Array.isArray(p.content.items)) {
         if (p.content.items.length > (navLimits.topbar ?? 6)) error(path + '.content.items', 'NAV_COUNT', '상단 셸 메뉴가 내비 항목 상한을 넘습니다.');
         p.content.items.forEach((item, i) => {
-          if (plain(item)) { checkLink(item.href, path + '.content.items[' + i + '].href'); checkLabel(item.label, path + '.content.items[' + i + '].label'); }
+          if (!plain(item)) return;
+          const itemPath = path + '.content.items[' + i + ']';
+          // Topbar's published contract is flat; nested destinations are not validated.
+          if (item.children !== undefined) error(itemPath + '.children', 'SHELL_PURPOSE_CHROME', '상단 셸 메뉴에는 하위 메뉴를 지원하지 않습니다.');
+          if (item.disabled !== true || item.href !== undefined) checkLink(item.href, itemPath + '.href');
+          checkLabel(item.label, itemPath + '.label');
         });
       }
     }

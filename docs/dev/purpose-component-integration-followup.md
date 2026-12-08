@@ -38,3 +38,8 @@ Audit [47990459802](https://github.com/winterholic/design-system-static-kit/acti
 ## Sixth package — topbar vertical slice
 
 Prior Verify 47995540793: generated, coverage and both browser suites succeeded. Core had one negative-test failure caused by testing bottom navigation in a disallowed settings context rather than a valid context with a wrong slot. Corrected fixture in 748d0e5. Added explicit topbar shell placement across planner, Blueprint validation, named renderer slot, Studio URL transport and a user-selected landing menu example with actual section anchors. The existing specimen menu stays unchanged unless the user requests the example. Audit counts this alternate content separately; the 119 previously verified route identities remain the floor. Core, static browser 390/1280 and web integration tests added; fresh CI required. The remaining five shell families are still unsupported.
+
+
+## Shell header integration review
+
+Core 748d0e5 and Studio eca0fcc implement the first explicit shell placement and landing sample. Review found a render-only gap: validated #features/#pricing logical links did not match section IDs s-features/s-pricing. Fix render projection only, scope sticky to the outer wrapper, reject undeclared nested menus and expand actual full-page regression assertions. No new default success count is claimed. Existing explicit replacement of template header actions (not caller content.nav) is the prior slice's decision; it needs user-visible disclosure before generalizing to additional shell types.

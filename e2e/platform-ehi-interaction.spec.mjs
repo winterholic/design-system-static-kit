@@ -336,7 +336,7 @@ test('embedded tabs coexist with the actual default settings forms',async({page}
 for(const width of WIDTHS) test('topbar shell has one primary menu, real targets and preserved content at '+width,async({page})=>{
   await page.setViewportSize({width,height:700});
   const family=getPurposeFamily('purpose:navigation.topbar');
-  const result=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'shell-header',id:'topbar-shell',...family.example,content:{...family.example.content,brandHref:'#main',items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]}}]},{include:['standalone']});
+  const result=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'shell-header',id:'topbar-shell',...family.example,variant:{...family.example.variant,sticky:'sticky'},content:{...family.example.content,brandHref:'#main',items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]}}]},{include:['standalone']});
   expect(result.ok,JSON.stringify(result.errors)).toBe(true);
   await page.setContent(result.value.candidates[0].value.standalone);
   const root=page.locator('[data-purpose="navigation.topbar"]');
@@ -358,7 +358,12 @@ for(const width of WIDTHS) test('topbar shell has one primary menu, real targets
     const href=await menu.getByRole('link',{name,exact:true}).getAttribute('href');
     await expect(page.locator(href)).toBeAttached();
   }
+  await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('href','#s-features');
   await menu.getByRole('link',{name:'기능',exact:true}).click();
   await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('aria-current','page');
+  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#s-features');
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+  await expect.poll(async()=>Math.abs((await root.boundingBox()).y)).toBeLessThanOrEqual(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

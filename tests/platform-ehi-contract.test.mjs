@@ -184,6 +184,11 @@ test('explicit topbar shell replaces only the header and replays without a body 
   assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
   assert.match(value.standalone,/<main class="kit-main" id="main"/);
   assert.match(value.standalone,/<footer class="kit-footer"/);
+  assert.match(value.standalone,/href="#s-features"/);
+  assert.match(value.standalone,/href="#s-pricing"/);
+  assert.match(value.standalone,/id="s-features"/);
+  assert.match(value.standalone,/id="s-pricing"/);
+  assert.equal(bp.materials.purposes[0].content.items[1].href,'#features');
   const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
   assert.equal(replay.ok,true,JSON.stringify(replay.errors));
   assert.equal(replay.value.html,value.standalone);
@@ -194,6 +199,8 @@ test('explicit topbar shell replaces only the header and replays without a body 
     {components:[{...component,purpose:'purpose:button.fab'}]},
     {content:{nav:[{label:'소개',href:'#main'}]}},
     {components:[{...component,content:{...content,items:[{label:'소개',href:'#main'},{label:'없는 구역',href:'#missing-anchor'}]}}]},
+    {components:[{...component,content:{...content,brandHref:'javascript:alert(1)'}}]},
+    {components:[{...component,content:{...content,items:[{label:'소개',href:'#main'},{label:'추가',href:'#main',children:[{label:'잘못된 링크',href:'javascript:alert(1)'}]}]}}]},
   ]){
     const rejected=assembleDesign({...request,...patch});
     assert.equal(rejected.ok,false,JSON.stringify(patch));

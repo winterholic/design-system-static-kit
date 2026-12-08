@@ -186,7 +186,12 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   let shellHeader = null;
   if (shellHeaderIndex >= 0) {
     const p = purposes[shellHeaderIndex];
-    shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content: {...p.content, brandHref: p.content.brandHref ?? '#main'}, id: p.uid});
+    // Blueprint links use logical section anchors; the legacy DOM uses s-ID.
+    // Transform the render copy, never persisted content or the detail specimen.
+    const target = href => typeof href === 'string' && /^#[a-z][a-z0-9-]*$/.test(href) && href !== '#main' ? '#s-' + href.slice(1) : href;
+    const content = {...p.content, brandHref: target(p.content.brandHref ?? '#main'),
+      items: Array.isArray(p.content.items) ? p.content.items.map(item => item && typeof item === 'object' && item.href !== undefined ? {...item, href: target(item.href)} : item) : p.content.items};
+    shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content, id: p.uid});
     if (!shellHeader.ok) {
       for (const e of shellHeader.errors) diagnostics.push(diag(e.code, '$.materials.purposes[' + shellHeaderIndex + ']', e.message));
       return stop({page});
@@ -249,7 +254,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...[...usedBases].sort().map(x => reg.kind('base-component').implementation(x).styles).filter(x => !legacyCss.includes(x)),
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
-  const shellPurposeCss = shellHeader ? '\n@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
+  const shellPurposeCss = shellHeader ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
   const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);

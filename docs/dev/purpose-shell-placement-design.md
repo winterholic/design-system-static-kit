@@ -39,3 +39,8 @@ Opt-in Blueprint 2.7 generic purpose items now admit optional placement=shell-he
 
 
 Studio now offers the topbar-only shell-header destination for marketing-landing and an explicit landing example that replaces menu and brand hrefs while preserving other selections. Core remains the authority; original specimen links may fail. This is not automatic content substitution. The same example is probed in the audit as shell-example-single. New tests check URL roundtrip, real fragment links, mobile toggle/Escape, current menu state and width. Results pending.
+
+
+### Render-level correctness follow-up
+
+The first shell implementation validated logical section hrefs but rendered them unchanged, while legacy section nodes have s-prefixed IDs. Map only shell render-copy brand/item fragments to the actual DOM IDs, leaving the saved Blueprint, Studio URL and isolated specimens unchanged. Scope sticky positioning to the outer purpose wrapper so the inner sticky header is not constrained by its own wrapper; static variant remains in normal flow. Reject nested submenu items (not declared by the topbar family) rather than letting unvalidated child destinations through; allow a disabled item with no destination. Tests check persisted logical href, matching DOM target, actual click/hash, sticky scroll position, unsafe URL rejection, and replay. Native device and CI evidence still pending.
