@@ -963,3 +963,16 @@ test('qualified string fields encode edited content unambiguously and preserve e
   assert.equal(service.assembleComponents(requestFor(family,cq)).ok,true);
   assert.deepEqual(contentFormPatch(fields,{addonText:'',label:'기존'}),{});
 });
+
+
+test('explicit single-placement discovery can find embedded tabs and local interaction triggers',()=>{
+  for(const id of ['purpose:navigation.tabs','purpose:navigation.command-menu','purpose:navigation.context-menu','purpose:overlay.contextual-help','purpose:overlay.dropdown-menu','purpose:overlay.popover','purpose:overlay.drawer']){
+    const family=families.find(f=>f.id===id);
+    const cq=readCQ({placement:'single-auto'},family,registry);
+    const result=evaluatePurposeStudioHandoff({family,cq,service,registry});
+    assert.equal(result.allowed,true,id+': '+result.handoffReason);
+    assert.equal(result.handoff.request.components.length,1);
+    assert.equal(result.handoff.request.components[0].purpose,id);
+    assert.match(result.handoff.result.value.candidates[0].value.html,new RegExp('data-purpose="'+id.slice(8).replace('.','\\.')+'"'));
+  }
+});

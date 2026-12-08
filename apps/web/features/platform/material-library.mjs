@@ -60,6 +60,8 @@ const PLACEMENT_CONTEXT = Object.freeze({
   'mobile-navigation': 'listing', 'mobile-form': 'auth',
 });
 const PREFERRED_SLOTS = Object.freeze({
+  navigation: ['panels', 'sections', 'body', 'info'],
+  overlay: ['sections', 'panels', 'body', 'info'],
   table: ['detail', 'work', 'panels', 'body', 'info', 'sections'],
   form: ['panels', 'insights', 'sections', 'body', 'info', 'work', 'detail'],
   work: ['insights', 'detail', 'work', 'panels', 'kpis'],

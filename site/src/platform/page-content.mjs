@@ -645,8 +645,21 @@ const inlineFeedback = new Set(['purpose:feedback.error', 'purpose:feedback.warn
 const bodyPurpose = (purpose, request = {}) => Boolean(purpose && purpose.parents.includes('slot:main')
   && purpose.id !== 'purpose:button.fab'
   && (sectionPurposeGroups.has(purpose.group) || (inlineFeedback.has(purpose.id) && request.variant?.form !== 'dialog')));
+// These families render a self-contained local trigger/panel or content tabs,
+// not a replacement page shell. Allow them only in explicitly selected body
+// sections; header/footer, global navigation, FAB and arbitrary overlay
+// families are deliberately excluded. Existing unslotted behavior is unchanged.
+const sectionInteractionPurposes = new Set([
+  'purpose:navigation.tabs', 'purpose:navigation.command-menu', 'purpose:navigation.context-menu',
+  'purpose:overlay.contextual-help', 'purpose:overlay.dropdown-menu',
+  'purpose:overlay.popover', 'purpose:overlay.drawer',
+]);
+const explicitSectionInteraction = (slot, purpose, request) => Boolean(
+  request?.slot === slot?.id && purpose?.parents.includes('slot:main')
+  && sectionInteractionPurposes.has(purpose.id)
+);
 const explicitSectionFit = (slot, purpose, request) => Boolean(slot && slot.id !== 'header' && slot.accepts.includes('section')
-  && bodyPurpose(purpose, request) && canHold('section', 'metric'));
+  && (bodyPurpose(purpose, request) || explicitSectionInteraction(slot, purpose, request)) && canHold('section', 'metric'));
 
 // Work tools can occupy the existing supporting-layout region without replacing
 // the page's chart, list or table. This is an opt-in explicit placement only.

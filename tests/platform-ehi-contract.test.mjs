@@ -103,3 +103,48 @@ test('E/H/I every record entry names a function the module really exports', asyn
     assert.equal(typeof mod[family.entry.export], 'function', `${id}: ${family.entry.module}#${family.entry.export} is exported`);
   }
 });
+
+
+// Explicit embedded interactions are additional content, never shell replacements.
+const EMBEDDED_INTERACTIONS = [
+  'purpose:navigation.tabs', 'purpose:navigation.command-menu', 'purpose:navigation.context-menu',
+  'purpose:overlay.contextual-help', 'purpose:overlay.dropdown-menu',
+  'purpose:overlay.popover', 'purpose:overlay.drawer',
+];
+test('explicit body interaction slots preserve content and replay through the actual page compiler', () => {
+  for (const id of EMBEDDED_INTERACTIONS) {
+    const family = getPurposeFamily(id);
+    const tabs = id === 'purpose:navigation.tabs';
+    const request = {
+      purpose: tabs ? 'work-dashboard' : 'saas-landing',
+      pattern: tabs ? 'admin-settings' : 'marketing-landing',
+      candidates: 1,
+      content: tabs ? {title: '기존 설정', sections: [{title: '기존 본문', body: '기존 설정 설명'}]}
+        : {title: '기존 제품', features: [{title: '기능 하나', body: '기존 설명 하나'}, {title: '기능 둘', body: '기존 설명 둘'}]},
+      components: [{purpose: id, family: 'family:quiet', slot: tabs ? 'panels' : 'sections', ...family.example, id: 'embedded-interaction'}],
+    };
+    const result = assembleDesign(request, {include: ['standalone', 'css', 'blueprint']});
+    assert.equal(result.ok, true, id + ': ' + JSON.stringify(result.errors));
+    const value = result.value.candidates[0].value;
+    assert.ok(value.standalone.includes('data-purpose="' + id.slice(8) + '"'), id);
+    assert.ok(value.standalone.includes(tabs ? '기존 설정 설명' : '기존 설명 하나'), id + ': preserves original content');
+    assert.equal(value.blueprint.materials.purposes.filter(p=>p.id===id).length, 1);
+    const replay = compileBlueprint(structuredClone(value.blueprint), {include:['html','css']});
+    assert.equal(replay.ok, true, JSON.stringify(replay.errors));
+    assert.equal(replay.value.html, value.standalone);
+    assert.equal(replay.value.css, value.css);
+    for (const slot of ['header', undefined]) {
+      const invalid = assembleDesign({...request, components:[{...request.components[0],slot}]});
+      assert.equal(invalid.ok,false,id+' must not implicitly occupy chrome or unspecified slots');
+      assert.ok(invalid.errors.some(e=>e.code==='P_PAGE_SLOT'), JSON.stringify(invalid.errors));
+    }
+  }
+});
+test('global navigation and FAB are not admitted to generic body sections',()=>{
+  for(const id of ['purpose:navigation.topbar','purpose:navigation.bottom','purpose:navigation.sidebar','purpose:navigation.collapsible-sidebar','purpose:navigation.drawer','purpose:button.fab']){
+    const family=getPurposeFamily(id);
+    const work=!family.contexts.includes('any')&&!family.contexts.includes('landing');
+    const result=assembleDesign({purpose:work?'work-dashboard':'saas-landing',pattern:work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:quiet',slot:work?'panels':'sections',...family.example}]});
+    assert.equal(result.ok,false,id);
+  }
+});

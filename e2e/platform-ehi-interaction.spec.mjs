@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import {assembleComponents} from '../src/service/index.mjs';
+import {assembleComponents, assembleDesign} from '../src/service/index.mjs';
 import {getPurposeFamily} from '../src/platform/families/index.mjs';
 
 /**
@@ -270,5 +270,50 @@ for (const width of WIDTHS) {
       const probe = await page.evaluate(() => { const el = document.elementFromPoint(5, 5); return el && el.closest('[data-ehi-loading]') ? 'covered' : 'free'; });
       expect(probe, 'the loading overlay does not blanket the rest of the page').toBe('free');
     });
+  });
+}
+
+
+for (const width of WIDTHS) {
+  test.describe('embedded page interactions '+width,()=>{
+    test.use({viewport:{width,height:700}});
+    for(const id of ['purpose:overlay.drawer','purpose:overlay.popover','purpose:overlay.dropdown-menu','purpose:navigation.command-menu','purpose:navigation.context-menu','purpose:overlay.contextual-help','purpose:navigation.tabs']){
+      test(id+' retains functional controls in a complete assembled page',async({page})=>{
+        const family=getPurposeFamily(id), tabs=id==='purpose:navigation.tabs';
+        const result=assembleDesign({
+          purpose:tabs?'work-dashboard':'saas-landing',pattern:tabs?'admin-settings':'marketing-landing',candidates:1,
+          content:tabs?{title:'기존 설정',sections:[{title:'기존 본문',body:'기존 설정 설명'}]}:{title:'기존 제품',features:[{title:'기능 하나',body:'기존 설명 하나'},{title:'기능 둘',body:'기존 설명 둘'}]},
+          components:[{purpose:id,family:'family:quiet',slot:tabs?'panels':'sections',...family.example,id:'embedded-interaction'}],
+        },{include:['standalone']});
+        expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+        await page.setContent(result.value.candidates[0].value.standalone);
+        const root=page.locator('[data-purpose="'+id.slice(8)+'"]');
+        await expect(root).toHaveCount(1);
+        await expect(page.getByText(tabs?'기존 설정 설명':'기존 설명 하나',{exact:true})).toBeVisible();
+        if(tabs){
+          const tab=root.getByRole('tab',{name:/작업/});
+          await tab.click();
+          await expect(tab).toHaveAttribute('aria-selected','true');
+          await expect(root.getByRole('tabpanel')).toBeVisible();
+        }else{
+          const trigger=root.locator('[data-ehi-trigger]').first();
+          await trigger.scrollIntoViewIfNeeded();
+          const help=id==='purpose:overlay.contextual-help';
+          if(help)await trigger.focus();else await trigger.click();
+          const target=help?await trigger.getAttribute('aria-describedby'):await trigger.getAttribute('aria-controls');
+          expect(target).toBeTruthy();
+          const panel=page.locator('[id="'+target+'"]');
+          await expect(panel).toBeVisible();
+          const b=await panel.boundingBox();
+          expect(b.x).toBeGreaterThanOrEqual(-1);
+          expect(b.x+b.width).toBeLessThanOrEqual(width+1);
+          if(id==='purpose:overlay.drawer')expect(await overflow(page)).toBe('hidden');
+          await page.keyboard.press('Escape');
+          await expect(panel).toBeHidden();
+          if(id==='purpose:overlay.drawer')expect(await overflow(page)).toBe('');
+        }
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      });
+    }
   });
 }
