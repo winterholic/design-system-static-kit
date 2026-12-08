@@ -231,7 +231,8 @@ function fillSkeletonFor(ctx, ids) {
   for (const id of ids) {
     const s = ctx.slot(id);
     const explicitlyFilled = ctx.intent.components.some(c => c.slot === id && !(
-      s && c.purpose && !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && (explicitSectionFit(s, getPurposeFamily(c.purpose), c) || explicitWorkspaceFit(ctx, s, getPurposeFamily(c.purpose), c))
+      s && c.purpose && (explicitSectionInteraction(s, getPurposeFamily(c.purpose), c) && explicitSectionFit(s, getPurposeFamily(c.purpose), c)
+        || !slotFit(s, nodeTypeOfBase(getPurposeFamily(c.purpose)?.bases[0])) && (explicitSectionFit(s, getPurposeFamily(c.purpose), c) || explicitWorkspaceFit(ctx, s, getPurposeFamily(c.purpose), c)))
     ));
     if (s && !s.nodes.length && s.min > 0 && !explicitlyFilled) ctx.put(id, ctx.skeletonOf(id), 'skeleton', '콘텐츠가 없어 템플릿 뼈대의 내용을 쓴다');
   }
@@ -724,7 +725,11 @@ function placeComponents(ctx, requested) {
     if (it.c.slot !== undefined) {
       slot = ctx.slot(it.c.slot);
       if (!slot) { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `패턴 ${ctx.patternId}에 슬롯 ${it.c.slot}가 없습니다`, ctx.slots.map(s => s.id)); continue; }
-      if (!slotFit(slot, type)) {
+      // Embedded interaction is supplementary content even if its base has a
+      // direct placeLike. In particular tabs must not replace required settings
+      // forms with a purpose marker that contains only descriptive panels.
+      if (explicitSectionInteraction(slot, purpose, it.c) && explicitSectionFit(slot, purpose, it.c)) section = true;
+      else if (!slotFit(slot, type)) {
         if (explicitSectionFit(slot, purpose, it.c)) section = true;
         else if (explicitWorkspaceFit(ctx, slot, purpose, it.c)) workspace = true;
         else { ctx.fail('P_PAGE_SLOT', `${it.path}.slot`, `슬롯 ${slot.id}는 ${type}을 받지 않습니다(받는 부품: ${slot.accepts.join(', ')}). ${type}를 받는 슬롯: ${alternatives.join(', ') || '없음'}`, alternatives); continue; }

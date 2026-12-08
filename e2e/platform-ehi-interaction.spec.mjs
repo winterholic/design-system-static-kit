@@ -282,7 +282,7 @@ for (const width of WIDTHS) {
         const family=getPurposeFamily(id), tabs=id==='purpose:navigation.tabs';
         const result=assembleDesign({
           purpose:tabs?'work-dashboard':'saas-landing',pattern:tabs?'admin-settings':'marketing-landing',candidates:1,
-          content:tabs?{title:'기존 설정',sections:[{title:'기존 본문',body:'기존 설정 설명'}]}:{title:'기존 제품',features:[{title:'기능 하나',body:'기존 설명 하나'},{title:'기능 둘',body:'기존 설명 둘'}]},
+          content:tabs?{title:'기존 설정',list:{title:'기존 설정 목록',items:[{title:'알림 설정',description:'알림을 관리합니다'}]},sections:[{title:'기존 본문',body:'기존 설정 설명'}]}:{title:'기존 제품',features:[{title:'기능 하나',body:'기존 설명 하나'},{title:'기능 둘',body:'기존 설명 둘'}]},
           components:[{purpose:id,family:'family:quiet',slot:tabs?'panels':'sections',...family.example,id:'embedded-interaction'}],
         },{include:['standalone']});
         expect(result.ok,JSON.stringify(result.errors)).toBe(true);
@@ -317,3 +317,17 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+
+test('embedded tabs coexist with the actual default settings forms',async({page})=>{
+  const family=getPurposeFamily('purpose:navigation.tabs');
+  const result=assembleDesign({purpose:'work-dashboard',pattern:'admin-settings',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'panels',id:'embedded-tabs',...family.example}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('[data-purpose="navigation.tabs"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'프로필 설정',exact:true})).toBeVisible();
+  await root.getByRole('tab',{name:/작업/}).click();
+  await expect(root.getByRole('tab',{name:/작업/})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('heading',{name:'프로필 설정',exact:true})).toBeVisible();
+});

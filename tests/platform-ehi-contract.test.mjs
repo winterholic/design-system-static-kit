@@ -119,7 +119,7 @@ test('explicit body interaction slots preserve content and replay through the ac
       purpose: tabs ? 'work-dashboard' : 'saas-landing',
       pattern: tabs ? 'admin-settings' : 'marketing-landing',
       candidates: 1,
-      content: tabs ? {title: '기존 설정', sections: [{title: '기존 본문', body: '기존 설정 설명'}]}
+      content: tabs ? {title: '기존 설정', list: {title: '기존 설정 목록', items: [{title: '알림 설정', description: '알림을 관리합니다'}]}, sections: [{title: '기존 본문', body: '기존 설정 설명'}]}
         : {title: '기존 제품', features: [{title: '기능 하나', body: '기존 설명 하나'}, {title: '기능 둘', body: '기존 설명 둘'}]},
       components: [{purpose: id, family: 'family:quiet', slot: tabs ? 'panels' : 'sections', ...family.example, id: 'embedded-interaction'}],
     };
@@ -147,4 +147,20 @@ test('global navigation and FAB are not admitted to generic body sections',()=>{
     const result=assembleDesign({purpose:work?'work-dashboard':'saas-landing',pattern:work?'admin-settings':'marketing-landing',candidates:1,components:[{purpose:id,family:'family:quiet',slot:work?'panels':'sections',...family.example}]});
     assert.equal(result.ok,false,id);
   }
+});
+
+
+test('embedded settings tabs preserve the required template forms when no page content is supplied',()=>{
+  const family=getPurposeFamily('purpose:navigation.tabs');
+  const result=assembleDesign({purpose:'work-dashboard',pattern:'admin-settings',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'panels',id:'embedded-tabs',...family.example}]},{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value;
+  assert.match(value.standalone,/프로필 설정/);
+  assert.match(value.standalone,/알림 설정/);
+  assert.equal(value.blueprint.materials.purposes.filter(p=>p.id===family.id).length,1);
+  assert.match(value.standalone,/data-purpose="navigation\.tabs"/);
+  const replay=compileBlueprint(structuredClone(value.blueprint),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
 });
