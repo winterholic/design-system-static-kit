@@ -256,3 +256,8 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 
 - The two 24-round runs both retained exactly one additional CDP node per round regardless of history length. A history-only explanation is insufficient. Avoid application changes based on renderer-wide counts alone.
 - Independent Chromium production diagnosis compares 96 bounded-history round trips per driver (locator clicks versus direct history push/back), with three warmups. Same routes, exact counts and reverse transitions. Samples at 0/6/24/48/72/96, per-action samples for first/last cycles, connected document/tree counts (including open shadow roots), forced-GC renderer counters, and start/end heap snapshot native detachedness/name counts plus immediate non-weak incoming edge groups. Heap snapshot summaries are diagnostic, not full retaining paths or native/GPU memory. No raw heap uploaded. Schema-adaptive summary covered by small fixture tests. Independent workflow avoids restarting Web/mobile performance measurements; no UI policy change or leak claim until evidence arrives.
+
+
+## Automated pass closeout (2026-12-08)
+
+All required automated workflow runs and both retention drivers completed successfully. See [Frontend performance closeout](frontend-performance-closeout.md) for the exact source SHAs, measured results, skipped-test disclosure, memory interpretation, and real-device acceptance checklist. Stop speculative changes until a concrete regression or device observation warrants reopening a task.
