@@ -28,6 +28,7 @@ export const patternOfLayout = layoutId => LAYOUT_PAGE_PATTERN[layoutId] ?? layo
  * Core assembleDesign remains the authority for the selected family, pattern and slot. */
 export const PURPOSE_PLACEMENTS = Object.freeze([
   {purpose: 'saas-landing', layout: 'marketing-landing', slot: 'sections', label: 'SaaS 랜딩 · 본문 구역'},
+  {purpose: 'saas-landing', layout: 'marketing-landing', slot: 'shell-header', label: 'SaaS 랜딩 · 상단 메뉴', familyId: 'purpose:navigation.topbar', shell: 'topbar'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'kpis', label: '업무 대시보드 · KPI'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'insights', label: '업무 대시보드 · 인사이트'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'detail', label: '업무 대시보드 · 상세'},
@@ -69,7 +70,7 @@ const PREFERRED_SLOTS = Object.freeze({
   mobile: ['items', 'action', 'form', 'help', 'insights', 'body', 'info'],
 });
 
-/** @param {{group: string, contexts: string[]}} family */
+/** @param {{id?: string, group: string, contexts: string[]}} family */
 export function singlePlacementCandidates(family) {
   const preference = Object.hasOwn(PREFERRED_SLOTS, family.group) ? PREFERRED_SLOTS[family.group] : [];
   const rank = slot => {
@@ -77,7 +78,7 @@ export function singlePlacementCandidates(family) {
     return index < 0 ? preference.length : index;
   };
   return PURPOSE_PLACEMENTS
-    .filter(item => family.contexts.includes('any') || family.contexts.includes(PLACEMENT_CONTEXT[item.layout]))
+    .filter(item => (!item.familyId || item.familyId === family.id) && (family.contexts.includes('any') || family.contexts.includes(PLACEMENT_CONTEXT[item.layout])))
     .sort((a, b) => (family.group === 'mobile' ? Number(b.domainContext === 'mobile-app') - Number(a.domainContext === 'mobile-app') : 0) || rank(a.slot) - rank(b.slot));
 }
 

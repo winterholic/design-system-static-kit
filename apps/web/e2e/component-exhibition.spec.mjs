@@ -195,3 +195,19 @@ test('input group can restore a valid registered specimen and edit the condition
   await expect.poll(()=>new URL(page.url()).searchParams.get('c_addonText')).toBe('"123"');
   await expect(page.getByTestId('main-preview')).toBeVisible({timeout:30000});
 });
+
+
+test('topbar landing example exposes a verified Studio header destination',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/components/purpose/navigation/topbar?tab=composition&device=390');
+  await page.getByTestId('topbar-landing-example').click();
+  await expect.poll(()=>new URL(page.url()).searchParams.get('placement')).toBe('saas-landing:marketing-landing:shell-header');
+  const handoff=page.getByTestId('to-assemble');
+  await expect(handoff).toBeVisible({timeout:90000});
+  const params=new URL(await handoff.getAttribute('href'),page.url()).searchParams;
+  expect(params.get('pcid')).toBe('navigation.topbar');
+  expect(params.get('pcslot')).toBe('shell-header');
+  expect(params.get('shell')).toBe('topbar');
+  expect(params.get('device')).toBe('390');
+  expect(JSON.parse(params.get('pc_items')).map(x=>x.href)).toEqual(['#main','#features','#pricing','#faq']);
+});

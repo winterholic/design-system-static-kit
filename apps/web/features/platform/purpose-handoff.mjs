@@ -76,6 +76,14 @@ export function registeredExampleCQ(family, cq) {
     props: {...defaults.props, ...family.example?.props}, content: {}};
 }
 
+// A separate, user-selected example for the actual landing template. Do not
+// rewrite isolated specimen links in ordinary single-placement discovery.
+export function topbarLandingExampleCQ(cq) {
+  return {...cq, placement: 'saas-landing:marketing-landing:shell-header', content: {...cq.content,
+    brandHref: '#main',
+    items: [{label:'소개',href:'#main',icon:'home',current:true},{label:'기능',href:'#features',icon:'grid'},{label:'요금',href:'#pricing',icon:'tag'},{label:'질문',href:'#faq',icon:'help-circle'}]}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 
@@ -165,14 +173,14 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
   const discoverSingle = currentCq.placement === SINGLE_AUTO_PLACEMENT;
   const target = currentCq.placement && !discoverSingle ? purposePlacementOf(currentCq.placement) : null;
   const targetPurpose = target && PURPOSES.find(purpose => purpose.id === target.purpose);
-  if (currentCq.placement && !discoverSingle && (!target || !targetPurpose)) {
+  if (currentCq.placement && !discoverSingle && (!target || !targetPurpose || (target.familyId && target.familyId !== family.id))) {
     return {allowed: false, detailAccepted: true, detailCore, handoff: null,
       handoffFailure: null, handoffReason: '등록되지 않은 페이지 배치 위치입니다. 배치 위치를 다시 선택하세요.', handoffAttempts: []};
   }
   /** @param {ReturnType<typeof checkHandoff>} attempt */
   const accepted = attempt => attempt.result?.ok && attempt.normalized.pcontentIssues.length === 0;
   const handoffAttempts = discoverSingle ? [] : target && targetPurpose
-    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot, ...(target.domainContext ? {domainContext: target.domainContext} : {})})]
+    ? [checkHandoff(targetPurpose, {layout: target.layout, purposeSlot: target.slot, ...(target.shell ? {shell: target.shell} : {}), ...(target.domainContext ? {domainContext: target.domainContext} : {})})]
     : pagePurposes.map(pagePurpose => checkHandoff(pagePurpose));
   let handoff = handoffAttempts.find(accepted);
   if (discoverSingle) {
@@ -181,7 +189,7 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
     for (const destination of singlePlacementCandidates(family)) {
       const pagePurpose = PURPOSES.find(p => p.id === destination.purpose);
       if (!pagePurpose) continue;
-      const attempt = checkHandoff(pagePurpose, {layout: destination.layout, purposeSlot: destination.slot, ...(destination.domainContext ? {domainContext: destination.domainContext} : {})});
+      const attempt = checkHandoff(pagePurpose, {layout: destination.layout, purposeSlot: destination.slot, ...(destination.shell ? {shell: destination.shell} : {}), ...(destination.domainContext ? {domainContext: destination.domainContext} : {})});
       handoffAttempts.push(attempt);
       if (accepted(attempt)) { handoff = attempt; break; }
       if (attempt.normalized.pcontentIssues.length) break;

@@ -2,7 +2,7 @@
 // coverage or equates an isolated specimen with a successful page.
 import * as service from '../src/service/index.mjs';
 import {listAllMaterials,SINGLE_AUTO_PLACEMENT} from '../apps/web/features/platform/material-library.mjs';
-import {evaluatePurposeStudioHandoff,readCQ,VISUALS,registeredExampleCQ} from '../apps/web/features/platform/purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff,readCQ,VISUALS,registeredExampleCQ,topbarLandingExampleCQ} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {HANDOFF_BASELINE} from '../apps/web/features/platform/purpose-handoff-data.mjs';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
@@ -12,7 +12,7 @@ const registry={families:list('purpose-family').map(row=>service.getPlatformMate
 const rows=[];
 function probe(family,visual,placement,example=false){
   const current=readCQ({visual,...(placement?{placement}:{})},family,registry);
-  const cq=example?registeredExampleCQ(family,current):current;
+  const cq=example==='shell-example'?topbarLandingExampleCQ(current):example?registeredExampleCQ(family,current):current;
   const result=evaluatePurposeStudioHandoff({family,cq,service,registry});
   const chosen=result.handoff;
   const candidate=chosen?.result?.value?.candidates?.[0]?.value;
@@ -25,7 +25,7 @@ function probe(family,visual,placement,example=false){
   }
   const verified=actual&&replay&&(!placement||chosen.request.components.length===1);
   if(result.allowed&&!verified)throw Error('Accepted handoff lacks actual purpose/replay evidence: '+family.id);
-  return {visual,configuration:example?'registered-example':'default',placement:placement??'default',detailAccepted:result.detailAccepted,verified,href:verified?chosen.href:null,reason:verified?null:result.handoffReason,attempts:result.handoffAttempts.map(x=>({pattern:x.request?.pattern??null,slot:x.request?.components?.[0]?.slot??null,codes:x.result?.errors?.map(e=>e.code)??[]}))};
+  return {visual,configuration:example==='shell-example'?'shell-example':example?'registered-example':'default',placement:placement??'default',detailAccepted:result.detailAccepted,verified,href:verified?chosen.href:null,reason:verified?null:result.handoffReason,attempts:result.handoffAttempts.map(x=>({pattern:x.request?.pattern??null,slot:x.request?.components?.[0]?.slot??null,codes:x.result?.errors?.map(e=>e.code)??[]}))};
 }
 for(const family of registry.families){
   const baseline=HANDOFF_BASELINE[family.id];
@@ -46,11 +46,12 @@ for(const family of registry.families){
       if(alternative.verified)break;
     }
   }
-  const status=initial.verified?'default':alternatives.some(x=>x.verified&&x.configuration==='registered-example')?'registered-example-single':alternatives.some(x=>x.verified&&x.visual==='soft')?'same-visual-single':alternatives.some(x=>x.verified)?'different-visual-single':'blocked';
+  if(family.id==='purpose:navigation.topbar'&&!initial.verified&&!alternatives.some(x=>x.verified)) alternatives.push(probe(family,'soft','saas-landing:marketing-landing:shell-header','shell-example'));
+  const status=initial.verified?'default':alternatives.some(x=>x.verified&&x.configuration==='shell-example')?'shell-example-single':alternatives.some(x=>x.verified&&x.configuration==='registered-example')?'registered-example-single':alternatives.some(x=>x.verified&&x.visual==='soft')?'same-visual-single':alternatives.some(x=>x.verified)?'different-visual-single':'blocked';
   const row={id:family.id,group:family.group,status,initial,alternatives};rows.push(row);
   console.log(JSON.stringify({purposeHandoffAudit:{id:row.id,status,alternative:alternatives.find(x=>x.verified)??null,reason:initial.reason}}));
 }
-const counts=Object.fromEntries(['default','same-visual-single','different-visual-single','registered-example-single','blocked'].map(status=>[status,rows.filter(x=>x.status===status).length]));
+const counts=Object.fromEntries(['default','same-visual-single','different-visual-single','registered-example-single','shell-example-single','blocked'].map(status=>[status,rows.filter(x=>x.status===status).length]));
 mkdirSync(dirname(out),{recursive:true});writeFileSync(out,JSON.stringify({total:rows.length,counts,rows},null,2)+'\n');
 console.log(JSON.stringify({purposeHandoffSummary:counts}));
 const previous=JSON.parse(readFileSync(new URL('../docs/dev/purpose-handoff-verified-routes.json',import.meta.url),'utf8'));

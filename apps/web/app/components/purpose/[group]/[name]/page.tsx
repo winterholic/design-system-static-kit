@@ -13,7 +13,7 @@ import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
 import {PurposeTypeSelect} from '@/features/platform/PurposeTypeSelect';
 import {contextOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {PurposeStudioHandoffDisplay} from '@/features/platform/PurposeStudioHandoffDisplay';
-import {registeredExampleCQ} from '@/features/platform/purpose-handoff.mjs';
+import {registeredExampleCQ, topbarLandingExampleCQ} from '@/features/platform/purpose-handoff.mjs';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {shortId} from '@/features/platform/labels';
@@ -163,8 +163,9 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {active === 'composition' ? <><h2 className="section-title">Composition</h2><p>기반 구성원: {fam.children.join(', ')}</p><p>사용 맥락: {fam.contexts.join(', ')}</p>{fam.forbidden.length ? <ul>{fam.forbidden.map(rule => <li key={rule.id}>{rule.id}: {rule.why}</li>)}</ul> : null}</> : null}
       {editor || active === 'composition' ? <>
       <h2 className="section-title">이 컴포넌트로 페이지 조립</h2>
-      <QuerySelect id="q-purpose-placement" label="페이지 배치 위치" param="placement" value={cq.placement ?? ''} placeholder="자동 배치" options={[{value: SINGLE_AUTO_PLACEMENT, label: '단일 컴포넌트 · 적합한 위치 찾기'}, ...PURPOSE_PLACEMENTS.map(p => ({value: p.id, label: p.label}))]} />
+      <QuerySelect id="q-purpose-placement" label="페이지 배치 위치" param="placement" value={cq.placement ?? ''} placeholder="자동 배치" options={[{value: SINGLE_AUTO_PLACEMENT, label: '단일 컴포넌트 · 적합한 위치 찾기'}, ...PURPOSE_PLACEMENTS.filter(p => !p.familyId || p.familyId === fam.id).map(p => ({value: p.id, label: p.label}))]} />
       <p className={styles.meta}>단일 컴포넌트의 적합한 위치를 찾거나 직접 지정할 수 있습니다. Core가 실제 페이지 조립을 승인한 위치만 사용하며, 직접 지정한 위치는 자동 대체하지 않습니다.</p>
+      {fam.id === 'purpose:navigation.topbar' && here(topbarLandingExampleCQ(cq)) !== here() ? <p><Link href={here(topbarLandingExampleCQ(cq))} prefetch={false} scroll={false} className={styles.chipLink} data-testid="topbar-landing-example">랜딩 페이지용 메뉴 예시 적용</Link>{' '}<span className={styles.meta}>메뉴 링크와 브랜드 링크를 실제 랜딩 페이지 구역에 맞는 예시로 바꾸고 상단 셸을 선택합니다. 다른 선택은 유지합니다.</span></p> : null}
       <Suspense fallback={<p className={styles.meta} role="status">Studio 전달을 확인하는 중입니다. 선택한 변형·속성·콘텐츠를 유지하고 있습니다.</p>}>
         <PurposeStudioHandoffDisplay
           family={fam}

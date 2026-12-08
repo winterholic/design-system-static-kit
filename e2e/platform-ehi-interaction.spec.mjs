@@ -331,3 +331,34 @@ test('embedded tabs coexist with the actual default settings forms',async({page}
   await expect(root.getByRole('tab',{name:/작업/})).toHaveAttribute('aria-selected','true');
   await expect(page.getByRole('heading',{name:'프로필 설정',exact:true})).toBeVisible();
 });
+
+
+for(const width of WIDTHS) test('topbar shell has one primary menu, real targets and preserved content at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:navigation.topbar');
+  const result=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'shell-header',id:'topbar-shell',...family.example,content:{...family.example.content,brandHref:'#main',items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]}}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('[data-purpose="navigation.topbar"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header')).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.locator('#kit-footer')).toBeAttached();
+  const menu=root.getByRole('navigation');
+  if(width<=640){
+    const toggle=root.locator('.kit-ctl-nav-toggle');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+  }
+  for(const name of ['소개','기능','요금']) {
+    const href=await menu.getByRole('link',{name,exact:true}).getAttribute('href');
+    await expect(page.locator(href)).toBeAttached();
+  }
+  await menu.getByRole('link',{name:'기능',exact:true}).click();
+  await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('aria-current','page');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
