@@ -15,6 +15,7 @@ on:
       - 'src/platform/color.mjs'
       - 'apps/web/scripts/chart-preview-css.mjs'
       - 'apps/web/scripts/generate-chart-catalog-previews.mjs'
+      - 'scripts/perf/profile-core-assembly.mjs'
       - 'scripts/perf/compare-interactions.mjs'
       - 'scripts/perf/interaction-summary.mjs'
       - 'scripts/perf/resource-timing.mjs'
@@ -54,6 +55,15 @@ jobs:
           npm --workspace apps/web run build
           npx playwright install --with-deps chromium
           node --test scripts/perf/resource-timing.test.mjs
+      - name: Profile independent cold Core assemblies and verify exact output
+        run: |
+          mkdir -p perf-evidence
+          node current/scripts/perf/profile-core-assembly.mjs --root baseline --out perf-evidence/core-before.json
+          node current/scripts/perf/profile-core-assembly.mjs --root current --out perf-evidence/core-after.json
+          # Historical checkpoints may intentionally have different Core outputs.
+          if [ "${{ inputs.baseline }}" != historical ]; then
+            node current/scripts/perf/profile-core-assembly.mjs --before perf-evidence/core-before.json --after perf-evidence/core-after.json --out perf-evidence/core-comparison.json
+          fi
       - name: Measure both builds sequentially on the same runner
         shell: bash
         run: |
