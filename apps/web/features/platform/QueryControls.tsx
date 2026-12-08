@@ -21,7 +21,7 @@ export function QuerySelect({id, label, param, value, options, placeholder, rese
   return <Select id={id} label={label} value={value} options={options} placeholder={placeholder} onChange={v => set({[param]: v || null, ...Object.fromEntries(resets.map(r => [r, null]))})} />;
 }
 
-export type ContentField = {name: string; label: string; value: string; hint?: string};
+export type ContentField = {name: string; label: string; value: string; hint?: string; jsonString?: boolean};
 export function ContentForm({fields}: {fields: ContentField[]}) {
   const set = useSetParams();
   const [values, setValues] = useState(() => Object.fromEntries(fields.map(f => [f.name, f.value])));

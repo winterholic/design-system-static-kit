@@ -68,6 +68,14 @@ export function readCQ(search = {}, family, registered) {
   };
 }
 
+/** Registered specimen recovery is explicit: reset only variant/props/content,
+ * keep selected materials, mode, device and requested placement. */
+export function registeredExampleCQ(family, cq) {
+  const defaults = readCQ({}, family);
+  return {...cq, variant: {...defaults.variant, ...family.example?.variant},
+    props: {...defaults.props, ...family.example?.props}, content: {}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 

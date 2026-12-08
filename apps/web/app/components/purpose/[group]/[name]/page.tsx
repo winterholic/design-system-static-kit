@@ -13,6 +13,7 @@ import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
 import {PurposeTypeSelect} from '@/features/platform/PurposeTypeSelect';
 import {contextOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {PurposeStudioHandoffDisplay} from '@/features/platform/PurposeStudioHandoffDisplay';
+import {registeredExampleCQ} from '@/features/platform/purpose-handoff.mjs';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {shortId} from '@/features/platform/labels';
@@ -48,6 +49,10 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   // can reuse its exact verdict. Keep complete outputs for visual comparison cards.
   const main = requestFor(fam, cq);
   const mainOut = preview || active === 'code' ? assembleComponents(main) : null;
+  const exampleCq: CQ = registeredExampleCQ(fam, cq);
+  const exampleHref = here(exampleCq);
+  // Only probe a different registered specimen after the current render failed.
+  const exampleRecoverable = Boolean(mainOut && !mainOut.ok && exampleHref !== here() && probe(fam, exampleCq, {}).ok);
   const visualOk = Object.fromEntries((editor || active === 'variants' ? VISUALS : []).map(v => {
     const result = v === cq.visual && mainOut ? mainOut : editor ? probe(fam, cq, {visual: v}) : assembleComponents(requestFor(fam, cq, v));
     return [v, result.ok ? {ok: true as const} : {ok: false as const, reason: 'reason' in result ? result.reason : result.errors.map(error => error.message).join(' ')}];
@@ -63,13 +68,17 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       <Link href={href} prefetch={false} replace scroll={false} aria-current={current ? 'true' : undefined} aria-disabled={!p.ok || undefined} title={p.ok ? undefined : p.reason} data-reason={p.ok ? undefined : p.reason} style={p.ok ? undefined : {opacity: 0.45, pointerEvents: 'none'}} tabIndex={p.ok ? undefined : -1}>{label}{p.ok ? '' : ' (쓸 수 없음)'}</Link>
     </li>
   );
-  const stringFields = Object.entries(fam.content).filter(([, s]) => s.type === 'string' || s.type.startsWith('string[]')).map(([field, s]) => {
+  // Conditional scalar strings use the existing JSON-valued URL contract;
+  // array and structured fields retain their established handling.
+  const isConditionalString = (type: string) => type.startsWith('string (');
+  const isText = (type: string) => type === 'string' || type.startsWith('string[]') || isConditionalString(type);
+  const stringFields = Object.entries(fam.content).filter(([, s]) => isText(s.type)).map(([field, s]) => {
     const fallback = fam.example.content[field];
     const value = cq.content[field] ?? fallback;
     const v = Array.isArray(value) ? value.join(' | ') : typeof value === 'string' ? value : String(value ?? '');
-    return {name: field, label: `${field}${s.required ? ' (필수)' : ''}`, value: v, hint: s.type.startsWith('string[]') ? '항목을 | 로 구분합니다' : undefined};
+    return {name: field, label: `${field}${s.required ? ' (필수)' : ''}`, value: v, hint: s.type.startsWith('string[]') ? '항목을 | 로 구분합니다' : isConditionalString(s.type) ? s.type : undefined, jsonString: isConditionalString(s.type)};
   });
-  const nonTextFields = Object.entries(fam.content).filter(([, s]) => s.type !== 'string' && !s.type.startsWith('string[]'));
+  const nonTextFields = Object.entries(fam.content).filter(([, s]) => !isText(s.type));
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
   return (
@@ -110,6 +119,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           {mainOut?.ok
             ? <div data-testid="main-preview"><Thumb interactive retainOnScroll src={renderSrc(main, {kind: 'components'})} title={`${fam.label} ${cq.visual} 패밀리 ${cq.device}px`} width={cq.device} height={cq.device === 390 ? 640 : 520} /></div>
             : <p className="note" role="alert">{mainOut && !mainOut.ok ? mainOut.errors.map(e => e.message).join(' ') : ''}</p>}
+          {exampleRecoverable ? <p><Link href={exampleHref} prefetch={false} scroll={false} className={styles.chipLink} data-testid="restore-registered-example">검증된 등록 예시로 복원</Link>{' '}<span className={styles.meta}>변형·속성·콘텐츠를 등록 예시로 되돌립니다. 색상·서체·모드·화면 폭은 유지합니다.</span></p> : null}
           <p className={styles.meta}>{fam.responsive.behavior}</p>
         </div>
       </div> : null}
@@ -148,7 +158,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           </ul>
           <details className={styles.code}><summary>HTML 조각 보기</summary><pre tabIndex={0}><code data-testid="code-html">{mainOut.value.html}</code></pre></details>
         </>
-      ) : <p className="note" role="alert">{mainOut && !mainOut.ok ? mainOut.errors.map(e => e.message).join(' ') : '현재 선택의 코드를 가져올 수 없습니다.'}</p>}</> : null}
+      ) : <p className="note" role="alert">{mainOut && !mainOut.ok ? mainOut.errors.map(e => e.message).join(' ') : '현재 선택의 코드를 가져올 수 없습니다.'}</p>}{exampleRecoverable ? <p><Link href={exampleHref} prefetch={false} scroll={false} data-testid="restore-registered-example">검증된 등록 예시로 복원</Link>{' '}<span className={styles.meta}>변형·속성·콘텐츠가 등록 예시로 초기화됩니다.</span></p> : null}</> : null}
       {active === 'accessibility' ? <><h2 className="section-title">Accessibility</h2><p>역할: {fam.a11y.role}</p><p>키보드: {fam.a11y.keyboard}</p><p>반응형: {fam.responsive.behavior}</p></> : null}
       {active === 'composition' ? <><h2 className="section-title">Composition</h2><p>기반 구성원: {fam.children.join(', ')}</p><p>사용 맥락: {fam.contexts.join(', ')}</p>{fam.forbidden.length ? <ul>{fam.forbidden.map(rule => <li key={rule.id}>{rule.id}: {rule.why}</li>)}</ul> : null}</> : null}
       {editor || active === 'composition' ? <>

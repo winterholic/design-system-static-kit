@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf} from './purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 import {readState, requestOf, writeState, purposeDetailHref} from './assemble-state.ts';
@@ -933,4 +933,33 @@ test('mobile placement candidates retain the mobile domain across detail, Studio
   assert.deepEqual(requestOf(state), requests[0]);
   const back = new URL(purposeDetailHref(state, family), 'http://localhost');
   assert.equal(back.searchParams.get('placement'), placement.id);
+});
+
+
+test('input group recovers its registered button example explicitly without changing other selections',()=>{
+  const family=families.find(f=>f.id==='purpose:form.group');
+  const cq=readCQ({device:'390',placement:'single-auto'},family,registry);
+  assert.equal(service.assembleComponents(requestFor(family,cq)).ok,false);
+  const example=registeredExampleCQ(family,cq);
+  assert.equal(example.variant.addon,'button');
+  assert.equal(example.props.kind,'email');
+  assert.equal(example.device,390);
+  assert.equal(example.placement,'single-auto');
+  const url=new URL(cqHref('/components/purpose/form/group',family,example),'http://localhost');
+  const restored=readCQ(Object.fromEntries(url.searchParams),family,registry);
+  assert.deepEqual(requestFor(family,restored),requestFor(family,example));
+  assert.equal(service.assembleComponents(requestFor(family,restored)).ok,true);
+  assert.equal(cq.variant.addon,'prefix');
+});
+test('qualified string fields encode edited content unambiguously and preserve existing URL contracts',async()=>{
+  const {contentFormPatch}=await import('./content-form-state.ts');
+  const family=families.find(f=>f.id==='purpose:form.group');
+  const fields=[{name:'addonText',value:'',jsonString:true},{name:'label',value:'기존'}];
+  const patch=contentFormPatch(fields,{addonText:'123',label:'금액'});
+  assert.deepEqual(patch,{c_addonText:'"123"',c_label:'금액'});
+  const cq=readCQ(patch,family,registry);
+  assert.equal(contentOf(family,cq).addonText,'123');
+  assert.equal(contentOf(family,cq).label,'금액');
+  assert.equal(service.assembleComponents(requestFor(family,cq)).ok,true);
+  assert.deepEqual(contentFormPatch(fields,{addonText:'',label:'기존'}),{});
 });

@@ -176,3 +176,22 @@ test('blocked default purpose handoff offers explicit single placement without c
   expect(target.searchParams.get('device')).toBe('390');
   await expect(retry).toHaveCount(0);
 });
+
+
+test('input group can restore a valid registered specimen and edit the conditional prefix text',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/components/purpose/form/group?device=390');
+  await expect(page.getByTestId('main-preview')).toHaveCount(0);
+  const restore=page.getByTestId('restore-registered-example');
+  await expect(restore).toBeVisible({timeout:30000});
+  await restore.click();
+  await expect(page).toHaveURL(/v_addon=button/);
+  await expect(page.getByTestId('main-preview')).toBeVisible({timeout:30000});
+  await expect(page.getByTestId('restore-registered-example')).toHaveCount(0);
+  await page.goto('/components/purpose/form/group?device=390');
+  const field=page.locator('#c-addonText');
+  await field.fill('123');
+  await page.getByRole('button',{name:'콘텐츠 적용'}).click();
+  await expect.poll(()=>new URL(page.url()).searchParams.get('c_addonText')).toBe('"123"');
+  await expect(page.getByTestId('main-preview')).toBeVisible({timeout:30000});
+});
