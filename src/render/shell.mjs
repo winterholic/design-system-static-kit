@@ -19,7 +19,7 @@ export function renderShell(b, body, headerDesign = null, shellSlots = null) {
     : `<nav class="kit-nav" aria-label="주요 메뉴"${items.some(a => a.mega) ? ' data-mega' : ''}><ul>${items.map(li).join('')}</ul></nav>`;
   const act = chrome.action ? `<a class="kit-button kit-header-action" data-variant="primary" href="${href(chrome.action.href)}"${chrome.action.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}>${e(chrome.action.label)}</a>` : '';
   const masthead = b.shell === 'masthead' ? '<p class="kit-dateline">정적 데모 · Static Kit</p>' : '';
-  const header = shellSlots?.header ?? `<header class="kit-header">${masthead}${headerDesign ? `<div class="kit-header-primary">${brand}${act}</div>${nav}` : `${brand}${nav}${act}`}</header>`;
+  const header = shellSlots?.header ?? (shellSlots?.drawer ? `<header class="kit-header" data-shell-drawer>${brand}${shellSlots.drawer}</header>` : `<header class="kit-header">${masthead}${headerDesign ? `<div class="kit-header-primary">${brand}${act}</div>${nav}` : `${brand}${nav}${act}`}</header>`);
   const links = chrome.footerLinks ?? [];
   const footerLinks = links.length ? `<ul class="kit-footer-links">${links.map(l => `<li><a href="${href(l.href)}"${l.href.startsWith('https:') ? ' rel="noreferrer noopener"' : ''}>${e(l.label)}</a></li>`).join('')}</ul>` : '';
   const note = e(chrome.footerNote ?? `${b.name} · Static Kit ${b.catalogVersion}`);

@@ -182,14 +182,14 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  const shellHeaderIndex = purposes.findIndex(p => p.placement === 'shell-header');
+  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer'].includes(p.placement));
   let shellHeader = null;
   if (shellHeaderIndex >= 0) {
     const p = purposes[shellHeaderIndex];
     // Blueprint links use logical section anchors; the legacy DOM uses s-ID.
     // Transform the render copy, never persisted content or the detail specimen.
     const target = href => typeof href === 'string' && /^#[a-z][a-z0-9-]*$/.test(href) && href !== '#main' ? '#s-' + href.slice(1) : href;
-    const content = {...p.content, brandHref: target(p.content.brandHref ?? '#main'),
+    const content = {...p.content, ...(p.placement === 'shell-header' ? {brandHref: target(p.content.brandHref ?? '#main')} : {}),
       items: Array.isArray(p.content.items) ? p.content.items.map(item => item && typeof item === 'object' && item.href !== undefined ? {...item, href: target(item.href)} : item) : p.content.items};
     shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content, id: p.uid});
     if (!shellHeader.ok) {
@@ -197,7 +197,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
       return stop({page});
     }
   }
-  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? {header: shellHeader.html} : null); auditPage(design, artLog.arts); }
+  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? (purposes[shellHeaderIndex].placement === 'shell-drawer' ? {drawer: shellHeader.html} : {header: shellHeader.html}) : null); auditPage(design, artLog.arts); }
   catch (e) { diagnostics.push(diag('P_RENDER', '$.tree', e.message)); return stop({page}); }
   const usedStateIds = [];
   for (const st of style.states) {
@@ -255,7 +255,8 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
   const shellPurposeCss = shellHeader ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss;
+  const drawerCss = purposes[shellHeaderIndex]?.placement === 'shell-drawer' ? '\n.kit-shell>.kit-header[data-shell-drawer]{justify-content:space-between;overflow:visible}.kit-header[data-shell-drawer]:has([data-ehi-trigger][aria-expanded=true]){position:sticky;top:0;z-index:100}@media print{.kit-header[data-shell-drawer]{display:none!important}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);

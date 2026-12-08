@@ -117,15 +117,16 @@ export function validateBlueprint(input) {
   };
 
   // Explicit opt-in 2.7 shell placement; validate actual navigation targets.
-  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && p.placement === 'shell-header') : [];
+  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer'].includes(p.placement)) : [];
   if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '상단 셸 목적 패밀리는 하나만 허용합니다.');
   for (const p of shellPurposes) {
     const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
-    if (p.id !== 'purpose:navigation.topbar') error(path + '.id', 'SHELL_PURPOSE_KIND', 'shell-header에는 navigation.topbar만 허용합니다.');
+    const expected = p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    if (p.id !== expected) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected + '만 허용합니다.');
     if (input.shell !== 'topbar') error('$.shell', 'SHELL_PURPOSE_AXIS', 'shell-header는 topbar 셸에서만 허용합니다.');
     if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', 'shell-header와 별도 chrome.action은 함께 쓸 수 없습니다.');
     if (plain(p.content)) {
-      checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
+      if (p.placement === 'shell-header') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
       if (Array.isArray(p.content.items)) {
         if (p.content.items.length > (navLimits.topbar ?? 6)) error(path + '.content.items', 'NAV_COUNT', '상단 셸 메뉴가 내비 항목 상한을 넘습니다.');
         p.content.items.forEach((item, i) => {

@@ -212,3 +212,41 @@ test('explicit topbar shell replaces only the header and replays without a body 
   marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'});
   assert.equal(compileBlueprint(marker).ok,false);
 });
+
+
+test('explicit navigation drawer owns the primary menu and replays without a body marker',()=>{
+  const family=getPurposeFamily('purpose:navigation.drawer');
+  const content={...family.example.content,items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-drawer',id:'drawer-shell',...family.example,content};
+  const request={purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'topbar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-drawer');
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.match(value.standalone,/<header class="kit-header" data-shell-drawer>/);
+  assert.doesNotMatch(value.standalone,/<nav class="kit-nav"/);
+  assert.match(value.standalone,/data-purpose="navigation\.drawer"/);
+  assert.match(value.standalone,/href="#s-features"/);
+  assert.match(value.standalone,/id="s-features"/);
+  assert.match(value.standalone,/<main class="kit-main" id="main"/);
+  assert.match(value.standalone,/<footer class="kit-footer"/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  const topbar=getPurposeFamily('purpose:navigation.topbar');
+  for(const patch of [
+    {shell:'centered'},
+    {components:[component,{...component,id:'drawer-second'}]},
+    {components:[component,{purpose:topbar.id,slot:'shell-header',family:'family:soft',...topbar.example,id:'mixed-nav'}]},
+    {content:{nav:[{label:'소개',href:'#main'}]}},
+    {components:[{...component,content:{...content,items:[{label:'소개',href:'#main'},{label:'없는 구역',href:'#missing-anchor'}]}}]},
+    {components:[{...component,content:{...content,items:[{label:'소개',href:'#main'},{label:'위험',href:'javascript:alert(1)'}]}}]},
+  ])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const marker=structuredClone(bp);
+  marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'});
+  assert.equal(compileBlueprint(marker).ok,false);
+});

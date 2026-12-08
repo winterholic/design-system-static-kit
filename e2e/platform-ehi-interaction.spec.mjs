@@ -367,3 +367,35 @@ for(const width of WIDTHS) test('topbar shell has one primary menu, real targets
   await expect.poll(async()=>Math.abs((await root.boundingBox()).y)).toBeLessThanOrEqual(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const width of WIDTHS) test('navigation drawer replaces shell menu and releases modal state at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:navigation.drawer');
+  const result=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',candidates:1,components:[{purpose:family.id,family:'family:soft',slot:'shell-drawer',id:'drawer-shell',...family.example,content:{...family.example.content,items:[{label:'소개',href:'#main',current:true},{label:'기능',href:'#features'},{label:'요금',href:'#pricing'}]}}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-header[data-shell-drawer] [data-purpose="navigation.drawer"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header .kit-nav')).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.locator('#kit-footer')).toBeAttached();
+  const trigger=root.locator('[data-ehi-trigger]');
+  const dialog=root.getByRole('dialog');
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  expect(await overflow(page)).toBe('hidden');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(await overflow(page)).toBe('');
+  await trigger.click();
+  const link=dialog.getByRole('link',{name:'기능',exact:true});
+  await expect(link).toHaveAttribute('href','#s-features');
+  await expect(page.locator('#s-features')).toBeAttached();
+  await link.click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#s-features');
+  expect(await overflow(page)).toBe('');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
