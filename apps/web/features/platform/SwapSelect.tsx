@@ -6,40 +6,52 @@ import {useNav} from './use-assemble-nav';
 import {studioOptionQuery} from './studio-device-state.mjs';
 import {completeOptionBatch, splitOptionBatches, createVisibleOptionQueue, optionVerdictForScope, pendingOptionVerdict, settleOptionVerdict, settleVisibleOptionVerdict} from './studio-option-verdict.mjs';
 
-export function SwapSelect({id, label, param, value, options, placeholder, hint, className, validateBeforeSelect = false}: {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string; validateBeforeSelect?: boolean}) {
+type SwapSelectProps = {id: string; label: string; param: string; value: string; options: SelectOption[]; placeholder?: string; hint?: string; className?: string; validateBeforeSelect?: boolean};
+
+export function SwapSelect({validateBeforeSelect = false, ...props}: SwapSelectProps) {
+  // Unvalidated domain/icon controls need no verdict state, request queue or effects.
+  return validateBeforeSelect ? <ValidatedSwapSelect {...props} /> : <BasicSwapSelect {...props} />;
+}
+
+function BasicSwapSelect({id, label, param, value, options, placeholder, hint, className}: Omit<SwapSelectProps, 'validateBeforeSelect'>) {
+  const nav = useNav();
+  return <Select id={id} data-verdict-status="ready" label={label} hint={hint} value={value} options={options} placeholder={placeholder} onChange={v => nav.set({[param]: v || null})} className={className} />;
+}
+
+function ValidatedSwapSelect({id, label, param, value, options, placeholder, hint, className}: Omit<SwapSelectProps, 'validateBeforeSelect'>) {
   const nav = useNav();
   const params = useSearchParams();
-  const query = studioOptionQuery(params.toString());
-  const scope = useMemo(() => JSON.stringify({query, options: options.map(option => [option.value, option.label, option.disabled, option.reason, option.immutable])}), [query, options]);
-  const visibleQueue = useMemo(() => validateBeforeSelect && param === 'palette' ? createVisibleOptionQueue() : null, [validateBeforeSelect, param, scope]);
+  const query = useMemo(() => studioOptionQuery(params.toString()), [params]);
+  // Include all option metadata. Device-only changes keep the same validation scope.
+  const optionSignature = useMemo(() => JSON.stringify(options), [options]);
+  const scope = useMemo(() => JSON.stringify([param, query, optionSignature]), [param, query, optionSignature]);
+  const visibleQueue = useMemo(() => param === 'palette' ? createVisibleOptionQueue() : null, [param, scope]);
   const sequence = useRef(0);
   const active = useRef(false);
-  const inFlight = useRef(new Map<string, Set<AbortController>>());
+  const [inFlight] = useState(() => new Map<string, Set<AbortController>>());
   const latestScope = useRef(scope);
   if (latestScope.current !== scope) {
     latestScope.current = scope;
     sequence.current++;
     active.current = false;
   }
-  const [verdict, setVerdict] = useState(() => validateBeforeSelect ? {...pendingOptionVerdict(options, 0), scope} : null);
-  const currentVerdict = validateBeforeSelect ? optionVerdictForScope(verdict, options, scope, sequence.current) : null;
-  useEffect(() => {
-    if (validateBeforeSelect) {
-      setVerdict(previous => previous?.scope === scope ? previous : {...pendingOptionVerdict(options, sequence.current), scope});
-    }
-  }, [validateBeforeSelect, scope]);
+  const [verdict, setVerdict] = useState<(ReturnType<typeof pendingOptionVerdict> & {scope: string}) | null>(null);
+  const epoch = sequence.current;
+  // Derive pending state synchronously; do not schedule a second render just
+  // to copy the same pending options into state. Epoch prevents A→B→A reuse.
+  const currentVerdict = useMemo(() => optionVerdictForScope(verdict, options, scope, epoch), [verdict, options, scope, epoch]);
   // Abort network work for a superseded selection or unmounted control. The
   // sequence checks below still protect against a response already in flight.
   useEffect(() => () => {
-    const controllers = inFlight.current.get(scope);
+    const controllers = inFlight.get(scope);
     controllers?.forEach(controller => controller.abort());
-    inFlight.current.delete(scope);
-  }, [scope]);
+    inFlight.delete(scope);
+  }, [scope, inFlight]);
   const requestVerdicts = useCallback(async (values: string[]) => {
     const controller = new AbortController();
-    const controllers = inFlight.current.get(scope) ?? new Set<AbortController>();
+    const controllers = inFlight.get(scope) ?? new Set<AbortController>();
     controllers.add(controller);
-    inFlight.current.set(scope, controllers);
+    inFlight.set(scope, controllers);
     try {
       const response = await fetch('/api/studio/option-availability', {
         method: 'POST', headers: {'content-type': 'application/json'},
@@ -50,12 +62,12 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
       return result.results ?? null;
     } finally {
       controllers.delete(controller);
-      if (!controllers.size && inFlight.current.get(scope) === controllers) inFlight.current.delete(scope);
+      if (!controllers.size && inFlight.get(scope) === controllers) inFlight.delete(scope);
     }
-  }, [scope, query, param]);
+  }, [scope, query, param, inFlight]);
   const defaultFailure = 'Core 판정에 실패했습니다. 다시 열어 재시도하세요.';
   const validate = async () => {
-    if (!validateBeforeSelect || currentVerdict?.status === 'ready' || active.current) return;
+    if (currentVerdict.status === 'ready' || active.current) return;
     const current = ++sequence.current;
     active.current = true;
     const pending = {...pendingOptionVerdict(options, current), scope};
@@ -69,10 +81,10 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
         if (!completeOptionBatch(batch, result)) throw new Error(defaultFailure);
         results.push(...result!);
       }
-      setVerdict(previous => previous?.scope === scope ? {...settleOptionVerdict(previous, current, results), scope} : previous);
+      setVerdict(previous => sequence.current === current && latestScope.current === scope && previous?.scope === scope ? {...settleOptionVerdict(previous, current, results), scope} : previous);
     } catch (error) {
       const message = error instanceof Error ? error.message : defaultFailure;
-      setVerdict(previous => previous?.scope === scope ? {...settleOptionVerdict(previous, current, null, message), scope} : previous);
+      setVerdict(previous => sequence.current === current && latestScope.current === scope && previous?.scope === scope ? {...settleOptionVerdict(previous, current, null, message), scope} : previous);
     } finally {
       if (sequence.current === current) active.current = false;
     }
@@ -96,8 +108,8 @@ export function SwapSelect({id, label, param, value, options, placeholder, hint,
       }
     });
   }, [visibleQueue, mutable, options, scope, requestVerdicts]);
-  const selectedOptions = validateBeforeSelect && currentVerdict ? currentVerdict.options : options;
-  const statusHint = currentVerdict?.status === 'checking' || (currentVerdict?.status === 'pending' && currentVerdict.sequence > 0)
+  const selectedOptions = currentVerdict.options;
+  const statusHint = currentVerdict.status === 'checking' || (currentVerdict?.status === 'pending' && currentVerdict.sequence > 0)
     ? '현재 선택 조합으로 Core가 선택지를 확인하고 있습니다.'
     : currentVerdict?.status === 'failed' ? 'Core 판정을 완료하지 못했습니다. 목록을 다시 열어 재시도하세요.' : hint;
   return <Select id={id} data-verdict-status={currentVerdict?.status ?? 'ready'} label={label} hint={statusHint} value={value} options={selectedOptions} placeholder={placeholder} onOpen={visibleQueue ? visibleQueue.reopen : validate} onOptionsInView={visibleQueue ? validateVisible : undefined} onChange={v => nav.set({[param]: v || null})} className={className} />;

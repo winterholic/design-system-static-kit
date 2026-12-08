@@ -8,7 +8,7 @@ export function pendingOptionVerdict(options, sequence, message = 'Core 조합 �
 
 /** Invalidate a verdict synchronously when the URL or option set changes. */
 export function optionVerdictForScope(state, options, scope, sequence) {
-  if (state?.scope === scope) return state;
+  if (state?.scope === scope && state.sequence === sequence) return state;
   return {...pendingOptionVerdict(options, sequence), scope};
 }
 

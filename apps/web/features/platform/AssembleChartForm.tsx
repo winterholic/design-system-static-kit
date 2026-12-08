@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Button, Input, Select, Textarea} from '@/ui';
 import {CHART_DATA_LIMIT, CHART_LIST_LIMIT, MAX_STUDIO_CHARTS, chartListInput, type ChartDraft, type ChartState} from './assemble-state';
 import {chartEditorValues, patchChartEditorValue} from './chart-editor.mjs';
@@ -40,11 +40,17 @@ function ChartFields({entry, sample, index, onChange}: {entry: ChartDraft; sampl
 
 export function AssembleChartForm({state, options}: {state: ChartState; options: StudioChartOption[]}) {
   const nav = useNav();
-  const initial = chartListInput(state);
-  const [entries, setEntries] = useState<ChartDraft[]>(initial.entries);
-  const [error, setError] = useState<string | null>(null);
   const {chartPreset, chartData, chartList} = state;
-  useEffect(() => {setEntries(chartListInput({chartPreset, chartData, chartList}).entries); setError(null);}, [chartPreset, chartData, chartList]);
+  const [entries, setEntries] = useState<ChartDraft[]>(() => chartListInput(state).entries);
+  const [error, setError] = useState<string | null>(null);
+  const source = useRef({chartPreset, chartData, chartList});
+  useEffect(() => {
+    const old = source.current;
+    if (old.chartPreset === chartPreset && old.chartData === chartData && old.chartList === chartList) return;
+    source.current = {chartPreset, chartData, chartList};
+    setEntries(chartListInput(source.current).entries);
+    setError(null);
+  }, [chartPreset, chartData, chartList]);
   const sample = (preset: string) => options.find(option => option.value === preset)?.sample ?? '';
   const update = (index: number, patch: Partial<ChartDraft>) => {setEntries(items => items.map((item, i) => i === index ? {...item, ...patch} : item)); setError(null);};
   const reset = () => {setEntries([]); setError(null); nav.set({chart: null, chartData: null, charts: null}, 'replace');};

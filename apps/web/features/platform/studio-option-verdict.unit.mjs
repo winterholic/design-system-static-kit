@@ -153,3 +153,20 @@ test('visible palette verdict distinguishes pending, transport failure and actua
   assert.equal(denied.options[1].disabled, true);
   assert.equal(denied.options[2].verdictState, 'pending');
 });
+
+
+test('returning to a previous query scope never resurrects its old checked options', async () => {
+  const {optionVerdictForScope} = await import('./studio-option-verdict.mjs');
+  const old = {...settleOptionVerdict(pendingOptionVerdict(options, 1), 1, [{value:'sidebar',ok:true},{value:'centered',ok:false}]), scope:'A'};
+  assert.equal(optionVerdictForScope(old,options,'A',1),old);
+  const other = optionVerdictForScope(old,options,'B',2);
+  assert.equal(other.scope,'B');
+  assert.equal(other.options[2].disabled,true);
+  const returned = optionVerdictForScope(old,options,'A',3);
+  assert.equal(returned.sequence,3);
+  assert.equal(returned.status,'pending');
+  assert.equal(returned.options[2].disabled,true);
+  assert.equal(returned.options[2].verdictState,'pending');
+  assert.equal(returned.options[0],options[0]);
+  assert.equal(optionVerdictForScope(null,options,'A',0).status,'pending');
+});

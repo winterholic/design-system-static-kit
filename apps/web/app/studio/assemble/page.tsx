@@ -89,7 +89,7 @@ export default async function AssemblePage({searchParams}: Props) {
           {detailHref ? <p><Link href={detailHref} prefetch={false} className={styles.chipLink} data-testid="repair-purpose-content">{purpose?.label ?? '목적 재료'} 상세에서 선택과 콘텐츠 수정</Link></p> : null}
         </section>
       ) : chartError ? (
-        <section className="note" data-testid="chart-input-issues"><p role="alert">{chartError}</p><AssembleChartForm state={s} options={chartOptions()} /></section>
+        <section className="note" data-testid="chart-input-issues"><p role="alert">{chartError}</p><AssembleChartForm state={{chartPreset: s.chartPreset, chartData: s.chartData, chartList: s.chartList}} options={chartOptions()} /></section>
       ) : (
         <>
           {step === 'purpose' && <PurposeStep state={s} edited={edited} here={here} />}
@@ -313,7 +313,7 @@ function ContentStep({state}: {state: AssembleState}) {
     <section aria-labelledby="content-title">
       <h2 className="section-title" id="content-title">문구를 고쳐 보세요</h2>
       <div className={styles.split}>
-        <div className={styles.controls}><AssembleContentForm key={JSON.stringify(state.content)} values={state.content} />{state.purpose === 'work-dashboard' || state.chartPreset || state.chartList != null ? <AssembleChartForm state={state} options={chartOptions()} /> : null}</div>
+        <div className={styles.controls}><AssembleContentForm key={JSON.stringify(state.content)} values={state.content} />{state.purpose === 'work-dashboard' || state.chartPreset || state.chartList != null ? <AssembleChartForm state={{chartPreset: state.chartPreset, chartData: state.chartData, chartList: state.chartList}} options={chartOptions()} /> : null}</div>
         <div className={styles.stage}>
           {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
           <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>

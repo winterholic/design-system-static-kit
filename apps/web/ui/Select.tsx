@@ -45,19 +45,6 @@ const PAGE_STEP = 10;
 
 type Placement = {mode: 'sheet'} | {mode: 'popover'; top?: number; bottom?: number; left: number; width: number; maxHeight: number};
 
-function useNarrow(active: boolean) {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    if (!active) return;
-    const mq = window.matchMedia(NARROW);
-    const sync = () => setNarrow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, [active]);
-  return narrow;
-}
-
 /**
  * 공용 Select. WAI-ARIA의 select-only combobox 패턴이다: 초점은 항상 버튼에 있고, 목록의 현재 항목은 aria-activedescendant로 알린다.
  * 닫힘: Enter·Space·↑·↓로 열고, 글자를 치면 열면서 그 글자로 시작하는 항목으로 간다.
@@ -75,7 +62,6 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const typed = useRef({text: '', timer: 0 as unknown as ReturnType<typeof setTimeout>});
-  const narrow = useNarrow(open);
   const inView = useRef<string[]>([]);
   const reportInView = useRef(onOptionsInView);
   const observedValues = useMemo(() => onOptionsInView && open ? options.map(option => option.value).join('\0') : '', [Boolean(onOptionsInView), open, options]);
@@ -139,10 +125,11 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   useLayoutEffect(() => {
     if (!open) return;
     let frame = 0;
+    const mq = window.matchMedia(NARROW);
     const commitPlacement = (next: Placement) => setPlacement(previous => sameSelectPlacement(previous, next) ? previous : next);
     const place = () => {
       frame = 0;
-      if (window.matchMedia(NARROW).matches) { commitPlacement({mode: 'sheet'}); return; }
+      if (mq.matches) { commitPlacement({mode: 'sheet'}); return; }
       const r = triggerRef.current?.getBoundingClientRect();
       if (!r) return;
       const gap = 4, margin = 8, want = 320;
@@ -155,17 +142,19 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
     const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     place();
     window.addEventListener('resize', schedule);
+    mq.addEventListener('change', schedule);
     const placeOnScroll = (event: Event) => {
-      if (window.matchMedia(NARROW).matches || event.target instanceof Node && listRef.current?.contains(event.target)) return;
+      if (mq.matches || event.target instanceof Node && listRef.current?.contains(event.target)) return;
       schedule();
     };
     window.addEventListener('scroll', placeOnScroll, true);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('resize', schedule);
+      mq.removeEventListener('change', schedule);
       window.removeEventListener('scroll', placeOnScroll, true);
     };
-  }, [open, narrow]);
+  }, [open]);
 
   const placementMode = placement?.mode;
   useEffect(() => {
