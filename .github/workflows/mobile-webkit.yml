@@ -11,6 +11,7 @@ on:
       - 'apps/web/e2e/mobile-webkit.spec.mjs'
       - 'apps/web/e2e/chart-webkit-experiment.spec.mjs'
       - 'apps/web/e2e/ui-components.spec.mjs'
+      - 'apps/web/e2e/retention-soak.spec.mjs'
       - 'src/color-tokens.mjs'
       - 'src/platform/color.mjs'
       - 'apps/web/playwright.config.mjs'
@@ -42,6 +43,13 @@ jobs:
         env:
           WEB_ENGINE: webkit
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/webkit-chart-experiment-results.json
+      - run: npx playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: npm --workspace apps/web run test:e2e -- e2e/retention-soak.spec.mjs --output=test-results/retention-soak --reporter=list,json
+        if: ${{ !cancelled() }}
+        env:
+          WEB_SOAK: '1'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/retention-soak-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

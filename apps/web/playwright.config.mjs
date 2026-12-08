@@ -6,7 +6,10 @@ import {defineConfig, devices} from '@playwright/test';
 const port = process.env.WEB_PORT ?? '4310';
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: process.env.WEB_ENGINE === 'webkit' ? [] : ['**/mobile-webkit.spec.mjs', '**/chart-webkit-experiment.spec.mjs', '**/retention-soak.spec.mjs'],
+  testIgnore: process.env.WEB_ENGINE === 'webkit'
+    ? ['**/retention-soak.spec.mjs']
+    : process.env.WEB_SOAK === '1' ? ['**/mobile-webkit.spec.mjs', '**/chart-webkit-experiment.spec.mjs']
+    : ['**/mobile-webkit.spec.mjs', '**/chart-webkit-experiment.spec.mjs', '**/retention-soak.spec.mjs'],
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,
