@@ -201,3 +201,10 @@ Existing `scripts/perf/measure.mjs` and browser performance tests should be used
 - Shared Select uses one media-query listener and placement effect while open; the old separate narrow state/effect forced a second placement cycle on first mobile open. Resize and breakpoint updates still schedule placement, keyboard and focus semantics stay intact.
 - Chart edit client receives only its three chart query fields rather than the full assembly state; parse initial state lazily and reparse on actual source changes, not every edit or initial mount effect. Existing exact chart transport and Core validation unchanged.
 - These changes target client allocations, repeated render/placement and serialization, not a measured JS bundle size reduction. Existing Web E2E and resource timing remain the evidence gates; fresh profiling from the previous pass is still pending.
+
+
+## Relation cache measurements and generated parity repair (2026-12-08)
+
+- Comparison 47951654074: dashboard cold 734.86 → 700.82 ms / warm 16.50 → 14.17; ERP 730.94 → 708.13 / 18.50 → 16.01; landing 668.05 → 641.38 / 19.02 → 18.02; dark 717.80 → 687.31 / 16.24 → 14.13. All four full-envelope SHA-256 hashes match. CPU samples still identify color conversion as a hotspot.
+- Verify 47953395953 failed only on the generated standalone gallery inline bundle, not Core, coverage or static browser. Apply its exact four generated diff hunks and verify the resulting Git blob starts with the CI-reported 3a2386f. Preserve generated verification.
+- Web 47953395897: boundary 9/9, unit 244/244, ERP first RSC 95.5 ms, general E2E 435 passed / 1 skipped / 1 failed. The remaining catalog test assumed network idle meant a client chunk was committed (zero cards read after URL change). Wait for the existing panel readiness contract and retry exact cardinality assertions instead; keep 24/20 counts and user flow unchanged. This is a test synchronization diagnosis, not proof that the UI has no race; rerun required.

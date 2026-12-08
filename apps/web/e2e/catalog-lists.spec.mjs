@@ -323,7 +323,7 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
   test(`Components ${viewport.width}px: 검색·탭·카드·패밀리 전환·URL 복원·뒤로 가기와 가로 넘침·터치 44px`, async ({page}) => {
     await page.setViewportSize(viewport);
     await page.goto('/components');
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await noHorizontalOverflow(page, '첫 화면');
 
     // 터치 목표: 탭, 검색 입력·버튼, 패밀리 선택, 쪽 이동
@@ -335,7 +335,7 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await page.getByRole('searchbox', {name: '검색'}).fill('bubble');
     await page.getByRole('button', {name: '검색', exact: true}).click();
     await expect(page).toHaveURL(/[?&]q=bubble/);
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     const found = page.locator(`${LIST} li`);
     expect(await found.count()).toBeGreaterThan(0);
     await expect(page.locator(`${LIST} li`).filter({has: page.locator('[aria-label="관련 카테고리"]', {hasText: /^차트$/})}).first().locator('[aria-label="관련 카테고리"]')).toContainText('차트');
@@ -347,19 +347,20 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await page.getByRole('tab', {name: /차트/}).click();
     await expect(page).toHaveURL(/[?&]category=charts/);
     await expect(page).not.toHaveURL(/q=/);
-    await idle(page);
-    expect(await page.locator(`${LIST} li`).count()).toBe(24);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator(`${LIST} li`)).toHaveCount(24);
     await expect(page.getByRole('tab', {name: /차트/})).toHaveAttribute('aria-selected', 'true');
     await noHorizontalOverflow(page, '차트 탭');
 
     // 쪽 이동과 시각 패밀리 전환
     await page.getByRole('button', {name: '다음'}).click();
     await expect(page).toHaveURL(/[?&]page=2/);
-    await idle(page);
-    expect(await page.locator(`${LIST} li`).count()).toBe(20);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
+    await expect(page.getByTestId('components-list')).toHaveAttribute('data-loaded-page', '2');
+    await expect(page.locator(`${LIST} li`)).toHaveCount(20);
     await page.getByRole('combobox', {name: '시각 패밀리'}).selectOption('family:elevated-material');
     await expect(page).toHaveURL(/family=family%3Aelevated-material/);
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await noHorizontalOverflow(page, '패밀리 전환');
 
     // 뒤로 가기: 패밀리 → 쪽 → 탭 → 검색 순서로 상태가 돌아온다
@@ -369,23 +370,23 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await page.goBack();
     await expect(page).toHaveURL(/category=charts/);
     await expect(page).not.toHaveURL(/page=/);
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await page.goBack();
     await expect(page).toHaveURL(/[?&]q=bubble/);
     await expect(page.getByRole('searchbox', {name: '검색'})).toHaveValue('bubble');
     await page.reload();
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await expect(page.getByRole('searchbox', {name: '검색'})).toHaveValue('bubble');
     expect(await page.locator(`${LIST} li`).count()).toBeGreaterThan(0);
 
     // 카드 → 상세 이동 → 뒤로 가기로 목록 상태 복원
     await page.goto('/components?q=hero');
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await page.locator('a[href="/components/hero"]').first().click();
     await expect(page.getByRole('heading', {level: 1})).toContainText('히어로');
     await page.goBack();
     await expect(page).toHaveURL(/q=hero/);
-    await idle(page);
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('a[href="/components/hero"]').first()).toBeVisible();
     await noHorizontalOverflow(page, '뒤로 가기 뒤');
   });
