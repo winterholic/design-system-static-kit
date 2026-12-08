@@ -7,7 +7,7 @@ import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMate
 import {CategoryTabs} from './CategoryTabs';
 import {catalogPresentation, CATEGORY_DESCRIPTIONS} from './catalog-presentation.mjs';
 import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
-import {studioForChartPreset} from '../materials/studio-link';
+import {studioForChartPreset} from '../platform/chart-handoff.mjs';
 import styles from './components.module.css';
 
 type Material = {
