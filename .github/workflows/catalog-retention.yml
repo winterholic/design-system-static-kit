@@ -1,0 +1,52 @@
+name: Catalog retention diagnosis
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/perf/catalog-retention-diagnosis.mjs'
+      - 'scripts/perf/heap-detachment-summary*.mjs'
+      - '.github/workflows/catalog-retention.yml'
+permissions:
+  contents: read
+concurrency:
+  group: catalog-retention-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/perf/heap-detachment-summary.test.mjs
+      - run: npm --workspace apps/web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare locator and direct-history drivers with heap evidence
+        shell: bash
+        run: |
+          mkdir -p perf-evidence/catalog-retention
+          (
+            cd apps/web
+            exec env API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310
+          ) > perf-evidence/catalog-retention/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for n in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:4310/components >/dev/null; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node scripts/perf/catalog-retention-diagnosis.mjs http://127.0.0.1:4310 perf-evidence/catalog-retention
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-retention-diagnosis
+          path: perf-evidence/catalog-retention/
+          retention-days: 14
