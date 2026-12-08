@@ -20,6 +20,7 @@ type Props = {
   basePath: string;
   normalizedQuery?: string;
   initialResult: HandoffResult | null;
+  singlePlacementHref?: string;
 };
 
 export function PurposeStudioHandoffClient({
@@ -29,6 +30,7 @@ export function PurposeStudioHandoffClient({
   basePath,
   normalizedQuery,
   initialResult,
+  singlePlacementHref,
 }: Props) {
   const searchParams = useSearchParams();
   const searchString = normalizedQuery !== undefined ? normalizedQuery : searchParams.toString();
@@ -133,8 +135,18 @@ export function PurposeStudioHandoffClient({
   }
 
   return (
-    <p className="note" data-testid="assemble-pending">
-      {activeResult.handoffReason ?? '이 목적 패밀리와 맞는 페이지 유형을 찾지 못했습니다.'} 선택한 변형·속성·콘텐츠는 바꾸지 않았습니다.
-    </p>
+    <div>
+      <p className="note" data-testid="assemble-pending">
+        {activeResult.handoffReason ?? '이 목적 패밀리와 맞는 페이지 유형을 찾지 못했습니다.'} 선택한 변형·속성·콘텐츠는 바꾸지 않았습니다.
+      </p>
+      {singlePlacementHref && activeResult.handoffReason !== '판정 요청에 실패했습니다.' ? (
+        <p>
+          <Link href={singlePlacementHref} prefetch={false} scroll={false} className={styles.chipLink} data-testid="find-single-placement">
+            단일 컴포넌트 배치 위치 찾기
+          </Link>{' '}
+          <span className={styles.meta}>현재 선택을 유지한 채 적합한 슬롯을 Core로 확인합니다. 조립 가능 여부는 아직 확정되지 않았습니다.</span>
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -10,9 +10,10 @@ type Props = {
   service?: HandoffService;
   registry: CQRegistry;
   visualLabels: Record<string, string>;
+  singlePlacementHref?: string;
 };
 
-export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels}: Props) {
+export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels, singlePlacementHref}: Props) {
   const cached = getCachedPurposeStudioHandoffBaseline({family, cq, registry});
   const initialResult = cached.hit ? {
     allowed: cached.allowed,
@@ -31,6 +32,7 @@ export function PurposeStudioHandoffDisplay({family, cq, registry, visualLabels}
       basePath={basePath}
       normalizedQuery={normalizedQuery}
       initialResult={initialResult}
+      singlePlacementHref={singlePlacementHref}
     />
   );
 }

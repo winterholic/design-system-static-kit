@@ -162,6 +162,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           service={{assembleComponents, assembleDesign}}
           registry={registry}
           visualLabels={VISUAL_LABEL}
+          singlePlacementHref={!cq.placement ? here({placement: SINGLE_AUTO_PLACEMENT}) : undefined}
         />
       </Suspense>
       <p className={styles.meta}>맥락 {contextOf(fam)} 기준으로 판정했습니다.</p></> : null}

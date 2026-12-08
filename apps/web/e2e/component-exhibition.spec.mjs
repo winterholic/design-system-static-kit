@@ -155,3 +155,24 @@ test('mobile charts retain ordinary paint while non-chart and desktop previews k
   await expect(button).toBeVisible();
   if(supports)await expect(button).toHaveCSS('content-visibility','auto');
 });
+
+
+test('blocked default purpose handoff offers explicit single placement without changing content or tab', async ({page}) => {
+  test.setTimeout(120000);
+  await page.goto('/components/purpose/table/business?tab=composition&device=390');
+  const retry = page.getByTestId('find-single-placement');
+  await expect(retry).toBeVisible({timeout:30000});
+  await expect(page.getByTestId('to-assemble')).toHaveCount(0);
+  const href = new URL(await retry.getAttribute('href'), page.url());
+  expect(href.searchParams.get('placement')).toBe('single-auto');
+  expect(href.searchParams.get('tab')).toBe('composition');
+  expect(href.searchParams.get('device')).toBe('390');
+  await retry.click();
+  await expect(page).toHaveURL(/placement=single-auto/);
+  const handoff = page.getByTestId('to-assemble');
+  await expect(handoff).toBeVisible({timeout:90000});
+  const target = new URL(await handoff.getAttribute('href'), page.url());
+  expect(target.searchParams.get('pcid')).toBe('table.business');
+  expect(target.searchParams.get('device')).toBe('390');
+  await expect(retry).toHaveCount(0);
+});
