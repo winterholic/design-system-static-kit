@@ -9,6 +9,10 @@ on:
       - 'apps/web/features/explore/**'
       - 'apps/web/ui/**'
       - 'apps/web/e2e/mobile-webkit.spec.mjs'
+      - 'apps/web/e2e/chart-webkit-experiment.spec.mjs'
+      - 'apps/web/e2e/ui-components.spec.mjs'
+      - 'src/color-tokens.mjs'
+      - 'src/platform/color.mjs'
       - 'apps/web/playwright.config.mjs'
       - '.github/workflows/mobile-webkit.yml'
 permissions:
@@ -33,6 +37,11 @@ jobs:
         env:
           WEB_ENGINE: webkit
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/webkit-results.json
+      - run: npm --workspace apps/web run test:e2e -- e2e/chart-webkit-experiment.spec.mjs --output=test-results/webkit-chart-experiment --reporter=list,json
+        if: ${{ !cancelled() }}
+        env:
+          WEB_ENGINE: webkit
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/webkit-chart-experiment-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -22,6 +22,12 @@ test.describe('Select 키보드', () => {
     await expect(page.getByTestId('fruit-value')).toHaveText('선택값: banana');
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute('data-value', 'banana');
+    await trigger.tap();
+    await expect(listbox(page)).toBeVisible();
+    // The modal sheet covers the underlying heading; tap the actual backdrop.
+    await page.touchscreen.tap(12, 12);
+    await expect(listbox(page)).toBeHidden();
+    await expect(trigger).toHaveAttribute('data-value', 'banana');
   });
 
   test('Space·↓·↑로도 열리고 Esc는 값을 바꾸지 않고 닫는다', async ({page}) => {
@@ -89,6 +95,8 @@ test.describe('Select 키보드', () => {
 });
 
 test.describe('Select 마우스·오류·비활성', () => {
+  // Desktop popover outside-click is distinct from the mobile modal backdrop.
+  test.use({viewport: {width: 1280, height: 800}, isMobile: false, hasTouch: false});
   test('누르면 열리고 항목을 누르면 선택되고, 바깥을 누르면 닫힌다', async ({page}) => {
     const trigger = fruit(page);
     await trigger.click();
