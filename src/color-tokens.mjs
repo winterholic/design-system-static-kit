@@ -64,15 +64,57 @@ export const COMPONENT_TOKEN_CONTRACTS = Object.freeze({
   toast: Object.freeze({states: Object.freeze(['default', 'hover', 'error']), tokens: Object.freeze(['--kit-surface', '--kit-border', '--kit-text', '--kit-success', '--kit-warning', '--kit-danger', '--kit-info'])}),
 });
 
-const rgb = hex => { if (!/^#[\da-f]{6}$/i.test(hex)) throw new Error('COLOR_PALETTE: internal swatch is not six-digit hex'); return hex.slice(1).match(/../g).map(x => parseInt(x, 16)); };
+// Keep the original strict hex contract, including the fallback for non-string inputs.
+const rgb = hex => {
+  if (!/^#[\da-f]{6}$/i.test(hex)) throw new Error('COLOR_PALETTE: internal swatch is not six-digit hex');
+  if (typeof hex !== 'string') return hex.slice(1).match(/../g).map(x => parseInt(x, 16));
+  return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+};
 const hex = a => '#' + a.map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
-const mix = (a,b,t) => hex(rgb(a).map((x,i) => x * (1-t) + rgb(b)[i] * t));
-const luminance = h => rgb(h).map(v => v/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((s,v,i) => s + v*[.2126,.7152,.0722][i],0);
+const mix = (a,b,t) => {
+  const left = rgb(a);
+  // Registered swatches are primitive strings. Preserve the old evaluation
+  // path for other inputs rather than widening its validation contract.
+  if (typeof b !== 'string' || typeof t !== 'number') return hex(left.map((x,i) => x * (1-t) + rgb(b)[i] * t));
+  const right = rgb(b);
+  return hex(left.map((x,i) => x * (1-t) + right[i] * t));
+};
+// Exactly the old per-channel transfer function, evaluated once per byte.
+const LINEAR_CHANNELS = Object.freeze(Array.from({length:256},(_,i) => {
+  const v = i/255;
+  return v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
+}));
+const LUMINANCE_CACHE = new Map();
+const MAX_LUMINANCE_CACHE = 4096;
+const luminance = h => {
+  if (typeof h === 'string' && LUMINANCE_CACHE.has(h)) return LUMINANCE_CACHE.get(h);
+  const [r,g,b] = rgb(h);
+  // Preserve the original left-to-right reduction and floating point arithmetic.
+  const value = ((0 + LINEAR_CHANNELS[r]*.2126) + LINEAR_CHANNELS[g]*.7152) + LINEAR_CHANNELS[b]*.0722;
+  if (typeof h === 'string') {
+    if (LUMINANCE_CACHE.size >= MAX_LUMINANCE_CACHE) LUMINANCE_CACHE.delete(LUMINANCE_CACHE.keys().next().value);
+    LUMINANCE_CACHE.set(h,value);
+  }
+  return value;
+};
 const contrast = (a,b) => { const x=luminance(a), y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
-const ramp = seed => Object.fromEntries(STEPS.map((step,i) => {
+const computeRamp = seed => Object.fromEntries(STEPS.map(step => {
   const n = Number(step), color = n < 500 ? mix(seed,'#FFFFFF',(500-n)/520) : mix(seed,'#000000',(n-500)/620);
   return [step,color];
 }));
+const RAMP_CACHE = new Map();
+const MAX_RAMP_CACHE = 2048;
+const ramp = seed => {
+  if (typeof seed !== 'string') return computeRamp(seed);
+  let value = RAMP_CACHE.get(seed);
+  if (!value) {
+    value = computeRamp(seed);
+    if (RAMP_CACHE.size >= MAX_RAMP_CACHE) RAMP_CACHE.delete(RAMP_CACHE.keys().next().value);
+    RAMP_CACHE.set(seed,value);
+  }
+  // The public colorRamp result has always been mutable and caller-owned.
+  return {...value};
+};
 const readable = (seed, bg, min) => {
   const bgs=Array.isArray(bg)?bg:[bg], passes=c=>bgs.every(x=>contrast(c,x)>=min);
   if (passes(seed)) return seed;

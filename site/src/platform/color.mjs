@@ -20,7 +20,9 @@ const WHITE = '#FFFFFF';
 const floor4 = x => Math.floor(x * 1e4) / 1e4;
 
 // ---- 색 수학(차트 색 선택과 사용자 팔레트 분류용). 램프·대비 보정 규칙은 color-tokens.mjs 것을 쓴다 ----
-const toRgb = h => h.slice(1).match(/../g).map(x => parseInt(x, 16));
+const toRgb = h => typeof h === 'string' && /^#[\da-f]{6}$/i.test(h)
+  ? [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]
+  : h.slice(1).match(/../g).map(x => parseInt(x,16));
 const toHex = a => '#' + a.map(x => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('').toUpperCase();
 const chromaOf = h => { const c = toRgb(h); return (Math.max(...c) - Math.min(...c)) / 255; };
 export const CHROMATIC = 0.15;
@@ -39,14 +41,31 @@ function fromHsl({h, s, l}) {
 export const hueGap = (a, b) => { const d = Math.abs(toHsl(a).h - toHsl(b).h); return Math.min(d, 360 - d); };
 /** 색상각을 deg만큼 돌리고 채도를 하한 이상으로, 명도는 중간대로 맞춘다(단계 선택은 램프가 한다). */
 const rotate = (seed, deg, minS) => { const {h, s, l} = toHsl(seed); return fromHsl({h: (h + deg + 360) % 360, s: Math.max(s, minS), l: Math.min(.6, Math.max(.3, l))}); };
-function toLab(hex) {
+function computeLab(hex) {
   const [r, g, b] = toRgb(hex).map(v => v / 255).map(v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4));
   const f = t => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
   const x = f((.4124564 * r + .3575761 * g + .1804375 * b) / .95047), y = f(.2126729 * r + .7151522 * g + .072175 * b), z = f((.0193339 * r + .119192 * g + .9503041 * b) / 1.08883);
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
+// Private conversion results never escape as mutable objects. Limit retained
+// entries even when many custom palettes are explored in a long-lived process.
+const LAB_CACHE = new Map();
+const MAX_LAB_CACHE = 4096;
+function toLab(hex) {
+  if (typeof hex !== 'string' || !/^#[\da-f]{6}$/i.test(hex)) return computeLab(hex);
+  let result = LAB_CACHE.get(hex);
+  if (!result) {
+    result = computeLab(hex);
+    if (LAB_CACHE.size >= MAX_LAB_CACHE) LAB_CACHE.delete(LAB_CACHE.keys().next().value);
+    LAB_CACHE.set(hex,result);
+  }
+  return result;
+}
 /** CIE76 색차. 범주형 차트 색이 서로 얼마나 다른지 잰다. */
-export const deltaE = (a, b) => Math.hypot(...toLab(a).map((v, i) => v - toLab(b)[i]));
+export const deltaE = (a, b) => {
+  const x = toLab(a), y = toLab(b);
+  return Math.hypot(...x.map((v,i) => v - y[i]));
+};
 
 // 팔레트 중복 비교는 같은 색의 슬롯 순서 교체와 거의 같은 팔레트 변형을 잡는다.
 const srgbToLinear = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
