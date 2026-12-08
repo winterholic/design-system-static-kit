@@ -61,6 +61,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
   const [placement, setPlacement] = useState<Placement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const typed = useRef({text: '', timer: 0 as unknown as ReturnType<typeof setTimeout>});
   const inView = useRef<string[]>([]);
   const reportInView = useRef(onOptionsInView);
@@ -166,6 +167,10 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
+      // The sheet backdrop owns the complete pointer gesture. Removing it on
+      // pointerdown lets touch compatibility events hit underlying navigation.
+      // Keep it mounted until its click handler dismisses the sheet.
+      if (backdropRef.current?.contains(t)) return;
       if (!triggerRef.current?.contains(t) && !listRef.current?.contains(t)) close();
     };
     document.addEventListener('pointerdown', onDown);
@@ -227,7 +232,7 @@ export function Select({label, hideLabel, hint, error, required, className, id, 
 
   const list = open && placement ? createPortal(
     <>
-      {sheet ? <div className={styles.backdrop} aria-hidden="true" onMouseDown={e => e.preventDefault()} onClick={() => { close(); triggerRef.current?.focus(); }} /> : null}
+      {sheet ? <div ref={backdropRef} data-select-backdrop={ids.id} className={styles.backdrop} aria-hidden="true" onMouseDown={e => e.preventDefault()} onClick={() => { close(); triggerRef.current?.focus(); }} /> : null}
       <div ref={listRef} className={cx(styles.popup, sheet && styles.sheet)} style={style} data-select-popup={ids.id}>
         {sheet ? (
           <div className={styles.sheetHead}>

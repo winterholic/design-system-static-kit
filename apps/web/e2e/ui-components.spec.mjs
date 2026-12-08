@@ -158,10 +158,18 @@ test.describe('Select 모바일', () => {
     await expect(trigger).toHaveAttribute('data-value', 'banana');
     await trigger.tap();
     await expect(listbox(page)).toBeVisible();
-    // The modal sheet covers the underlying heading; tap the actual backdrop.
+    // Keep the backdrop mounted through pointerdown, then consume the tap.
+    // A mobile compatibility click must never navigate the underlying page.
+    const backdrop = page.locator('[data-select-backdrop="ui-fruit"]');
+    await expect(backdrop).toBeVisible();
+    expect(await page.evaluate(() => document.elementFromPoint(12,12)?.getAttribute('data-select-backdrop'))).toBe('ui-fruit');
+    await backdrop.dispatchEvent('pointerdown', {pointerType:'touch',pointerId:1,isPrimary:true,bubbles:true});
+    await expect(backdrop).toBeVisible();
     await page.touchscreen.tap(12, 12);
     await expect(listbox(page)).toBeHidden();
+    await expect(page).toHaveURL(/\/dev\/ui$/);
     await expect(trigger).toHaveAttribute('data-value', 'banana');
+    await expect(trigger).toBeFocused();
   });
 
   test('긴 목록은 시트 안에서만 스크롤되고 화면 높이를 넘지 않는다', async ({page}) => {
