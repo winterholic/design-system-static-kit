@@ -3,6 +3,8 @@ import {redirect} from 'next/navigation';
 import type {CSSProperties} from 'react';
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
+import {RelatedMaterials} from '@/features/materials/RelatedMaterials';
+import {purposeOf} from '@/features/platform/labels';
 import {typeView} from '@/features/materials/materials.server';
 import {studioForTypeSystem} from '@/features/materials/studio-link';
 import {Thumb} from '@/features/explore/Thumb';
@@ -176,6 +178,7 @@ export default async function TypographyPage({searchParams}: {searchParams: Prom
     {selected && selectedId ? <section className={styles.typeSpecimen} data-testid="type-specimen" aria-labelledby="specimen-title">
       {selected.webfont.css ? <style>{selected.webfont.css}</style> : null}
       <h2 className="section-title" id="specimen-title">{selected.label} · 상세 Specimen</h2>
+      <RelatedMaterials kinds={['palette','subtoken-set','family']} active={params.get('related')} selected={[selectedId]} context={purposeOf(detail?.scenario.purpose)?.context} domainContext={typeof detail?.request.domainContext === 'string' ? detail.request.domainContext : undefined} mode={mode} hrefFor={kind=>typeCatalogHref(rawQuery,{related:kind || null})} />
       <p className={styles.meta}>서체 조합: {selected.facePairing.label} · 역할 체계: {selected.roleScale.label} · 밀도: {DENSITY_LABEL[selected.density] ?? selected.density} · 숫자: {selected.numerals === 'tabular' ? '고정폭 숫자(tabular)' : '비례폭 숫자(proportional)'}</p>
       <p className={styles.meta} data-testid="type-fontsource">
         서체 소스: {selected.webfont.available
