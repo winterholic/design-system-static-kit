@@ -40,9 +40,9 @@ export default function Home() {
       <section className={styles.homeSection} aria-labelledby="home-start">
         <h2 className="section-title" id="home-start">어디서 시작할까요?</h2>
         <ul className={styles.start}>
-          <li><Link href="/explore" className={styles.startCard}><strong>Explore</strong><span>{counts.pageTypes}개 페이지 유형</span></Link></li>
-          <li><Link href="/materials" className={styles.startCard}><strong>Materials</strong><span>팔레트·서브토큰·타이포그래피</span></Link></li>
-          <li><Link href="/components" className={styles.startCard}><strong>Components</strong><span>변형·상태·크기 비교와 코드</span></Link></li>
+          <li><Link href="/explore" className={styles.startCard}><strong>Exhibition</strong><span>{counts.pageTypes}개 페이지 유형</span></Link></li>
+          <li><Link href="/materials" className={styles.startCard}><strong>Library</strong><span>팔레트·서브토큰·타이포·UI 부품</span></Link></li>
+          <li><Link href="/components" className={styles.startCard}><strong>UI Components</strong><span>Library · 변형·상태·크기 비교</span></Link></li>
           <li><Link href="/studio" className={styles.startCard}><strong>Studio</strong><span>디자인 조립 및 문서 편집</span></Link></li>
         </ul>
       </section>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {NAV_ITEMS, SITE_NAME, isActive} from '@/lib/nav';
+import {NAV_ITEMS, SITE_NAME, isNavActive} from '@/lib/nav';
 import styles from './SiteHeader.module.css';
 
 // 720px 미만에서는 메뉴 버튼 뒤에 접는다. CSS 중단점(720px)과 같은 값을 쓴다.
@@ -11,7 +11,7 @@ const DESKTOP_QUERY = '(min-width: 720px)';
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const currentSection = NAV_ITEMS.find(item => isActive(pathname, item.href));
+  const currentSection = NAV_ITEMS.find(item => isNavActive(pathname, item));
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -71,7 +71,7 @@ export function SiteHeader() {
         </button>
         <nav id="site-nav" ref={navRef} className={styles.nav} data-open={open} aria-label="주요 메뉴">
           {NAV_ITEMS.map(item => (
-            <Link key={item.href} href={item.href} prefetch={false} className={styles.link} data-secondary={item.secondary ? 'true' : undefined} aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
+            <Link key={item.href} href={item.href} prefetch={false} className={styles.link} data-secondary={item.secondary ? 'true' : undefined} aria-current={isNavActive(pathname, item) ? 'page' : undefined}>
               {item.label}
             </Link>
           ))}

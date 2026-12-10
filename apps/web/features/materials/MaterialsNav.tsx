@@ -8,10 +8,11 @@ const SECTIONS = [
   {id: 'typography', href: '/materials/typography', label: '타이포그래피'},
   {id: 'styles', href: '/materials/styles', label: '표면·모션·상태'},
   {id: 'foundations', href: '/materials/foundations', label: '기초 재료'},
+  {id: 'components', href: '/components', label: 'UI 부품·차트·레이아웃'},
 ] as const;
 export type MaterialsSection = (typeof SECTIONS)[number]['id'] | 'palettes';
 
-/** Materials 안의 화면 이동. 상단 메뉴와 겹치지 않게 한 줄짜리 하위 내비게이션으로 둔다. */
+/** Library 하위 탐색: 기존 Materials 및 Components 주소를 하나의 사용자 영역으로 연결한다. */
 export function MaterialsNav({current}: {current: MaterialsSection}) {
   const ready = platformReady();
   return (

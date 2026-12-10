@@ -7,7 +7,7 @@ import {ButtonLink} from '@/ui';
 import styles from '@/features/materials/materials.module.css';
 import {material, materials, platformReady} from '@/features/platform/platform.server';
 
-export const metadata = {title: 'Materials', description: '색, 타이포그래피, 간격·반경·깊이 같은 기초 재료를 한곳에서 찾아보고 Studio에서 바로 씁니다.'};
+export const metadata = {title: 'Library', description: '색, 타이포그래피, 간격·반경·깊이 같은 기초 재료를 한곳에서 찾아보고 Studio에서 바로 씁니다.'};
 
 export default function MaterialsPage() {
   const count = overview();
@@ -24,7 +24,7 @@ export default function MaterialsPage() {
     if (color && license && license !== 'unverified') swatches.set(group, {id: palette.id, color});
   }
   return (
-    <PageShell eyebrow="Materials" title="디자인을 이루는 재료 둘러보기" lead="화면은 코드로 정의한 재료만으로 조립됩니다. 색과 글자, 간격과 모서리 같은 기초 재료를 직접 확인하고, 마음에 드는 것을 Studio에서 바로 써 보세요.">
+    <PageShell eyebrow="Library" title="디자인을 이루는 재료 둘러보기" lead="화면은 코드로 정의한 재료만으로 조립됩니다. 색과 글자, 간격과 모서리 같은 기초 재료를 직접 확인하고, 마음에 드는 것을 Studio에서 바로 써 보세요.">
       <MaterialsNav current="overview" />
       {platformReady() ? (
         <ul className={`${styles.cards} ${styles.cardsWide}`} data-testid="platform-materials">
@@ -65,6 +65,14 @@ export default function MaterialsPage() {
         </li>
       </ul>
 
+      <section aria-labelledby="library-ui-title" data-testid="library-ui-entry">
+        <h2 className="section-title" id="library-ui-title">UI 부품과 화면 구조</h2>
+        <ul className={styles.cards}>
+          <li className={styles.card}><h3>컴포넌트</h3><p>버튼, 입력, 카드, 표, 내비게이션 등 실제 변형과 상태를 비교합니다.</p><div className={styles.cardLink}><ButtonLink href="/components">컴포넌트 탐색</ButtonLink></div></li>
+          <li className={styles.card}><h3>차트</h3><p>데이터 표현 방식과 시각 스타일을 비교합니다.</p><div className={styles.cardLink}><ButtonLink href="/components?category=charts">차트 탐색</ButtonLink></div></li>
+          <li className={styles.card}><h3>레이아웃</h3><p>페이지 구조와 배치에 사용할 재료를 확인합니다.</p><div className={styles.cardLink}><ButtonLink href="/components?category=layouts">레이아웃 탐색</ButtonLink></div></li>
+        </ul>
+      </section>
       <h2 className="section-title">찾고, 확인하고, 만들어 보기</h2>
       <ol className={styles.flow}>
         <li><strong>찾기</strong><span>검색하고 필터로 좁힙니다.</span></li>

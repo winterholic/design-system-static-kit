@@ -1,5 +1,7 @@
 # 웹 개편 설계안: 디자인 탐색·재료 조합·코드 조립 플랫폼
 
+> 2026-12-11 개정: 아래는 이전 설계의 역사적 기록이다. 현재 상단 정보 구조는 Exhibition (/explore), Library (/materials 및 /components), Studio (/studio), Developers (/docs) 네 영역이다. 기존 URL, 쿼리, 상세·렌더·내보내기·공유 계약은 보존하고 Library 하위 탐색으로 양쪽 목록을 연결한다. 새 URL 별칭이나 리다이렉트 체인을 추가하지 않는다. 최신 실행·검증 기준은 [웹 개편 백로그](../dev/web-experience-redesign-backlog.md)에 따른다.
+
 근거는 `docs/platform/web-audit.md`다. 문제 ID(H1, M2, S6 등)는 그 문서의 번호다.
 
 이 문서는 `docs/adr/0010-assembly-platform.md`(작성 중, 이 시점에 없음)의 Core 계약이 생긴다고 가정한다. 가정한 계약은 다섯 가지다.

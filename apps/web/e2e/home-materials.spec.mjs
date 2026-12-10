@@ -16,7 +16,7 @@ for (const width of [320,390,1280]) {
     if(width<720){
       await page.goto('/materials');
       await page.getByRole('button',{name:/메뉴 열기/}).click();
-      await expect(page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'Materials'})).toHaveAttribute('aria-current','page');
+      await expect(page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'Library'})).toHaveAttribute('aria-current','page');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('button',{name:/메뉴 열기/})).toBeFocused();
     }

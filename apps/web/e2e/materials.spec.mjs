@@ -9,15 +9,24 @@ test.beforeEach(async ({page}) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => { window.__copied = text; }}}); });
 });
 
-test('상단 메뉴에 Materials가 있고 개요에서 세 화면으로 이어진다', async ({page}) => {
+test('상단 메뉴에 Library가 있고 기존 재료와 UI 카탈로그를 연결한다', async ({page}) => {
   await page.goto('/');
-  await page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('link', {name: 'Materials'}).click();
+  await page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('link', {name: 'Library'}).click();
   await expect(page).toHaveURL(/\/materials$/);
   await expect(page.getByRole('heading', {level: 1})).toContainText('재료');
   for (const [name, path] of [['색 보기', '/materials/color'], ['타이포그래피 보기', '/materials/typography'], ['기초 재료 보기', '/materials/foundations']]) {
     await expect(page.getByRole('link', {name})).toHaveAttribute('href', path);
   }
-  await expect(page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('link', {name: 'Materials'})).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('link', {name: 'Library'})).toHaveAttribute('aria-current', 'page');
+  const entry=page.getByTestId('library-ui-entry');
+  await expect(entry.getByRole('link',{name:'차트 탐색'})).toHaveAttribute('href','/components?category=charts');
+  await expect(entry.getByRole('link',{name:'레이아웃 탐색'})).toHaveAttribute('href','/components?category=layouts');
+  await entry.getByRole('link',{name:'컴포넌트 탐색'}).click();
+  await expect(page).toHaveURL(/\/components$/);
+  const subnav=page.getByRole('navigation',{name:'재료 종류'});
+  await expect(subnav.getByRole('link',{name:'UI 부품·차트·레이아웃'})).toHaveAttribute('aria-current','page');
+  await subnav.getByRole('link',{name:'색상 작업대'}).click();
+  await expect(page).toHaveURL(/\/materials\/palettes$/);
 });
 
 test('Materials 개요는 계열마다 실제 Core 색 하나를 보여 주고 320px에서 팔레트 링크가 보인다', async ({page}) => {
