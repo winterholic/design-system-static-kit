@@ -337,6 +337,10 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await expect(page).toHaveURL(/[?&]q=bubble/);
     await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     const found = page.locator(`${LIST} li`);
+    // URL history and the committed client result are separate updates.
+    await expect(page.getByRole('heading', {name: '검색 결과', exact: true})).toBeVisible();
+    await expect(found.first()).toBeVisible();
+    await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     expect(await found.count()).toBeGreaterThan(0);
     await expect(page.locator(`${LIST} li`).filter({has: page.locator('[aria-label="관련 카테고리"]', {hasText: /^차트$/})}).first().locator('[aria-label="관련 카테고리"]')).toContainText('차트');
     const labels = await page.locator(`${LIST} [aria-label="관련 카테고리"]`).allTextContents();
@@ -377,6 +381,7 @@ for (const viewport of [{width: 390, height: 844}, {width: 1280, height: 800}]) 
     await page.reload();
     await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy', 'false');
     await expect(page.getByRole('searchbox', {name: '검색'})).toHaveValue('bubble');
+    await expect(page.locator(`${LIST} li`).first()).toBeVisible();
     expect(await page.locator(`${LIST} li`).count()).toBeGreaterThan(0);
 
     // 카드 → 상세 이동 → 뒤로 가기로 목록 상태 복원

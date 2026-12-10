@@ -486,7 +486,8 @@ for(const width of WIDTHS) for(const position of ['static','sticky']) test('bott
   const content={label:'하단 메뉴',items:[{label:'일정',href:'#main',icon:'calendar',current:true},{label:'프로젝트',href:'https://github.com/winterholic/design-system-static-kit',icon:'folder'},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'help-circle'}]};
   const component={purpose:family.id,family:'family:soft',slot:'shell-bottom',id:'bottom-shell',...family.example,variant:{position:'sticky'},content};
   const request={purpose:'work-dashboard',domainContext:'mobile-app',pattern:'mobile-navigation',candidates:1,components:[component]};
-  const items=Array.from({length:18},(_,i)=>({title:'행사 프로그램 '+(i+1),description:'일정 및 장소 안내'}));
+  // The registered list accepts at most 12 entries; use the actual limit.
+  const items=Array.from({length:12},(_,i)=>({title:'행사 프로그램 '+(i+1),description:'일정 및 장소 안내 · 참가 신청과 준비물, 진행 시간 및 상세 운영 안내'}));
   const result=assembleDesign({...request,content:{title:'행사 일정',list:{title:'프로그램',items}},components:[{...component,variant:{position}}]},{include:['standalone']});
   expect(result.ok,JSON.stringify(result.errors)).toBe(true);
   await page.setContent(result.value.candidates[0].value.standalone);
@@ -496,6 +497,8 @@ for(const width of WIDTHS) for(const position of ['static','sticky']) test('bott
   await expect(page.getByRole('heading',{name:'행사 일정',exact:true})).toBeVisible();
   const nav=root.getByRole('navigation',{name:'하단 메뉴',exact:true});
   await expect(nav.getByRole('link')).toHaveCount(3);
+  // Ensure this fixture genuinely exercises scrolling at both viewports.
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight)).toBe(true);
   expect(await root.evaluate(el=>getComputedStyle(el).position)).toBe(width<=640&&position==='sticky'?'sticky':'static');
   if(width<=640&&position==='sticky'){
     const atStart=await root.boundingBox();
