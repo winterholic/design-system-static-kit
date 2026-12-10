@@ -122,14 +122,14 @@ export function validateBlueprint(input) {
   for (const p of shellPurposes) {
     const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
     const aside = p.placement === 'shell-aside';
-    const expected = aside ? 'purpose:navigation.sidebar' : p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
     const axis = aside ? 'sidebar' : 'topbar';
-    if (p.id !== expected) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected + '만 허용합니다.');
+    if (!expected.includes(p.id)) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected.join(' 또는 ') + '만 허용합니다.');
     if (input.shell !== axis) error('$.shell', 'SHELL_PURPOSE_AXIS', p.placement + '는 ' + axis + ' 셸에서만 허용합니다.');
     if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', '명시적 셸 메뉴와 별도 chrome.action은 함께 쓸 수 없습니다.');
     if (plain(p.content)) {
-      if (p.placement !== 'shell-drawer') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
-      for (const key of aside ? ['items', 'footerItems'] : ['items']) {
+      if (['purpose:navigation.topbar', 'purpose:navigation.sidebar'].includes(p.id)) checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
+      for (const key of p.id === 'purpose:navigation.sidebar' ? ['items', 'footerItems'] : ['items']) {
         if (!Array.isArray(p.content[key])) continue;
         if (p.content[key].length > (navLimits[axis] ?? 6)) error(path + '.content.' + key, 'NAV_COUNT', '셸 메뉴가 내비 항목 상한을 넘습니다.');
         p.content[key].forEach((item, i) => {

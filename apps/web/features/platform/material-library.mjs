@@ -35,6 +35,7 @@ export const PURPOSE_PLACEMENTS = Object.freeze([
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'insights', label: '업무 대시보드 · 인사이트'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'detail', label: '업무 대시보드 · 상세'},
   {purpose: 'work-dashboard', layout: 'erp-workspace', slot: 'work', label: 'ERP · 작업 영역'},
+  {purpose: 'work-dashboard', layout: 'admin-settings', slot: 'shell-aside', label: '관리자 설정 · 접이식 사이드바', familyId: 'purpose:navigation.collapsible-sidebar', shell: 'sidebar'},
   {purpose: 'work-dashboard', layout: 'admin-settings', slot: 'panels', label: '관리자 설정 · 패널'},
   {purpose: 'editorial-docs', layout: 'editorial-article', slot: 'body', label: '에디토리얼 · 본문'},
   {purpose: 'editorial-docs', layout: 'docs-reference', slot: 'body', label: '문서 · 본문'},

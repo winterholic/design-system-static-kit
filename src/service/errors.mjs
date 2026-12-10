@@ -36,7 +36,7 @@ export const HINTS = {
   PAGE_SECOND: '두 번째 노드가 페이지 유형의 요구와 다릅니다.',
   PAGE_SHELL: '허용된 셸 중 하나를 고르세요.',
   SHELL_PURPOSE_COUNT: '페이지의 주 내비게이션 목적 패밀리는 하나만 지정하세요. 중복된 shell-header, shell-drawer 또는 shell-aside 배치를 제거하세요.',
-  SHELL_PURPOSE_KIND: 'shell-header에는 purpose:navigation.topbar, shell-drawer에는 purpose:navigation.drawer, shell-aside에는 purpose:navigation.sidebar를 지정하세요.',
+  SHELL_PURPOSE_KIND: 'shell-header에는 purpose:navigation.topbar, shell-drawer에는 purpose:navigation.drawer, shell-aside에는 purpose:navigation.sidebar 또는 purpose:navigation.collapsible-sidebar를 지정하세요.',
   SHELL_PURPOSE_AXIS: '상단 메뉴와 드로어는 topbar, 사이드바는 sidebar 셸로 지정하세요.',
   SHELL_PURPOSE_CHROME: '셸 목적 패밀리와 별도 chrome.action을 함께 쓰지 마세요. 메뉴 항목은 하위 메뉴 없이 평평하게 구성하세요.',
   PAGE_WIDTH: '허용된 폭 중 하나를 고르세요.',

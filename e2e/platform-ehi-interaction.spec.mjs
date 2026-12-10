@@ -440,3 +440,41 @@ for(const width of WIDTHS) test('sidebar shell retains primary menu and responsi
   else expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const width of WIDTHS) test('collapsible sidebar shell is nonmodal, keyboard operable and preserves settings at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:navigation.collapsible-sidebar');
+  const content={...family.example.content,items:[{label:'설정',href:'#main',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-aside',id:'collapsible-sidebar-shell',...family.example,content};
+  const request={purpose:'work-dashboard',pattern:'admin-settings',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header')).toHaveCount(0);
+  const main=page.getByRole('main'), trigger=root.locator('[data-ehi-trigger]'), panel=root.locator('.ehi-panel');
+  await expect(main).toBeVisible();
+  await expect(page.getByRole('heading',{name:'프로필 설정',exact:true})).toBeVisible();
+  await expect(page.locator('#kit-footer')).toBeAttached();
+  await expect(panel).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded','true');
+  await expect(panel).toBeVisible();
+  expect(await overflow(page)).toBe('');
+  const menu=root.getByRole('navigation',{name:'주요 메뉴',exact:true});
+  await expect(menu.getByRole('link',{name:'설정',exact:true})).toHaveAttribute('aria-current','page');
+  const a=await root.boundingBox(),b=await main.boundingBox();
+  if(width>720)expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);
+  else expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);
+  await menu.getByRole('link',{name:'설정',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await expect(trigger).toBeFocused();
+  expect(await overflow(page)).toBe('');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

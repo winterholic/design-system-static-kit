@@ -99,6 +99,12 @@ export function sidebarDashboardExampleCQ(cq) {
     footerItems: [{label:'설명서',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'file'},{label:'본문',href:'#main',icon:'grid'}]}};
 }
 
+/** Explicit settings-shell example; no brand field is supported by this family. */
+export function collapsibleSidebarSettingsExampleCQ(cq) {
+  return {...cq, placement: 'work-dashboard:admin-settings:shell-aside', content: {...cq.content,
+    items: [{label:'설정',href:'#main',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit'}]}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 

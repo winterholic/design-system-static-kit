@@ -278,3 +278,30 @@ test('explicit sidebar shell preserves dashboard content and exact replay',()=>{
   const duplicate=structuredClone(bp); duplicate.materials.purposes.push({...duplicate.materials.purposes[0],uid:'other-sidebar'}); assert.equal(compileBlueprint(duplicate).ok,false);
   const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
 });
+
+
+test('collapsible sidebar uses the explicit aside without inventing brand or body markers',()=>{
+  const family=getPurposeFamily('purpose:navigation.collapsible-sidebar');
+  const content={...family.example.content,items:[{label:'설정',href:'#main',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-aside',id:'collapsible-sidebar-shell',...family.example,content};
+  const request={purpose:'work-dashboard',pattern:'admin-settings',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'sidebar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-aside');
+  assert.deepEqual(bp.materials.purposes[0].content,content);
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="navigation\.collapsible-sidebar"[^<>]*>/g)??[]).length,1);
+  assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
+  assert.match(value.standalone,/프로필 설정/);
+  assert.match(value.standalone,/알림 설정/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  const sidebar=getPurposeFamily('purpose:navigation.sidebar');
+  for(const patch of [{shell:'topbar'},{components:[component,{...component,id:'other-collapsible'}]},{components:[component,{purpose:sidebar.id,slot:'shell-aside',family:'family:soft',id:'second-menu',...sidebar.example}]},{content:{nav:[{label:'본문',href:'#main'}]}},{components:[{...component,content:{...content,items:[{label:'설정',href:'#missing'},{label:'도움말',href:'#main'}]}}]},{components:[{...component,content:{...content,items:[{label:'설정',href:'javascript:alert(1)'},{label:'도움말',href:'#main'}]}}]}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
+});

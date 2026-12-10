@@ -721,8 +721,8 @@ function placeComponents(ctx, requested) {
     if (['shell-header', 'shell-drawer', 'shell-aside'].includes(it.c.slot)) {
       const aside = it.c.slot === 'shell-aside';
       const axis = aside ? 'sidebar' : 'topbar';
-      const expected = aside ? 'purpose:navigation.sidebar' : it.c.slot === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
-      if (purpose?.id !== expected || shellHeader || !ctx.pattern.shells.includes(axis) || !pageTypes[pageType].shells.includes(axis)) {
+      const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [it.c.slot === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
+      if (!expected.includes(purpose?.id) || shellHeader || !ctx.pattern.shells.includes(axis) || !pageTypes[pageType].shells.includes(axis)) {
         ctx.fail('P_PAGE_SLOT', it.path + '.slot', '주 내비게이션 셸은 호환되는 목적 패밀리 하나만 지정할 수 있습니다.'); continue;
       }
       if (ctx.intent.content.nav !== undefined) { ctx.fail('P_PAGE_SLOT', it.path + '.slot', '명시적 셸 메뉴와 별도 content.nav는 함께 지정할 수 없습니다.'); continue; }
