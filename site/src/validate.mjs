@@ -117,13 +117,14 @@ export function validateBlueprint(input) {
   };
 
   // Explicit opt-in 2.7 shell placement; validate actual navigation targets.
-  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom'].includes(p.placement)) : [];
+  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom', 'shell-action'].includes(p.placement)) : [];
   if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '주 내비게이션 셸 목적 패밀리는 하나만 허용합니다.');
   for (const p of shellPurposes) {
     const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
     const aside = p.placement === 'shell-aside';
     const bottom = p.placement === 'shell-bottom';
-    const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [bottom ? 'purpose:navigation.bottom' : p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
+    const action = p.placement === 'shell-action';
+    const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [action ? 'purpose:button.fab' : bottom ? 'purpose:navigation.bottom' : p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
     const axis = aside ? 'sidebar' : bottom ? 'dock' : 'topbar';
     if (!expected.includes(p.id)) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected.join(' 또는 ') + '만 허용합니다.');
     if (input.shell !== axis) error('$.shell', 'SHELL_PURPOSE_AXIS', p.placement + '는 ' + axis + ' 셸에서만 허용합니다.');

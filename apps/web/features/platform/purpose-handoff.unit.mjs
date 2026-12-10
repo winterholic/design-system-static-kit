@@ -1076,3 +1076,23 @@ test('bottom mobile example retains dock, domain, variant and real links through
   assert.equal(back.searchParams.get('placement'),example.placement);
   assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
 });
+
+
+test('FAB explicit action slot survives Studio and replay with registered content',()=>{
+  const family=families.find(f=>f.id==='purpose:button.fab');
+  const cq=readCQ({device:'390',placement:'work-dashboard:dashboard-grid:shell-action'},family,registry);
+  const url=new URL(cqHref('/components/purpose/button/fab',family,cq),'http://localhost');
+  const result=evaluatePurposeStudioHandoff({family,cq:readCQ(Object.fromEntries(url.searchParams),family,registry),service,registry});
+  assert.equal(result.allowed,true,result.handoffReason);
+  assert.equal(result.handoff.request.shell,'topbar');
+  assert.equal(result.handoff.request.components.length,1);
+  assert.equal(result.handoff.request.components[0].slot,'shell-action');
+  assert.deepEqual(result.handoff.request.components[0].content,contentOf(family,cq));
+  const candidate=result.handoff.result.value.candidates[0].value;
+  assert.equal(candidate.blueprint.materials.purposes[0].placement,'shell-action');
+  const replay=service.compileBlueprint(candidate.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.match(replay.value.html,/<div[^>]*data-purpose="button\.fab"/);
+  const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
+  assert.equal(back.searchParams.get('placement'),cq.placement);
+});

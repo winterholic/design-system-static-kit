@@ -332,3 +332,27 @@ test('bottom navigation has one explicit dock slot and exact replay',()=>{
   for(const patch of [{shell:'topbar'},{components:[component,{...component,id:'other-bottom'}]},{content:{nav:[{label:'본문',href:'#main',icon:'home'}]}},{components:[{...component,content:{...content,items:content.items.slice(0,2)}}]},{components:[{...component,content:{...content,items:content.items.map((x,i)=>i===1?{...x,href:'#missing'}:x)}}]},{components:[{...component,content:{...content,items:content.items.map((x,i)=>i===1?{label:x.label,href:x.href}:x)}}]}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
   const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
 });
+
+
+test('FAB shell action preserves legacy navigation, has no body marker and replays exactly',()=>{
+  const family=getPurposeFamily('purpose:button.fab');
+  const component={purpose:family.id,family:'family:soft',slot:'shell-action',id:'fab-shell',...family.example};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',shell:'topbar',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'topbar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-action');
+  assert.deepEqual(bp.materials.purposes[0].content,family.example.content);
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="button\.fab"[^<>]*>/g)??[]).length,1);
+  assert.match(value.standalone,/<nav class="kit-nav"/);
+  assert.match(value.standalone,/kit-fab-press/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  for(const patch of [{shell:'sidebar'},{components:[component,{...component,id:'fab-second'}]},{components:[{...component,purpose:'purpose:button.primary'}]},{purpose:'work-dashboard',domainContext:'mobile-app',pattern:'mobile-navigation',shell:'dock'}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const bad=structuredClone(bp);bad.chrome.action={label:'두 번째 동작',href:'#main'};assert.equal(compileBlueprint(bad).ok,false);
+});

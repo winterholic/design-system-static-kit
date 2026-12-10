@@ -182,7 +182,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom'].includes(p.placement));
+  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom', 'shell-action'].includes(p.placement));
   let shellHeader = null;
   if (shellHeaderIndex >= 0) {
     const p = purposes[shellHeaderIndex];
@@ -191,7 +191,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     const target = href => typeof href === 'string' && /^#[a-z][a-z0-9-]*$/.test(href) && href !== '#main' ? '#s-' + href.slice(1) : href;
     const mapItems = items => Array.isArray(items) ? items.map(item => item && typeof item === 'object' && item.href !== undefined ? {...item, href: target(item.href)} : item) : items;
     const branded = ['purpose:navigation.topbar', 'purpose:navigation.sidebar'].includes(p.id);
-    const content = {...p.content, ...(branded ? {brandHref: target(p.content.brandHref ?? '#main')} : {}),
+    const content = p.placement === 'shell-action' ? p.content : {...p.content, ...(branded ? {brandHref: target(p.content.brandHref ?? '#main')} : {}),
       items: mapItems(p.content.items), ...(p.id === 'purpose:navigation.sidebar' && p.content.footerItems !== undefined ? {footerItems: mapItems(p.content.footerItems)} : {})};
     shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content, id: p.uid});
     if (!shellHeader.ok) {
@@ -199,7 +199,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
       return stop({page});
     }
   }
-  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? (purposes[shellHeaderIndex].placement === 'shell-drawer' ? {drawer: shellHeader.html} : purposes[shellHeaderIndex].placement === 'shell-bottom' ? {bottom: shellHeader.html} : {header: shellHeader.html}) : null); auditPage(design, artLog.arts); }
+  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? (purposes[shellHeaderIndex].placement === 'shell-drawer' ? {drawer: shellHeader.html} : purposes[shellHeaderIndex].placement === 'shell-bottom' ? {bottom: shellHeader.html} : purposes[shellHeaderIndex].placement === 'shell-action' ? {action: shellHeader.html} : {header: shellHeader.html}) : null); auditPage(design, artLog.arts); }
   catch (e) { diagnostics.push(diag('P_RENDER', '$.tree', e.message)); return stop({page}); }
   const usedStateIds = [];
   for (const st of style.states) {
@@ -263,10 +263,15 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // The bottom wrapper is a real flow item. Sticky positioning reserves its actual
   // height (including wrapped labels and safe area) instead of estimating a fixed clearance.
   const bottomCss = purposes[shellHeaderIndex]?.placement === 'shell-bottom' ? '\n.kit-shell[data-shell-bottom]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.kit-shell[data-shell-bottom]>.kit-body{flex:1;min-height:0;padding-bottom:0}.kit-shell[data-shell-bottom]>.kit-header{flex:none}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]{display:block;min-width:0;flex:none;background:var(--kit-surface)}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]>.pf-bottom{position:static;max-width:32rem;margin-inline:auto;padding-inline-start:max(var(--kit-sp-near),env(safe-area-inset-left));padding-inline-end:max(var(--kit-sp-near),env(safe-area-inset-right))}@media(max-width:640px){.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]:has(>.pf-bottom[data-sticky]){position:sticky;bottom:0;z-index:30}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]>.pf-bottom{max-width:none}}@media print{.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]{display:none!important}.kit-shell[data-shell-bottom]{display:block;min-height:0}}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss;
+  // The sticky action occupies a real row between main and footer. Only its
+  // button intercepts pointer events; the footer can push the row offscreen.
+  const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);
+  // Static output exposes a real command event, not a simulated backend mutation.
+  const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + fabRuntime;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));

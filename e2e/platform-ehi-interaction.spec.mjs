@@ -511,3 +511,35 @@ for(const width of WIDTHS) for(const position of ['static','sticky']) test('bott
   await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const width of WIDTHS) for(const state of ['default','loading','disabled']) test('FAB shell action respects geometry and command state '+state+' at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:button.fab');
+  const component={purpose:family.id,family:'family:soft',slot:'shell-action',id:'fab-shell',...family.example};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',shell:'topbar',candidates:1,components:[component]};
+  const result=assembleDesign({...request,components:[{...component,variant:{extended:'extended'},props:{...component.props,state}}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-body>[data-purpose="button.fab"]'),button=root.getByRole('button',{name:'새 작업 추가',exact:true});
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header .kit-nav')).toHaveCount(1);
+  await expect(page.getByRole('main')).toBeVisible();
+  const b=await button.boundingBox();
+  expect(b.width).toBeGreaterThanOrEqual(56);expect(b.height).toBeGreaterThanOrEqual(56);
+  expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(width+1);
+  await page.evaluate(()=>{window.fabPresses=0;document.addEventListener('kit-fab-press',()=>window.fabPresses++);});
+  if(state==='default'){
+    await button.focus();await page.keyboard.press('Enter');
+    await expect.poll(()=>page.evaluate(()=>window.fabPresses)).toBe(1);
+    await page.keyboard.press('Space');
+    await expect.poll(()=>page.evaluate(()=>window.fabPresses)).toBe(2);
+  }else{
+    await button.evaluate(el=>el.click());
+    expect(await page.evaluate(()=>window.fabPresses)).toBe(0);
+  }
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+  const footer=await page.locator('#kit-footer').boundingBox(),bar=await root.boundingBox();
+  expect(bar.y+bar.height).toBeLessThanOrEqual(footer.y+1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
