@@ -435,9 +435,12 @@ for(const width of WIDTHS) test('sidebar shell retains primary menu and responsi
   await expect(menu.getByRole('link',{name:'대시보드',exact:true})).toHaveAttribute('href','#main');
   await menu.getByRole('link',{name:'대시보드',exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
-  const a=await root.boundingBox(),b=await main.boundingBox();
-  if(width>720)expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);
-  else expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);
+  // Measure both rectangles in the same browser task. Following #main can
+  // scroll between two separate boundingBox protocol calls.
+  await expect.poll(()=>root.evaluate((el,desktop)=>{
+    const a=el.getBoundingClientRect(),b=document.getElementById('main').getBoundingClientRect();
+    return desktop?a.right-b.left:a.bottom-b.top;
+  },width>720)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
@@ -466,9 +469,12 @@ for(const width of WIDTHS) test('collapsible sidebar shell is nonmodal, keyboard
   expect(await overflow(page)).toBe('');
   const menu=root.getByRole('navigation',{name:'주요 메뉴',exact:true});
   await expect(menu.getByRole('link',{name:'설정',exact:true})).toHaveAttribute('aria-current','page');
-  const a=await root.boundingBox(),b=await main.boundingBox();
-  if(width>720)expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);
-  else expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);
+  // Measure both rectangles in the same browser task. Following #main can
+  // scroll between two separate boundingBox protocol calls.
+  await expect.poll(()=>root.evaluate((el,desktop)=>{
+    const a=el.getBoundingClientRect(),b=document.getElementById('main').getBoundingClientRect();
+    return desktop?a.right-b.left:a.bottom-b.top;
+  },width>720)).toBeLessThanOrEqual(1);
   await menu.getByRole('link',{name:'설정',exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
   await page.keyboard.press('Escape');
