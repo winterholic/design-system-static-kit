@@ -117,21 +117,24 @@ export function validateBlueprint(input) {
   };
 
   // Explicit opt-in 2.7 shell placement; validate actual navigation targets.
-  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer'].includes(p.placement)) : [];
-  if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '상단 셸 목적 패밀리는 하나만 허용합니다.');
+  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement)) : [];
+  if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '주 내비게이션 셸 목적 패밀리는 하나만 허용합니다.');
   for (const p of shellPurposes) {
     const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
-    const expected = p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    const aside = p.placement === 'shell-aside';
+    const expected = aside ? 'purpose:navigation.sidebar' : p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    const axis = aside ? 'sidebar' : 'topbar';
     if (p.id !== expected) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected + '만 허용합니다.');
-    if (input.shell !== 'topbar') error('$.shell', 'SHELL_PURPOSE_AXIS', 'shell-header는 topbar 셸에서만 허용합니다.');
-    if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', 'shell-header와 별도 chrome.action은 함께 쓸 수 없습니다.');
+    if (input.shell !== axis) error('$.shell', 'SHELL_PURPOSE_AXIS', p.placement + '는 ' + axis + ' 셸에서만 허용합니다.');
+    if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', '명시적 셸 메뉴와 별도 chrome.action은 함께 쓸 수 없습니다.');
     if (plain(p.content)) {
-      if (p.placement === 'shell-header') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
-      if (Array.isArray(p.content.items)) {
-        if (p.content.items.length > (navLimits.topbar ?? 6)) error(path + '.content.items', 'NAV_COUNT', '상단 셸 메뉴가 내비 항목 상한을 넘습니다.');
-        p.content.items.forEach((item, i) => {
+      if (p.placement !== 'shell-drawer') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
+      for (const key of aside ? ['items', 'footerItems'] : ['items']) {
+        if (!Array.isArray(p.content[key])) continue;
+        if (p.content[key].length > (navLimits[axis] ?? 6)) error(path + '.content.' + key, 'NAV_COUNT', '셸 메뉴가 내비 항목 상한을 넘습니다.');
+        p.content[key].forEach((item, i) => {
           if (!plain(item)) return;
-          const itemPath = path + '.content.items[' + i + ']';
+          const itemPath = path + '.content.' + key + '[' + i + ']';
           // Topbar's published contract is flat; nested destinations are not validated.
           if (item.children !== undefined) error(itemPath + '.children', 'SHELL_PURPOSE_CHROME', '상단 셸 메뉴에는 하위 메뉴를 지원하지 않습니다.');
           if (item.disabled !== true || item.href !== undefined) checkLink(item.href, itemPath + '.href');

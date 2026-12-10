@@ -1289,7 +1289,7 @@ const PURPOSE_COMMON = {
 const purposeItem = (id, content) => obj({id: {const: id}, ...PURPOSE_COMMON, content}, ['id', 'visual', 'content']);
 const GENERIC_PURPOSE = obj({
   id: {...MATERIAL_ID, not: {enum: ['purpose:form.settings', 'purpose:form.filter']}},
-  ...PURPOSE_COMMON, placement: en('shell-header', 'shell-drawer'), content: OPEN(TWO),
+  ...PURPOSE_COMMON, placement: en('shell-header', 'shell-drawer', 'shell-aside'), content: OPEN(TWO),
 }, ['id', 'visual', 'content']);
 
 function materialsSchema() {
@@ -25389,15 +25389,16 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer'].includes(p.placement));
+  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement));
   let shellHeader = null;
   if (shellHeaderIndex >= 0) {
     const p = purposes[shellHeaderIndex];
     // Blueprint links use logical section anchors; the legacy DOM uses s-ID.
     // Transform the render copy, never persisted content or the detail specimen.
     const target = href => typeof href === 'string' && /^#[a-z][a-z0-9-]*$/.test(href) && href !== '#main' ? '#s-' + href.slice(1) : href;
-    const content = {...p.content, ...(p.placement === 'shell-header' ? {brandHref: target(p.content.brandHref ?? '#main')} : {}),
-      items: Array.isArray(p.content.items) ? p.content.items.map(item => item && typeof item === 'object' && item.href !== undefined ? {...item, href: target(item.href)} : item) : p.content.items};
+    const mapItems = items => Array.isArray(items) ? items.map(item => item && typeof item === 'object' && item.href !== undefined ? {...item, href: target(item.href)} : item) : items;
+    const content = {...p.content, ...(p.placement !== 'shell-drawer' ? {brandHref: target(p.content.brandHref ?? '#main')} : {}),
+      items: mapItems(p.content.items), ...(p.placement === 'shell-aside' && p.content.footerItems !== undefined ? {footerItems: mapItems(p.content.footerItems)} : {})};
     shellHeader = renderPurposeFamily(env, p.id, {visual: p.visual, variant: p.variant, props: p.props, content, id: p.uid});
     if (!shellHeader.ok) {
       for (const e of shellHeader.errors) diagnostics.push(diag(e.code, '$.materials.purposes[' + shellHeaderIndex + ']', e.message));
@@ -25461,9 +25462,10 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...[...usedBases].sort().map(x => reg.kind('base-component').implementation(x).styles).filter(x => !legacyCss.includes(x)),
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
-  const shellPurposeCss = shellHeader ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
+  const shellPurposeCss = shellHeader && purposes[shellHeaderIndex].placement !== 'shell-aside' ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
   const drawerCss = purposes[shellHeaderIndex]?.placement === 'shell-drawer' ? '\n.kit-shell>.kit-header[data-shell-drawer]{justify-content:space-between;overflow:visible}.kit-header[data-shell-drawer]:has([data-ehi-trigger][aria-expanded=true]){position:sticky;top:0;z-index:100}@media print{.kit-header[data-shell-drawer]{display:none!important}}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss;
+  const asideCss = purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]>.pf-sidebar{max-width:none;min-width:0}@media(max-width:720px){.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{position:static;max-height:none;overflow:visible}}@media print{.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{display:none!important}.kit-shell[data-shell=sidebar]{display:block}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);
@@ -30208,21 +30210,24 @@ function validateBlueprint(input) {
   };
 
   // Explicit opt-in 2.7 shell placement; validate actual navigation targets.
-  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer'].includes(p.placement)) : [];
-  if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '상단 셸 목적 패밀리는 하나만 허용합니다.');
+  const shellPurposes = Array.isArray(input.materials?.purposes) ? input.materials.purposes.filter(p => plain(p) && ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement)) : [];
+  if (shellPurposes.length > 1) error('$.materials.purposes', 'SHELL_PURPOSE_COUNT', '주 내비게이션 셸 목적 패밀리는 하나만 허용합니다.');
   for (const p of shellPurposes) {
     const path = '$.materials.purposes[' + input.materials.purposes.indexOf(p) + ']';
-    const expected = p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    const aside = p.placement === 'shell-aside';
+    const expected = aside ? 'purpose:navigation.sidebar' : p.placement === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer';
+    const axis = aside ? 'sidebar' : 'topbar';
     if (p.id !== expected) error(path + '.id', 'SHELL_PURPOSE_KIND', p.placement + '에는 ' + expected + '만 허용합니다.');
-    if (input.shell !== 'topbar') error('$.shell', 'SHELL_PURPOSE_AXIS', 'shell-header는 topbar 셸에서만 허용합니다.');
-    if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', 'shell-header와 별도 chrome.action은 함께 쓸 수 없습니다.');
+    if (input.shell !== axis) error('$.shell', 'SHELL_PURPOSE_AXIS', p.placement + '는 ' + axis + ' 셸에서만 허용합니다.');
+    if (input.chrome?.action !== undefined) error('$.chrome.action', 'SHELL_PURPOSE_CHROME', '명시적 셸 메뉴와 별도 chrome.action은 함께 쓸 수 없습니다.');
     if (plain(p.content)) {
-      if (p.placement === 'shell-header') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
-      if (Array.isArray(p.content.items)) {
-        if (p.content.items.length > (navLimits.topbar ?? 6)) error(path + '.content.items', 'NAV_COUNT', '상단 셸 메뉴가 내비 항목 상한을 넘습니다.');
-        p.content.items.forEach((item, i) => {
+      if (p.placement !== 'shell-drawer') checkLink(p.content.brandHref ?? '#main', path + '.content.brandHref');
+      for (const key of aside ? ['items', 'footerItems'] : ['items']) {
+        if (!Array.isArray(p.content[key])) continue;
+        if (p.content[key].length > (navLimits[axis] ?? 6)) error(path + '.content.' + key, 'NAV_COUNT', '셸 메뉴가 내비 항목 상한을 넘습니다.');
+        p.content[key].forEach((item, i) => {
           if (!plain(item)) return;
-          const itemPath = path + '.content.items[' + i + ']';
+          const itemPath = path + '.content.' + key + '[' + i + ']';
           // Topbar's published contract is flat; nested destinations are not validated.
           if (item.children !== undefined) error(itemPath + '.children', 'SHELL_PURPOSE_CHROME', '상단 셸 메뉴에는 하위 메뉴를 지원하지 않습니다.');
           if (item.disabled !== true || item.href !== undefined) checkLink(item.href, itemPath + '.href');

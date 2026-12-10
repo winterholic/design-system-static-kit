@@ -251,3 +251,29 @@ test('explicit navigation drawer owns the primary menu and replays without a bod
   marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'});
   assert.equal(compileBlueprint(marker).ok,false);
 });
+
+
+test('explicit sidebar shell preserves dashboard content and exact replay',()=>{
+  const family=getPurposeFamily('purpose:navigation.sidebar');
+  const content={...family.example.content,brandHref:'#main',items:[{label:'대시보드',href:'#main',icon:'home',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit',icon:'help-circle'}],footerItems:[{label:'설명서',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'file'},{label:'본문',href:'#main',icon:'grid'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-aside',id:'sidebar-shell',...family.example,content};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'sidebar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-aside');
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="navigation\.sidebar"[^<>]*>/g)??[]).length,1);
+  assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
+  assert.match(value.standalone,/<main class="kit-main" id="main"/);
+  assert.match(value.standalone,/최근 작업/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  for(const patch of [{shell:'topbar'},{components:[component,{...component,id:'other-sidebar'}]},{content:{nav:[{label:'본문',href:'#main'}]}},{components:[{...component,content:{...content,brandHref:'#missing'}}]},{components:[{...component,content:{...content,footerItems:[{label:'잘못된 링크',href:'#missing'},{label:'본문',href:'#main'}]}}]}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const duplicate=structuredClone(bp); duplicate.materials.purposes.push({...duplicate.materials.purposes[0],uid:'other-sidebar'}); assert.equal(compileBlueprint(duplicate).ok,false);
+  const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
+});

@@ -412,3 +412,31 @@ for(const width of WIDTHS) test('navigation drawer replaces shell menu and relea
   expect(await overflow(page)).toBe('');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const width of WIDTHS) test('sidebar shell retains primary menu and responsive dashboard body at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:navigation.sidebar');
+  const content={...family.example.content,brandHref:'#main',items:[{label:'대시보드',href:'#main',icon:'home',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit',icon:'help-circle'}],footerItems:[{label:'설명서',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'file'},{label:'본문',href:'#main',icon:'grid'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-aside',id:'sidebar-shell',...family.example,content};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header')).toHaveCount(0);
+  const main=page.getByRole('main');
+  await expect(main).toBeVisible();
+  await expect(page.locator('#kit-footer')).toBeAttached();
+  const summary=root.locator('summary');
+  if(width<=640){await expect(summary).toBeVisible();await summary.focus();await page.keyboard.press('Enter');await expect(root.locator('details')).toHaveAttribute('open','');}
+  const menu=root.getByRole('navigation',{name:'주요 메뉴',exact:true});
+  await expect(menu.getByRole('link',{name:'대시보드',exact:true})).toHaveAttribute('href','#main');
+  await menu.getByRole('link',{name:'대시보드',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
+  const a=await root.boundingBox(),b=await main.boundingBox();
+  if(width>720)expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);
+  else expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

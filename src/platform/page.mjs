@@ -315,8 +315,8 @@ function instantiate(plan, intent, env, combo, diagnostics) {
       const visual = sel.families[c.purpose];
       const r = renderPurposeFamily(env, c.purpose, {visual, variant: c.variant, props: c.props, content: c.content ?? {}, id: c.id});
       if (!r.ok) { for (const e of r.errors) diagnostics.push(diag(e.code, `$.components[${c.requestIndex}]`, e.message)); resolved.set(i, null); return; }
-      purposes.push({id: c.purpose, visual, ...(['shell-header', 'shell-drawer'].includes(c.slot) ? {placement: c.slot} : {}), ...(c.variant ? {variant: c.variant} : {}), ...(c.props ? {props: c.props} : {}), ...(c.id ? {uid: c.id} : {}), content: structuredClone(c.content ?? {})});
-      if (!['shell-header', 'shell-drawer'].includes(c.slot)) resolved.set(i, {type: 'metric', label: `platform-purpose-${purposes.length - 1}`, value: '0'});
+      purposes.push({id: c.purpose, visual, ...(['shell-header', 'shell-drawer', 'shell-aside'].includes(c.slot) ? {placement: c.slot} : {}), ...(c.variant ? {variant: c.variant} : {}), ...(c.props ? {props: c.props} : {}), ...(c.id ? {uid: c.id} : {}), content: structuredClone(c.content ?? {})});
+      if (!['shell-header', 'shell-drawer', 'shell-aside'].includes(c.slot)) resolved.set(i, {type: 'metric', label: `platform-purpose-${purposes.length - 1}`, value: '0'});
       return;
     }
     const familyId = sel.families[c.base];
@@ -363,7 +363,7 @@ function blueprintFor(plan, intent, env, sel, children, purposes) {
   b.tree = {type: 'page', children};
   if (intent.content.nav === undefined) fitNav(b, plan.navLimit);
   // Explicit shell-header replaces template header controls, not page content or footer.
-  if (purposes.some(p => ['shell-header', 'shell-drawer'].includes(p.placement)) && b.chrome) delete b.chrome.action;
+  if (purposes.some(p => ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement)) && b.chrome) delete b.chrome.action;
   b.materials = materialsOf(plan, sel, purposes);
   return b;
 }
