@@ -180,7 +180,8 @@ test('explicit topbar shell replaces only the header and replays without a body 
   assert.equal(bp.materials.purposes[0].placement,'shell-header');
   assert.equal(bp.chrome.action,undefined);
   assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
-  assert.equal((value.standalone.match(/data-purpose="navigation.topbar"/g)??[]).length,1);
+  // Count actual rendered elements, not the matching selectors in inline CSS.
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="navigation\.topbar"[^<>]*>/g)??[]).length,1);
   assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
   assert.match(value.standalone,/<main class="kit-main" id="main"/);
   assert.match(value.standalone,/<footer class="kit-footer"/);

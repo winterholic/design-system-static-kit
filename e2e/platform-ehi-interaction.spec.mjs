@@ -360,8 +360,21 @@ for(const width of WIDTHS) test('topbar shell has one primary menu, real targets
   }
   await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('href','#s-features');
   await menu.getByRole('link',{name:'기능',exact:true}).click();
-  await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('aria-current','page');
   await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#s-features');
+  if(width<=640){
+    // Selecting a destination closes the mobile menu. Reopen it before querying its accessible links.
+    const toggle=root.locator('.kit-ctl-nav-toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('aria-current','page');
+    await expect(menu.getByRole('link',{name:'소개',exact:true})).not.toHaveAttribute('aria-current','page');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+  }else{
+    await expect(menu.getByRole('link',{name:'기능',exact:true})).toHaveAttribute('aria-current','page');
+    await expect(menu.getByRole('link',{name:'소개',exact:true})).not.toHaveAttribute('aria-current','page');
+  }
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
   await expect.poll(async()=>Math.abs((await root.boundingBox()).y)).toBeLessThanOrEqual(2);

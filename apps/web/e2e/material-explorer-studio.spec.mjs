@@ -680,8 +680,18 @@ test('default Explore palette comparison uses compact build evidence rather than
   await request.post('/api/dev/perf-counters');
   await page.goto('/explore/materials');
   await expect(page.getByTestId('compare-result')).toHaveCount(2);
-  const options=page.getByRole('combobox',{name:'왼쪽 재료'}).locator('option');
-  expect(await options.count()).toBe(Object.keys(index.verdicts).length);
+  await expect(page.getByTestId('compare-results')).toHaveAttribute('data-axis','palette');
+  const expectedCount=Object.keys(index.verdicts).length;
+  expect(expectedCount).toBeGreaterThan(0);
+  // The route may be streamed; require the full accessible native select, not a one-shot count.
+  for(const label of ['왼쪽 재료','오른쪽 재료']){
+    const select=page.getByRole('combobox',{name:label,exact:true});
+    await expect(select).toBeVisible();
+    const options=select.locator('option');
+    await expect(options).toHaveCount(expectedCount);
+    const values=await options.evaluateAll(nodes=>nodes.map(node=>node.value));
+    expect(new Set(values).size).toBe(expectedCount);
+  }
   await expectImagesPainted(page);
   const result=await (await request.get('/api/dev/perf-counters')).json();
   expect(result.enabled).toBe(true);
