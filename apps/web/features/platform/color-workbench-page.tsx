@@ -7,7 +7,7 @@ import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, paletteMetadata, assembleDesign} from './platform.server';
 import {first, shortId, readMode, PURPOSES} from './labels';
 import {writeState} from './assemble-state';
-import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, purposeForContexts, readColorWorkbenchQuery, readColorWorkbenchTab} from './color-workbench-state.mjs';
+import {normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, purposeForContexts, readColorWorkbenchQuery, readColorWorkbenchTab, resolveColorSet} from './color-workbench-state.mjs';
 import {ColorWorkbench} from './ColorWorkbench';
 import type {AssembleRequest, ColorDetailValue, Envelope, Material, ProposeValue} from './types';
 
@@ -60,6 +60,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   let proposed: Envelope<ProposeValue> | null = null;
   let selectedDetail: ColorDetailValue | null = null;
   let selectedSet = normalizeMaterialId('subtoken-set',first(query.set) ?? '');
+  const browse = first(query.browse) === '1' && !selectedSet ? '1' : '';
   let assembled: Record<string, unknown> | null = null;
   let assemblyErrors: string[] = [];
   let studioHref = '/studio/assemble';
@@ -69,7 +70,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     if (proposed?.ok) {
       const payload = proposed.value as ProposeValue;
       const candidates = payload.candidates.map(x => x.set);
-      if (!selectedSet) selectedSet = candidates[0] ?? '';
+      selectedSet = resolveColorSet(selectedSet, candidates, browse);
       if (selectedSet && candidates.includes(selectedSet)) {
         if (activeTab === 'tokens') {
           const detail = selectedColorDetail(selectedPalette.id, selectedSet, mode);
@@ -120,7 +121,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
       palettes={palettes} sets={setRows} palette={selectedPalette ?? null} paletteMetadata={selectedPaletteMetadata?.ok ? selectedPaletteMetadata.value : null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
-      initialFilters={initialFilters} proposals={serializedProposed} selectedDetail={selectedDetail} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
+      initialFilters={initialFilters} browse={browse} proposals={serializedProposed} selectedDetail={selectedDetail} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
       initialSeeds={directSeeds} customResult={customResult} customError={customError} />
   </PageShell>;
 }

@@ -85,7 +85,7 @@ for (const width of [390, 1280]) {
       const grid = page.getByTestId('set-list');
       const sets = await grid.locator('li[data-set]').evaluateAll(n => n.map(x => x.dataset.set));
       expect(sets.length).toBeGreaterThanOrEqual(5);
-      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source', 'core');
+      await expect(page.getByTestId('token-preview')).toHaveCount(0);
 
       // 같은 팔레트·모드에서 호환 세트 두 개를 실제 선택하고 카드 미리보기의 색 토큰을 Core와 대조한다.
       const colorProposal = service.proposeSubtokenSets({palette: 'palette:ocean-cool'});

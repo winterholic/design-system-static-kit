@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {colorWorkbenchHref, filterPalettesBySaturation, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, filterPalettesBySaturation, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage, resolveColorSet, colorRoleSwatches} from './color-workbench-state.mjs';
 import * as core from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
 
@@ -69,4 +69,15 @@ test('an explicit tab overrides the default tab of every legacy entry', () => {
 test('design token names preserve Core aliases as separate keys', () => {
   const entries = ['--kit-action-hover', '--kit-actionHover', '--kit-action-active', '--kit-actionActive'];
   assert.deepEqual(entries.map(designTokenName), ['action-hover', 'actionHover', 'action-active', 'actionActive']);
+});
+
+test('new browse links do not select a default set, but legacy URLs do',()=>{
+  assert.equal(resolveColorSet('', ['subtoken-set:standard'], '1'), '');
+  assert.equal(resolveColorSet('', ['subtoken-set:standard']), 'subtoken-set:standard');
+  assert.equal(resolveColorSet('subtoken-set:explicit', ['subtoken-set:standard'], '1'), 'subtoken-set:explicit');
+  assert.equal(resolveColorSet('', [], ''), '');
+  assert.equal(colorWorkbenchHref('/materials/color',{palette:'ocean-cool',tab:'sets',browse:'1'}), '/materials/color?palette=ocean-cool&tab=sets&browse=1');
+});
+test('comparison swatches preserve exact Core role values and omit absent roles',()=>{
+  assert.deepEqual(colorRoleSwatches({'--kit-canvas':'#F1F2F3','--kit-action':'#123456','--kit-accent':'invalid','--kit-other':'#FFFFFF'}),[{key:'--kit-canvas',label:'배경',value:'#F1F2F3'},{key:'--kit-action',label:'주요 동작',value:'#123456'}]);
 });

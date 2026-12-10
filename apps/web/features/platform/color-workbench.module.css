@@ -201,3 +201,8 @@
   .relationshipResults .setGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .relationshipResults .previewBottom { grid-template-columns:minmax(0,1fr); }
 }
+
+.roleSwatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2); list-style:none; margin:0; padding:0; }
+.roleSwatches li { display:flex; flex-direction:column; min-width:0; gap:var(--space-1); }
+.roleSwatches i { display:block; height:1.5rem; border:1px solid var(--color-line); border-radius:var(--radius); }
+.roleSwatches span,.roleSwatches code { font-size:var(--text-xs); overflow-wrap:anywhere; color:var(--color-muted); }

@@ -16,7 +16,7 @@ export function readColorWorkbenchTab(entry, value) {
   return Object.values(ENTRY_TAB).includes(value) ? value : ENTRY_TAB[entry] ?? 'library';
 }
 
-const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds'];
+const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds', 'browse'];
 export function readColorWorkbenchQuery(search = '') {
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
   return Object.fromEntries(['q','group','tone','saturation','context','page'].map(key => [key, params.get(key) ?? (key === 'page' ? '1' : '')]));
@@ -62,4 +62,25 @@ export function purposeForContexts(contexts = [], purposes = []) {
 
 export function designTokenName(cssVariable) {
   return cssVariable.replace(/^--kit-/, '');
+}
+
+/** New library navigation is browse-only until a set is explicitly chosen. Old URLs retain default selection.
+ * @param {string} requested
+ * @param {string[]} candidates
+ * @param {string} browse
+ */
+export function resolveColorSet(requested = '', candidates = [], browse = '') {
+  return requested || (browse === '1' ? '' : candidates[0] ?? '');
+}
+
+const COMPARISON_ROLES = [['canvas','배경'],['surface','표면'],['text','본문'],['action','주요 동작'],['accent','강조'],['border','경계']];
+/** Only real Core role values; do not synthesize missing colors.
+ * @param {Record<string,string>} vars
+ */
+export function colorRoleSwatches(vars = {}) {
+  return COMPARISON_ROLES.flatMap(([role,label])=>{
+    const key = '--kit-' + role;
+    const value = vars[key];
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? [{key,label,value}] : [];
+  });
 }

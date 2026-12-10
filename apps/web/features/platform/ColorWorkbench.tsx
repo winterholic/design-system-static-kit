@@ -2,18 +2,18 @@
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage} from './color-workbench-state.mjs';
+import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage, colorRoleSwatches } from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
 import type {ColorDetailValue, Material, PaletteMetadata, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
-type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string};
-type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
+type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string;browse:string};
+type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;browse:string;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
-const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',...extra});
+const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',browse:'',...extra});
 const familyOf = (p:Material) => p.tags?.find(t => t.startsWith('family:'))?.slice(7) ?? 'other';
 const groupOf = (p:Material) => p.tags?.find(t => t.startsWith('group:'))?.slice(6) ?? familyOf(p);
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
@@ -21,7 +21,7 @@ const colorVars = (source:unknown) => source && typeof source === 'object' ? sou
 export function ColorWorkbench(props:Props) {
   const router=useRouter();
   const {palettes,sets,palette,paletteMetadata,mode,selectedSet,initialFilters,proposals,selectedDetail,assembled,assemblyErrors,studioHref,initialSeeds,customResult,customError} = props;
-  const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds}));
+  const [query,setQuery] = useState<QueryState>(() => stateOf(palette?.id ? shortId(palette.id) : '',selectedSet ? shortId(selectedSet) : '',mode,props.activeTab as Tab,{...initialFilters,seeds:initialSeeds,browse:props.browse}));
   const [seedText,setSeedText] = useState(initialSeeds);
   const [notice,setNotice] = useState('');
   const setQueryUrl = (next:QueryState, replace=false) => {
@@ -30,7 +30,7 @@ export function ColorWorkbench(props:Props) {
     window.history[replace?'replaceState':'pushState']({},'',url);
   };
   useEffect(()=>{
-    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.has('mode')?(q.get('mode')==='dark'?'dark':'light'):mode),readColorWorkbenchTab(props.entry,q.get('tab')) as Tab,{...readColorWorkbenchQuery(window.location.search),seeds}));};
+    const restore=()=>{const q=new URLSearchParams(window.location.search);const seeds=q.get('seeds')??'';setSeedText(seeds);setQuery(stateOf(q.get('palette')??(palette?.id?shortId(palette.id):''),q.get('set')??(selectedSet?shortId(selectedSet):''),(q.has('mode')?(q.get('mode')==='dark'?'dark':'light'):mode),readColorWorkbenchTab(props.entry,q.get('tab')) as Tab,{...readColorWorkbenchQuery(window.location.search),seeds,browse:q.get('browse')==='1'&&!q.get('set')?'1':''}));};
     restore();
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
   },[palette?.id,selectedSet,mode,props.entry]);
@@ -60,8 +60,8 @@ export function ColorWorkbench(props:Props) {
   const colorDisplay=useMemo(()=>activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null,[activeTab,selectedDetail,palette,mode,tokenMap]);
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
-  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets'});
-  const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets'});
+  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',browse:'1'});
+  const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets',browse:''});
   const setMode=(value:'light'|'dark')=>{if(value!==mode) router.push(hrefFromCurrent('/materials/color',{...query,mode:value}),{scroll:false});};
   const copy=async(text:string,label:string)=>{try{await navigator.clipboard.writeText(text);setNotice(`${label} 복사됨`);}catch{setNotice('복사하지 못했습니다. 내보내기 영역에서 직접 선택해 주세요.');}};
   const tokenCss=()=>tokenEntries.map(([key,value])=>`  ${key}: ${value};`).join('\n');
@@ -124,7 +124,7 @@ export function ColorWorkbench(props:Props) {
           return <li key={set.id} className={styles.setCard} data-set={shortId(set.id)} data-compatible={accepted} data-selected={picked} data-rank={candidate?.rank}>
             <div className={styles.setTitle}><div><h4>{set.label}</h4><p>{(set.contexts??[]).slice(0,3).map(contextLabel).join(' · ')}</p></div><span className={accepted?styles.good:styles.bad}>{accepted?'호환':'사용 불가'}</span></div>
             <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{candidate?`${candidate.rank}/${proposals?.candidates.length}`:'—'}</b></span><span>추천 점수 <b>{candidate?.score??'—'}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
-            {accepted && candidate.modes[mode] ? <TokenDrivenPreview tokens={vars} compact /> : null}
+            {accepted && candidate.modes[mode] ? <><ul className={styles.roleSwatches} data-testid="set-role-swatches" aria-label="실제 색상 역할">{colorRoleSwatches(vars).map(({key,label,value})=><li key={key} data-role={key} data-value={value}><i style={{background:value}} aria-hidden="true"/><span>{label}</span><code>{value}</code></li>)}</ul><TokenDrivenPreview tokens={vars} compact /></> : null}
             {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
             {accepted ? <Link href={`${setHref(set.id)}#preview-title`} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
@@ -134,7 +134,7 @@ export function ColorWorkbench(props:Props) {
           {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
           <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
-        </section> : <p className={styles.error} role="status">호환되는 세트를 선택하면 실제 조립 미리보기가 표시됩니다.</p>}
+        </section> : <p className={styles.error} role="status">위 목록에서 세트를 선택하면 실제 조립 미리보기가 표시됩니다. 지금은 색상 역할만 비교하고 있습니다.</p>}
         {rejectedSets.length ? <details className={styles.rejected} data-testid="rejected-sets"><summary>사용 불가 세트 {rejectedSets.length}개와 사유</summary><ul>{rejectedSets.map(set=>{
           const denied=proposals?.rejected.find(row=>row.set===set.id);
           return <li key={set.id} data-set={shortId(set.id)} data-compatible="false"><strong>{set.label}</strong>{denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}</li>;
@@ -145,7 +145,7 @@ export function ColorWorkbench(props:Props) {
       </>}</section> : null}
 
     {activeTab==='tokens' ? <section id="color-panel-tokens" role="tabpanel" aria-labelledby="color-tab-tokens" className={styles.panel}>
-      {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')} prefetch={false}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>실제 토큰을 아직 조립하지 못했습니다.</strong><Link href={share('sets')} prefetch={false}>세트 호환 확인</Link></div> : <>
+      {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')} prefetch={false}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>서브토큰 세트를 먼저 선택해 실제 토큰을 조립하세요.</strong><Link href={share('sets')} prefetch={false}>세트 호환 확인</Link></div> : <>
         <div className={styles.libraryTop}><div><h3 id="tokens">{palette.label} · {sets.find(x=>x.id===selectedSet)?.label}</h3><p>Core 팔레트 원본 시드와 assembleDesign 출력 {tokenEntries.length}개를 함께 보여줍니다. 조합을 바꾸면 미리보기와 내보내기도 함께 바뀝니다.</p></div><span className={styles.counter}>{mode==='light'?'라이트':'다크'} · Core tokens</span></div>
         <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} />
         {colorDisplay ? <section className={styles.coreColorLayers} data-testid="color-core-layers" aria-label="선택한 Core 색 토큰 계층">
