@@ -13,7 +13,7 @@ import {ContentForm, QuerySelect} from '@/features/platform/QueryControls';
 import {PurposeTypeSelect} from '@/features/platform/PurposeTypeSelect';
 import {contextOf, cqHref, probe, readCQ, requestFor, VISUALS} from '@/features/platform/component-view.server';
 import {PurposeStudioHandoffDisplay} from '@/features/platform/PurposeStudioHandoffDisplay';
-import {registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ, sidebarDashboardExampleCQ, collapsibleSidebarSettingsExampleCQ} from '@/features/platform/purpose-handoff.mjs';
+import {registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ, sidebarDashboardExampleCQ, collapsibleSidebarSettingsExampleCQ, bottomMobileExampleCQ} from '@/features/platform/purpose-handoff.mjs';
 import {assembleComponents, assembleDesign, materials, platformReady, purposeFamilies, recommend} from '@/features/platform/platform.server';
 import {renderSrc} from '@/features/platform/render-url';
 import {shortId} from '@/features/platform/labels';
@@ -169,6 +169,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
       {fam.id === 'purpose:navigation.drawer' && here(drawerLandingExampleCQ(cq)) !== here() ? <p><Link href={here(drawerLandingExampleCQ(cq))} prefetch={false} scroll={false} className={styles.chipLink} data-testid="drawer-landing-example">랜딩 페이지용 드로어 예시 적용</Link>{' '}<span className={styles.meta}>메뉴 링크를 실제 랜딩 페이지 구역으로 바꾸고 상단 드로어 셸을 선택합니다. 다른 선택은 유지합니다.</span></p> : null}
       {fam.id === 'purpose:navigation.sidebar' && here(sidebarDashboardExampleCQ(cq)) !== here() ? <p><Link href={here(sidebarDashboardExampleCQ(cq))} prefetch={false} scroll={false} className={styles.chipLink} data-testid="sidebar-dashboard-example">대시보드용 사이드바 예시 적용</Link>{' '}<span className={styles.meta}>브랜드·주 메뉴·보조 메뉴 링크를 실제 본문 및 프로젝트 문서로 바꾸고 사이드바 셸을 선택합니다. 다른 선택은 유지합니다.</span></p> : null}
       {fam.id === 'purpose:navigation.collapsible-sidebar' && here(collapsibleSidebarSettingsExampleCQ(cq)) !== here() ? <p><Link href={here(collapsibleSidebarSettingsExampleCQ(cq))} prefetch={false} scroll={false} className={styles.chipLink} data-testid="collapsible-sidebar-settings-example">설정 화면용 접이식 사이드바 예시 적용</Link>{' '}<span className={styles.meta}>메뉴 링크를 실제 본문과 프로젝트 문서로 바꾸고 사이드바 셸을 선택합니다. 다른 선택은 유지합니다.</span></p> : null}
+      {fam.id === 'purpose:navigation.bottom' && here(bottomMobileExampleCQ(cq)) !== here() ? <p><Link href={here(bottomMobileExampleCQ(cq))} prefetch={false} scroll={false} className={styles.chipLink} data-testid="bottom-mobile-example">모바일 탐색용 하단 메뉴 예시 적용</Link>{' '}<span className={styles.meta}>실제 본문과 프로젝트 문서 링크를 적용하고 하단 셸을 선택합니다. 고정 여부와 다른 선택은 유지합니다.</span></p> : null}
       <Suspense fallback={<p className={styles.meta} role="status">Studio 전달을 확인하는 중입니다. 선택한 변형·속성·콘텐츠를 유지하고 있습니다.</p>}>
         <PurposeStudioHandoffDisplay
           family={fam}

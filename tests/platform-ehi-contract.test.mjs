@@ -305,3 +305,54 @@ test('collapsible sidebar uses the explicit aside without inventing brand or bod
   for(const patch of [{shell:'topbar'},{components:[component,{...component,id:'other-collapsible'}]},{components:[component,{purpose:sidebar.id,slot:'shell-aside',family:'family:soft',id:'second-menu',...sidebar.example}]},{content:{nav:[{label:'본문',href:'#main'}]}},{components:[{...component,content:{...content,items:[{label:'설정',href:'#missing'},{label:'도움말',href:'#main'}]}}]},{components:[{...component,content:{...content,items:[{label:'설정',href:'javascript:alert(1)'},{label:'도움말',href:'#main'}]}}]}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
   const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
 });
+
+
+test('bottom navigation has one explicit dock slot and exact replay',()=>{
+  const family=getPurposeFamily('purpose:navigation.bottom');
+  const content={label:'하단 메뉴',items:[{label:'일정',href:'#main',icon:'calendar',current:true},{label:'프로젝트',href:'https://github.com/winterholic/design-system-static-kit',icon:'folder'},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'help-circle'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-bottom',id:'bottom-shell',...family.example,variant:{position:'sticky'},content};
+  const request={purpose:'work-dashboard',domainContext:'mobile-app',pattern:'mobile-navigation',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'dock');
+  assert.equal(bp.materials.purposes[0].placement,'shell-bottom');
+  assert.deepEqual(bp.materials.purposes[0].content,content);
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="navigation\.bottom"[^<>]*>/g)??[]).length,1);
+  assert.doesNotMatch(value.standalone,/<nav class="kit-nav"/);
+  assert.match(value.standalone,/data-shell-bottom-brand/);
+  assert.match(value.standalone,/가을 마켓 데이 일정/);
+  assert.match(value.standalone,/참여 공방/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  for(const patch of [{shell:'topbar'},{components:[component,{...component,id:'other-bottom'}]},{content:{nav:[{label:'본문',href:'#main',icon:'home'}]}},{components:[{...component,content:{...content,items:content.items.slice(0,2)}}]},{components:[{...component,content:{...content,items:content.items.map((x,i)=>i===1?{...x,href:'#missing'}:x)}}]},{components:[{...component,content:{...content,items:content.items.map((x,i)=>i===1?{label:x.label,href:x.href}:x)}}]}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const marker=structuredClone(bp); marker.tree.children.push({type:'metric',label:'platform-purpose-0',value:'0'}); assert.equal(compileBlueprint(marker).ok,false);
+});
+
+
+test('FAB shell action preserves legacy navigation, has no body marker and replays exactly',()=>{
+  const family=getPurposeFamily('purpose:button.fab');
+  const component={purpose:family.id,family:'family:soft',slot:'shell-action',id:'fab-shell',...family.example};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',shell:'topbar',candidates:1,components:[component]};
+  const result=assembleDesign(request,{include:['standalone','css','blueprint']});
+  assert.equal(result.ok,true,JSON.stringify(result.errors));
+  const value=result.value.candidates[0].value,bp=value.blueprint;
+  assert.equal(bp.shell,'topbar');
+  assert.equal(bp.materials.purposes[0].placement,'shell-action');
+  assert.deepEqual(bp.materials.purposes[0].content,family.example.content);
+  assert.equal(bp.chrome.action,undefined);
+  assert.doesNotMatch(JSON.stringify(bp.tree),/platform-purpose-0/);
+  assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="button\.fab"[^<>]*>/g)??[]).length,1);
+  assert.match(value.standalone,/<nav class="kit-nav"/);
+  assert.match(value.standalone,/kit-fab-press/);
+  const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,value.standalone);
+  assert.equal(replay.value.css,value.css);
+  for(const patch of [{shell:'sidebar'},{components:[component,{...component,id:'fab-second'}]},{components:[{...component,purpose:'purpose:button.primary'}]},{purpose:'work-dashboard',domainContext:'mobile-app',pattern:'mobile-navigation',shell:'dock'}])assert.equal(assembleDesign({...request,...patch}).ok,false,JSON.stringify(patch));
+  const bad=structuredClone(bp);bad.chrome.action={label:'두 번째 동작',href:'#main'};assert.equal(compileBlueprint(bad).ok,false);
+});

@@ -478,3 +478,70 @@ for(const width of WIDTHS) test('collapsible sidebar shell is nonmodal, keyboard
   expect(await overflow(page)).toBe('');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const width of WIDTHS) for(const position of ['static','sticky']) test('bottom navigation shell '+position+' preserves footer and viewport at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:navigation.bottom');
+  const content={label:'하단 메뉴',items:[{label:'일정',href:'#main',icon:'calendar',current:true},{label:'프로젝트',href:'https://github.com/winterholic/design-system-static-kit',icon:'folder'},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'help-circle'}]};
+  const component={purpose:family.id,family:'family:soft',slot:'shell-bottom',id:'bottom-shell',...family.example,variant:{position:'sticky'},content};
+  const request={purpose:'work-dashboard',domainContext:'mobile-app',pattern:'mobile-navigation',candidates:1,components:[component]};
+  // The list contract permits at most 12 rows; use all 12 for real scrolling.
+  const items=Array.from({length:12},(_,i)=>({title:'행사 프로그램 '+(i+1),description:'일정 및 장소 안내'}));
+  const result=assembleDesign({...request,content:{title:'행사 일정',list:{title:'프로그램',items}},components:[{...component,variant:{position}}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]');
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header .kit-nav')).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'행사 일정',exact:true})).toBeVisible();
+  const nav=root.getByRole('navigation',{name:'하단 메뉴',exact:true});
+  await expect(nav.getByRole('link')).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight)).toBe(true);
+  expect(await root.evaluate(el=>getComputedStyle(el).position)).toBe(width<=640&&position==='sticky'?'sticky':'static');
+  if(width<=640&&position==='sticky'){
+    const atStart=await root.boundingBox();
+    expect(atStart.y+atStart.height).toBeLessThanOrEqual(701);
+    expect(atStart.y).toBeGreaterThan(0);
+  }
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+  const footer=await page.locator('#kit-footer').boundingBox(),bar=await root.boundingBox();
+  expect(footer.y+footer.height).toBeLessThanOrEqual(bar.y+1);
+  expect(bar.y+bar.height).toBeLessThanOrEqual(701);
+  for(const link of await nav.getByRole('link').all()){const b=await link.boundingBox();expect(b.height).toBeGreaterThanOrEqual(44);expect(b.width).toBeGreaterThanOrEqual(44);}
+  await nav.getByRole('link',{name:'일정',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#main');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+
+for(const width of WIDTHS) for(const state of ['default','loading','disabled']) test('FAB shell action respects geometry and command state '+state+' at '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  const family=getPurposeFamily('purpose:button.fab');
+  const component={purpose:family.id,family:'family:soft',slot:'shell-action',id:'fab-shell',...family.example};
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',shell:'topbar',candidates:1,components:[component]};
+  const result=assembleDesign({...request,components:[{...component,variant:{extended:'extended'},props:{...component.props,state}}]},{include:['standalone']});
+  expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+  await page.setContent(result.value.candidates[0].value.standalone);
+  const root=page.locator('.kit-body>[data-purpose="button.fab"]'),button=root.getByRole('button',{name:'새 작업 추가',exact:true});
+  await expect(root).toHaveCount(1);
+  await expect(page.locator('.kit-header .kit-nav')).toHaveCount(1);
+  await expect(page.getByRole('main')).toBeVisible();
+  const b=await button.boundingBox();
+  expect(b.width).toBeGreaterThanOrEqual(56);expect(b.height).toBeGreaterThanOrEqual(56);
+  expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(width+1);
+  await page.evaluate(()=>{window.fabPresses=0;document.addEventListener('kit-fab-press',()=>window.fabPresses++);});
+  if(state==='default'){
+    await button.focus();await page.keyboard.press('Enter');
+    await expect.poll(()=>page.evaluate(()=>window.fabPresses)).toBe(1);
+    await page.keyboard.press('Space');
+    await expect.poll(()=>page.evaluate(()=>window.fabPresses)).toBe(2);
+  }else{
+    await button.evaluate(el=>el.click());
+    expect(await page.evaluate(()=>window.fabPresses)).toBe(0);
+  }
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+  const footer=await page.locator('#kit-footer').boundingBox(),bar=await root.boundingBox();
+  expect(bar.y+bar.height).toBeLessThanOrEqual(footer.y+1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

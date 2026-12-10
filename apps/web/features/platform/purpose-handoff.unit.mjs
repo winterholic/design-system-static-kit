@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ, sidebarDashboardExampleCQ, collapsibleSidebarSettingsExampleCQ} from './purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ, sidebarDashboardExampleCQ, collapsibleSidebarSettingsExampleCQ, bottomMobileExampleCQ} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 import {readState, requestOf, writeState, purposeDetailHref} from './assemble-state.ts';
@@ -1052,4 +1052,47 @@ test('collapsible sidebar settings example preserves slot and content across Stu
   const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
   assert.equal(back.searchParams.get('placement'),example.placement);
   assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
+});
+
+
+test('bottom mobile example retains dock, domain, variant and real links through Studio and replay',()=>{
+  const family=families.find(f=>f.id==='purpose:navigation.bottom');
+  const cq=readCQ({device:'390',v_position:'sticky'},family,registry),example=bottomMobileExampleCQ(cq);
+  const url=new URL(cqHref('/components/purpose/navigation/bottom',family,example),'http://localhost');
+  const result=evaluatePurposeStudioHandoff({family,cq:readCQ(Object.fromEntries(url.searchParams),family,registry),service,registry});
+  assert.equal(result.allowed,true,result.handoffReason);
+  assert.equal(result.handoff.request.shell,'dock');
+  assert.equal(result.handoff.request.domainContext,'mobile-app');
+  assert.equal(result.handoff.request.components.length,1);
+  assert.equal(result.handoff.request.components[0].slot,'shell-bottom');
+  assert.equal(result.handoff.request.components[0].variant.position,'sticky');
+  assert.deepEqual(result.handoff.request.components[0].content,contentOf(family,example));
+  const candidate=result.handoff.result.value.candidates[0].value;
+  assert.equal(candidate.blueprint.materials.purposes[0].placement,'shell-bottom');
+  const replay=service.compileBlueprint(candidate.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.match(replay.value.html,/<div[^>]*data-purpose="navigation\.bottom"/);
+  const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
+  assert.equal(back.searchParams.get('placement'),example.placement);
+  assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
+});
+
+
+test('FAB explicit action slot survives Studio and replay with registered content',()=>{
+  const family=families.find(f=>f.id==='purpose:button.fab');
+  const cq=readCQ({device:'390',placement:'work-dashboard:dashboard-grid:shell-action'},family,registry);
+  const url=new URL(cqHref('/components/purpose/button/fab',family,cq),'http://localhost');
+  const result=evaluatePurposeStudioHandoff({family,cq:readCQ(Object.fromEntries(url.searchParams),family,registry),service,registry});
+  assert.equal(result.allowed,true,result.handoffReason);
+  assert.equal(result.handoff.request.shell,'topbar');
+  assert.equal(result.handoff.request.components.length,1);
+  assert.equal(result.handoff.request.components[0].slot,'shell-action');
+  assert.deepEqual(result.handoff.request.components[0].content,contentOf(family,cq));
+  const candidate=result.handoff.result.value.candidates[0].value;
+  assert.equal(candidate.blueprint.materials.purposes[0].placement,'shell-action');
+  const replay=service.compileBlueprint(candidate.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.match(replay.value.html,/<div[^>]*data-purpose="button\.fab"/);
+  const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
+  assert.equal(back.searchParams.get('placement'),cq.placement);
 });
