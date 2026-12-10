@@ -85,3 +85,19 @@
 
 /* A compact two-column entry card cannot fit a long descriptive label at 320px. */
 @media (max-width:359px) { .start { grid-template-columns:minmax(0,1fr); } }
+
+/* Exhibition-first home: no extra previews, no runtime gallery compilation. */
+.exhibitionIntro { display:grid; gap:var(--space-2); min-width:0; }
+.exhibitionIntro p,.exhibitionIntro h1 { margin:0; }
+.entryLink { display:inline-flex; align-items:center; min-height:var(--tap-min); padding-inline:var(--space-3); border:1px solid var(--color-line); border-radius:var(--radius); font-weight:var(--weight-strong); color:var(--color-fg); text-decoration:none; }
+.entryLink:hover { border-color:var(--color-accent); color:var(--color-accent); }
+.exhibitionGrid { list-style:none; padding:0; margin:var(--space-4) 0 0; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); }
+.exhibitionCard { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; border:1px solid var(--color-line); border-radius:var(--radius); padding:var(--space-2); }
+.exhibitionCard .cap { font-weight:var(--weight-strong); color:var(--color-fg); overflow-wrap:anywhere; }
+.designMeta { margin:0; color:var(--color-muted); font-size:var(--text-xs); overflow-wrap:anywhere; }
+.designFooter { margin-top:auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-1); }
+.designFooter .swatches { margin:0; }
+.designFooter a { display:inline-flex; align-items:center; min-height:var(--tap-min); font-size:var(--text-sm); }
+.studioEntry { border-top:1px solid var(--color-line); padding-top:var(--space-4); }
+@media(min-width:600px){.exhibitionGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:1000px){.exhibitionGrid{grid-template-columns:repeat(3,minmax(0,1fr));}}

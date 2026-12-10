@@ -16,7 +16,7 @@ import {renderSrc} from '@/features/platform/render-url';
 import {readState, requestOf, writeState, type AssembleState} from '@/features/platform/assemble-state';
 import {purposeOf, shortId} from '@/features/platform/labels';
 
-export const metadata = {title: 'Explore'};
+export const metadata = {title: 'Exhibition'};
 
 /** 맨 위 "같은 페이지, 다른 재료" 사례에 쓰는 템플릿. 같은 템플릿의 조합이 여러 개 있는 것을 고른다. */
 const FEATURED_TEMPLATE = 'saas-landing';
@@ -57,7 +57,7 @@ export default async function ExplorePage({searchParams}: Props) {
   const modeLabel = (mode: string) => (mode === 'dark' ? '다크' : mode === 'light' ? '라이트' : '자동');
 
   return (
-    <PageShell eyebrow="Explore" title="디자인 탐색" lead={`페이지 구조를 찾거나 스타일을 비교하고, Core가 컴파일한 완성 화면 ${designs.length}개에서 Studio 편집으로 이어갈 수 있습니다.`}>
+    <PageShell eyebrow="Exhibition" title="디자인 탐색" lead={`페이지 구조를 찾거나 스타일을 비교하고, Core가 컴파일한 완성 화면 ${designs.length}개에서 Studio 편집으로 이어갈 수 있습니다.`}>
       <ExploreNav active={workspace} availableCases={platformReady()} />
       {groupOverview ? <section aria-labelledby="explore-groups" data-testid="explore-groups">
         <h2 className="section-title" id="explore-groups">{workspace === 'types' ? '어떤 화면을 만들고 싶으세요?' : '어떤 분위기를 찾으세요?'}</h2>

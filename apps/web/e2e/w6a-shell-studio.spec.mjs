@@ -32,7 +32,7 @@ for (const width of [390, 1280]) {
       // 진입: 디자인, 재료, 부품, Studio
       for (const [name, href] of [['디자인 둘러보기', '/explore'], ['Studio에서 만들기', '/studio']]) await expect(page.getByRole('link', {name, exact: true})).toHaveAttribute('href', href);
       for (const href of ['/materials', '/components']) await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
-      for (const heading of ['완성된 디자인 예시', '분위기로 둘러보기', '이렇게 조립됩니다', 'Studio에서 직접 만들어 보세요', '핵심 기능']) await expect(page.getByRole('heading', {name: heading})).toBeVisible();
+      for (const heading of ['완성된 디자인 예시', '분위기로 둘러보기', '같은 페이지, 다른 재료', 'Studio에서 직접 만들어 보세요']) await expect(page.getByRole('heading', {name: heading})).toBeVisible();
       // 내부 검증 규약, CLI 명령, 에이전트 안내는 Docs 로 갔다.
       const text = await page.locator('main').innerText();
       for (const gone of ['npm run kit', '규약은 설명이 아니라 코드가 지킵니다', '허용된 값만', 'CLI · REST · MCP로 같은 검증을']) expect(text, gone).not.toContain(gone);

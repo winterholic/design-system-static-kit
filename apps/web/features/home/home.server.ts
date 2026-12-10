@@ -26,6 +26,7 @@ export type HomeData = {
   hero: Design;
   gallery: Design[];
   samePage: Design[];
+  types: {id: string; label: string; count: number}[];
   styles: {id: string; label: string; count: number}[];
   counts: {designs: number; themes: number; components: number; pageTypes: number};
 };
@@ -35,15 +36,20 @@ export function homeData(): HomeData {
   const samePage = all.filter(d => d.template === SAME_PAGE).slice(0, 4);
   if (samePage.length < 3) throw new Error(`홈의 "같은 페이지, 다른 재료"에 쓸 ${SAME_PAGE} 조합이 ${samePage.length}개뿐입니다.`);
   const byStyle = new Map<string, {id: string; label: string; count: number}>();
+  const byType = new Map<string, {id: string; label: string; count: number}>();
   for (const d of all) {
     const row = byStyle.get(d.styleId) ?? {id: d.styleId, label: d.styleLabel, count: 0};
     row.count++;
     byStyle.set(d.styleId, row);
+    const type = byType.get(d.pageType) ?? {id:d.pageType,label:d.pageTypeLabel,count:0};
+    type.count++;
+    byType.set(d.pageType,type);
   }
   return {
     hero: must(HERO),
     gallery: GALLERY.map(must),
     samePage,
+    types: [...byType.values()].sort((a,b)=>b.count-a.count).slice(0,6),
     styles: [...byStyle.values()].sort((a, b) => b.count - a.count).slice(0, 6),
     counts: {designs: all.length, themes: total('themes'), components: total('components'), pageTypes: new Set(all.map(d => d.pageType)).size},
   };
