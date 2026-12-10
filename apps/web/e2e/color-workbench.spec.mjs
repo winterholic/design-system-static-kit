@@ -373,3 +373,40 @@ test('selected palette, set, and mode show Core ramps, five native layers, resol
   expect(lightAction).not.toBe(darkAction);
   expect(lightBrand).not.toBe(darkBrand);
 });
+
+for (const width of [390,1280]) {
+  test(`palette and ranked sets share one workspace at ${width}px`, async ({page})=>{
+    await page.setViewportSize({width,height:844});
+    await page.goto('/materials/palettes?tab=library&q=ocean');
+    await page.getByTestId('palette-list').locator('[data-palette="ocean-cool"]').click();
+    const workspace=page.getByTestId('palette-set-workspace');
+    await expect(workspace).toBeVisible();
+    const inventory=workspace.getByTestId('palette-list');
+    const toggle=workspace.getByRole('button',{name:'다른 팔레트 선택'});
+    if(width===390){
+      await expect(inventory).toBeHidden();
+      await toggle.click();
+      await expect(inventory).toBeVisible();
+    } else {
+      await expect(inventory).toBeVisible();
+      await expect(toggle).toBeHidden();
+      const left=await inventory.boundingBox(),right=await workspace.getByTestId('set-list').boundingBox();
+      expect(left.x+left.width).toBeLessThanOrEqual(right.x);
+    }
+    await expect(workspace.getByLabel('검색')).toHaveValue('ocean');
+    await workspace.getByLabel('검색').fill('graphite');
+    const other=inventory.locator('[data-palette="graphite-mono"]');
+    await expect(other).toBeVisible();
+    await other.click();
+    await expect(page).toHaveURL(/palette=graphite-mono.*tab=sets/);
+    await expect(workspace.getByRole('heading',{name:/서브토큰 세트/}).first()).toBeVisible();
+    const coreResult=core.proposeSubtokenSets({palette:'palette:graphite-mono'});
+    expect(coreResult.ok).toBe(true);
+    await expect(workspace.getByTestId('set-list').locator(':scope > li')).toHaveCount(coreResult.value.candidates.length);
+    expect(await page.locator('iframe').count()).toBe(0);
+    expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+    await page.goBack();
+    await expect(page).toHaveURL(/palette=ocean-cool/);
+    await expect(workspace.getByTestId('set-list')).toBeVisible();
+  });
+}

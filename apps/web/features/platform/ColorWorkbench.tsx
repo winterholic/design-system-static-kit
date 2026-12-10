@@ -35,13 +35,15 @@ export function ColorWorkbench(props:Props) {
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
   },[palette?.id,selectedSet,mode,props.entry]);
   const activeTab=query.tab;
-  const paletteSearch=useMemo(()=>activeTab==='library'?palettes.map(p=>({p,text:`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase(),group:groupOf(p)})):[],[activeTab,palettes]);
-  const facets=useMemo(()=>activeTab==='library'?({groups:unique(palettes.map(groupOf)),tones:unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)),contexts:unique(palettes.flatMap(p=>p.contexts??[]))}):({groups:[],tones:[],contexts:[]}),[activeTab,palettes]);
+  const [palettePickerOpen,setPalettePickerOpen]=useState(false);
+  const browsePalettes=activeTab==='library'||activeTab==='sets';
+  const paletteSearch=useMemo(()=>browsePalettes?palettes.map(p=>({p,text:`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase(),group:groupOf(p)})):[],[browsePalettes,palettes]);
+  const facets=useMemo(()=>browsePalettes?({groups:unique(palettes.map(groupOf)),tones:unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)),contexts:unique(palettes.flatMap(p=>p.contexts??[]))}):({groups:[],tones:[],contexts:[]}),[browsePalettes,palettes]);
   const filtered=useMemo(()=>{
-    if(activeTab!=='library')return [];
+    if(!browsePalettes)return [];
     const needle=query.q.toLowerCase();
     return paletteSearch.filter(({p,text,group})=>(!needle||text.includes(needle))&&(!query.group||group===query.group)&&(!query.tone||p.tone===query.tone)&&(!query.context||p.contexts?.includes(query.context))).map(({p})=>p);
-  },[activeTab,paletteSearch,query.q,query.group,query.tone,query.context]);
+  },[browsePalettes,paletteSearch,query.q,query.group,query.tone,query.context]);
   const saturationFiltered=useMemo(()=>filterPalettesBySaturation(filtered,query.saturation) as Material[],[filtered,query.saturation]);
   const pageCount=Math.max(1,Math.ceil(saturationFiltered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
   const visible=useMemo(()=>visiblePalettePage(saturationFiltered,page) as Material[],[saturationFiltered,page]);
@@ -58,7 +60,7 @@ export function ColorWorkbench(props:Props) {
   const colorDisplay=useMemo(()=>activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null,[activeTab,selectedDetail,palette,mode,tokenMap]);
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
-  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',page:'1'});
+  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets'});
   const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets'});
   const setMode=(value:'light'|'dark')=>{if(value!==mode) router.push(hrefFromCurrent('/materials/color',{...query,mode:value}),{scroll:false});};
   const copy=async(text:string,label:string)=>{try{await navigator.clipboard.writeText(text);setNotice(`${label} 복사됨`);}catch{setNotice('복사하지 못했습니다. 내보내기 영역에서 직접 선택해 주세요.');}};
@@ -70,6 +72,23 @@ export function ColorWorkbench(props:Props) {
   const download=(name:string,body:string,type:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(a.href);};
   const seedState=useMemo(()=>normalizeSeedInput(seedText),[seedText]);
 
+  // One inventory renderer: local facets, bounded 24-row page and URL state are shared.
+  const paletteInventory=()=> <>
+      <div className={styles.libraryTop}><div><h3>팔레트 라이브러리</h3>{activeTab==='library' ? <p>원색 계열·명도·채도·사용 맥락을 조합해 찾으세요. 선택한 카드의 색은 Core 원본입니다.</p> : null}</div><span className={styles.count} role="status">{saturationFiltered.length}개 결과 · {page}/{pageCount}페이지</span></div>
+      <div className={styles.filters} role="search" aria-label="팔레트 필터">
+        <label>검색<input type="search" value={query.q} onChange={e=>setQueryUrl({...query,q:e.target.value,page:'1'},true)} placeholder="이름, 계열, 용도" /></label>
+        <label>색상 계열<select value={query.group} onChange={e=>setQueryUrl({...query,group:e.target.value,page:'1'},true)}><option value="">전체 계열</option>{facets.groups.map(v=><option key={v} value={v}>{groupLabel(v)}</option>)}</select></label>
+        <label>밝기<select value={query.tone} onChange={e=>setQueryUrl({...query,tone:e.target.value,page:'1'},true)}><option value="">전체 밝기</option>{facets.tones.map(v=><option key={v} value={v}>{({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[v]??v}</option>)}</select></label>
+        <label>채도<select value={query.saturation} onChange={e=>setQueryUrl({...query,saturation:e.target.value,page:'1'},true)}><option value="">전체 채도</option><option value="neutral">중립</option><option value="soft">부드러움</option><option value="balanced">중간</option><option value="vivid">선명</option></select></label>
+        <label>사용 맥락<select value={query.context} onChange={e=>setQueryUrl({...query,context:e.target.value,page:'1'},true)}><option value="">전체 맥락</option>{facets.contexts.map(v=><option key={v} value={v}>{contextLabel(v)}</option>)}</select></label>
+      </div>
+      {visible.length ? <ul className={styles.paletteGrid} data-testid="palette-list">{visible.map(p=><li key={p.id}><Link href={paletteHref(p)} prefetch={false} onClick={()=>setPalettePickerOpen(false)} className={styles.paletteCard} aria-current={palette?.id===p.id?'true':undefined} data-palette={shortId(p.id)}>
+        <span className={styles.swatches} aria-label={`${p.label} 색상 견본`}>{seedKeys.map(k=>p.seeds?.[k]&&<i key={k} style={{background:p.seeds[k]}} />)}</span>
+        <span className={styles.paletteText}><strong>{p.label}</strong><small>{groupLabel(groupOf(p))} · {p.tone?({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[String(p.tone)]??p.tone:''}</small><small>{(p.contexts??[]).slice(0,2).map(contextLabel).join(' · ')}</small></span>
+        <span className={styles.check}>{palette?.id===p.id?'선택됨':'선택'}</span>
+      </Link></li>)}</ul> : <div className={styles.empty}><strong>조건에 맞는 팔레트가 없습니다.</strong><button type="button" onClick={()=>setQueryUrl({...query,q:'',group:'',tone:'',saturation:'',context:'',page:'1'},true)}>필터 지우기</button></div>}
+      <div className={styles.pagination} aria-label="팔레트 페이지 이동"><button type="button" disabled={page<=1} onClick={()=>setQueryUrl({...query,page:String(page-1)})}>이전</button><span>페이지 {page} / {pageCount}</span><button type="button" disabled={page>=pageCount} onClick={()=>setQueryUrl({...query,page:String(page+1)})}>다음</button></div>
+  </>;
   return <div className={styles.workbench} data-testid="color-workbench">
     <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>{palettes.length}개 팔레트에서 시작해 호환 세트, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
       {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 {sets.length}개</span>}
@@ -79,26 +98,19 @@ export function ColorWorkbench(props:Props) {
     </nav>
 
     {activeTab==='library' ? <section id="color-panel-library" role="tabpanel" aria-labelledby="color-tab-library" className={styles.panel}>
-      <div className={styles.libraryTop}><div><h3>팔레트 라이브러리</h3><p>원색 계열·명도·채도·사용 맥락을 조합해 찾으세요. 선택한 카드의 색은 Core 원본입니다.</p></div><span className={styles.count} role="status">{saturationFiltered.length}개 결과 · {page}/{pageCount}페이지</span></div>
-      <div className={styles.filters} role="search" aria-label="팔레트 필터">
-        <label>검색<input type="search" value={query.q} onChange={e=>setQueryUrl({...query,q:e.target.value,page:'1'},true)} placeholder="이름, 계열, 용도" /></label>
-        <label>색상 계열<select value={query.group} onChange={e=>setQueryUrl({...query,group:e.target.value,page:'1'},true)}><option value="">전체 계열</option>{facets.groups.map(v=><option key={v} value={v}>{groupLabel(v)}</option>)}</select></label>
-        <label>밝기<select value={query.tone} onChange={e=>setQueryUrl({...query,tone:e.target.value,page:'1'},true)}><option value="">전체 밝기</option>{facets.tones.map(v=><option key={v} value={v}>{({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[v]??v}</option>)}</select></label>
-        <label>채도<select value={query.saturation} onChange={e=>setQueryUrl({...query,saturation:e.target.value,page:'1'},true)}><option value="">전체 채도</option><option value="neutral">중립</option><option value="soft">부드러움</option><option value="balanced">중간</option><option value="vivid">선명</option></select></label>
-        <label>사용 맥락<select value={query.context} onChange={e=>setQueryUrl({...query,context:e.target.value,page:'1'},true)}><option value="">전체 맥락</option>{facets.contexts.map(v=><option key={v} value={v}>{contextLabel(v)}</option>)}</select></label>
-      </div>
-      {visible.length ? <ul className={styles.paletteGrid} data-testid="palette-list">{visible.map(p=><li key={p.id}><Link href={paletteHref(p)} prefetch={false} className={styles.paletteCard} aria-current={palette?.id===p.id?'true':undefined} data-palette={shortId(p.id)}>
-        <span className={styles.swatches} aria-label={`${p.label} 색상 견본`}>{seedKeys.map(k=>p.seeds?.[k]&&<i key={k} style={{background:p.seeds[k]}} />)}</span>
-        <span className={styles.paletteText}><strong>{p.label}</strong><small>{groupLabel(groupOf(p))} · {p.tone?({pale:'밝음',mid:'중간',deep:'어두움'} as Record<string,string>)[String(p.tone)]??p.tone:''}</small><small>{(p.contexts??[]).slice(0,2).map(contextLabel).join(' · ')}</small></span>
-        <span className={styles.check}>{palette?.id===p.id?'선택됨':'선택'}</span>
-      </Link></li>)}</ul> : <div className={styles.empty}><strong>조건에 맞는 팔레트가 없습니다.</strong><button type="button" onClick={()=>setQueryUrl({...query,q:'',group:'',tone:'',saturation:'',context:'',page:'1'},true)}>필터 지우기</button></div>}
-      <div className={styles.pagination} aria-label="팔레트 페이지 이동"><button type="button" disabled={page<=1} onClick={()=>setQueryUrl({...query,page:String(page-1)})}>이전</button><span>페이지 {page} / {pageCount}</span><button type="button" disabled={page>=pageCount} onClick={()=>setQueryUrl({...query,page:String(page+1)})}>다음</button></div>
+      {paletteInventory()}
       {palette ? <p className={styles.selectionNotice} role="status">현재 선택: <strong>{palette.label}</strong> · <Link href={share('sets')} prefetch={false}>호환 세트 보기</Link></p> : <p className={styles.selectionNotice}>팔레트를 선택하면 Core 호환 평가가 시작됩니다.</p>}
     </section> : null}
 
     {activeTab==='sets' ? <section id="color-panel-sets" role="tabpanel" aria-labelledby="color-tab-sets" className={styles.panel}>
       <span id="sets" className={styles.anchor} aria-hidden="true" />
       {!palette ? <div className={styles.empty}><strong>먼저 팔레트를 선택하세요.</strong><Link href={share('library')} prefetch={false}>팔레트 라이브러리 열기</Link></div> : <>
+        <div className={styles.relationshipWorkspace} data-testid="palette-set-workspace">
+          <aside className={styles.paletteSidebar} aria-label="다른 팔레트 탐색">
+            <button type="button" className={styles.palettePickerToggle} aria-expanded={palettePickerOpen} aria-controls="related-palette-inventory" onClick={()=>setPalettePickerOpen(open=>!open)}>{palettePickerOpen?'팔레트 목록 닫기':'다른 팔레트 선택'}</button>
+            <div id="related-palette-inventory" className={styles.relatedPaletteInventory} data-open={palettePickerOpen}>{paletteInventory()}</div>
+          </aside>
+          <div className={styles.relationshipResults}>
         <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
@@ -128,6 +140,8 @@ export function ColorWorkbench(props:Props) {
           return <li key={set.id} data-set={shortId(set.id)} data-compatible="false"><strong>{set.label}</strong>{denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}</li>;
         })}</ul></details> : null}
         {paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
+          </div>
+        </div>
       </>}</section> : null}
 
     {activeTab==='tokens' ? <section id="color-panel-tokens" role="tabpanel" aria-labelledby="color-tab-tokens" className={styles.panel}>

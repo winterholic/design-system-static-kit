@@ -131,6 +131,9 @@ for (const width of [390, 1280]) {
 
       // Studio 전달까지 유지할 선택 세트를 기록한다.
       const selectedSet = new URL(page.url()).searchParams.get('set');
+      const colorRequest = JSON.parse(await page.getByTestId('token-preview').getAttribute('data-core-request'));
+      expect(colorRequest).toMatchObject({palette:'palette:ocean-cool',subtokenSet:`subtoken-set:${selectedSet}`,mode:'dark',candidates:1});
+      expect(colorRequest.purpose).toBeTruthy();
 
       // 현재 선택을 유지한 채 토큰 탭으로 이동한다. Studio 링크도 실제 클릭해 같은 상태가 넘어가는지 본다.
       await page.getByRole('tab', {name: '전체 색상 토큰'}).click();
@@ -140,10 +143,10 @@ for (const width of [390, 1280]) {
       await studioStart.click();
       await expect(page).toHaveURL(/\/studio\/assemble\?/, {timeout: 15_000});
       const handed = urlState(page);
-      expect(handed).toMatchObject({purpose: 'saas-landing', palette: 'ocean-cool', set: selectedSet, mode: 'dark', step: 'swap'});
+      expect(handed).toMatchObject({purpose: colorRequest.purpose, palette: 'ocean-cool', set: selectedSet, mode: 'dark', step: 'swap'});
       const preview = page.getByTestId('swap-preview');
       await expect(preview).toBeVisible();
-      const handedReq = {purpose: 'saas-landing', candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${handed.set}`, typeSystem: `type-system:${handed.type}`, mode: 'dark'};
+      const handedReq = {purpose: colorRequest.purpose, candidates: 1, palette: 'palette:ocean-cool', subtokenSet: `subtoken-set:${handed.set}`, typeSystem: `type-system:${handed.type}`, mode: 'dark'};
       await expectSameBytes(request, await srcOf(preview), designOf(handedReq).standalone);
 
       // 내보내기: 내려받는 코드가 서비스 결과와 같다
@@ -161,7 +164,9 @@ for (const width of [390, 1280]) {
 
       // 맞지 않는 팔레트×세트는 거부 이유와 함께 보인다
       await page.goto('/materials/palettes/graphite-mono');
-      const rejected = page.getByTestId('set-list').locator('li[data-set="commerce-vivid"]');
+      const rejectionPanel = page.getByTestId('rejected-sets');
+      await rejectionPanel.locator(':scope > summary').click();
+      const rejected = rejectionPanel.locator('li[data-set="commerce-vivid"]');
       await expect(rejected.getByRole('list', {name: '거부 사유'})).toContainText(/COLOR_CONTRAST|대비|4\.5/);
 
       // 내 색 시험: 후보와 거부 이유, 저장하지 않음

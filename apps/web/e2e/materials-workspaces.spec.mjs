@@ -18,13 +18,13 @@ test('typography workspaces mount only requested content and preserve selection'
   await page.goBack();
   await expect(page.getByTestId('type-specimen')).toBeVisible();
 });
-test('selected color assembly precedes set inventory and continues to tokens',async({page})=>{
+test('ranked set inventory precedes selected color assembly and continues to tokens',async({page})=>{
   await page.goto('/materials/color?palette=static-kit&set=standard&tab=sets');
   const selected=page.getByTestId('token-preview');
   await expect(selected).toBeVisible();
   const list=page.getByTestId('set-list');
   await expect(list.locator(':scope > li')).toHaveCount(25);
-  expect(await selected.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('[data-testid="set-list"]')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  expect(await list.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('[data-testid="token-preview"]')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await page.getByRole('link',{name:'전체 색상 토큰 보기'}).click();
   await expect(page.getByTestId('color-token-list')).toBeVisible();
   await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=static-kit.*set=standard/);
