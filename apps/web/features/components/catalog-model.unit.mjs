@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CATALOG_CATEGORIES, classifyCatalogMaterial, filterCatalogMaterials, catalogOverview,
-  readCatalogQuery, writeCatalogQuery, paginateCatalogMaterials, classificationLabels, KIND_LABELS,
+  readCatalogQuery, writeCatalogQuery, paginateCatalogMaterials, classificationLabels, KIND_LABELS, readCatalogKind,
 } from './catalog-model.mjs';
 
 const manifest = {requirements: [
@@ -69,7 +69,7 @@ test('compact entry metadata preserves canonical category order, counts and fami
     {id:'chart-preset:bar',kind:'chart-preset',label:'Bar'},
     {id:'family:a',kind:'family',label:'A',tags:['large']},
   ]};
-  assert.deepEqual(catalogOverview(index),{counts:{all:3,charts:1},familyOptions:[{id:'family:z',label:'Z'},{id:'family:a',label:'A'}]});
+  assert.deepEqual(catalogOverview(index),{counts:{all:3,charts:1},kindOptions:[{id:'chart-preset',label:'차트 프리셋'},{id:'family',label:'시각 패밀리'}],familyOptions:[{id:'family:z',label:'Z'},{id:'family:a',label:'A'}]});
 });
 test('blank category query never inspects search text and returns a fresh array',()=>{
   const row={relatedCategories:['buttons'],get label(){throw Error('Search text must not be read');}};
@@ -79,4 +79,14 @@ test('blank category query never inspects search text and returns a fresh array'
   const all=filterCatalogMaterials(materials);
   assert.deepEqual(all,materials);
   assert.notEqual(all,materials);
+});
+
+test('material kind filters the existing full index without inventing categories',()=>{
+  const rows=[{id:'palette:ocean',kind:'palette',label:'Ocean'},{id:'subtoken-set:ocean',kind:'subtoken-set',label:'Ocean'},{id:'type-system:ocean',kind:'type-system',label:'Ocean'}];
+  const options=catalogOverview({categories:[],materials:rows}).kindOptions;
+  assert.equal(readCatalogKind(new URLSearchParams('kind=palette'),options),'palette');
+  assert.equal(readCatalogKind(new URLSearchParams('kind=unknown'),options),'');
+  assert.deepEqual(filterCatalogMaterials(rows,{kind:'palette',q:'ocean'}),[rows[0]]);
+  assert.deepEqual(filterCatalogMaterials(rows,{kind:'subtoken-set'}),[rows[1]]);
+  assert.deepEqual(filterCatalogMaterials(rows,{q:'ocean'}),rows);
 });

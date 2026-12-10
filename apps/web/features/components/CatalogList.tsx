@@ -3,7 +3,7 @@
 import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials, readCatalogQuery} from './catalog-model.mjs';
+import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials, readCatalogQuery, readCatalogKind} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
 import {catalogPresentation, CATEGORY_DESCRIPTIONS} from './catalog-presentation.mjs';
 import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
@@ -17,15 +17,17 @@ type Material = {
 };
 type Chunk = {category: string; itemCount: number; page: number; pages: number; materials: Material[]};
 const EMPTY_ROWS: Material[] = [];
-type Props = {category: string; q: string; page: number; family: string; counts: Record<string, number>; familyOptions: {id: string; label: string}[]};
+type Props = {category: string; q: string; page: number; family: string; kind: string; kindOptions: {id:string;label:string}[]; counts: Record<string, number>; familyOptions: {id: string; label: string}[]};
 
-export function CatalogList({category: initialCategory, q: initialQ, page: initialPage, family: initialFamily, counts, familyOptions}: Props) {
+export function CatalogList({category: initialCategory, q: initialQ, page: initialPage, family: initialFamily, kind:initialKind, kindOptions, counts, familyOptions}: Props) {
   // Catalog metadata is fixed for this build. Query changes affect only static
   // client-side chunks; native history integrates with Next's search params.
   const params = useSearchParams();
   const {category, q, page} = params ? readCatalogQuery(params) : {category: initialCategory, q: initialQ, page: initialPage};
   const family = params ? params.get('family') ?? 'family:soft' : initialFamily;
-  const requestKey = JSON.stringify([category, q, page]);
+  const kind = params ? readCatalogKind(params, kindOptions) : initialKind;
+  const indexedSearch = !!(q || kind);
+  const requestKey = JSON.stringify([category, q, page, kind]);
   const [result, setResult] = useState<{key: string; rows: Material[]; total: number; pages: number; page: number | null; error: string} | null>(null);
   const current = result?.key === requestKey ? result : null;
   const rows = current?.rows ?? EMPTY_ROWS;
@@ -43,13 +45,13 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
   useEffect(() => {
     const controller = new AbortController();
     const categoryPages = Math.max(1, Math.ceil(categoryCount / 24));
-    const requestedPage = q ? page : Math.min(page, categoryPages);
-    const source = q
+    const requestedPage = indexedSearch ? page : Math.min(page, categoryPages);
+    const source = indexedSearch
       ? payloadCache.read('/search-index.json', () => fetch('/search-index.json', {signal: controller.signal}).then(r => {
           if (!r.ok) throw new Error('검색 색인을 불러오지 못했습니다.');
           return r.json();
         }), controller.signal).then((materials: Material[]) => {
-          const found = filterCatalogMaterials(materials, {category, q});
+          const found = filterCatalogMaterials(materials, {category, q, kind});
           const pages = Math.max(1, Math.ceil(found.length / 24));
           return {materials: found, itemCount: found.length, page: Math.min(requestedPage, pages), pages} as Chunk;
         })
@@ -60,17 +62,17 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
     source.then(chunk => {
       if (controller.signal.aborted) return;
       const start = (chunk.page - 1) * 24;
-      const materials = q ? chunk.materials.slice(start, start + 24) : chunk.materials;
+      const materials = indexedSearch ? chunk.materials.slice(start, start + 24) : chunk.materials;
       setResult({key: requestKey, rows: materials, total: chunk.itemCount, pages: chunk.pages, page: chunk.page, error: ''});
     }).catch(reason => {
       if (controller.signal.aborted || reason.name === 'AbortError') return;
       setResult({key: requestKey, rows: EMPTY_ROWS, total: 0, pages: 1, page: null, error: reason.message ?? '카탈로그를 불러오지 못했습니다.'});
     });
     return () => controller.abort();
-  }, [category, q, page, categoryCount, payloadCache, requestKey]);
+  }, [category, q, page, kind, indexedSearch, categoryCount, payloadCache, requestKey]);
 
   const categoryLabel = CATALOG_CATEGORIES.find(item => item.id === category)?.label ?? '전체';
-  const route = (next: {category?: string; q?: string; page?: number; family?: string}) => {
+  const route = (next: {category?: string; q?: string; page?: number; family?: string; kind?: string}) => {
     const params = new URLSearchParams();
     const nextCategory = next.category ?? category;
     const nextQuery = next.q ?? q;
@@ -78,6 +80,8 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
     const nextFamily = next.family ?? activeFamily;
     if (nextCategory !== 'all') params.set('category', nextCategory);
     if (nextQuery) params.set('q', nextQuery);
+    const nextKind = next.kind ?? kind;
+    if (nextKind) params.set('kind', nextKind);
     if (nextPage > 1) params.set('page', String(nextPage));
     if (nextFamily !== 'family:soft') params.set('family', nextFamily);
     const search = params.toString();
@@ -119,7 +123,7 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
   ), [rows, category, activeFamily]);
 
   return (
-    <section className={styles.catalog} data-first-page-pending={loading && category === 'all' && !q && page === 1 ? 'true' : undefined}>
+    <section className={styles.catalog} data-first-page-pending={loading && category === 'all' && !indexedSearch && page === 1 ? 'true' : undefined}>
       <form className={styles.catalogToolbar} role="search" aria-label="컴포넌트 전체 검색" onSubmit={submitSearch}>
         <label className={styles.barField}>
           <span>전체 재료 검색</span>
@@ -132,19 +136,20 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
             {familyOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
           </select>
         </label>
+        <label className={styles.barField}><span>재료 종류</span><select aria-label="재료 종류 필터" value={kind} onChange={event=>route({kind:event.target.value,category:'all'})}><option value="">모든 재료</option>{kindOptions.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
       </form>
       <div className={styles.catalogWorkspace}>
-      <CategoryTabs selected={category} counts={counts} onSelect={value => route({category: value, q: '', page: 1})} />
+      <CategoryTabs selected={category} counts={counts} onSelect={value => route({category: value, q: '', kind:'', page: 1})} />
       <div className={styles.catalogContent} id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${category}`} data-testid="components-list" aria-busy={loading} data-loaded-page={loadedPage ?? undefined}>
         <div className={styles.catalogHeading}>
-          <h2>{q ? '검색 결과' : categoryLabel}</h2>
+          <h2>{indexedSearch ? '검색 결과' : categoryLabel}</h2>
           <p className={styles.count} data-testid="components-count" data-total={total} role="status" aria-live="polite">{loading ? '불러오는 중…' : `${total}개 재료`}</p>
         </div>
-        <p className={styles.catalogDescription}>{q ? '전체 재료에서 검색한 결과입니다. 각 항목에서 실제 렌더와 상세 명세를 확인할 수 있습니다.' : CATEGORY_DESCRIPTIONS[category as keyof typeof CATEGORY_DESCRIPTIONS]}</p>
+        <p className={styles.catalogDescription}>{indexedSearch ? '전체 재료에서 검색한 결과입니다. 각 항목에서 실제 렌더와 상세 명세를 확인할 수 있습니다.' : CATEGORY_DESCRIPTIONS[category as keyof typeof CATEGORY_DESCRIPTIONS]}</p>
         {error ? <p role="alert">{error}</p> : null}
         {!loading && !error && rows.length === 0 ? <div className={styles.empty}>
-          <p>{q ? '검색 결과가 없습니다.' : `${categoryLabel} 재료가 아직 없습니다.`}</p>
-          {q ? <p>전체 재료 색인에서 이름, 목적, 태그를 검색합니다.</p> : <p>레지스트리에 재료가 등록되면 이 카테고리에 자동으로 표시됩니다.</p>}
+          <p>{indexedSearch ? '검색 결과가 없습니다.' : `${categoryLabel} 재료가 아직 없습니다.`}</p>
+          {indexedSearch ? <p>전체 재료 색인에서 이름, 목적, 태그를 검색합니다.</p> : <p>레지스트리에 재료가 등록되면 이 카테고리에 자동으로 표시됩니다.</p>}
         </div> : null}
         {cards}
         {pages > 1 && loadedPage !== null ? <nav className={styles.pager} aria-label="쪽 이동">

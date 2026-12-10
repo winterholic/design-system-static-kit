@@ -271,3 +271,9 @@
 @media (min-width: 1180px) { .layoutSample { grid-template-columns: var(--layout-lg-columns); grid-template-areas: var(--layout-lg-areas); } }
 .exhibitGrid.layoutGrid { grid-template-columns: minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) { .motionDemo button { transition: none; } .motionDemo button:hover, .motionDemo button:focus-visible { transform: none; } }
+
+.librarySearch { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:var(--space-2); margin:0 0 var(--space-5); }
+.librarySearch label { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; font-weight:var(--weight-strong); }
+.librarySearch input,.librarySearch button { min-height:var(--tap-min); min-width:0; font:inherit; border:1px solid var(--color-line); border-radius:var(--radius); padding:var(--space-2) var(--space-3); }
+.librarySearch input { width:100%; background:var(--color-bg); color:var(--color-fg); }
+.librarySearch button { background:var(--color-fg); color:var(--color-bg); cursor:pointer; }

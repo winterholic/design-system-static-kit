@@ -163,3 +163,10 @@
 @media (min-width: 1280px) {
   .specimenGrid[data-geometry='compact'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* The optional kind scope uses the existing full search index only on explicit selection. */
+.catalogToolbar > .barField:nth-of-type(2),.catalogToolbar > .barField:nth-of-type(3) { grid-column:1/-1; }
+@media (min-width:900px) {
+  .catalogToolbar { grid-template-columns:minmax(0,1.6fr) auto minmax(0,1fr) minmax(0,1fr); }
+  .catalogToolbar > .barField:nth-of-type(2),.catalogToolbar > .barField:nth-of-type(3) { grid-column:auto; }
+}

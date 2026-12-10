@@ -15,7 +15,7 @@ export function readCatalogIndex(): CatalogIndex {
 
 // Static files are synchronized before a production build/start. Retain only the
 // tiny overview, not the parsed full index; development still reads fresh data.
-type Overview = {counts: Record<string, number>; familyOptions: {id: string; label: string}[]};
+type Overview = {counts: Record<string, number>; kindOptions: {id: string; label: string}[]; familyOptions: {id: string; label: string}[]};
 let productionOverview: Overview | undefined;
 export function readCatalogOverview(): Overview {
   if (process.env.NODE_ENV !== 'production') return catalogOverview(readCatalogIndex()) as Overview;

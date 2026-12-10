@@ -66,19 +66,27 @@ export function classifyCatalogMaterial(material, manifest) {
 export function catalogOverview(index) {
   return {
     counts: Object.fromEntries(index.categories.map(item => [item.id, item.itemCount])),
+    kindOptions: [...new Set(index.materials.map(material => material.kind))].sort().map(id => ({id, label: KIND_LABELS[id] ?? id})),
     familyOptions: index.materials.filter(material => material.kind === 'family').map(material => ({id: material.id, label: material.label})),
   };
 }
 
-export function filterCatalogMaterials(materials, {category = 'all', q = ''} = {}) {
+export function filterCatalogMaterials(materials, {category = 'all', q = '', kind = ''} = {}) {
   const terms = String(q).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   // Blank queries are category membership only; do not build searchable text.
-  if (!terms.length) return materials.filter(material => category === 'all' || material.relatedCategories?.includes(category));
+  if (!terms.length) return materials.filter(material => (!kind || material.kind === kind) && (category === 'all' || material.relatedCategories?.includes(category)));
   return materials.filter(material => {
+    if (kind && material.kind !== kind) return false;
     const text = [material.id, material.label, material.purpose, material.kind, material.contexts?.join(' '), material.tags?.join(' '), material.categories?.join(' ')]
       .filter(Boolean).join(' ').toLocaleLowerCase();
     return terms.every(term => text.includes(term));
   });
+}
+
+/** Optional kind is independent of UI category. Unknown kinds do not become a filter. */
+export function readCatalogKind(params, options) {
+  const kind = params.get('kind') ?? '';
+  return options.some(option => option.id === kind) ? kind : '';
 }
 
 export function readCatalogQuery(params) {

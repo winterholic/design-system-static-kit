@@ -421,3 +421,33 @@ test('palette browsing does not prefetch unrelated RSC routes on mobile',async({
   await expect(page).toHaveURL(/palette=zinc-minimal/);
   await expect(page.getByTestId('set-list')).toBeVisible();
 });
+
+test('Library hub uses existing search index on demand and supports exact material kind filters',async({page,request})=>{
+  await page.setViewportSize({width:390,height:844});
+  const seen=[];
+  page.on('request',req=>{const p=new URL(req.url()).pathname;if(p==='/search-index.json'||p.startsWith('/catalog-chunks/'))seen.push(p);});
+  await page.goto('/materials');
+  expect(seen).toEqual([]);
+  const search=page.getByRole('search',{name:'Library 전체 재료 검색'});
+  await search.getByRole('searchbox').fill('ocean');
+  await search.getByRole('button',{name:'검색'}).click();
+  await expect(page).toHaveURL(/\/components\?q=ocean/);
+  const list=page.getByTestId('components-list');
+  await expect(list).toHaveAttribute('aria-busy','false');
+  await page.getByLabel('재료 종류 필터').selectOption('palette');
+  await expect(page).toHaveURL(/kind=palette/);
+  await expect(list).toHaveAttribute('aria-busy','false');
+  const index=await (await request.get('/search-index.json')).json();
+  const expected=index.filter(row=>row.kind==='palette'&&[row.id,row.label,row.purpose,row.kind,row.contexts?.join(' '),row.tags?.join(' '),row.categories?.join(' ')].filter(Boolean).join(' ').toLowerCase().includes('ocean'));
+  expect(expected.length).toBeGreaterThan(0);
+  await expect(page.getByTestId('components-count')).toHaveAttribute('data-total',String(expected.length));
+  const links=list.locator('ul > li > a').filter({has:page.locator('h3')});
+  expect(await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')))).toEqual(expected.slice(0,24).map(row=>row.url));
+  await page.goBack();
+  await expect(page.getByLabel('재료 종류 필터')).toHaveValue('');
+  await expect(list).toHaveAttribute('aria-busy','false');
+  expect(seen.filter(p=>p==='/search-index.json')).toHaveLength(1);
+  expect(seen.filter(p=>p.startsWith('/catalog-chunks/'))).toHaveLength(0);
+  expect(await page.locator('iframe').count()).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

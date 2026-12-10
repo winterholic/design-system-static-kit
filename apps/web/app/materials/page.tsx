@@ -26,6 +26,10 @@ export default function MaterialsPage() {
   return (
     <PageShell eyebrow="Library" title="디자인을 이루는 재료 둘러보기" lead="화면은 코드로 정의한 재료만으로 조립됩니다. 색과 글자, 간격과 모서리 같은 기초 재료를 직접 확인하고, 마음에 드는 것을 Studio에서 바로 써 보세요.">
       <MaterialsNav current="overview" />
+      <form className={styles.librarySearch} action="/components" method="get" role="search" aria-label="Library 전체 재료 검색">
+        <label><span>전체 재료 검색</span><input name="q" type="search" maxLength={80} placeholder="팔레트, 서체, 카드, 차트…" enterKeyHint="search" required /></label>
+        <button type="submit">검색</button>
+      </form>
       {platformReady() ? (
         <ul className={`${styles.cards} ${styles.cardsWide}`} data-testid="platform-materials">
           <li className={styles.card}>
