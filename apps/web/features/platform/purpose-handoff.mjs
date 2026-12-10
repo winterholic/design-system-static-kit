@@ -91,6 +91,14 @@ export function drawerLandingExampleCQ(cq) {
   return {...cq, placement: 'saas-landing:marketing-landing:shell-drawer', content: {...cq.content, items}};
 }
 
+/** Explicit dashboard example. The default dashboard has no named section anchors. */
+export function sidebarDashboardExampleCQ(cq) {
+  return {...cq, placement: 'work-dashboard:dashboard-grid:shell-aside', content: {...cq.content,
+    brandHref: '#main',
+    items: [{label:'대시보드',href:'#main',icon:'home',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit',icon:'help-circle'}],
+    footerItems: [{label:'설명서',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'file'},{label:'본문',href:'#main',icon:'grid'}]}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 

@@ -30,6 +30,7 @@ export const PURPOSE_PLACEMENTS = Object.freeze([
   {purpose: 'saas-landing', layout: 'marketing-landing', slot: 'sections', label: 'SaaS 랜딩 · 본문 구역'},
   {purpose: 'saas-landing', layout: 'marketing-landing', slot: 'shell-header', label: 'SaaS 랜딩 · 상단 메뉴', familyId: 'purpose:navigation.topbar', shell: 'topbar'},
   {purpose: 'saas-landing', layout: 'marketing-landing', slot: 'shell-drawer', label: 'SaaS 랜딩 · 내비게이션 드로어', familyId: 'purpose:navigation.drawer', shell: 'topbar'},
+  {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'shell-aside', label: '업무 대시보드 · 사이드바', familyId: 'purpose:navigation.sidebar', shell: 'sidebar'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'kpis', label: '업무 대시보드 · KPI'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'insights', label: '업무 대시보드 · 인사이트'},
   {purpose: 'work-dashboard', layout: 'dashboard-grid', slot: 'detail', label: '업무 대시보드 · 상세'},

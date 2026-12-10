@@ -268,7 +268,8 @@ test('explicit sidebar shell preserves dashboard content and exact replay',()=>{
   assert.equal((value.standalone.match(/<div\b[^<>]*\bdata-purpose="navigation\.sidebar"[^<>]*>/g)??[]).length,1);
   assert.doesNotMatch(value.standalone,/<header class="kit-header">/);
   assert.match(value.standalone,/<main class="kit-main" id="main"/);
-  assert.match(value.standalone,/최근 작업/);
+  // Default dashboard always includes its required KPI grid; detail table is optional.
+  assert.match(value.standalone,/진행 중 프로젝트/);
   const replay=compileBlueprint(structuredClone(bp),{include:['html','css']});
   assert.equal(replay.ok,true,JSON.stringify(replay.errors));
   assert.equal(replay.value.html,value.standalone);

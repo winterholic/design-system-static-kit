@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import * as service from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ} from './purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff, readCQ, cqHref, requestFor, contentOf, registeredExampleCQ, topbarLandingExampleCQ, drawerLandingExampleCQ, sidebarDashboardExampleCQ} from './purpose-handoff.mjs';
 import {resolvePurposeStudioHandoffDisplay, getCachedPurposeStudioHandoffBaseline, handlePurposeAvailabilityRequest} from './purpose-handoff-display.server.mjs';
 import {shortId} from './labels.mjs';
 import {readState, requestOf, writeState, purposeDetailHref} from './assemble-state.ts';
@@ -1004,6 +1004,29 @@ test('drawer landing example retains explicit shell slot and actual navigation l
   assert.equal(result.handoff.request.shell,'topbar');
   assert.equal(result.handoff.request.components[0].slot,'shell-drawer');
   assert.equal(result.handoff.normalized.device,390);
+  const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
+  assert.equal(back.searchParams.get('placement'),example.placement);
+  assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
+});
+
+test('sidebar dashboard example preserves explicit shell and selected content through Studio and replay',()=>{
+  const family=families.find(f=>f.id==='purpose:navigation.sidebar');
+  const cq=readCQ({device:'390',v_footer:'links'},family,registry), example=sidebarDashboardExampleCQ(cq);
+  assert.notDeepEqual(contentOf(family,example).items,contentOf(family,cq).items);
+  const url=new URL(cqHref('/components/purpose/navigation/sidebar',family,example),'http://localhost');
+  const restored=readCQ(Object.fromEntries(url.searchParams),family,registry);
+  const result=evaluatePurposeStudioHandoff({family,cq:restored,service,registry});
+  assert.equal(result.allowed,true,result.handoffReason);
+  assert.equal(result.handoff.request.shell,'sidebar');
+  assert.equal(result.handoff.request.components.length,1);
+  assert.equal(result.handoff.request.components[0].slot,'shell-aside');
+  assert.equal(result.handoff.normalized.device,390);
+  assert.deepEqual(result.handoff.request.components[0].content,contentOf(family,example));
+  const candidate=result.handoff.result.value.candidates[0].value;
+  assert.equal(candidate.blueprint.materials.purposes[0].placement,'shell-aside');
+  const replay=service.compileBlueprint(candidate.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.match(replay.value.html,/<div[^>]*data-purpose="navigation\.sidebar"/);
   const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
   assert.equal(back.searchParams.get('placement'),example.placement);
   assert.deepEqual(contentOf(family,readCQ(Object.fromEntries(back.searchParams),family,registry)),contentOf(family,example));
