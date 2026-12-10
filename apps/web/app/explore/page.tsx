@@ -6,6 +6,7 @@ import {ExploreNav} from '@/features/explore/ExploreNav';
 import {readExploreView, exploreViewHref, exploreGroups} from '@/features/explore/explore-workspace.mjs';
 import {Thumb} from '@/features/explore/Thumb';
 import {designTarget} from '@/features/explore/previews.server';
+import {studioHref} from '@/features/explore/id';
 import {curatedDesigns, type Design} from '@/features/explore/designs.server';
 import {filterRows, paginate, readQuery, writeQuery} from '@/features/explore/list-query';
 import styles from '@/features/explore/list.module.css';
@@ -29,6 +30,23 @@ function Recipe({d, modeLabel}: {d: Design; modeLabel: (mode: string) => string}
       <span>{`테마 ${d.themeName}${d.variantLabel ? ` · ${d.variantLabel}` : ''} · ${d.paletteName} · ${modeLabel(d.resolvedMode)} 모드`}</span>
     </p>
   );
+}
+
+/** The same canonical DesignRef drives both preview and edit links. No client bundle or compile per card. */
+function ExhibitionCard({d,modeLabel,comparison=false}:{d:Design;modeLabel:(mode:string)=>string;comparison?:boolean}) {
+  return <li className={`${styles.card} ${styles.exhibitionCard}`} data-design={d.id} data-page-type={d.pageType} data-style={d.styleId}>
+    <Link href={`/explore/${d.id}`} className={styles.link} prefetch={false}>
+      <Thumb src={`/explore/${d.id}/render`} preview={designTarget(d)} title={`${d.label} (${d.themeName}) 미리보기`} />
+      <h3 className={styles.title}>{comparison?d.themeName+(d.variantLabel?` · ${d.variantLabel}`:''):d.label}</h3>
+      <p className={styles.meta}>{d.pageTypeLabel} · {d.styleLabel}</p>
+      <Recipe d={d} modeLabel={modeLabel}/>
+      {d.curationLabel?<p className={styles.badge}>여러 재료를 함께 바꾼 사례</p>:null}
+    </Link>
+    <div className={styles.cardActions}>
+      <Link href={studioHref(d)} prefetch={false} data-testid="design-studio-link" aria-label={`${d.label} · ${d.themeName} Studio 편집`}>Studio 편집</Link>
+      <Link href={exploreViewHref('gallery',writeQuery({q:'',type:d.pageType,style:d.styleId,theme:'',sort:'recommended',page:1}))} prefetch={false} aria-label={`${d.label}와 같은 유형·스타일 보기`}>비슷한 화면</Link>
+    </div>
+  </li>;
 }
 
 type Props = {searchParams: Promise<Record<string, string | string[] | undefined>>};
@@ -77,15 +95,7 @@ export default async function ExplorePage({searchParams}: Props) {
           <h2 className="section-title" id="explore-featured">같은 페이지, 다른 재료로 조립한 사례</h2>
           <p className={styles.featuredLead}>{featured[0].label} 하나에 테마·팔레트·모드를 바꿔 끼운 결과입니다. 글과 구조는 같고 분위기만 다릅니다.</p>
           <ul className={styles.grid}>
-            {featured.map(d => (
-              <li key={d.id} className={styles.card}>
-                <Link href={`/explore/${d.id}`} className={styles.link} prefetch={false}>
-                  <Thumb src={`/explore/${d.id}/render`} preview={designTarget(d)} title={`${d.label} (${d.themeName}) 미리보기`} />
-                  <h3 className={styles.title}>{d.themeName}{d.variantLabel ? ` · ${d.variantLabel}` : ''}</h3>
-                  <Recipe d={d} modeLabel={modeLabel} />
-                </Link>
-              </li>
-            ))}
+            {featured.map(d=><ExhibitionCard key={d.id} d={d} modeLabel={modeLabel} comparison />)}
           </ul>
         </section>
       ) : null}
@@ -99,17 +109,7 @@ export default async function ExplorePage({searchParams}: Props) {
       </Suspense>
       {view.items.length ? (
         <ul className={styles.grid} aria-labelledby="explore-all">
-          {view.items.map(d => (
-            <li key={d.id} className={styles.card}>
-              <Link href={`/explore/${d.id}`} className={styles.link} prefetch={false}>
-                <Thumb src={`/explore/${d.id}/render`} preview={designTarget(d)} title={`${d.label} (${d.themeName}) 미리보기`} />
-                <h3 className={styles.title}>{d.label}</h3>
-                <p className={styles.meta}>{d.pageTypeLabel} · {d.styleLabel}</p>
-                <Recipe d={d} modeLabel={modeLabel} />
-                {d.curationLabel ? <p className={styles.badge}>여러 재료를 함께 바꾼 사례</p> : null}
-              </Link>
-            </li>
-          ))}
+          {view.items.map(d=><ExhibitionCard key={d.id} d={d} modeLabel={modeLabel}/>)}
         </ul>
       ) : (
         <div className={styles.empty}>
@@ -150,6 +150,7 @@ function PlatformCases() {
                 <Thumb src={renderSrc(request)} preview={{kind: 'assemble', request}} title={`${k.title} 미리보기`} />
                 <h3 className={styles.title}>{k.title}</h3>
                 <p className={styles.meta}>{purposeOf(k.state.purpose)?.label} · {names.map(id => material(id)?.label ?? shortId(id)).join(' · ')}</p>
+                <span className={styles.caseAction}>이 조합을 Studio에서 열기</span>
               </Link>
             </li>
           );

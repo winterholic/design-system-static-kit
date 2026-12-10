@@ -28,3 +28,37 @@ test('Explore browse modes isolate gallery and actual registered groups',async({
   await expect(page.getByRole('group',{name:'비교할 조건'})).toBeVisible();
   await expect(page.getByRole('group',{name:/공통 재료/})).toBeVisible();
 });
+
+for(const width of [390,1280]){
+  test('Exhibition card actions preserve actual design and related scope at '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height:844});
+    await page.goto('/explore');
+    const gallery=page.locator('ul[aria-labelledby="explore-all"]');
+    const cards=gallery.locator('[data-design]');
+    await expect(cards.first()).toBeVisible();
+    expect(await cards.count()).toBeLessThanOrEqual(24);
+    expect(await gallery.locator('iframe').count()).toBe(0);
+    expect(await gallery.locator('[data-preview="static"] img').count()).toBe(await cards.count());
+    const card=cards.first();
+    const id=await card.getAttribute('data-design');
+    const type=await card.getAttribute('data-page-type');
+    const style=await card.getAttribute('data-style');
+    const edit=await card.getByTestId('design-studio-link').getAttribute('href');
+    await card.getByRole('link',{name:/같은 유형·스타일 보기/}).click();
+    await expect(page).toHaveURL(url=>url.searchParams.get('type')===type&&url.searchParams.get('style')===style);
+    await expect(cards.first()).toBeVisible();
+    const scoped=await cards.evaluateAll(nodes=>nodes.map(node=>[node.dataset.pageType,node.dataset.style]));
+    expect(scoped.every(([t,s])=>t===type&&s===style)).toBe(true);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/explore$/);
+    await cards.first().locator('a[href^="/explore/"]').click();
+    await expect(page).toHaveURL(url=>url.pathname==='/explore/'+id);
+    await expect(page.getByRole('link',{name:'Studio에서 열기'})).toHaveAttribute('href',edit);
+    const scopes=page.getByRole('navigation',{name:'비슷한 디자인 탐색'});
+    await expect(scopes.getByRole('link',{name:'같은 페이지 유형'})).toHaveAttribute('href','/explore?type='+encodeURIComponent(type));
+    await expect(scopes.getByRole('link',{name:'같은 스타일'})).toHaveAttribute('href','/explore?style='+encodeURIComponent(style));
+    await page.goBack();
+    await expect(cards.first()).toHaveAttribute('data-design',id);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+}

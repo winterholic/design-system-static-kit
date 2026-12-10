@@ -21,3 +21,6 @@
 .related ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .recipeLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; max-width: var(--measure); }
 .recipeLine .swatches { margin-top: 0; }
+
+.relatedScopes { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block:var(--space-3); }
+.relatedScopes a { display:inline-flex; align-items:center; min-height:var(--tap-min); border:1px solid var(--color-line); border-radius:var(--radius); padding-inline:var(--space-3); font-size:var(--text-sm); }

@@ -33,7 +33,7 @@ export default async function DesignPage({params}: Props) {
 
   return (
     <div className="page">
-      <p className={styles.crumb}><Link href="/explore">Explore</Link> / {design.pageTypeLabel}</p>
+      <p className={styles.crumb}><Link href="/explore" prefetch={false}>Exhibition</Link> / <Link href={'/explore?'+new URLSearchParams({type:design.pageType,view:'types'})} prefetch={false}>{design.pageTypeLabel}</Link></p>
       <div className={styles.head}>
         <div>
           <h1 className="page-title">{design.label}</h1>
@@ -66,12 +66,17 @@ export default async function DesignPage({params}: Props) {
         </dl>
       </details>
 
+      <nav className={styles.relatedScopes} aria-label="비슷한 디자인 탐색">
+        <Link href={'/explore?'+new URLSearchParams({type:design.pageType})} prefetch={false}>같은 페이지 유형</Link>
+        <Link href={'/explore?'+new URLSearchParams({style:design.styleId})} prefetch={false}>같은 스타일</Link>
+        <Link href={'/explore?'+new URLSearchParams({theme:design.themeId})} prefetch={false}>같은 테마</Link>
+      </nav>
       <CopyJson src={`/explore/${design.id}/blueprint.json`} label="Blueprint JSON" />
 
       {siblings.length ? (
         <div className={styles.related}>
           같은 템플릿의 다른 테마
-          <ul>{siblings.map(s => <li key={s.id}><Link href={`/explore/${s.id}`}>{s.themeName}{s.variantLabel ? ` · ${s.variantLabel}` : ''}</Link></li>)}</ul>
+          <ul>{siblings.map(s => <li key={s.id}><Link href={`/explore/${s.id}`} prefetch={false}>{s.themeName}{s.variantLabel ? ` · ${s.variantLabel}` : ''}</Link></li>)}</ul>
         </div>
       ) : null}
     </div>
