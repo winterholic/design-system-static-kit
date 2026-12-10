@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
+import {RelatedMaterials} from '@/features/materials/RelatedMaterials';
 import {Thumb} from '@/features/explore/Thumb';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {assembleDesign, material, materials, platformReady, probeDesign, recommend} from '@/features/platform/platform.server';
@@ -80,6 +81,9 @@ export default async function StylesPage({searchParams}: Props) {
     return `/materials/styles${s ? `?${s}` : ''}`;
   };
   const current = chosen.map(m => shortId(m.id));
+  // A comparison may contain different styles. Choose one explicit anchor, never merge their preferences.
+  const relatedStyle=chosen.find(m=>shortId(m.id)===first(sp.relatedStyle));
+  const relatedHref=(anchor:string,related:string)=>{const p=new URLSearchParams({purpose:purpose.id,with:current.join(','),kind});if(anchor)p.set('relatedStyle',anchor);if(related)p.set('related',related);return '/materials/styles?'+p.toString()+'#style-relations';};
   const toggle = (id: string) => (current.includes(id) ? current.filter(x => x !== id) : [...current, id].slice(-4));
   const content = purpose.id === 'editorial-docs' ? SAMPLES.doc.content : purpose.id === 'work-dashboard' ? SAMPLES.dash.content : undefined;
   return (
@@ -111,6 +115,12 @@ export default async function StylesPage({searchParams}: Props) {
         })}
       </ul>
 
+      <section id="style-relations" aria-label="스타일 맥락 관계 탐색" className={matStyles.relatedPanel}>
+        <h2 className="section-title">스타일에 어울리는 재료</h2>
+        <p>비교 중인 스타일 하나를 선택해 해당 맥락의 선호와 금지를 확인합니다.</p>
+        <nav className={matStyles.relatedNav} aria-label="추천 기준 스타일">{chosen.map(m=><Link key={m.id} href={relatedHref(shortId(m.id),'')} prefetch={false} scroll={false} aria-current={relatedStyle?.id===m.id?'true':undefined}>{m.label}</Link>)}</nav>
+        {relatedStyle?<RelatedMaterials kinds={['palette','subtoken-set','type-system','family']} active={first(sp.related)} selected={[]} context={purpose.context} styleContext={relatedStyle.id} mode="light" hrefFor={k=>relatedHref(shortId(relatedStyle.id),k)} applyHrefFor={id=>{const [kind,value]=id.split(':');const base={purpose:purpose.id,style:shortId(relatedStyle.id),mode:'light' as const,step:'swap' as const};return kind==='palette'?writeState({...base,palette:value}):kind==='subtoken-set'?writeState({...base,set:value}):kind==='type-system'?writeState({...base,type:value}):kind==='family'?writeState({...base,family:value}):null;}}/>:null}
+      </section>
       <OtherMaterials purposeId={purpose.id} kind={kind} content={content} hrefFor={k => `/materials/styles?${new URLSearchParams({...(purpose.id !== PURPOSES[0].id ? {purpose: purpose.id} : {}), ...(asked.length ? {with: asked.join(',')} : {}), kind: k})}#other`} />
     </PageShell>
   );

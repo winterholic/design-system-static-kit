@@ -293,3 +293,8 @@
 .relatedRows small { color:var(--color-muted); }
 .relatedRows a { min-height:var(--tap-min); display:inline-flex; align-items:center; }
 @media(min-width:900px) { .relatedRows { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.contractSlots { list-style:none; padding:0; margin:0; display:grid; gap:var(--space-2); }
+.contractSlots > li { min-width:0; padding:var(--space-2); border:1px solid var(--color-line); border-radius:var(--radius); }
+.contractSlots .relatedNav { margin-top:var(--space-1); }
+.contractSlots code { overflow-wrap:anywhere; }

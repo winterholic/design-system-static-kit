@@ -1,3 +1,4 @@
+import {MaterialRelations} from '@/features/materials/MaterialRelations';
 import {MaterialsNav, LibraryKindLink} from '@/features/materials/MaterialsNav';
 import {notFound} from 'next/navigation';
 import {connection} from 'next/server';
@@ -32,5 +33,6 @@ export default async function ComponentPage({params}: Props) {
     <MaterialsNav current="components" compact />
     {view.material?.kind === 'chart-preset' ? <LibraryKindLink kind="chart-preset">다른 차트 프리셋 보기</LibraryKindLink> : view.material?.kind === 'layout' ? <LibraryKindLink kind="layout">다른 레이아웃 패턴 보기</LibraryKindLink> : null}
     <ComponentDetailTabs view={view} />
+    {view.material?.kind==='layout'||view.material?.kind==='chart-preset'?<MaterialRelations id={view.type} kind={view.material.kind} />:null}
   </div>;
 }

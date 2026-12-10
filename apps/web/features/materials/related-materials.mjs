@@ -14,3 +14,13 @@ export function relatedMaterialHref(id,mode){
   if(kind==='family'||kind==='subtoken-set')return '/components?'+new URLSearchParams({q:id,kind});
   return null;
 }
+
+/** Layout accept strings are the registered slot contract, not a computed guarantee.
+ * @param {string} id
+ */
+export function slotMaterialHref(id) {
+  if(/^purpose:[a-z0-9-]+\.[a-z0-9-]+$/.test(id))return '/components/purpose/'+id.slice(8).replace('.', '/');
+  if(/^group:[a-z0-9-]+$/.test(id))return '/components?'+new URLSearchParams({q:'purpose:'+id.slice(6)+'.',kind:'purpose-family'});
+  if(/^layout:[a-z0-9-]+$/.test(id))return '/components/'+id;
+  return null;
+}
