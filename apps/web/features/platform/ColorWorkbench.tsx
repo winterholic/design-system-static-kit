@@ -45,6 +45,12 @@ export function ColorWorkbench(props:Props) {
   const saturationFiltered=useMemo(()=>filterPalettesBySaturation(filtered,query.saturation) as Material[],[filtered,query.saturation]);
   const pageCount=Math.max(1,Math.ceil(saturationFiltered.length/24)), page=Math.min(Math.max(1,Number(query.page)||1),pageCount);
   const visible=useMemo(()=>visiblePalettePage(saturationFiltered,page) as Material[],[saturationFiltered,page]);
+  // Rank is supplied by Core. Never recalculate compatibility or aesthetic fit in the UI.
+  const rankedSets=useMemo(()=>{
+    const rank=new Map(proposals?.candidates.map(candidate=>[candidate.set,candidate.rank]));
+    return sets.filter(set=>rank.has(set.id)).sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
+  },[sets,proposals]);
+  const rejectedSets=useMemo(()=>sets.filter(set=>proposals?.rejected.some(row=>row.set===set.id)),[sets,proposals]);
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
   const tokenMap=useMemo(()=>colorVars((assembled as any)?.tokens),[assembled]);
   const tokenEntries=useMemo(()=>activeTab==='tokens'?Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value)):[],[activeTab,tokenMap]);
@@ -96,26 +102,31 @@ export function ColorWorkbench(props:Props) {
         <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
-        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p></div><div className={styles.previewActions}>{assembled ? <><Link href={share('tokens')} prefetch={false}>전체 색상 토큰 보기</Link><Link href={studioHref} prefetch={false}>Studio에서 열기</Link></> : null}<button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
+        <div className={styles.libraryTop}><div><h3 id="recommended-sets">추천 서브토큰 세트</h3><p>같은 팔레트에서 역할 배분을 비교하세요. Core 추천 순서이며 미감의 보증은 아닙니다.</p></div>{selectedProposal ? <a href="#preview-title">선택 조합 미리보기</a> : null}</div>
+        {proposals ? <p className={styles.selectionNotice} data-testid="set-summary">호환 {rankedSets.length}개 · 사용 불가 {rejectedSets.length}개</p> : null}
+        {proposals && !rankedSets.length ? <p className={styles.error} role="status">이 팔레트와 호환되는 서브토큰 세트가 없습니다. 다른 팔레트를 선택하세요.</p> : null}
+        <ul className={styles.setGrid} data-testid="set-list">{rankedSets.map(set=>{
+          const candidate=proposals?.candidates.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
+          const vars=candidate?.modes?.[mode]?.vars??{};
+          const accepted=!!candidate;
+          return <li key={set.id} className={styles.setCard} data-set={shortId(set.id)} data-compatible={accepted} data-selected={picked} data-rank={candidate?.rank}>
+            <div className={styles.setTitle}><div><h4>{set.label}</h4><p>{(set.contexts??[]).slice(0,3).map(contextLabel).join(' · ')}</p></div><span className={accepted?styles.good:styles.bad}>{accepted?'호환':'사용 불가'}</span></div>
+            <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{candidate?`${candidate.rank}/${proposals?.candidates.length}`:'—'}</b></span><span>추천 점수 <b>{candidate?.score??'—'}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
+            {accepted && candidate.modes[mode] ? <TokenDrivenPreview tokens={vars} compact /> : null}
+            {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
+            {accepted ? <Link href={`${setHref(set.id)}#preview-title`} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
+          </li>;
+        })}</ul>
+        {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p><a href="#recommended-sets">다른 서브토큰 비교</a></div><div className={styles.previewActions}>{assembled ? <><Link href={share('tokens')} prefetch={false}>전체 색상 토큰 보기</Link><Link href={studioHref} prefetch={false}>Studio에서 열기</Link></> : null}<button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
           {notice?<p role="status" className={styles.notice}>{notice}</p>:null}
           {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
           <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
         </section> : <p className={styles.error} role="status">호환되는 세트를 선택하면 실제 조립 미리보기가 표시됩니다.</p>}
-        <div className={styles.libraryTop}><div><h3>서브토큰 세트 비교</h3><p>같은 팔레트와 예시 화면에서 역할 배분의 차이를 비교합니다. 추천 순위와 호환 여부는 별개입니다.</p></div></div>
-        <ul className={styles.setGrid} data-testid="set-list">{sets.map(set=>{
-          const candidate=proposals?.candidates.find(x=>x.set===set.id), denied=proposals?.rejected.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
-          const vars=candidate?.modes?.[mode]?.vars??{};
-          const accepted=!!candidate;
-          return <li key={set.id} className={styles.setCard} data-set={shortId(set.id)} data-compatible={accepted} data-selected={picked}>
-            <div className={styles.setTitle}><div><h4>{set.label}</h4><p>{(set.contexts??[]).slice(0,3).map(contextLabel).join(' · ')}</p></div><span className={accepted?styles.good:styles.bad}>{accepted?'호환':'사용 불가'}</span></div>
-            <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{candidate?`${candidate.rank}/${proposals?.candidates.length}`:'—'}</b></span><span>추천 점수 <b>{candidate?.score??'—'}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
-            {accepted && candidate.modes[mode] ? <TokenDrivenPreview tokens={vars} compact /> : null}
-            {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
-            {denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}
-            {accepted ? <Link href={setHref(set.id)} prefetch={false} scroll={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
-          </li>;
-        })}</ul>
+        {rejectedSets.length ? <details className={styles.rejected} data-testid="rejected-sets"><summary>사용 불가 세트 {rejectedSets.length}개와 사유</summary><ul>{rejectedSets.map(set=>{
+          const denied=proposals?.rejected.find(row=>row.set===set.id);
+          return <li key={set.id} data-set={shortId(set.id)} data-compatible="false"><strong>{set.label}</strong>{denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}</li>;
+        })}</ul></details> : null}
         {paletteMetadata ? <PaletteMetadataPanel metadata={paletteMetadata} /> : null}
       </>}</section> : null}
 

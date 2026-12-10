@@ -124,7 +124,16 @@ test('selection compares 25 Core proposals, renders only the selected pair, and 
   await card.click();
   await expect(page).toHaveURL(new RegExp(`palette=${chosen}`));
   await expect(page.getByRole('tab',{name:'서브토큰 세트'})).toHaveAttribute('aria-selected','true');
-  await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  const proposed=core.proposeSubtokenSets({palette:`palette:${chosen}`});
+  expect(proposed.ok).toBe(true);
+  const ranked=[...proposed.value.candidates].sort((a,b)=>a.rank-b.rank);
+  const rows=page.getByTestId('set-list').locator(':scope > li');
+  await expect(rows).toHaveCount(ranked.length);
+  expect(await rows.evaluateAll(items=>items.map(item=>item.getAttribute('data-set')))).toEqual(ranked.map(row=>row.set.replace(/^subtoken-set:/,'')));
+  expect(await rows.evaluateAll(items=>items.map(item=>Number(item.getAttribute('data-rank'))))).toEqual(ranked.map(row=>row.rank));
+  expect(await page.getByTestId('rejected-sets').locator(':scope > ul > li').count()).toBe(proposed.value.rejected.length);
+  expect(ranked.length+proposed.value.rejected.length).toBe(25);
+  expect(await page.getByTestId('set-list').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('[data-testid="token-preview"]'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await expect(page.getByTestId('color-core-layers')).toHaveCount(0);
   const standardSample=page.locator('[data-set="standard"]').getByTestId('set-color-sample');
   await expect(standardSample.getByRole('img')).toBeVisible();
@@ -240,7 +249,10 @@ test('legacy palette detail preserves mode, hash and not-found behavior',async({
   await page.goto('/materials/palettes/ocean-cool?mode=dark#sets');
   await expect(page).toHaveURL(/\/materials\/palettes\/ocean-cool\?mode=dark#sets/);
   await expect(page.getByRole('button',{name:'다크'})).toHaveAttribute('aria-pressed','true');
-  await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(25);
+  const proposed=core.proposeSubtokenSets({palette:'palette:ocean-cool'});
+  expect(proposed.ok).toBe(true);
+  await expect(page.getByTestId('set-list').locator(':scope > li')).toHaveCount(proposed.value.candidates.length);
+  expect(await page.getByTestId('rejected-sets').locator(':scope > ul > li').count()).toBe(proposed.value.rejected.length);
   expect((await request.get('/materials/palettes/not-a-palette')).status()).toBe(404);
 });
 

@@ -27,3 +27,5 @@ See [frontend performance closeout](frontend-performance-closeout.md). Historica
 
 ## Work log
 - 2026-12-11: backlog created from product direction. UX-01 first independent slice; no feature completion claimed yet.
+
+- UX-01 implementation: order compatible cards by actual Core rank, place list before selected preview, separate rejected sets in a disclosure, add preview/return anchors. Existing Core calls, token specimens, mode, filters and export unchanged. Browser regression assertions compare exact Core IDs, ranks and rejected count. Pending CI and performance verification; checkbox intentionally open.
