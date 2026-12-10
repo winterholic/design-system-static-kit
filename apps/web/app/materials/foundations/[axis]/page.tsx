@@ -1,6 +1,5 @@
-import Link from 'next/link';
+import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {notFound} from 'next/navigation';
-import {PageShell} from '@/shell/PageShell';
 import {ValueSample, valueFacts} from '@/features/materials/FoundationSamples';
 import {foundationAxes, iconRows} from '@/features/materials/materials.server';
 import {studioForAxis} from '@/features/materials/studio-link';
@@ -27,9 +26,10 @@ export default async function AxisPage({params}: Props) {
   const icons = iconRows();
   return (
     <div className="page">
-      <p className={styles.crumb}><Link href="/materials">Materials</Link> / <Link href="/materials/foundations">기초 재료</Link></p>
+      <p className={styles.crumb}>Library · 기초 재료</p>
       <h1 className="page-title">{axis.label}</h1>
       <p className="page-lead">값 {axis.values.length}개를 비교하고 마음에 드는 값을 Studio에서 바로 써 보세요. Studio에서 쓸 수 없는 값은 이유 코드와 함께 표시합니다.</p>
+      <MaterialsNav current="foundations" compact />
       <ul className={styles.valueList}>
         {axis.values.map(v => (
           <li key={v.id} className={styles.valueRow} data-value={v.id}>

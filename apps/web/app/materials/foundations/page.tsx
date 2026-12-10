@@ -18,7 +18,7 @@ export default async function FoundationsPage({searchParams}: Props) {
   const requested = Array.isArray(params.category) ? params.category[0] : params.category;
   const category = FOUNDATION_CATEGORIES.find(item => item.id === requested) ?? FOUNDATION_CATEGORIES[0];
   return (
-    <PageShell eyebrow="Materials · 기초 재료" title="Foundations" lead="Core 정의와 실제 렌더를 범주별로 확인합니다. 선택한 범주만 불러오며 링크와 브라우저 뒤로 가기로 선택을 복원합니다.">
+    <PageShell eyebrow="Library · 기초 재료" title="Foundations" lead="Core 정의와 실제 렌더를 범주별로 확인합니다. 선택한 범주만 불러오며 링크와 브라우저 뒤로 가기로 선택을 복원합니다.">
       <MaterialsNav current="foundations" />
       <nav className={styles.foundationNav} aria-label="Foundations 하위 카테고리">
         {FOUNDATION_CATEGORIES.map(item => <Link

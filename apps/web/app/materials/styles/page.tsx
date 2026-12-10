@@ -61,7 +61,7 @@ export default async function StylesPage({searchParams}: Props) {
   const sp = await searchParams;
   const kindAsked = first(sp.kind);
   const kind = (OTHER_KINDS.find(k => k.id === kindAsked) ?? OTHER_KINDS[0]).id;
-  if (!platformReady()) return <PageShell eyebrow="Materials" title="표면·모션·상태"><MaterialsNav current="styles" /><Unavailable what="스타일 맥락 비교" /></PageShell>;
+  if (!platformReady()) return <PageShell eyebrow="Library · 스타일" title="표면·모션·상태"><MaterialsNav current="styles" /><Unavailable what="스타일 맥락 비교" /></PageShell>;
   const purpose = purposeOf(first(sp.purpose)) ?? PURPOSES[0];
   const all = materials('style-context');
   const asked = (first(sp.with) ?? '').split(',').filter(x => /^[a-z0-9-]+$/.test(x));
@@ -83,7 +83,7 @@ export default async function StylesPage({searchParams}: Props) {
   const toggle = (id: string) => (current.includes(id) ? current.filter(x => x !== id) : [...current, id].slice(-4));
   const content = purpose.id === 'editorial-docs' ? SAMPLES.doc.content : purpose.id === 'work-dashboard' ? SAMPLES.dash.content : undefined;
   return (
-    <PageShell eyebrow="Materials" title="표면·모션·상태" lead="스타일 맥락은 모서리, 그림자, 모션, 배경, 셸의 선호를 한 묶음으로 정합니다. 같은 페이지에 맥락만 바꿔 적용해 차이를 비교하세요.">
+    <PageShell eyebrow="Library · 스타일" title="표면·모션·상태" lead="스타일 맥락은 모서리, 그림자, 모션, 배경, 셸의 선호를 한 묶음으로 정합니다. 같은 페이지에 맥락만 바꿔 적용해 차이를 비교하세요.">
       <MaterialsNav current="styles" />
       <div className={styles.toolbar}>
         <div className={`${styles.seg} ${matStyles.purposeSeg}`} role="group" aria-label="페이지 유형">

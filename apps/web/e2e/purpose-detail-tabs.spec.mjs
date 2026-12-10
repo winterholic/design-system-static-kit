@@ -21,3 +21,18 @@ test('purpose detail mounts only selected tab and preserves the exact query', as
   await expect(page.getByTestId('main-preview')).toBeVisible();
   await expect(page.getByTestId('visual-compare')).toHaveCount(0);
 });
+
+test('purpose details link to exact material kind without changing the saved selection',async({page})=>{
+  await page.goto('/components/purpose/card/pricing?visual=bold&p_size=large&tab=overview');
+  await expect(page.getByTestId('library-nav')).toBeVisible();
+  const link=page.getByTestId('library-kind-return');
+  await expect(link).toHaveAttribute('href','/components?kind=purpose-family');
+  await link.click();
+  await expect(page.getByLabel('재료 종류 필터')).toHaveValue('purpose-family');
+  await expect(page.getByTestId('components-list')).toHaveAttribute('aria-busy','false');
+  await page.goBack();
+  await expect(page.getByRole('tab',{name:'Overview',exact:true})).toHaveAttribute('aria-selected','true');
+  const query=new URL(page.url()).searchParams;
+  expect(query.get('visual')).toBe('bold');
+  expect(query.get('p_size')).toBe('large');
+});

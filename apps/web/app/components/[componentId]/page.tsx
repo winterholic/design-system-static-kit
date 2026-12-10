@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import {MaterialsNav, LibraryKindLink} from '@/features/materials/MaterialsNav';
 import {notFound} from 'next/navigation';
 import {connection} from 'next/server';
 import {ComponentDetailTabs} from '@/features/components/ComponentDetailTabs';
@@ -24,11 +24,13 @@ export default async function ComponentPage({params}: Props) {
   if (!view) notFound();
 
   return <div className="page">
-    <p className={styles.crumb}><Link href="/components">Components</Link> / {view.groupLabel}</p>
+    <p className={styles.crumb}>Library · {view.groupLabel}</p>
     <div className={styles.head}>
       <h1 className="page-title">{view.label}</h1>
       <p className={styles.sub}><code>{view.type}</code></p>
     </div>
+    <MaterialsNav current="components" compact />
+    {view.material?.kind === 'chart-preset' ? <LibraryKindLink kind="chart-preset">다른 차트 프리셋 보기</LibraryKindLink> : view.material?.kind === 'layout' ? <LibraryKindLink kind="layout">다른 레이아웃 패턴 보기</LibraryKindLink> : null}
     <ComponentDetailTabs view={view} />
   </div>;
 }

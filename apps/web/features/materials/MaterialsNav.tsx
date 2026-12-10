@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type {ReactNode} from 'react';
 import {platformReady} from '@/features/platform/platform.server';
 import styles from './materials.module.css';
 
@@ -13,11 +14,16 @@ const SECTIONS = [
 export type MaterialsSection = (typeof SECTIONS)[number]['id'] | 'palettes';
 
 /** Library 하위 탐색: 기존 Materials 및 Components 주소를 하나의 사용자 영역으로 연결한다. */
-export function MaterialsNav({current}: {current: MaterialsSection}) {
+export function MaterialsNav({current, compact = false}: {current: MaterialsSection; compact?: boolean}) {
   const ready = platformReady();
   return (
-    <nav className={styles.subnav} aria-label="재료 종류">
+    <nav className={compact ? `${styles.subnav} ${styles.subnavCompact}` : styles.subnav} aria-label="재료 종류" data-testid="library-nav">
       {SECTIONS.filter(s => ready || s.id !== 'styles').map(s => <Link key={s.id} href={s.id === 'color' && !ready ? '/materials/color' : s.href} prefetch={false} className={styles.subLink} aria-current={s.id === current || (s.id === 'color' && current === 'palettes') ? 'page' : undefined}>{s.label}</Link>)}
     </nav>
   );
+}
+
+/** Known catalog kinds point to the same indexed search, not another inventory. */
+export function LibraryKindLink({kind, children}: {kind: string; children: ReactNode}) {
+  return <Link className={styles.kindReturn} href={`/components?kind=${encodeURIComponent(kind)}`} prefetch={false} data-testid="library-kind-return">{children}</Link>;
 }

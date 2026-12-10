@@ -45,7 +45,7 @@ function paletteLibrary(setRows: Material[]): Material[] {
 
 export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:overridePath}: {entry:ColorEntry; searchParams:Promise<Query>; paletteId?:string; path?:string}) {
   const query = await searchParams;
-  if (!platformReady()) return <PageShell eyebrow="Materials · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
+  if (!platformReady()) return <PageShell eyebrow="Library · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
   const setRows = materials('subtoken-set');
   const palettes = paletteLibrary(setRows);
   const activeTab = readColorWorkbenchTab(entry, first(query.tab));
@@ -116,7 +116,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   } : null;
   if (proposed && !proposed.ok) assemblyErrors = [...assemblyErrors,...proposed.errors.map(error => `${error.code}: ${error.message}`)];
   const selectedExists = !rawPalette || !!selectedPalette;
-  return <PageShell eyebrow="Materials · 색" title="색상 작업대" lead="팔레트에서 출발해 Core가 검증한 세트와 실제 토큰으로 이어집니다. 선택한 조합만 조립하고, 입력한 색은 저장하지 않습니다.">
+  return <PageShell eyebrow="Library · 색" title="색상 작업대" lead="팔레트에서 출발해 Core가 검증한 세트와 실제 토큰으로 이어집니다. 선택한 조합만 조립하고, 입력한 색은 저장하지 않습니다.">
     <MaterialsNav current="color" />
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}

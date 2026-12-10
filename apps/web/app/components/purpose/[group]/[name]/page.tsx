@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Suspense} from 'react';
 import {PageShell} from '@/shell/PageShell';
+import {MaterialsNav, LibraryKindLink} from '@/features/materials/MaterialsNav';
 import {PurposeDetailNav} from '@/features/components/PurposeDetailNav';
 import {specimenGeometry} from '@/features/components/specimen-model.mjs';
 import specimenStyles from '@/features/components/components.module.css';
@@ -82,9 +83,10 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
   return (
-    <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
+    <PageShell eyebrow={`Library · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
       <p className={styles.meta}>{fam.purpose.split(/(?<=[.다])\s/).slice(1).join(' ')}</p>
-      <p className={styles.meta}><Link href="/components" prefetch={false}>컴포넌트 목록</Link> · 맥락 {fam.contexts.join(', ')} · 기반 {fam.children.map(shortId).join(', ')}</p>
+      <MaterialsNav current="components" compact />
+      <p className={styles.meta}><LibraryKindLink kind="purpose-family">다른 목적 컴포넌트 보기</LibraryKindLink> · 맥락 {fam.contexts.join(', ')} · 기반 {fam.children.map(shortId).join(', ')}</p>
       {notes.length ? <div className="note" role="status" data-testid="auto-adjusted">{notes.map(n => <p key={n}>{n}</p>)}</div> : null}
 
       <PurposeDetailNav tabs={tabs} active={active} />

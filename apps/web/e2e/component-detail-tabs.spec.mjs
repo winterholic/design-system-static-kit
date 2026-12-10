@@ -228,3 +228,28 @@ test('레이아웃 Playground 는 받지 않는 밀도를 고르기 전에 비�
   const preview = page.frameLocator('iframe[title="layout:bento 컴파일 미리보기"]');
   await expect(preview.locator('.kit-lay[data-density="spacious"]')).toBeVisible();
 });
+
+for (const width of [390,1280]) {
+  test(`Library detail navigation preserves component selection at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:844});
+    const hits=[];
+    page.on('request',request=>{const path=new URL(request.url()).pathname;if(path==='/search-index.json'||path.startsWith('/catalog-chunks/'))hits.push(path);});
+    await page.goto('/components/button-control?tab=tokens');
+    const nav=page.getByTestId('library-nav');
+    await expect(nav.getByRole('link',{name:'UI 부품·차트·레이아웃'})).toHaveAttribute('aria-current','page');
+    expect(hits).toEqual([]);
+    await nav.getByRole('link',{name:'기초 재료'}).click();
+    await expect(page).toHaveURL(/\/materials\/foundations$/);
+    await page.goto('/materials/foundations/radius');
+    await expect(nav.getByRole('link',{name:'기초 재료'})).toHaveAttribute('aria-current','page');
+    await nav.getByRole('link',{name:'색상 작업대'}).click();
+    await expect(page).toHaveURL(/\/materials\/palettes$/);
+    await page.goBack();
+    await expect(nav.getByRole('link',{name:'기초 재료'})).toHaveAttribute('aria-current','page');
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/components\/button-control\?tab=tokens/);
+    await expect(page.getByRole('tab',{name:'Tokens'})).toHaveAttribute('aria-selected','true');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+}
