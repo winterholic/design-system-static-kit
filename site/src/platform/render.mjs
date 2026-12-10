@@ -182,7 +182,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   if (cardFamily) walk(b.tree.children, n => { if (n.type === 'card-surface') tagOrder.push(cardFamily); });
 
   let design, body, artLog = {};
-  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement));
+  const shellHeaderIndex = purposes.findIndex(p => ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom'].includes(p.placement));
   let shellHeader = null;
   if (shellHeaderIndex >= 0) {
     const p = purposes[shellHeaderIndex];
@@ -199,7 +199,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
       return stop({page});
     }
   }
-  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? (purposes[shellHeaderIndex].placement === 'shell-drawer' ? {drawer: shellHeader.html} : {header: shellHeader.html}) : null); auditPage(design, artLog.arts); }
+  try { design = planComposition(b); body = renderTree(b, design, artLog, shellHeader ? (purposes[shellHeaderIndex].placement === 'shell-drawer' ? {drawer: shellHeader.html} : purposes[shellHeaderIndex].placement === 'shell-bottom' ? {bottom: shellHeader.html} : {header: shellHeader.html}) : null); auditPage(design, artLog.arts); }
   catch (e) { diagnostics.push(diag('P_RENDER', '$.tree', e.message)); return stop({page}); }
   const usedStateIds = [];
   for (const st of style.states) {
@@ -256,11 +256,14 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
     ...[...usedBases].sort().map(x => reg.kind('base-component').implementation(x).styles).filter(x => !legacyCss.includes(x)),
     ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).sharedCss).filter(Boolean)), ...new Set(usedPurposes.map(p => getPurposeFamily(p.id).css)),
   ].join('\n') + '\n' : '';
-  const shellPurposeCss = shellHeader && purposes[shellHeaderIndex].placement !== 'shell-aside' ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
+  const shellPurposeCss = shellHeader && ['shell-header', 'shell-drawer'].includes(purposes[shellHeaderIndex].placement) ? '\n.kit-shell>[data-purpose="navigation.topbar"]{display:block;min-width:0}.kit-shell>[data-purpose="navigation.topbar"]:has(>.pf-topbar[data-sticky=sticky]){position:sticky;top:0;z-index:30}@media print{.kit-shell>[data-purpose="navigation.topbar"]{display:none!important}}\n' : '';
   const drawerCss = purposes[shellHeaderIndex]?.placement === 'shell-drawer' ? '\n.kit-shell>.kit-header[data-shell-drawer]{justify-content:space-between;overflow:visible}.kit-header[data-shell-drawer]:has([data-ehi-trigger][aria-expanded=true]){position:sticky;top:0;z-index:100}@media print{.kit-header[data-shell-drawer]{display:none!important}}\n' : '';
   const asideCss = purposes[shellHeaderIndex]?.id === 'purpose:navigation.sidebar' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]>.pf-sidebar{max-width:none;min-width:0}@media(max-width:720px){.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{position:static;max-height:none;overflow:visible}}@media print{.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{display:none!important}.kit-shell[data-shell=sidebar]{display:block}}\n' : '';
   const collapsibleAsideCss = purposes[shellHeaderIndex]?.id === 'purpose:navigation.collapsible-sidebar' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto;padding:var(--kit-sp-item);box-sizing:border-box}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]>.ehi-sidebar{max-inline-size:none;min-width:0}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"] .ehi-panel{max-inline-size:100%}@media(max-width:720px){.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{position:static;max-height:none;overflow:visible}}@media print{.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{display:none!important}.kit-shell[data-shell=sidebar]{display:block}}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss;
+  // The bottom wrapper is a real flow item. Sticky positioning reserves its actual
+  // height (including wrapped labels and safe area) instead of estimating a fixed clearance.
+  const bottomCss = purposes[shellHeaderIndex]?.placement === 'shell-bottom' ? '\n.kit-shell[data-shell-bottom]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.kit-shell[data-shell-bottom]>.kit-body{flex:1;min-height:0;padding-bottom:0}.kit-shell[data-shell-bottom]>.kit-header{flex:none}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]{display:block;min-width:0;flex:none;background:var(--kit-surface)}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]>.pf-bottom{position:static;max-width:32rem;margin-inline:auto;padding-inline-start:max(var(--kit-sp-near),env(safe-area-inset-left));padding-inline-end:max(var(--kit-sp-near),env(safe-area-inset-right))}@media(max-width:640px){.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]:has(>.pf-bottom[data-sticky]){position:sticky;bottom:0;z-index:30}.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]>.pf-bottom{max-width:none}}@media print{.kit-shell[data-shell-bottom]>[data-purpose="navigation.bottom"]{display:none!important}.kit-shell[data-shell-bottom]{display:block;min-height:0}}\n' : '';
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);

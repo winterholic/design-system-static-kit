@@ -41,6 +41,7 @@ export const PURPOSE_PLACEMENTS = Object.freeze([
   {purpose: 'editorial-docs', layout: 'docs-reference', slot: 'body', label: '문서 · 본문'},
   {purpose: 'commerce', layout: 'commerce-listing', slot: 'catalog', label: '커머스 · 상품 목록'},
   {purpose: 'commerce', layout: 'commerce-detail', slot: 'info', label: '커머스 · 상품 정보'},
+  {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'shell-bottom', label: '모바일 앱 · 하단 내비게이션', familyId: 'purpose:navigation.bottom', shell: 'dock'},
   {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'items', label: '모바일 앱 · 목록'},
   {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'action', label: '모바일 앱 · 주요 동작'},
   {purpose: 'work-dashboard', domainContext: 'mobile-app', layout: 'mobile-navigation', slot: 'filter', label: '모바일 앱 · 필터'},
