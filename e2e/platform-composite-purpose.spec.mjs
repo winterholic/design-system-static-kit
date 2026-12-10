@@ -19,14 +19,17 @@ for(const scenario of compositeCases())for(const width of [390,768,1280])test('c
     const broken=[...document.querySelectorAll('[aria-controls],[aria-labelledby]')].flatMap(el=>['aria-controls','aria-labelledby'].flatMap(attr=>(el.getAttribute(attr)??'').split(/\s+/).filter(id=>id&&!document.getElementById(id)).map(id=>({attr,id}))));
     return {duplicates,broken,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
   });
-  expect(structure.duplicates).toEqual([]);
-  expect(structure.broken).toEqual([]);
-  expect(structure.overflow).toBeLessThanOrEqual(1);
   const [layout]=await checkPage(page,{widths:[width],height:800,label:scenario.id});
   expect(layout.scanned.text+layout.scanned.clip+layout.scanned.overflow).toBeGreaterThan(0);
   // Retain all existing checker diagnostics, even when not yet baselined.
   await testInfo.attach('layout-probe.json',{body:JSON.stringify(layout,null,2),contentType:'application/json'});
   console.log(JSON.stringify({compositeLayout:{id:scenario.id,width,counts:layout.counts,errors:layout.findings.filter(f=>f.severity==='error'&&!f.exempt).map(({code,locator,evidence})=>({code,locator,evidence}))}}));
+  expect(structure.duplicates).toEqual([]);
+  expect(structure.broken).toEqual([]);
+  expect(structure.overflow).toBeLessThanOrEqual(1);
+  if(scenario.id==='collapsible-settings-tabs-popover'){
+    expect(layout.findings.filter(f=>f.code==='SMALL_TEXT'&&f.severity==='error'&&!f.exempt&&/^#block-\d+-title$/.test(f.locator))).toEqual([]);
+  }
   if(modal){
     const shell=page.locator('[data-purpose="navigation.drawer"]'),local=page.locator('[data-purpose="overlay.popover"]');
     const trigger=shell.locator('[data-ehi-trigger]'),dialog=shell.getByRole('dialog');

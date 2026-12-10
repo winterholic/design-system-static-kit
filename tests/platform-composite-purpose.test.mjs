@@ -33,3 +33,22 @@ for(const {id,request,text,chart} of compositeCases())test('composite page: '+id
   assert.equal(conflict.ok,false,'competing shell must be rejected');
   assert.ok(conflict.errors.length>0);
 });
+
+test('repeated automatic KPI instances get distinct deterministic IDs without rewriting caller Blueprint',()=>{
+  const request={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,content:{kpis:[{label:'첫 지표',value:'1'},{label:'두 번째 지표',value:'2'},{label:'세 번째 지표',value:'3'}]}};
+  const r=assembleDesign(request,{include});
+  assert.equal(r.ok,true,JSON.stringify(r.errors));
+  const v=r.value.candidates[0].value;
+  const ids=[...v.standalone.matchAll(/<div\b[^<>]*\bdata-purpose="card\.kpi"[^<>]*>/g)].map(m=>m[0].match(/\bid="([^"]+)"/)?.[1]);
+  assert.equal(ids.length,3);
+  assert.equal(new Set(ids).size,3);
+  assert.ok(ids.every(Boolean));
+  const before=JSON.stringify(v.blueprint);
+  const replay=compileBlueprint(v.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,JSON.stringify(replay.errors));
+  assert.equal(replay.value.html,v.standalone);
+  assert.equal(JSON.stringify(v.blueprint),before);
+  const duplicate=structuredClone(v.blueprint);
+  duplicate.materials.purposes[0].uid='same-card';duplicate.materials.purposes[1].uid='same-card';
+  assert.equal(compileBlueprint(duplicate).ok,false);
+});
