@@ -167,7 +167,6 @@
 /* Recover narrow control width lost to the new fieldset padding. Keep selected
    set label wrapping instead of ellipsis at 320px. */
 @media (max-width:360px) { .studioControlGroup { padding-inline:var(--space-1); } }
-.studioSetControl #s-set > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }
 
 /* Studio layout only: no duplicate preview or nested mobile scroll containers. */
 .workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); min-width:0; margin-top:var(--space-3); }
@@ -200,8 +199,8 @@
 .assemblyShare { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; min-width:0; }
 .assemblyShare input { width:100%; min-width:0; font:inherit; }
 
-/* Web #421: preserve the purpose-detail control baseline independently of the
-   new shell body leading; Studio long selected names must wrap, at every width. */
+/* Web #423: CSS Modules localize #id selectors, but the Select uses a literal
+   DOM id. Match the id attribute instead. Preserve the purpose-detail baseline. */
 .componentControls button[role="combobox"] { line-height:1.6; }
-.studioSwapControls button#s-set[role="combobox"] { height:auto; min-height:var(--tap-min); align-items:center; }
-.studioSwapControls button#s-set[role="combobox"] > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }
+.studioSwapControls button[id="s-set"][role="combobox"] { height:auto; min-height:var(--tap-min); align-items:center; }
+.studioSwapControls button[id="s-set"][role="combobox"] > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }

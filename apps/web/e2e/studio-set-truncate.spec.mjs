@@ -127,6 +127,8 @@ test.describe('Studio 서브토큰 세트 값 표시와 레이아웃', () => {
 
         expect(measurements.hasHorizontalOverflow, `${width}px 문서 가로 넘침 없음`).toBe(false);
         expect(measurements.value?.isTruncated, `${width}px 선택 문구가 잘리지 않음`).toBe(false);
+        expect(measurements.value?.whiteSpace, `${width}px 실제 선택값 줄바꿈 규칙 적용`).toBe('normal');
+        expect(measurements.value?.textOverflow).toBe('clip');
         expect(setTruncated, `${width}px layout checker 대상 TRUNCATED 없음`).toEqual([]);
         expect(overflowFindings, `${width}px layout checker 대상 OVERFLOW_X 없음`).toEqual([]);
       });
