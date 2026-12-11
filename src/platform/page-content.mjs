@@ -19,7 +19,7 @@ import {getPurposeFamily, PURPOSE_FAMILY_IDS} from './families/index.mjs';
 import {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
-export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
+export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states', 'renderRevision']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
 export const PAGE_COMPONENT_KEYS = Object.freeze(['base', 'purpose', 'family', 'props', 'variant', 'content', 'slot', 'id']);
 export const PAGE_CONTENT_KEYS = Object.freeze(['name', 'nav', 'title', 'description', 'actions', 'kpis', 'charts', 'table', 'list', 'hero', 'features', 'featuresTitle', 'quotes', 'faq', 'cta', 'lead', 'sections', 'articles', 'pricing', 'pricingTitle', 'notice', 'products', 'productsTitle', 'status']);
@@ -141,7 +141,9 @@ export function normalizePageRequest(request) {
     if (request[key] !== undefined && !list.includes(request[key])) diagnostics.push(diag('P_ATTR_AXIS', `$.${key}`, `${key}는 ${list.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request[key])})`, {alternatives: list}));
   }
   for (const key of ['pattern', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'surface', 'motion', 'background', 'media']) if (request[key] !== undefined && typeof request[key] !== 'string') diagnostics.push(diag('P_REQUEST', `$.${key}`, `${key}는 문자열입니다`));
+  if (request.renderRevision !== undefined && request.renderRevision !== 'responsive-1') diagnostics.push(diag('P_REQUEST', '$.renderRevision', 'renderRevision은 responsive-1만 지원합니다'));
   const intent = {
+    ...(request.renderRevision === 'responsive-1' ? {renderRevision: request.renderRevision} : {}),
     purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
     families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,

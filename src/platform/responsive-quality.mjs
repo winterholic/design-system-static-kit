@@ -4,6 +4,7 @@
  * generated evidence and pinned contracts must be reconciled before promotion.
  */
 export function responsiveQualityCSS(blueprint,html){
+  if(blueprint.materials?.renderRevision!=='responsive-1')return '';
   const rules=[];
   if(blueprint.pageType==='landing'){
     // Web #420: 320px, 288px content / 19px lead = 27.3ch.

@@ -11,12 +11,12 @@ import {spacingProbe,PROBE_OPTIONS} from '../../../scripts/design-qa/spacing-pro
 const WIDTHS=[320,390,768,1280];
 const scenario=(id,domainContext,extra={})=>({id,request:{purpose:SCENARIOS[id].purpose,domainContext,candidates:1,content:SCENARIOS[id].content,...extra}});
 const CASES=[
-  scenario('saas','saas-landing'),
+  scenario('saas','saas-landing',{renderRevision:'responsive-1'}),
   scenario('erp','erp'),
   {id:'finance',request:{purpose:'work-dashboard',domainContext:'finance',candidates:1,content:{title:'자산 및 현금 흐름',kpis:[{label:'총 자산',value:'₩128,450,000'},{label:'월간 수익률',value:'2.84%'}],table:{title:'최근 거래',columns:['거래','금액'],rows:[['정기 입금','₩1,250,000'],['결제','₩87,500']]}}}},
   scenario('commerce','commerce'),
   scenario('editorial','docs'),
-  scenario('mobile','mobile-app',{context:'listing',pattern:'pattern:mobile-navigation'}),
+  scenario('mobile','mobile-app',{context:'listing',pattern:'pattern:mobile-navigation',renderRevision:'responsive-1'}),
   // Existing chat UI is only a proxy; no registered AI-specific domain or full AI workflow.
   {id:'chat-proxy',path:'/explore/team-chat/render',coverage:'legacy conversation UI only; AI domain not covered'},
 ];
