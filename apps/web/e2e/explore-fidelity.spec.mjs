@@ -87,7 +87,7 @@ test('team chat revision has an explicit public path and exact Studio share whil
   expect(await (await request.get('/explore/team-chat/responsive/render')).text()).toBe(compileBlueprint(bp,{include:['html']}).value.html);
   const href=await page.getByRole('link',{name:'Studio에서 개정판 열기'}).getAttribute('href');
   const token=new URLSearchParams(new URL(href,'http://localhost').hash.slice(1)).get('d');
-  expect(token).toMatch(/^[zj]\\./);
+  expect(token).toMatch(/^[zj]\./);
   const {inflateRawSync}=await import('node:zlib');
   const bytes=Buffer.from(token.slice(2),'base64url');
   const payload=JSON.parse((token.startsWith('z.')?inflateRawSync(bytes):bytes).toString('utf8'));
@@ -120,4 +120,25 @@ test('current conversation exhibition points to the measured revision and exact 
   const downloaded=await pending;
   const {readFile}=await import('node:fs/promises');
   expect(JSON.parse(await readFile(await downloaded.path(),'utf8'))).toEqual(bp);
+});
+
+
+test('responsive chat detail explanation uses registered reading measure without narrowing the preview',async({page})=>{
+  for(const width of [320,390,1024,1280,1440,1600]){
+    await page.setViewportSize({width,height:900});
+    await page.goto('/explore/team-chat/responsive');
+    const desc=page.getByTestId('responsive-chat-description');
+    await expect(desc).toBeVisible();
+    const measured=await desc.evaluate(el=>{
+      const style=getComputedStyle(el);
+      const probe=document.createElement('span');
+      probe.style.cssText='position:absolute;visibility:hidden;width:1ch;display:block';
+      el.append(probe);
+      const ch=probe.getBoundingClientRect().width;
+      probe.remove();
+      return {measure:el.getBoundingClientRect().width/ch,overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    expect(measured.measure).toBeLessThanOrEqual(68.1);
+    expect(measured.overflow).toBe(false);
+  }
 });
