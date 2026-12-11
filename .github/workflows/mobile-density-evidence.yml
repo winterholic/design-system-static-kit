@@ -1,0 +1,67 @@
+name: Mobile library density comparison
+on:
+  push:
+    branches: [candidate/mobile-density-evidence-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 'a75b8de7b93f921c56540fa16129ae0fbe316738'
+          path: before
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c6dac76601decabee35712230cef5f31eb2bd64e'
+          path: after
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: after/.nvmrc
+          cache: npm
+          cache-dependency-path: after/package-lock.json
+      - name: Build pinned product versions
+        run: |
+          for arm in before after; do
+            (cd "$arm" && npm ci && npm --workspace apps/web run build)
+          done
+          (cd after && npx playwright install --with-deps chromium webkit)
+          cp harness/scripts/perf/mobile-density-evidence.mjs after/scripts/perf/
+      - name: Measure exact screen geometry and preserve inventory
+        run: |
+          mkdir -p density-evidence
+          result=0
+          for arm in before after; do
+            sha=$(git -C "$arm" rev-parse HEAD)
+            (cd "$arm/apps/web" && exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310) > "density-evidence/$arm-server.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for n in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if [ "$ready" = 1 ]; then
+              node after/scripts/perf/mobile-density-evidence.mjs --arm "$arm" --sha "$sha" --url http://127.0.0.1:4310 || result=1
+            else
+              result=1
+            fi
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
+          node after/scripts/perf/mobile-density-evidence.mjs --compare || result=1
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-density-evidence
+          path: density-evidence/
+          retention-days: 14

@@ -1,0 +1,3 @@
+# Mobile Library density measurement
+
+Compare exact a75b8de7 (before) and c6dac766 (PR #16) on one runner, two browser engines, 320/390/1280 widths, palette set browse and chart library. Record absolute first card top, library navigation height, minimum link height, exact material and role/href inventory hashes, and before/after screenshots at the top and first card. A mobile first-card regression, missing inventory, changed navigation, overflow, or link below 44px fails the measurement. Desktop coordinates are recorded rather than constrained to identical geometry because copy is shortened at every width. No pixel savings or aesthetic approval claimed before receipts. Separate diagnostic branch to avoid invalidating running product CI. Not a physical iPhone result.
