@@ -30,3 +30,7 @@ npm run kit -- check output
 Do not overwrite an existing Blueprint. The checker verifies every managed artifact against recompilation, not merely the presence of a manifest. For a rejected request, fix the indicated field using the diagnostic path and allowed alternatives; do not silently substitute a different design.
 
 Candidate status: CLI commands and regression tests implemented; full CLI/REST/MCP journey and browser verification pending. No responsive revision or shell candidate adoption is implied.
+
+### Channel contract correction
+
+Registered-palette proposals must be advertised by both API channels, not only the CLI. REST schema requires exactly one of palette or seeds; MCP forwards the whole supported request (except transport catalogVersion) to Core. Context and mode are preserved. The browser integration test uses the actual HTTP endpoints and MCP client, runs the CLI with the identical request JSON, and compares Core envelopes and standalone/CSS replay. Tests are added, not yet observed passing.

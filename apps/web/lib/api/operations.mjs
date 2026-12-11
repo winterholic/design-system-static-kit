@@ -199,9 +199,58 @@ export const OPERATIONS = [
     call: args => getPlatformMaterial(args),
   },
   {
-    id: 'proposeSubtokenSets', method: 'POST', path: '/api/v1/platform/propose-subtoken-sets', summary: '사용자 색 시드로 서브토큰 세트 제안', cost: COST.validate,
-    description: 'hex 시드 3~6개를 요청 안에서만 평가합니다. 등록하거나 저장하지 않으며 통과·거부 세트와 모드별 토큰 미리보기를 돌려줍니다.',
-    body: {passthrough: true, required: ['seeds'], properties: {seeds: {type: 'array', minItems: 3, maxItems: 6, items: {type: 'string', pattern: '^#[0-9A-Fa-f]{6}$'}}}},
+    id: 'proposeSubtokenSets', method: 'POST', path: '/api/v1/platform/propose-subtoken-sets', summary: '팔레트별 서브토큰 세트 제안', cost: COST.validate,
+    description: '등록 팔레트 ID 또는 hex 시드 3~6개 중 하나를 지정합니다. context와 mode를 선택할 수 있습니다. 사용자 시드는 저장하지 않습니다. 통과·거부 세트와 Core 근거를 돌려줍니다.',
+    body: {passthrough: true, required: [], oneOf: [['palette'], ['seeds']], properties: {palette: {type: 'string', description: '등록 팔레트 ID (예: palette:static-kit)'}, seeds: {type: 'array', minItems: 3, maxItems: 6, items: {type: 'string', pattern: '^#[0-9A-Fa-f]{6}
+    parse: ({body}) => ({args: body}), call: args => proposeSubtokenSets(args),
+  },
+  {
+    id: 'assembleComponents', method: 'POST', path: '/api/v1/platform/assemble-components', summary: '목적 패밀리 조립·독립 시연', cost: COST.assemble,
+    description: '등록된 목적 패밀리와 선택한 액션 컴포넌트를 Core 조립기로 렌더해 html·css·script·manifest·standalone을 돌려줍니다. seeds를 주면 해당 요청에서만 사용자 팔레트를 평가합니다.',
+    body: {passthrough: true, required: ['context', 'items'], properties: {context: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string', enum: ['compact', 'comfortable', 'spacious']}, styleContext: {type: 'string'}, palette: {type: 'string'}, subtokenSet: {type: 'string'}, typeSystem: {type: 'string'}, seeds: {type: 'array', minItems: 3, maxItems: 6, items: {type: 'string'}}, actions: {type: 'array', maxItems: 12, items: {type: 'object', required: ['component'], properties: {component: {type: 'string', enum: ['component:button', 'component:icon-button', 'component:link-button', 'component:toggle-button', 'component:split-button', 'component:menu-button', 'component:floating-action-button', 'component:button-group', 'component:segmented-control', 'component:copy-button', 'component:close-button', 'component:loading-action-button']}, props: {type: 'object'}}}}, layouts: {type: 'array', maxItems: 12, items: {type: 'object', required: ['component'], properties: {component: {type: 'string', enum: ['component:responsive-grid', 'component:center', 'component:sticky-region', 'component:scroll-area', 'component:resizable-panel']}, props: {type: 'object'}}}}, commerce: {type: 'array', maxItems: 11, items: {type: 'object', required: ['component'], properties: {component: {type: 'string', enum: ['component:product-grid', 'component:product-detail-summary', 'component:product-variant-selector', 'component:quantity-selector', 'component:price-display', 'component:discount-display', 'component:cart-item', 'component:cart-summary', 'component:checkout-summary', 'component:order-status', 'component:review-summary']}, props: {type: 'object'}}}}, items: {type: 'array', minItems: 1, maxItems: 8, items: {type: 'object', required: ['purpose', 'visual'], properties: {purpose: {type: 'string'}, visual: {type: 'string'}, variant: {type: 'object'}, props: {type: 'object'}, content: {type: 'object'}, id: {type: 'string'}}}}}},
+    parse: ({body}) => ({args: body}), call: args => assembleComponents(args),
+  },
+  {
+    id: 'recommendMaterials', method: 'POST', path: '/api/v1/recommend', summary: '재료 추천', cost: COST.validate,
+    description: '한 종류의 재료를 맥락·이미 고른 재료에 비춰 점수 순으로 돌려줍니다. 막힌 후보는 blocked에 코드와 이유가 있습니다.',
+    body: {passthrough: true, required: ['kind'], properties: {kind: {type: 'string'}, context: {type: 'string'}, domainContext: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}, styleContext: {type: 'string'}, selected: {type: 'array', items: {type: 'string'}}, fit: {type: 'boolean'}}},
+    parse: ({body}) => ({args: body}),
+    call: args => recommendMaterials(args),
+  },
+  {
+    id: 'checkCompatibility', method: 'POST', path: '/api/v1/compatibility', summary: '재료 묶음 호환성', cost: COST.validate,
+    description: '재료 id 둘 이상이 함께 쓸 수 있는지 판정합니다. 위반은 code·reason과 함께, 적용된 관계와 계산 관계 결과를 함께 돌려줍니다.',
+    body: {passthrough: true, required: ['ids'], properties: {ids: {type: 'array', items: {type: 'string'}}, context: {type: 'string'}, domainContext: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}, density: {type: 'string'}}},
+    parse: ({body}) => ({args: body}),
+    call: args => checkCompatibility(args),
+  },
+  {
+    id: 'listEditOps', method: 'GET', path: '/api/v1/edit/ops', summary: '편집 연산 목록',
+    parse: () => ({args: undefined}), call: () => listEditOps(),
+  },
+  {
+    id: 'applyEdit', method: 'POST', path: '/api/v1/edit', summary: 'Blueprint 편집 연산 적용', cost: COST.validate,
+    description: 'steps의 연산을 차례로 적용합니다. 하나라도 실패하면 아무것도 적용하지 않습니다. 결과 문서는 검증하지 않으므로 POST /api/v1/validate로 확인하세요.',
+    body: {passthrough: true, required: ['blueprint', 'steps'], properties: {blueprint: {type: 'object'}, steps: {type: 'array', items: {type: 'object'}, description: '[{op, args?}] 최대 50개'}}},
+    parse: ({body}) => ({args: body}),
+    call: args => applyEdit(args),
+  },
+];
+
+/** 요청 본문의 최상위 모양만 본다: 객체인가, 허용 키만 있는가, 필수 키가 있는가. 값의 의미는 서비스가 판정한다. */
+export function checkBodyShape(op, body) {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return bad('$body', '본문은 JSON 객체여야 합니다.');
+  const allowed = Object.keys(op.body.properties);
+  // passthrough 작업은 모르는 키와 빠진 필수 키를 서비스로 넘겨 서비스의 진단(path·hint·대안)을 그대로 받는다(채널이 같은 거부 문장을 내게 한다).
+  const extra = op.body.passthrough ? undefined : Object.keys(body).find(k => !allowed.includes(k));
+  if (extra !== undefined) return bad(`$body.${extra}`, `알 수 없는 속성: ${extra}`, `허용 속성: ${allowed.join(', ')}`);
+  const missing = op.body.passthrough ? undefined : op.body.required.find(k => body[k] === undefined);
+  if (missing !== undefined) return bad(`$body.${missing}`, `${missing} 가 필요합니다.`);
+  return null;
+}
+
+export {rejectUnexpectedVersion};
+}}, context: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}}},
     parse: ({body}) => ({args: body}), call: args => proposeSubtokenSets(args),
   },
   {

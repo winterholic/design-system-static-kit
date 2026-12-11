@@ -105,9 +105,9 @@ export const TOOLS = [
     input: loose({id: z.string().optional(), includeStructural: z.boolean().optional(), catalogVersion}), output: envelopeOf(anyObject), cost: 0,
   },
   {
-    name: 'propose_subtoken_sets', title: '사용자 색 시드로 서브토큰 세트 제안', run: 'proposeSubtokenSets',
-    description: 'hex 시드 3~6개를 요청 안에서만 평가하고 통과·거부 세트와 모드별 토큰을 돌려준다. 입력은 저장하지 않는다.',
-    input: loose({seeds: z.array(z.unknown()).optional(), catalogVersion}), output: envelopeOf(anyObject), cost: COST.validate,
+    name: 'propose_subtoken_sets', title: '팔레트별 서브토큰 세트 제안', run: 'proposeSubtokenSets',
+    description: '등록 팔레트 ID(palette) 또는 hex 시드 3~6개(seeds) 중 하나를 지정한다. context와 mode를 선택할 수 있다. 통과·거부 세트와 Core 근거를 돌려준다. 사용자 시드는 저장하지 않는다.',
+    input: loose({palette: z.string().optional(), seeds: z.array(z.unknown()).optional(), context: z.string().optional(), mode: z.string().optional().describe('light | dark'), catalogVersion}), output: envelopeOf(anyObject), cost: COST.validate,
   },
   {
     name: 'assemble_components', title: '목적 패밀리 조립·독립 시연', run: 'assembleComponents',
@@ -166,7 +166,7 @@ const RUN = {
   getPlatformMaterial: a => getPlatformMaterial(withoutVersion(a)),
   recommendMaterials: a => recommendMaterials(withoutVersion(a)),
   checkCompatibility: a => checkCompatibility(withoutVersion(a)),
-  proposeSubtokenSets: ({seeds, catalogVersion: _version}) => proposeSubtokenSets({seeds}),
+  proposeSubtokenSets: a => proposeSubtokenSets(withoutVersion(a)),
   assembleComponents: a => assembleComponents(withoutVersion(a)),
   listEditOps: () => listEditOps(),
   applyEdit: a => applyEdit(withoutVersion(a)),
@@ -208,7 +208,7 @@ export function executeTool(tool, args, request) {
 const INSTRUCTIONS = [
   'Static Kit 디자인 시스템: 카탈로그가 허용한 값만 조합해 접근성 게이트를 통과한 HTML 을 만든다.',
   '빠른 길: assemble_design(목적·콘텐츠 → 복수 후보와 이유; 재료는 list_platform_materials·recommend_materials·check_compatibility 로 확인) → 후보의 value.blueprint(2.7.0)를 compile_design 으로 컴파일. 편집은 list_edit_ops·apply_edit.',
-  '목적 패밀리 미리보기: list_platform_materials(kind:"purpose-family") → get_platform_material → propose_subtoken_sets(선택: 사용자 hex 시드) → assemble_components(선택한 visual·variant·props·색·타이포). 사용자 시드는 저장되지 않는다.',
+  '목적 패밀리 미리보기: list_platform_materials(kind:"purpose-family") → get_platform_material → propose_subtoken_sets(등록 팔레트 또는 사용자 hex 시드) → assemble_components(선택한 visual·variant·props·색·타이포). 사용자 시드는 저장되지 않는다.',
   '권장 흐름: list_design_system(필요한 종류만, fields·limit 로 좁혀서) → get_design_schema(blueprint 는 fields 로 일부만) 또는 get_component_spec → Blueprint JSON 작성 →',
   'validate_blueprint(오류의 path·hint·fix 로 해당 부분만 수정) → compile_design(기본은 HTML 본문 없이 요약) → 필요하면 explain_design_decisions.',
   '임의 HTML·CSS·스크립트·URL 은 받지 않는다. 오류는 {code, path, message, hint} 로 돌아온다.',
