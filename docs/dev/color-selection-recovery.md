@@ -1,0 +1,3 @@
+# Color selection refusal and recovery
+
+Candidate from a544765a. Invalid explicit set URLs are not defaulted by Core resolution, but previously the workbench showed only a generic choose-a-set prompt, and an actual rejected registered set could appear selected in the header. Surface unknown IDs and actual Core rejection reasons on both sets and tokens tabs. Recovery explicitly clears the selection and sets browse=1 while preserving palette, mode, filters and comparison state. Failed assembly messages are also visible on tokens. No extra Core calls, no change to legacy valid URLs, no automatic substitution. Browser coverage tests unknown URLs on both tabs and a real registered rejected pair. CI pending.

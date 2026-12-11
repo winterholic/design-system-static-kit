@@ -419,3 +419,40 @@ for (const width of [390,1280]) {
     await expect(workspace.getByTestId('set-list')).toBeVisible();
   });
 }
+
+for(const tab of ['sets','tokens'])test('unknown explicit set is not silently substituted and can recover in '+tab,async({page})=>{
+  await page.goto('/materials/color?palette=static-kit&set=nonexistent-set&mode=dark&tab='+tab+'&q=blue&page=2');
+  const error=page.getByTestId('set-selection-error');
+  await expect(error).toContainText('찾을 수 없습니다');
+  await expect(error).toContainText('nonexistent-set');
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Studio 시작',exact:true})).toHaveCount(0);
+  await error.getByRole('link',{name:'호환 세트 다시 선택'}).click();
+  await expect(page).toHaveURL(url=>url.searchParams.get('tab')==='sets'&&url.searchParams.get('browse')==='1'&&!url.searchParams.has('set')&&url.searchParams.get('mode')==='dark'&&url.searchParams.get('q')==='blue'&&url.searchParams.get('page')==='2');
+  await expect(error).toHaveCount(0);
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  await page.getByTestId('set-list').getByRole('link',{name:'이 세트 미리보기'}).first().click();
+  await expect(page.getByTestId('token-preview')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+});
+test('an actual Core rejection shows the original reasons and never assembles a replacement',async({page})=>{
+  const palettes=['palette:ocean-cool','palette:acid-green','palette:graphite-mono',...listAllMaterials(core.listPlatformMaterials,'palette').map(row=>row.id)];
+  let fixture;
+  for(const palette of new Set(palettes)){
+    const result=core.proposeSubtokenSets({palette});
+    expect(result.ok).toBe(true);
+    if(result.value.rejected.length&&result.value.candidates.length){fixture={palette,rejected:result.value.rejected[0]};break;}
+  }
+  expect(fixture,'registry must supply a real rejected combination').toBeTruthy();
+  const {palette,rejected}=fixture;
+  await page.goto('/materials/color?'+new URLSearchParams({palette,set:rejected.set,tab:'sets'}));
+  const error=page.getByTestId('set-selection-error');
+  await expect(error).toContainText('호환되지 않습니다');
+  await expect(error).toContainText(rejected.label);
+  for(const reason of rejected.reasons)await expect(error).toContainText(reason.message);
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  await error.getByRole('link',{name:'호환 세트 다시 선택'}).click();
+  await expect(page.getByTestId('set-selection-error')).toHaveCount(0);
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+});

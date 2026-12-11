@@ -54,6 +54,8 @@ export function ColorWorkbench(props:Props) {
   },[sets,proposals]);
   const rejectedSets=useMemo(()=>sets.filter(set=>proposals?.rejected.some(row=>row.set===set.id)),[sets,proposals]);
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
+  const invalidSelection=!!(proposals&&selectedSet&&!selectedProposal&&(activeTab==='sets'||activeTab==='tokens'));
+  const rejectedSelection=invalidSelection?proposals?.rejected.find(row=>row.set===selectedSet):undefined;
   const comparison=readSetComparison(query.compare, rankedSets.map(set=>set.id));
   const updateComparison=(index:number,value:string)=>{
     const next=index===0?(value?[value,...comparison.slice(1).filter(id=>id!==value)]:[]):[...comparison.slice(0,1),...(value?[value]:[])];
@@ -96,12 +98,18 @@ export function ColorWorkbench(props:Props) {
   </>;
   return <div className={styles.workbench} data-testid="color-workbench">
     <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>{palettes.length}개 팔레트에서 시작해 호환 세트, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
-      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 {sets.length}개</span>}
+      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{invalidSelection?'사용 불가 세트':sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 {sets.length}개</span>}
     </div>
     <nav className={styles.tabs} role="tablist" aria-label="색상 작업대 단계">
       {tabs.map(t=><Link key={t.id} href={share(t.id)} prefetch={false} role="tab" aria-selected={activeTab===t.id} aria-controls={`color-panel-${t.id}`} id={`color-tab-${t.id}`} className={styles.tab}>{t.label}</Link>)}
     </nav>
 
+    {invalidSelection?<div className={styles.error} role="alert" data-testid="set-selection-error">
+      <strong>{rejectedSelection?'요청한 서브토큰 세트는 이 팔레트와 호환되지 않습니다.':'요청한 서브토큰 세트를 찾을 수 없습니다.'}</strong>
+      <p>{rejectedSelection?.label??selectedSet}</p>
+      {rejectedSelection?.reasons?.length?<ul>{rejectedSelection.reasons.map((reason,index)=><li key={index}>{reason.mode?`${reason.mode} · `:''}{reason.message}</li>)}</ul>:null}
+      <Link href={share('sets',{set:'',browse:'1'})} prefetch={false}>호환 세트 다시 선택</Link>
+    </div>:null}
     {activeTab==='library' ? <section id="color-panel-library" role="tabpanel" aria-labelledby="color-tab-library" className={styles.panel}>
       {paletteInventory()}
       {palette ? <p className={styles.selectionNotice} role="status">현재 선택: <strong>{palette.label}</strong> · <Link href={share('sets')} prefetch={false}>호환 세트 보기</Link></p> : <p className={styles.selectionNotice}>팔레트를 선택하면 Core 호환 평가가 시작됩니다.</p>}
@@ -151,7 +159,7 @@ export function ColorWorkbench(props:Props) {
           {assembled ? <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} /> : <p role="alert" className={styles.error}>{assemblyErrors.join(' · ')||'선택 조합을 조립할 수 없습니다.'}</p>}
           <ContrastEvidence quality={(assembled as any)?.quality?.contrast} />
           <p className={styles.provenance}>Core 조립 결과 · {String((assembled as any)?.manifest?.catalogVersion??'')} · {String((assembled as any)?.manifest?.mode??mode)} · 목적 {String(assemblyRequest?.purpose??'')} · 선택 조합 외 렌더 0</p>
-        </section> : <p className={styles.error} role="status">위 목록에서 세트를 선택하면 실제 조립 미리보기가 표시됩니다. 지금은 색상 역할만 비교하고 있습니다.</p>}
+        </section> : rankedSets.length&&!invalidSelection?<p className={styles.error} role="status">위 목록에서 세트를 선택하면 실제 조립 미리보기가 표시됩니다. 지금은 색상 역할만 비교하고 있습니다.</p>:null}
         {rejectedSets.length ? <details className={styles.rejected} data-testid="rejected-sets"><summary>사용 불가 세트 {rejectedSets.length}개와 사유</summary><ul>{rejectedSets.map(set=>{
           const denied=proposals?.rejected.find(row=>row.set===set.id);
           return <li key={set.id} data-set={shortId(set.id)} data-compatible="false"><strong>{set.label}</strong>{denied?.reasons?.length ? <ul className={styles.reasons} aria-label="거부 사유">{denied.reasons.map((r,i)=><li key={`${r.code}-${i}`}>{r.mode?`${r.mode} · `:''}{r.message}</li>)}</ul> : null}</li>;
@@ -162,7 +170,7 @@ export function ColorWorkbench(props:Props) {
       </>}</section> : null}
 
     {activeTab==='tokens' ? <section id="color-panel-tokens" role="tabpanel" aria-labelledby="color-tab-tokens" className={styles.panel}>
-      {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')} prefetch={false}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>서브토큰 세트를 먼저 선택해 실제 토큰을 조립하세요.</strong><Link href={share('sets')} prefetch={false}>세트 호환 확인</Link></div> : <>
+      {!palette ? <div className={styles.empty}><strong>선택 조합의 토큰을 보려면 팔레트가 필요합니다.</strong><Link href={share('library')} prefetch={false}>팔레트 선택</Link></div> : !assembled ? <div className={styles.empty}><strong>{assemblyErrors.length?'선택 조합의 토큰을 조립할 수 없습니다.':'서브토큰 세트를 먼저 선택해 실제 토큰을 조립하세요.'}</strong>{assemblyErrors.length?<p role="alert">{assemblyErrors.join(' · ')}</p>:null}<Link href={invalidSelection||!selectedSet?share('sets',{set:'',browse:'1'}):share('sets')} prefetch={false}>세트 호환 확인</Link></div> : <>
         <div className={styles.libraryTop}><div><h3 id="tokens">{palette.label} · {sets.find(x=>x.id===selectedSet)?.label}</h3><p>Core 팔레트 원본 시드와 assembleDesign 출력 {tokenEntries.length}개를 함께 보여줍니다. 조합을 바꾸면 미리보기와 내보내기도 함께 바뀝니다.</p></div><span className={styles.counter}>{mode==='light'?'라이트':'다크'} · Core tokens</span></div>
         <TokenDrivenPreview tokens={tokenMap} request={assemblyRequest} />
         {colorDisplay ? <section className={styles.coreColorLayers} data-testid="color-core-layers" aria-label="선택한 Core 색 토큰 계층">
