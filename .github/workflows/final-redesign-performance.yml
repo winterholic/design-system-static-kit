@@ -1,0 +1,76 @@
+name: Final redesign same-runner comparison
+on:
+  push:
+    branches: [candidate/redesign-final-performance-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: final-redesign-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '9f4afe36db57ac11ccc2eb10fc0c55b769f5c824'
+          path: current
+      - uses: actions/checkout@v4
+        with:
+          ref: '430d1863031291764acf9383648dadfdfc95f1e9'
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: current/.nvmrc
+          cache: npm
+          cache-dependency-path: current/package-lock.json
+      - name: Build both pinned products
+        run: |
+          for variant in baseline current; do
+            (cd "$variant" && npm ci && npm --workspace apps/web run build)
+          done
+          (cd current && npx playwright install --with-deps chromium && node --test scripts/perf/resource-timing.test.mjs)
+      - name: Measure identical journeys and mobile stress
+        shell: bash
+        run: |
+          mkdir -p perf-evidence
+          result=0
+          for variant in baseline current; do
+            commit=$(git -C "$variant" rev-parse HEAD)
+            (cd "$variant/apps/web" && exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310) > "perf-evidence/$variant-server.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for n in $(seq 1 90); do
+              if curl --fail --silent http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if [ "$ready" = 1 ]; then
+              node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" --redesign --extended || result=1
+              node current/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant-stress.json" --redesign --stress || result=1
+            else
+              echo "$variant server failed to start"
+              result=1
+            fi
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
+          for suffix in '' '-stress'; do
+            if [ -f "perf-evidence/baseline$suffix.json" ] && [ -f "perf-evidence/current$suffix.json" ]; then
+              node current/scripts/perf/interaction-summary.mjs "perf-evidence/baseline$suffix.json" "perf-evidence/current$suffix.json" "perf-evidence/summary$suffix.md" || result=1
+              cat "perf-evidence/summary$suffix.md" >> "$GITHUB_STEP_SUMMARY"
+            else
+              result=1
+            fi
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-redesign-evidence
+          path: perf-evidence/
+          retention-days: 14
