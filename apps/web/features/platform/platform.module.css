@@ -182,14 +182,15 @@
   .workspace[data-inspector-open="false"] .workspaceInspector { display:none; }
 }
 @media(min-width:1000px) {
-  .workspace { grid-template-columns:minmax(0,18rem) minmax(0,1fr); grid-template-areas:'materials preview' 'materials inspector'; align-items:start; gap:var(--space-4); }
+  .workspace { grid-template-columns:minmax(0,19rem) minmax(0,1fr); grid-template-areas:'materials preview' 'materials inspector'; align-items:start; gap:var(--space-4); }
   .workspaceMobileBar { display:none; }
   .workspacePreview { grid-area:preview; }
   .workspaceMaterials { grid-area:materials; }
   .workspaceInspector { grid-area:inspector; }
 }
-@media(min-width:1200px) {
-  .workspace { grid-template-columns:minmax(0,16rem) minmax(0,1fr) minmax(0,13rem); grid-template-areas:'materials preview inspector'; }
+/* The shell is capped at 1120px. A third track starves both the preview
+   and long inspection reasons, even on a 1600px viewport. Keep two tracks. */
+@media(min-width:1000px) {
   .workspaceMaterials .studioControlGroup { padding-inline:var(--space-2); }
 }
 

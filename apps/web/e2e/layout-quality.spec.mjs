@@ -118,3 +118,19 @@ test.describe('홈 제목·리드·전시 영역', () => {
     expect(await cards.first().locator('..').evaluate(el => el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width)).toBeGreaterThan(0.9);
   });
 });
+
+// Regression from Web #420: the same narrow recommendation copy appeared on
+// hundreds of typography URLs and a 13rem inspector squeezed full sentences.
+test('layout-quality regression: recommendation notice and inspection reasons remain readable',async({page})=>{
+  test.setTimeout(120_000);
+  for(const [path,widths] of [
+    ['/materials/typography?system=doc-essay&view=specimen',[320,390]],
+    ['/studio/assemble?purpose=saas-landing&type=mkt-launch&step=swap',[1024,1280,1600]],
+    ['/studio/assemble?purpose=work-dashboard&type=tech-erp&step=swap',[1280]],
+  ]){
+    await page.goto(path);
+    const results=await checkPage(page,{widths,label:path,exemptions:EXEMPTIONS});
+    const relevant=results.flatMap(r=>r.findings).filter(f=>!f.exempt&&['BODY_NARROW_COLUMN','BODY_ORPHAN'].includes(f.code)&&/relatedPanel|studio-swap-inspector|s-family-hint/.test(f.locator));
+    expect(formatReport([{findings:relevant}])).toBe('');
+  }
+});

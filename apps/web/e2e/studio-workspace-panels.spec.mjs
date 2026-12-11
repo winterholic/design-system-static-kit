@@ -30,9 +30,11 @@ for(const width of [390,1280]){
       await expect(controls).toBeVisible();
     }else{
       await expect(inspector).toBeVisible();
-      const positions=await workspace.evaluate(el=>['#studio-swap-materials','#studio-swap-preview','#studio-swap-inspector'].map(selector=>el.querySelector(selector).getBoundingClientRect().left));
-      expect(positions[0]).toBeLessThan(positions[1]);
-      expect(positions[1]).toBeLessThan(positions[2]);
+      const positions=await workspace.evaluate(el=>['#studio-swap-materials','#studio-swap-preview','#studio-swap-inspector'].map(selector=>{const r=el.querySelector(selector).getBoundingClientRect();return {left:r.left,width:r.width,top:r.top,bottom:r.bottom};}));
+      expect(positions[0].left).toBeLessThan(positions[1].left);
+      expect(Math.abs(positions[1].left-positions[2].left)).toBeLessThanOrEqual(1);
+      expect(positions[2].top).toBeGreaterThanOrEqual(positions[1].bottom);
+      expect(positions[2].width).toBeGreaterThanOrEqual(400);
     }
     expect(page.url()).toBe(initialUrl);
     expect(await preview.getAttribute('data-request')).toBe(initialRequest);

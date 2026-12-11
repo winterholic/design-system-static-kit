@@ -11,7 +11,7 @@ export function RelatedMaterials({kinds,active,selected,context,domainContext,st
   const request=kind?{kind,selected:anchors,...(context?{context}:{}),...(domainContext?{domainContext}:{}),...(styleContext?{styleContext}:{}),mode,...(kind==='type-system'?{fit:true}:{})}:null;
   const result=request?recommend(request):null;
   return <section className={styles.relatedPanel} data-testid="related-materials" aria-label="관련 재료 탐색" data-core-request={request?JSON.stringify(request):undefined}>
-    <h3>관련 재료 탐색</h3><p>현재 선택과 맥락에 대한 Core 추천입니다. 전체 조립 검증이나 미감 보증은 아닙니다.</p>
+    <h3>관련 재료 탐색</h3><p>Core 추천 · 조립과 미감은 별도 확인</p>
     <nav className={styles.relatedNav} aria-label="관련 재료 종류">{kinds.map(k=><Link key={k} href={hrefFor(k)} prefetch={false} scroll={false} aria-current={kind===k?'true':undefined}>{RELATED_LABELS[k]}</Link>)}{kind?<Link href={hrefFor('')} prefetch={false} scroll={false}>닫기</Link>:null}</nav>
     {result && !result.ok?<p role="alert">{result.errors.map(error=>error.message).join(' · ')}</p>:null}
     {result?.ok?<>
