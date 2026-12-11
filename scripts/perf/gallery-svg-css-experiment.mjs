@@ -7,7 +7,9 @@ const [base,out='perf-evidence/gallery-css']=process.argv.slice(2);
 if(!base)throw Error('Pass production server URL');
 await mkdir(out,{recursive:true});
 const manifest=JSON.parse(await readFile('apps/web/public/previews/previews-data.json','utf8'));
-const entries=Object.values(manifest.items).filter(row=>row.kind==='design');
+// The manifest uses the exhibition identity "explore"; "design" is the
+// preview-key target discriminator, not the emitted manifest kind.
+const entries=Object.values(manifest.items).filter(row=>row.kind==='explore'||row.ids?.some(id=>id.startsWith('explore:')));
 if(!entries.length)throw Error('No design previews');
 for(const entry of entries)if(!Number.isFinite(entry.width)||!Number.isFinite(entry.height)||entry.width<=0||entry.height<=0)throw Error('Invalid preview geometry '+entry.path);
 const assets=new Map();
@@ -27,7 +29,6 @@ for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
   const browser=await type.launch();
   try{
     const page=await browser.newPage({viewport:{width:1400,height:900},deviceScaleFactor:1});
-    await page.goto(base+'/explore');
     await page.route('**/__gallery_css_test/*.svg',async route=>{
       const path=new URL(route.request().url()).pathname;
       const [,index,arm]=/\/(\d+)-(original|candidate)\.svg$/.exec(path)??[];
@@ -37,6 +38,7 @@ for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
     });
     // Match the production Thumb's fixed SVG viewport followed by CSS scaling;
     // compare both original image viewport and typical mobile card size.
+    await page.goto(base+'/explore',{waitUntil:'domcontentloaded'});
     await page.setContent('<style>body{margin:0;background:#fff}#box{position:relative;overflow:hidden}img{position:absolute;display:block;max-width:none;transform-origin:0 0;inset:0 auto auto 0}</style><div id="box"><img alt="preview"></div>');
     let index=0;
     for(const item of assets.values()){
