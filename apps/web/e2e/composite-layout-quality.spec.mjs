@@ -93,6 +93,58 @@ for(const entry of CASES){
         if(serious.length)report.errors.push({width,stage:'axe',findings:serious});
         if(width===390||width===1280)await info.attach(entry.id+'-'+width+'.png',{body:await page.screenshot({fullPage:true,animations:'disabled'}),contentType:'image/png'});
       }
+      // The screenshot alone cannot establish that offscreen content is
+      // reachable. Exercise the actual scroll region and the dock at narrow
+      // widths, without changing the compiled document or quality thresholds.
+      report.visualInteractions=[];
+      if(['erp','finance'].includes(entry.id)){
+        for(const width of [320,390]){
+          await page.setViewportSize({width,height:900});
+          const region=page.locator('#table-business-grid .kit-table-scroll');
+          await expect(region).toHaveCount(1);
+          await region.evaluate(el=>{el.scrollLeft=0;});
+          const initial=await region.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth,tabIndex:el.tabIndex}));
+          expect(initial.scroll).toBeGreaterThan(initial.client);
+          expect(initial.tabIndex).toBe(0);
+          await region.focus();
+          await expect(region).toBeFocused();
+          await region.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+          const end=await region.evaluate(el=>{
+            const last=el.querySelector('thead th:last-child'),box=el.getBoundingClientRect(),cell=last.getBoundingClientRect();
+            return {left:el.scrollLeft,max:el.scrollWidth-el.clientWidth,visible:cell.right<=box.right+2&&cell.left>=box.left-2,documentFits:document.documentElement.scrollWidth<=innerWidth};
+          });
+          report.visualInteractions.push({width,kind:'table-end',initial,end});
+          expect(end.left).toBeGreaterThan(0);
+          expect(Math.abs(end.left-end.max)).toBeLessThanOrEqual(2);
+          expect(end.visible).toBe(true);
+          expect(end.documentFits).toBe(true);
+          if(width===390)await info.attach(entry.id+'-table-end-390.png',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+          await region.evaluate(el=>{el.scrollLeft=0;});
+        }
+      }
+      if(entry.id==='mobile'){
+        for(const width of [320,390]){
+          await page.setViewportSize({width,height:900});
+          await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+          const result=await page.evaluate(()=>{
+            const footer=document.querySelector('.kit-footer'),nav=document.querySelector('[data-shell=dock] .kit-nav');
+            const f=footer.getBoundingClientRect(),n=nav.getBoundingClientRect();
+            return {footerTop:f.top,footerBottom:f.bottom,navTop:n.top,navBottom:n.bottom,viewport:innerHeight,position:getComputedStyle(nav).position,links:nav.querySelectorAll('a').length,scrollY};
+          });
+          report.visualInteractions.push({width,kind:'dock-footer-end',...result});
+          expect(result.position).toBe('fixed');
+          expect(result.links).toBeGreaterThan(0);
+          expect(result.footerTop).toBeGreaterThanOrEqual(0);
+          expect(result.footerBottom).toBeLessThanOrEqual(result.navTop+2);
+          expect(Math.abs(result.navBottom-result.viewport)).toBeLessThanOrEqual(2);
+          const nav=page.locator('[data-shell=dock] .kit-nav a').first();
+          await nav.focus();
+          await expect(nav).toBeFocused();
+          if(width===390)await info.attach(entry.id+'-dock-end-390.png',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+          await page.evaluate(()=>window.scrollTo(0,0));
+        }
+      }
+      await page.setViewportSize({width:1280,height:900});
       // Test a genuine focusable control where the compiled document supplies it.
       const control=page.locator('input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled]),button:not([disabled]),summary').filter({visible:true}).first();
       if(await control.count()){
