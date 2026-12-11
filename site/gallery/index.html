@@ -25608,6 +25608,12 @@ function responsiveQualityCSS(blueprint,html){
       rules.push('.kit-list :is(h2,h3,h4){font-size:max(16px,var(--kit-t-sub))}');
     }
   }
+  // At 320px the avatar column leaves long messages only ~23.6ch of text.
+  // Keep sender and avatar together, then give the message its own full row.
+  // The generic wrapper has no semantic role; DOM order and message text stay intact.
+  if(html.includes('class="kit-chat-log"')){
+    rules.push('@media(max-width:359px){.kit-chat-log li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--kit-sp-near)}.kit-chat-log li[data-from=me]{grid-template-columns:minmax(0,1fr) auto}.kit-chat-log li>div{display:contents}.kit-chat-log li>.kit-avatar{grid-row:1;grid-column:1}.kit-chat-log li .kit-chat-meta{grid-row:1;grid-column:2}.kit-chat-log li[data-from=me]>.kit-avatar{grid-column:2}.kit-chat-log li[data-from=me] .kit-chat-meta{grid-column:1}.kit-chat-log li .kit-bubble{grid-row:2;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:none;padding-inline:var(--kit-sp-item);font-size:min(var(--kit-t-body),16px);margin:0!important;overflow-wrap:anywhere}}');
+  }
   return rules.length?'\n'+rules.join('\n')+'\n':'';
 }
 

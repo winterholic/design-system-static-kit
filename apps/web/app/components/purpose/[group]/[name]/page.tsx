@@ -2,6 +2,8 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Suspense} from 'react';
 import {PageShell} from '@/shell/PageShell';
+import {MaterialsNav, LibraryKindLink} from '@/features/materials/MaterialsNav';
+import {RelatedMaterials} from '@/features/materials/RelatedMaterials';
 import {PurposeDetailNav} from '@/features/components/PurposeDetailNav';
 import {specimenGeometry} from '@/features/components/specimen-model.mjs';
 import specimenStyles from '@/features/components/components.module.css';
@@ -82,9 +84,10 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
   // 목적 컴포넌트(purposeComponent)의 Studio 전달 적합성 판정은 공용 경계 함수를 공유한다.
   const registry = {families: list.value.items, visuals: list.value.visuals.map(v => `family:${v.id}`), palettes: palettes.map(m => m.id), sets: sets.map(m => m.id), types: types.map(m => m.id)};
   return (
-    <PageShell eyebrow={`Components · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
+    <PageShell eyebrow={`Library · ${group}`} title={fam.label} lead={fam.purpose.split(/(?<=[.다])\s/)[0]}>
       <p className={styles.meta}>{fam.purpose.split(/(?<=[.다])\s/).slice(1).join(' ')}</p>
-      <p className={styles.meta}><Link href="/components" prefetch={false}>컴포넌트 목록</Link> · 맥락 {fam.contexts.join(', ')} · 기반 {fam.children.map(shortId).join(', ')}</p>
+      <MaterialsNav current="components" compact />
+      <p className={styles.meta}><LibraryKindLink kind="purpose-family">다른 목적 컴포넌트 보기</LibraryKindLink> · 맥락 {fam.contexts.join(', ')} · 기반 {fam.children.map(shortId).join(', ')}</p>
       {notes.length ? <div className="note" role="status" data-testid="auto-adjusted">{notes.map(n => <p key={n}>{n}</p>)}</div> : null}
 
       <PurposeDetailNav tabs={tabs} active={active} />
@@ -123,7 +126,7 @@ export default async function PurposeFamilyPage({params, searchParams}: Props) {
           <p className={styles.meta}>{fam.responsive.behavior}</p>
         </div>
       </div> : null}
-      {active === 'overview' ? <><h2 className="section-title">컴포넌트 개요</h2><p>{fam.purpose}</p><p>사용 맥락: {fam.contexts.join(', ')}</p><p>반응형: {fam.responsive.behavior}</p><p><Link href={purposeTabHref(cqHref(base, fam, cq), 'playground')} prefetch={false}>Playground에서 직접 편집하기</Link></p></> : null}
+      {active === 'overview' ? <><h2 className="section-title">컴포넌트 개요</h2><p>{fam.purpose}</p><p>사용 맥락: {fam.contexts.join(', ')}</p><p>반응형: {fam.responsive.behavior}</p><RelatedMaterials kinds={['family','type-system','palette','subtoken-set']} active={typeof sp.related === 'string' ? sp.related : null} selected={[fam.id,`family:${cq.visual}`,...(cq.palette?[`palette:${cq.palette}`]:[]),...(cq.set?[`subtoken-set:${cq.set}`]:[]),...(cq.type?[`type-system:${cq.type}`]:[])]} context={contextOf(fam)} mode={cq.mode} hrefFor={kind=>{const url=new URL(here(),'http://static-kit.local');if(kind)url.searchParams.set('related',kind);return url.pathname+url.search;}} /><p><Link href={purposeTabHref(cqHref(base, fam, cq), 'playground')} prefetch={false}>Playground에서 직접 편집하기</Link></p></> : null}
 
       {active === 'variants' ? <><h2 className="section-title">시각 패밀리 비교</h2>
       <p className={styles.meta}>같은 콘텐츠와 재료에서 시각 패밀리만 변경합니다. 지원되지 않는 조합은 Core의 이유를 표시합니다.</p>
