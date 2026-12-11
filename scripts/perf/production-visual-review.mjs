@@ -17,7 +17,7 @@ async function identity(){
 const routes=[
   ['home','/','main h1'],
   ['exhibition','/explore','ul[aria-labelledby="explore-all"] > li'],
-  ['charts','/components?category=charts','main h1'],
+  ['charts','/components?category=charts','[data-testid="components-list"][data-loaded-page="1"][aria-busy="false"] [data-presentation="chart"] img'],
   ['typography','/materials/typography','[data-testid="type-catalog-grid"]'],
   ['palette','/materials/color?palette=static-kit&tab=sets&browse=1','[data-testid="set-list"]'],
   ['studio','/studio/assemble?purpose=work-dashboard&step=swap&device=390','[data-testid="studio-workspace"]'],
@@ -54,6 +54,25 @@ try{
           if(!response?.ok())throw Error('HTTP '+response?.status());
           await page.locator(selector).first().waitFor({state:'visible'});
           await capture(page,profile.id,name);
+          if(name==='charts'){
+            // Catalog rows are hydrated after the static heading. Wait for the
+            // actual chunk and test decoded first-row images, not empty arrays.
+            const images=page.getByTestId('components-list').locator('[data-presentation="chart"] [data-preview="static"] img');
+            if(await images.count()<2)throw Error('Missing chart previews');
+            for(let index=0;index<2;index++){
+              const image=images.nth(index);
+              await image.scrollIntoViewIfNeeded();
+              const state=await image.evaluate(async el=>{
+                await el.decode();
+                const bounds=el.getBoundingClientRect();
+                return {src:el.currentSrc,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:bounds.width,height:bounds.height,contentVisibility:getComputedStyle(el.parentElement).contentVisibility};
+              });
+              if(!state.naturalWidth||!state.naturalHeight||!state.width||!state.height)throw Error('Chart preview has no decoded geometry');
+              receipt.captures.push({profile:profile.id,name:'chart-decoded-'+index,state});
+              await capture(page,profile.id,'chart-card-'+index,image);
+              await image.screenshot({path:out+'/'+profile.id+'-chart-image-'+index+'.png',animations:'disabled',timeout:30000});
+            }
+          }
           if(name==='palette'){
             const list=page.getByTestId('set-list');
             const ids=await list.locator(':scope > li[data-compatible="true"]').evaluateAll(rows=>rows.slice(0,2).map(row=>row.dataset.set));
