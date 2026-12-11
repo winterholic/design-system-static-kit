@@ -30,6 +30,7 @@ import {mobileDialogRuntimeFor} from './families/mobile.mjs';
 import {workPatternRuntimeFor} from './families/work-patterns.mjs';
 import {renderState} from './data/states.mjs';
 import {typeErrorCode} from './pipeline.mjs';
+import {responsiveQualityCSS} from './responsive-quality.mjs';
 import {getPurposeFamily, renderPurposeFamily, VISUAL_LANGUAGES} from './families/index.mjs';
 import {ICON_CSS} from './families/kit.mjs';
 
@@ -260,7 +261,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const drawerCss = purposes[shellHeaderIndex]?.placement === 'shell-drawer' ? '\n.kit-shell>.kit-header[data-shell-drawer]{justify-content:space-between;overflow:visible}.kit-header[data-shell-drawer]:has([data-ehi-trigger][aria-expanded=true]){position:sticky;top:0;z-index:100}@media print{.kit-header[data-shell-drawer]{display:none!important}}\n' : '';
   const asideCss = purposes[shellHeaderIndex]?.id === 'purpose:navigation.sidebar' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]>.pf-sidebar{max-width:none;min-width:0}@media(max-width:720px){.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{position:static;max-height:none;overflow:visible}}@media print{.kit-shell[data-shell=sidebar]>[data-purpose="navigation.sidebar"]{display:none!important}.kit-shell[data-shell=sidebar]{display:block}}\n' : '';
   const collapsibleAsideCss = purposes[shellHeaderIndex]?.id === 'purpose:navigation.collapsible-sidebar' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto;padding:var(--kit-sp-item);box-sizing:border-box}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]>.ehi-sidebar{max-inline-size:none;min-width:0}.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"] .ehi-panel{max-inline-size:100%}@media(max-width:720px){.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{position:static;max-height:none;overflow:visible}}@media print{.kit-shell[data-shell=sidebar]>[data-purpose="navigation.collapsible-sidebar"]{display:none!important}.kit-shell[data-shell=sidebar]{display:block}}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss;
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + responsiveQualityCSS(b, tagged.html);
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds);

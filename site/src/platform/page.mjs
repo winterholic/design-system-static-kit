@@ -365,6 +365,7 @@ function blueprintFor(plan, intent, env, sel, children, purposes) {
   // Explicit shell-header replaces template header controls, not page content or footer.
   if (purposes.some(p => ['shell-header', 'shell-drawer', 'shell-aside'].includes(p.placement)) && b.chrome) delete b.chrome.action;
   b.materials = materialsOf(plan, sel, purposes);
+  if (intent.renderRevision !== undefined) b.materials.renderRevision = intent.renderRevision;
   return b;
 }
 
