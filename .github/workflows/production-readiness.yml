@@ -13,7 +13,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,8 +21,15 @@ jobs:
           node-version-file: .nvmrc
       - name: Verify deployed SHA and public route availability
         env:
-          EXPECTED_SHA: ${{ inputs.expected_sha || 'f14aab0809ed2833b7c769dfb3e0b382c9e32df7' }}
-        run: node scripts/perf/production-readiness.mjs
+          EXPECTED_SHA: ${{ inputs.expected_sha || 'a75b8de7b93f921c56540fa16129ae0fbe316738' }}
+        run: |
+          # Allow the actual production alias to settle after the merge.
+          # Only retry the read-only identity probe; never mask a smoke failure.
+          for attempt in $(seq 1 20); do
+            if curl -fsS --max-time 10 https://design-system-static-kit.vercel.app/api/version | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{try{const v=JSON.parse(s);process.exit(v.commitSha===process.env.EXPECTED_SHA&&v.gitCommitSha===process.env.EXPECTED_SHA?0:1)}catch{process.exit(1)}})'; then break; fi
+            sleep 15
+          done
+          node scripts/perf/production-readiness.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
