@@ -34,3 +34,5 @@ Candidate status: CLI commands and regression tests implemented; full CLI/REST/M
 ### Channel contract correction
 
 Registered-palette proposals must be advertised by both API channels, not only the CLI. REST schema requires exactly one of palette or seeds; MCP forwards the whole supported request (except transport catalogVersion) to Core. Context and mode are preserved. The browser integration test uses the actual HTTP endpoints and MCP client, runs the CLI with the identical request JSON, and compares Core envelopes and standalone/CSS replay. Tests are added, not yet observed passing.
+
+Web #429 Layout Quality preflight failed on a syntax error in operations.mjs: the previous connector-side string replacement interpreted the literal regex terminator `$'` as a replacement expansion, injecting source text into the quoted pattern. Reconstructed the single proposal operation from the exact parent source via slicing (no replacement-string interpolation), preserving all other operations. No runtime parity result yet. Main Web #427 general 469/469, option matrix 30/30 and Verify #447 passed; composite gate still red.
