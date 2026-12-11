@@ -111,14 +111,42 @@ for(const entry of CASES){
           await region.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
           const end=await region.evaluate(el=>{
             const last=el.querySelector('thead th:last-child'),box=el.getBoundingClientRect(),cell=last.getBoundingClientRect();
-            return {left:el.scrollLeft,max:el.scrollWidth-el.clientWidth,visible:cell.right<=box.right+2&&cell.left>=box.left-2,documentFits:document.documentElement.scrollWidth<=innerWidth};
+            return {left:el.scrollLeft,max:el.scrollWidth-el.clientWidth,lastCellWidth:cell.width,lastCellFullyVisible:cell.right<=box.right+2&&cell.left>=box.left-2,documentFits:document.documentElement.scrollWidth<=innerWidth};
           });
-          report.visualInteractions.push({width,kind:'table-end',initial,end});
+          // Finance uses a wide amount column. The entire cell need not fit
+          // simultaneously; every actual text fragment must be reachable.
+          // Verify all headers and values at their own feasible scroll position,
+          // including the left-aligned header and right-aligned amount.
+          const reachable=await region.evaluate(el=>{
+            const fragments=[];
+            for(const [index,cell] of [...el.querySelectorAll('th,td')].entries()){
+              const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);
+              for(let node=walker.nextNode();node;node=walker.nextNode()){
+                if(!node.textContent.trim())continue;
+                const range=document.createRange();range.selectNodeContents(node);
+                const count=range.getClientRects().length;
+                for(let i=0;i<count;i++){
+                  el.scrollLeft=0;
+                  const box=el.getBoundingClientRect(),start=box.left+el.clientLeft,rect=range.getClientRects()[i];
+                  if(!rect.width||!rect.height)continue;
+                  const max=el.scrollWidth-el.clientWidth;
+                  const target=Math.max(0,Math.min(max,rect.left-start-(el.clientWidth-rect.width)/2));
+                  el.scrollLeft=target;
+                  const actual=range.getClientRects()[i];
+                  fragments.push({index,text:node.textContent.trim(),width:rect.width,left:el.scrollLeft,reachable:actual.left>=start-2&&actual.right<=start+el.clientWidth+2});
+                }
+              }
+            }
+            el.scrollLeft=el.scrollWidth;
+            return fragments;
+          });
+          report.visualInteractions.push({width,kind:'table-end',initial,end,reachable});
+          if(width===390||!reachable.every(row=>row.reachable))await info.attach(entry.id+'-table-end-'+width+'.png',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
           expect(end.left).toBeGreaterThan(0);
           expect(Math.abs(end.left-end.max)).toBeLessThanOrEqual(2);
-          expect(end.visible).toBe(true);
           expect(end.documentFits).toBe(true);
-          if(width===390)await info.attach(entry.id+'-table-end-390.png',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+          expect(reachable.length).toBeGreaterThan(0);
+          expect(reachable.filter(row=>!row.reachable),JSON.stringify(reachable)).toEqual([]);
           await region.evaluate(el=>{el.scrollLeft=0;});
         }
       }
