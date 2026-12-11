@@ -18,3 +18,8 @@ Verify #446 generated job 149667189602 executed audit, docs, build and check-gen
 ## Explicit channel adoption
 
 The Studio assembly URL supports `renderRevision=responsive-1` and a reversible choice in the layout controls. Omission still selects the existing renderer; an invalid explicit revision reaches Core rather than silently reverting. The choice survives shared URLs, content edits, preview device changes, stage navigation and Blueprint export. REST and MCP now advertise the same optional closed enum; the agent parity suite exercises the revised assembly and exact replay through all three channels. No automatic migration, cache bypass, old response hash updates or default changes. This is implemented on the consolidated candidate; browser and full verification are pending. The legacy conversation proxy remains a distinct failure and must not be waived.
+
+
+### Conversation width follow-up
+
+The legacy `team-chat` proxy remains a pinned-output audit case. A separate explicit 2.7 `responsive-1` migration audit retains the same six message texts, senders and tree, uses registered static-kit / standard / mobile-app materials, and checks Core/REST byte parity and the four existing viewport gates. At widths below 360px only, the sender/avatar share a row and the bubble spans the full row. No legacy template, old hash, or audit threshold is modified. Migration and browser outcome remain provisional until CI; this is not an AI-specific workflow.

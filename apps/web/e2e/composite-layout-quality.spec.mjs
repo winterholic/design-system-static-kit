@@ -2,7 +2,7 @@
 // Keep full findings and screenshots even when a case fails; never substitute another combination.
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {assembleDesign} from '@winterholic/design-system-static-kit/service';
+import {assembleDesign,compileBlueprint} from '@winterholic/design-system-static-kit/service';
 import {createHash} from 'node:crypto';
 import {SCENARIOS} from '../features/platform/type-scenarios.mjs';
 import {checkPage,formatReport} from '../../../scripts/layout-quality/run.mjs';
@@ -19,6 +19,7 @@ const CASES=[
   scenario('mobile','mobile-app',{context:'listing',pattern:'pattern:mobile-navigation',renderRevision:'responsive-1'}),
   // Existing chat UI is only a proxy; no registered AI-specific domain or full AI workflow.
   {id:'chat-proxy',path:'/explore/team-chat/render',coverage:'legacy conversation UI only; AI domain not covered'},
+  {id:'chat-responsive',blueprintPath:'/explore/team-chat/blueprint.json',coverage:'explicit 2.7 responsive migration of the same conversation content; not the legacy default or an AI domain'},
 ];
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const urlOf=request=>'/platform/render?r='+Buffer.from(JSON.stringify(request)).toString('base64url');
@@ -27,7 +28,7 @@ const include=['html','css','tokens','manifest','blueprint','script','standalone
 for(const entry of CASES){
   test('layout-quality composite audit: '+entry.id,async({page,request},info)=>{
     test.setTimeout(180_000);
-    const path=entry.path??urlOf(entry.request);
+    const path=entry.blueprintPath?'/api/v1/compile':entry.path??urlOf(entry.request);
     const report={id:entry.id,request:entry.request??null,path,coverage:entry.coverage??'platform standalone',engine:null,selection:null,quality:null,widths:[],errors:[]};
     try{
       if(entry.request){
@@ -43,8 +44,33 @@ for(const entry of CASES){
         if(!candidate.quality.ok)report.errors.push({stage:'core-quality',quality:candidate.quality});
       }
       await page.setViewportSize({width:WIDTHS[0],height:900});
-      const response=await page.goto(path,{waitUntil:'load'});
-      expect(response?.ok()).toBe(true);
+      if(entry.blueprintPath){
+        const originalResponse=await request.get(entry.blueprintPath);
+        expect(originalResponse.ok()).toBe(true);
+        const original=await originalResponse.json();
+        const blueprint={...original,catalogVersion:'2.7.0',materials:{palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:mobile-app',renderRevision:'responsive-1'}};
+        const messages=original.tree.children.find(node=>node.type==='chat').messages;
+        report.selection=blueprint.materials;
+        const opts={include:['html','css'],html:'full'};
+        const compiled=compileBlueprint(blueprint,opts);
+        if(!compiled.ok){report.errors.push({stage:'core',diagnostics:compiled.errors});throw Error('Core refused explicit chat migration');}
+        const response=await request.post(path,{data:{blueprint,...opts}});
+        const served=await response.json();
+        expect(response.ok(),JSON.stringify(served.errors)).toBe(true);
+        expect(served.ok).toBe(true);
+        expect(served.value.html).toBe(compiled.value.html);
+        expect(served.value.css).toBe(compiled.value.css);
+        report.sha256=hash(served.value.html);
+        await page.setContent(served.value.html,{waitUntil:'load'});
+        expect(await page.locator('.kit-chat-log .kit-bubble').allTextContents()).toEqual(messages.map(m=>m.text));
+        expect(await page.locator('.kit-chat-log .kit-chat-meta strong').allTextContents()).toEqual(messages.map(m=>m.name));
+        const baseline=compileBlueprint(original,opts);
+        expect(baseline.ok).toBe(true);
+        expect(baseline.value.css).not.toContain('grid-row:2;grid-column:1/-1;box-sizing:border-box');
+      }else{
+        const response=await page.goto(path,{waitUntil:'load'});
+        expect(response?.ok()).toBe(true);
+      }
       for(const width of WIDTHS){
         const [layout]=await checkPage(page,{widths:[width],label:entry.id,height:900});
         const spacing=await page.evaluate(spacingProbe,PROBE_OPTIONS);

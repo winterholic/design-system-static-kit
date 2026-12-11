@@ -49,3 +49,17 @@ test('responsive revision is explicit, persisted and exactly replayable; omissio
   const bad=structuredClone(v.blueprint);bad.materials.renderRevision='unregistered';
   assert.equal(compileBlueprint(bad).ok,false);
 });
+
+
+test('narrow conversation correction is opt-in and only emitted for rendered chat',()=>{
+  const chat='<ol class="kit-chat-log"><li data-from="me"><span class="kit-avatar">나</span><div><p class="kit-chat-meta">나</p><p class="kit-bubble">긴 대화</p></div></li></ol>';
+  const revised={pageType:'community',shell:'sidebar',materials:{renderRevision:'responsive-1'}};
+  assert.equal(responsiveQualityCSS({pageType:'community',shell:'sidebar'},chat),'');
+  assert.equal(responsiveQualityCSS(revised,'<main>대화 없음</main>'),'');
+  const css=responsiveQualityCSS(revised,chat);
+  assert.match(css,/max-width:359px/);
+  assert.match(css,/grid-row:2;grid-column:1\/-1/);
+  assert.match(css,/padding-inline:var\(--kit-sp-item\)/);
+  assert.match(css,/li\[data-from=me\]>.kit-avatar\{grid-column:2\}/);
+  assert.doesNotMatch(css,/display:none/);
+});
