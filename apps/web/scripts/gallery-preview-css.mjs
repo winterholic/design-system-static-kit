@@ -19,7 +19,16 @@ export function slimGalleryPreview(svg) {
   css.walkRules(rule=>{
     // Do not alter nested CSS or nonstandard selectors; keep rules containing
     // at-rules, global resets, token declarations, keyframes and complex lists.
-    if(rule.parent?.type==='rule'||rule.nodes?.some(n=>n.type==='rule'||n.type==='atrule'))return;
+    for(let ancestor=rule.parent;ancestor;ancestor=ancestor.parent){
+      if(ancestor.type==='rule')return;
+      // Only known conditional/layer containers are safe for this proof.
+      if(ancestor.type==='atrule'&&!['media','supports','container','layer'].includes(ancestor.name.toLowerCase()))return;
+    }
+    if(rule.nodes?.some(n=>n.type==='rule'||n.type==='atrule'))return;
+    // PostCSS normalizes comments out of rule.selector. Inspect the source
+    // spelling as well, so a commented/escaped selector is never simplified.
+    const raw=rule.raws.selector?.raw??rule.selector;
+    if(raw.includes('/*')||raw.includes('\\'))return;
     if(rule.selectors.every(selector=>{
       if(selector.includes('\\')||selector.includes('/*'))return false;
       const m=/^\.([a-zA-Z_][a-zA-Z0-9_-]*)(?=$|[\s.:#\[>+~])/.exec(selector.trim());

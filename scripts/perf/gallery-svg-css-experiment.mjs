@@ -9,6 +9,7 @@ await mkdir(out,{recursive:true});
 const manifest=JSON.parse(await readFile('apps/web/public/previews/previews-data.json','utf8'));
 const entries=Object.values(manifest.items).filter(row=>row.kind==='design');
 if(!entries.length)throw Error('No design previews');
+for(const entry of entries)if(!Number.isFinite(entry.width)||!Number.isFinite(entry.height)||entry.width<=0||entry.height<=0)throw Error('Invalid preview geometry '+entry.path);
 const assets=new Map();
 for(const entry of [...entries,{path:'/explore/team-chat/responsive/preview.svg',id:'team-chat/responsive',width:1280,height:800}]){
   if(assets.has(entry.path))continue;
@@ -45,7 +46,7 @@ for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
             const img=box.querySelector('img');
             box.style.width=width+'px';box.style.height=width*h/w+'px';
             img.style.width=w+'px';img.style.height=h+'px';img.style.transform='scale('+width/w+')';
-            img.src=src;await img.decode();await document.fonts.ready;
+            img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error('Undecodable specimen '+src);await document.fonts.ready;
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           },{src:base+'/__gallery_css_test/'+index+'-'+arm+'.svg',width,w:item.width,h:item.height});
           return page.locator('#box').screenshot({animations:'disabled'});
@@ -102,7 +103,7 @@ try{
         return {range,legs};
       });
       await settle();const after=await metrics(),scrollRequests=requests.length-entryRequests;
-      await images.evaluateAll(async els=>{for(const el of els)el.loading='eager';await Promise.all(els.map(el=>el.decode()));});
+      await images.evaluateAll(async els=>{for(const el of els)el.loading='eager';await Promise.all(els.map(el=>el.decode()));if(els.some(el=>!el.naturalWidth))throw Error('Broken gallery preview');});
       const row={run,arm,entryMs,entryRequests,scrollRequests,urls,scroll,taskMs:Math.round((after.TaskDuration-before.TaskDuration)*1000)};
       observations.push(row);console.log(JSON.stringify(row));
     }finally{await context.close();}

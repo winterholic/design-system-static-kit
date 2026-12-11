@@ -16,3 +16,8 @@ test('escaped selectors, comments, mixed lists and nested rules are retained',()
   const svg=wrap('.miss\\ing{color:red}.missing/*comment*/ .present{color:red}.missing,.present{color:red}.missing{& .present{color:red}}');
   assert.deepEqual(slimGalleryPreview(svg),{svg,removed:0});
 });
+
+test('raw comments and rules under nested conditional blocks are preserved',()=>{
+  const svg=wrap('.present{@media(min-width:1px){.missing{color:red}}}.missing/*a*/.present{color:red}@scope (.present){.missing{color:red}}');
+  assert.deepEqual(slimGalleryPreview(svg),{svg,removed:0});
+});
