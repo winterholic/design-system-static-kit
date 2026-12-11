@@ -10,7 +10,7 @@
 .empty { padding: var(--space-7) 0; color: var(--color-muted); }
 .empty p { margin: 0 0 var(--space-4); }
 .pager { display: flex; align-items: center; justify-content: center; gap: var(--space-5); margin-top: var(--space-7); font-size: var(--text-sm); }
-.pager a { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius); text-decoration: none; font-weight: var(--weight-strong); }
+.pager a,.pager [aria-disabled='true'] { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius); text-decoration: none; font-weight: var(--weight-strong); }
 .pager [aria-disabled='true'] { color: var(--color-muted); border-color: transparent; pointer-events: none; }
 .aside { margin-top: var(--space-8); max-width: var(--measure); color: var(--color-muted); font-size: var(--text-sm); }
 

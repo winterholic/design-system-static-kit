@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {optionStates,pick} from './helpers/select.mjs';
 test('Explore browse modes isolate gallery and actual registered groups',async({page})=>{
   await page.goto('/explore');
   const nav=page.getByRole('navigation',{name:'Explore 탐색 방식'});
@@ -62,3 +63,44 @@ for(const width of [390,1280]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
+
+test('search draft and filter changes commit together without stale debounce overwrites',async({page})=>{
+  await page.goto('/explore?page=2');
+  const type=page.getByRole('combobox',{name:'페이지 유형'});
+  const first=(await optionStates(page,type)).find(row=>row.value);
+  expect(first).toBeTruthy();
+  const search=page.getByRole('searchbox',{name:'검색'});
+  // A filter click immediately following typing must include the draft even
+  // before the 250ms search timer has fired.
+  await search.fill('saas');
+  await pick(page,type,first.value);
+  await expect(page).toHaveURL(url=>url.searchParams.get('q')==='saas'&&url.searchParams.get('type')===first.value&&!url.searchParams.has('page'));
+  // Wait beyond the actual debounce interval and assert neither value was lost.
+  await page.waitForTimeout(350);
+  await expect(page).toHaveURL(url=>url.searchParams.get('q')==='saas'&&url.searchParams.get('type')===first.value);
+  await page.reload();
+  await expect(search).toHaveValue('saas');
+  await expect(type).toHaveAttribute('data-value',first.value);
+  await search.fill('another draft');
+  await page.getByRole('button',{name:'초기화'}).click();
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.waitForTimeout(350);
+  await expect(page).toHaveURL(/\/explore$/);
+  await expect(search).toHaveValue('');
+});
+test('gallery pagination has real non-navigable boundary controls and exact history',async({page})=>{
+  await page.goto('/explore');
+  const pager=page.getByRole('navigation',{name:'쪽 이동'});
+  const prev=pager.getByRole('link',{name:'이전',exact:true}),next=pager.getByRole('link',{name:'다음',exact:true});
+  await expect(prev).toHaveAttribute('aria-disabled','true');
+  expect(await prev.getAttribute('href')).toBeNull();
+  await next.click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(prev).toHaveAttribute('href','/explore');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.goto('/explore?page=99999');
+  await expect(next).toHaveAttribute('aria-disabled','true');
+  expect(await next.getAttribute('href')).toBeNull();
+  await expect(prev).toHaveAttribute('href',/page=\d+$/);
+});
