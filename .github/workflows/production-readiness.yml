@@ -1,0 +1,31 @@
+name: Production read-only readiness
+on:
+  push:
+    branches: [candidate/production-readiness-20261211]
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact expected production commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Verify deployed SHA and public route availability
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha || 'f14aab0809ed2833b7c769dfb3e0b382c9e32df7' }}
+        run: node scripts/perf/production-readiness.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-readiness-receipt
+          path: perf-evidence/production-readiness.json
+          retention-days: 14
