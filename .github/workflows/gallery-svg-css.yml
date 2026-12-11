@@ -1,0 +1,46 @@
+name: Gallery SVG CSS experiment
+on:
+  push:
+    branches: [candidate/gallery-svg-css-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gallery-css-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          node --test apps/web/scripts/gallery-preview-css.test.mjs
+          node --check scripts/perf/gallery-svg-css-experiment.mjs
+          npm --workspace apps/web run build
+          npx playwright install --with-deps chromium webkit
+      - name: Compare full gallery pixel parity and renderer cost
+        shell: bash
+        run: |
+          mkdir -p perf-evidence
+          (cd apps/web && exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310) > perf-evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for n in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4310/api/dev/perf-counters >/dev/null
+          node scripts/perf/gallery-svg-css-experiment.mjs http://127.0.0.1:4310 perf-evidence/gallery-css
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery-css-evidence
+          path: perf-evidence/
+          retention-days: 14
