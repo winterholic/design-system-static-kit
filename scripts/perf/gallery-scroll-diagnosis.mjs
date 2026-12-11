@@ -22,7 +22,22 @@ try {
       await cdp.send('Performance.enable');
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
       const requests=[];
-      page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('.svg'))requests.push(r.url());});
+      const pending=new Set();
+      let lastActivity=performance.now();
+      page.on('request',r=>{
+        pending.add(r);lastActivity=performance.now();
+        if(new URL(r.url()).pathname.endsWith('.svg'))requests.push(r.url());
+      });
+      const finish=r=>{pending.delete(r);lastActivity=performance.now();};
+      page.on('requestfinished',finish);page.on('requestfailed',finish);
+      const settle=async()=>{
+        const deadline=performance.now()+15000;
+        while(performance.now()<deadline){
+          if(!pending.size&&performance.now()-lastActivity>=500)return;
+          await new Promise(resolve=>setTimeout(resolve,50));
+        }
+        throw Error('Network did not settle: '+pending.size+' pending');
+      };
       const start=performance.now();
       await page.goto(values.url+'/explore',{waitUntil:'domcontentloaded'});
       const cards=page.locator(selector);
@@ -37,7 +52,7 @@ try {
         await Promise.all(images.map(image=>image.decode()));
       },selector);
       // Let entry work settle without forcing off-screen image decode in lazy arms.
-      await page.waitForLoadState('networkidle');
+      await settle();
       const entryMs=Math.round(performance.now()-start);
       const geometry=await page.evaluate(selector=>({
         range:document.scrollingElement.scrollHeight-innerHeight,
@@ -47,10 +62,11 @@ try {
       const fingerprint=JSON.stringify(geometry);
       if(reference===undefined)reference=fingerprint;
       if(fingerprint!==reference)throw Error('Gallery geometry or image identities changed between arms');
-      const entryRequests=requests.length;
       const decodedBefore=await page.locator(selector+' img').evaluateAll(images=>images.filter(i=>i.complete&&i.naturalWidth>0).length);
       const entryShot=createHash('sha256').update(await page.screenshot({animations:'disabled'})).digest('hex');
       const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
+      await settle();
+      const entryRequests=requests.length;
       const before=await metrics();
       const scroll=await page.evaluate(async range=>{
         const root=document.scrollingElement;
@@ -78,7 +94,7 @@ try {
         }
         return legs;
       },geometry.range);
-      await page.waitForLoadState('networkidle');
+      await settle();
       const after=await metrics();
       const scrollRequests=requests.length-entryRequests;
       // Verify all specimens can actually decode, without including this work in scroll timing.
