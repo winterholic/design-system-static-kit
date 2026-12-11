@@ -26,25 +26,44 @@ export function ExploreControls({options, total}: {options: Options; total: numb
 
   const [text, setText] = useState(query.q);
   const sent = useRef(query.q);
+  const draft = useRef(query.q);
+  const latest = useRef(query);
+  const urlKey = params.toString();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // 뒤로 가기·초기화처럼 URL 이 바깥에서 바뀌면 입력칸도 따라간다. 내가 보낸 값이면 건드리지 않는다.
-  useEffect(() => { if (query.q !== sent.current) { sent.current = query.q; setText(query.q); } }, [query.q]);
+  useEffect(() => {
+    latest.current = query;
+    if (query.q !== sent.current) {
+      clearTimeout(timer.current);
+      sent.current = query.q;
+      draft.current = query.q;
+      setText(query.q);
+    }
+  }, [urlKey]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const go = (next: ExploreQuery) => {
+    latest.current = next;
     const qs = writeQuery(next);
     router.replace(exploreViewHref(readExploreView(params.get('view')), qs), {scroll: false});
   };
-  const change = (patch: Partial<ExploreQuery>) => go({...query, ...patch, page: 1});
+  const change = (patch: Partial<ExploreQuery>) => {
+    // Commit the current input together with the filter. Never let a delayed
+    // search callback overwrite a newer type/style/theme/sort selection.
+    clearTimeout(timer.current);
+    const q = (patch.q ?? draft.current).trim().slice(0, 80);
+    sent.current = q;
+    go({...latest.current, ...patch, q, page: 1});
+  };
 
   const onText = (value: string) => {
+    draft.current = value;
     setText(value);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { sent.current = value.trim(); change({q: value.trim()}); }, 250);
+    timer.current = setTimeout(() => change({q: draft.current}), 250);
   };
   const themes = options.themes.filter(t => !query.style || t.styleId === query.style);
-  const currentThemeStyle = options.themes.find(t => t.id === query.theme)?.styleId;
   const active = query.q || query.type || query.style || query.theme || query.sort !== EMPTY_QUERY.sort;
 
   const typeOptions = [{value: '', label: '전체'}, ...options.types.map(t => ({value: t.id, label: t.label}))];
@@ -54,12 +73,12 @@ export function ExploreControls({options, total}: {options: Options; total: numb
 
   return (
     <form className={styles.bar} role="search" aria-label="디자인 찾기" onSubmit={e => { e.preventDefault(); clearTimeout(timer.current); sent.current = text.trim(); change({q: text.trim()}); }}>
-      <Input className={styles.search} type="search" name="q" label="검색" value={text} onChange={e => onText(e.target.value)} placeholder="이름, 테마, 페이지 유형" autoComplete="off" enterKeyHint="search" />
+      <Input className={styles.search} type="search" maxLength={80} name="q" label="검색" value={text} onChange={e => onText(e.target.value)} placeholder="이름, 테마, 페이지 유형" autoComplete="off" enterKeyHint="search" />
       <Select label="페이지 유형" value={query.type} options={typeOptions} onChange={value => change({type: value})} />
-      <Select label="스타일" value={query.style} options={styleOptions} onChange={value => change({style: value, theme: !value || currentThemeStyle === value ? query.theme : ''})} />
+      <Select label="스타일" value={query.style} options={styleOptions} onChange={value => change({style: value, theme: !value || options.themes.find(t => t.id === latest.current.theme)?.styleId === value ? latest.current.theme : ''})} />
       <Select label="테마" value={query.theme} options={themeOptions} onChange={value => change({theme: value})} />
       <Select label="정렬" value={query.sort} options={sortOptions} onChange={value => change({sort: value as ExploreQuery['sort']})} />
-      <Button onClick={() => { clearTimeout(timer.current); sent.current = ''; setText(''); router.replace(exploreViewHref(readExploreView(params.get('view'))), {scroll: false}); }} disabled={!active && !text}>초기화</Button>
+      <Button onClick={() => { clearTimeout(timer.current); sent.current = ''; draft.current = ''; setText(''); go(EMPTY_QUERY); }} disabled={!active && !text}>초기화</Button>
       <p className={styles.count} role="status" aria-live="polite">{total}개</p>
     </form>
   );

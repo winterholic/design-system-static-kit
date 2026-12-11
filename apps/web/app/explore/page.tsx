@@ -121,9 +121,9 @@ export default async function ExplorePage({searchParams}: Props) {
       )}
       {view.pages > 1 ? (
         <nav className={styles.pager} aria-label="쪽 이동">
-          <Link href={href(view.page - 1)} aria-disabled={view.page === 1} tabIndex={view.page === 1 ? -1 : undefined} rel="prev" prefetch={false}>이전</Link>
+          {view.page>1?<Link href={href(view.page - 1)} rel="prev" prefetch={false}>이전</Link>:<span role="link" aria-disabled="true">이전</span>}
           <span>{view.page} / {view.pages}</span>
-          <Link href={href(view.page + 1)} aria-disabled={view.page === view.pages} tabIndex={view.page === view.pages ? -1 : undefined} rel="next" prefetch={false}>다음</Link>
+          {view.page<view.pages?<Link href={href(view.page + 1)} rel="next" prefetch={false}>다음</Link>:<span role="link" aria-disabled="true">다음</span>}
         </nav>
       ) : null}
       </> : null}
