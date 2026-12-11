@@ -199,9 +199,9 @@ export const OPERATIONS = [
     call: args => getPlatformMaterial(args),
   },
   {
-    id: 'proposeSubtokenSets', method: 'POST', path: '/api/v1/platform/propose-subtoken-sets', summary: '사용자 색 시드로 서브토큰 세트 제안', cost: COST.validate,
-    description: 'hex 시드 3~6개를 요청 안에서만 평가합니다. 등록하거나 저장하지 않으며 통과·거부 세트와 모드별 토큰 미리보기를 돌려줍니다.',
-    body: {passthrough: true, required: ['seeds'], properties: {seeds: {type: 'array', minItems: 3, maxItems: 6, items: {type: 'string', pattern: '^#[0-9A-Fa-f]{6}$'}}}},
+    id: 'proposeSubtokenSets', method: 'POST', path: '/api/v1/platform/propose-subtoken-sets', summary: '팔레트별 서브토큰 세트 제안', cost: COST.validate,
+    description: '등록 팔레트 ID 또는 hex 시드 3~6개 중 하나를 지정합니다. context와 mode를 선택할 수 있습니다. 사용자 시드는 저장하지 않습니다. 통과·거부 세트와 Core 근거를 돌려줍니다.',
+    body: {passthrough: true, required: [], oneOf: [['palette'], ['seeds']], properties: {palette: {type: 'string', description: '등록 팔레트 ID (예: palette:static-kit)'}, seeds: {type: 'array', minItems: 3, maxItems: 6, items: {type: 'string', pattern: '^#[0-9A-Fa-f]{6}$'}}, context: {type: 'string'}, mode: {type: 'string', enum: ['light', 'dark']}}},
     parse: ({body}) => ({args: body}), call: args => proposeSubtokenSets(args),
   },
   {

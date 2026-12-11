@@ -105,6 +105,12 @@ export function collapsibleSidebarSettingsExampleCQ(cq) {
     items: [{label:'설정',href:'#main',current:true},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit'}]}};
 }
 
+/** Explicit mobile shell example; selected static/sticky variant is preserved. */
+export function bottomMobileExampleCQ(cq) {
+  return {...cq, placement: 'work-dashboard:mobile-navigation:shell-bottom', content: {...cq.content,
+    items: [{label:'일정',href:'#main',icon:'calendar',current:true},{label:'프로젝트',href:'https://github.com/winterholic/design-system-static-kit',icon:'folder'},{label:'도움말',href:'https://github.com/winterholic/design-system-static-kit#readme',icon:'help-circle'}]}};
+}
+
 /** @param {PurposeFamily} family */
 export const contextOf = family => (family.contexts?.[0] === 'any' ? 'general' : family.contexts?.[0] ?? 'general');
 
