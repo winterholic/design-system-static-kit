@@ -2,7 +2,6 @@
 import {writeFile, readFile} from 'node:fs/promises';
 import {createBlueprint, migrateBlueprint, blueprintSchema, themes, palettes, templateList, nodeTypes, nodeSpecs, pageTypes, axes} from '../src/catalog.mjs';
 import {validateBlueprint, compileBlueprint} from '../src/service/index.mjs';
-import {platformCommands, runPlatformCommand} from './platform-cli.mjs';
 import {readBlueprint, writeOutput, checkOutput, pretty} from './output.mjs';
 const [command, ...args] = process.argv.slice(2);
 // 검증·컴파일은 Studio·REST·MCP와 같은 서비스 계층(src/service)을 거친다. 출력은 예전 CLI와 같게 path [code] message 줄로 낸다.
@@ -11,7 +10,10 @@ const rejected = r => { throw new Error(r.errors[0].code === 'CONTRAST_GATE' ? '
 const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform <list|detail|recommend|propose|compatibility|assemble> <request.json>';
 try {
   if (command === 'catalog' && args.length === 0) console.log(pretty({counts: {themes: Object.keys(themes).length, palettes: Object.keys(palettes).length, templates: templateList.length, nodeTypes: nodeTypes.length, pageTypes: Object.keys(pageTypes).length}, axes, nodes: Object.fromEntries(nodeTypes.map(t => [t, nodeSpecs[t].label]))}));
-  else if (command === 'platform' && args.length === 2 && platformCommands.includes(args[0])) {
+  else if (command === 'platform' && args.length === 2) {
+    // Existing CLI commands must not load the optional platform command adapter.
+    const {platformCommands, runPlatformCommand} = await import('./platform-cli.mjs');
+    if (!platformCommands.includes(args[0])) throw new Error(usage);
     const result = runPlatformCommand(args[0], await readBlueprint(args[1]));
     process.stdout.write(pretty(result));
     if (!result.ok) process.exitCode = 1;

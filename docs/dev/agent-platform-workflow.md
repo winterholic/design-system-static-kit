@@ -36,3 +36,8 @@ Candidate status: CLI commands and regression tests implemented; full CLI/REST/M
 Registered-palette proposals must be advertised by both API channels, not only the CLI. REST schema requires exactly one of palette or seeds; MCP forwards the whole supported request (except transport catalogVersion) to Core. Context and mode are preserved. The browser integration test uses the actual HTTP endpoints and MCP client, runs the CLI with the identical request JSON, and compares Core envelopes and standalone/CSS replay. Tests are added, not yet observed passing.
 
 Web #429 Layout Quality preflight failed on a syntax error in operations.mjs: the previous connector-side string replacement interpreted the literal regex terminator `$'` as a replacement expansion, injecting source text into the quoted pattern. Reconstructed the single proposal operation from the exact parent source via slicing (no replacement-string interpolation), preserving all other operations. No runtime parity result yet. Main Web #427 general 469/469, option matrix 30/30 and Verify #447 passed; composite gate still red.
+
+
+### CLI startup isolation
+
+Verify job 149681648272 failed the existing service substitution test: the new eager platform adapter imports six service exports even when validate/migrate/build is invoked against the deliberately minimal service stub. Load the adapter only for the `platform` command, preserving unknown-command usage, the existing service seam, stdout/stderr and exit codes. The original service substitution regression is unchanged; platform envelope and replay tests remain required. Web Layout Quality failures and the static sidebar failure are separate integration gates. CI rerun required.
