@@ -1,0 +1,95 @@
+name: Redesign performance checkpoint
+on:
+  push:
+    branches: [candidate/redesign-perf-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: redesign-perf-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b43c47041f8d867804c2cf488467bf56203d9a9c
+          path: current
+      - uses: actions/checkout@v4
+        with:
+          path: measurement
+      - uses: actions/checkout@v4
+        with:
+          ref: ada459ef7cf87116679274adc29b9820a85054b5
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: current/.nvmrc
+          cache: npm
+          cache-dependency-path: current/package-lock.json
+      - name: Install and build before
+        working-directory: baseline
+        run: |
+          npm ci
+          npm --workspace apps/web run build
+      - name: Install and build after
+        working-directory: current
+        run: |
+          npm ci
+          npm --workspace apps/web run build
+          npx playwright install --with-deps chromium
+          node --test scripts/perf/resource-timing.test.mjs
+      - name: Install measurement harness
+        working-directory: measurement
+        run: npm ci
+      - name: Measure both builds sequentially on the same runner
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/perf-evidence"
+          result=0
+          for variant in baseline current; do
+            commit=$(git -C "$variant" rev-parse HEAD)
+            (
+              cd "$variant/apps/web"
+              exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310
+            ) > "perf-evidence/$variant-server.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for n in $(seq 1 90); do
+              if curl --fail --silent http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if [ "$ready" = 1 ]; then
+              node measurement/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" --redesign --extended || result=1
+              node measurement/scripts/perf/compare-interactions.mjs --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant-stress.json" --redesign --stress || result=1
+            else
+              echo "$variant server failed to start"
+              result=1
+            fi
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
+          if [ -f perf-evidence/baseline.json ] && [ -f perf-evidence/current.json ]; then
+            node measurement/scripts/perf/interaction-summary.mjs perf-evidence/baseline.json perf-evidence/current.json perf-evidence/summary.md || result=1
+            cat perf-evidence/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if true; then
+            if [ -f perf-evidence/baseline-stress.json ] && [ -f perf-evidence/current-stress.json ]; then
+              node measurement/scripts/perf/interaction-summary.mjs perf-evidence/baseline-stress.json perf-evidence/current-stress.json perf-evidence/stress-summary.md || result=1
+              cat perf-evidence/stress-summary.md >> "$GITHUB_STEP_SUMMARY"
+            else
+              result=1
+            fi
+          fi
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redesign-perf-evidence
+          path: perf-evidence/
+          retention-days: 14
