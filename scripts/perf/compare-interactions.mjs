@@ -258,18 +258,19 @@ if(values.redesign)scenarios.push(
       await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
     });
   }},
-  {id:'exhibition-gallery',path:'/explore',ready:'ul[aria-labelledby="explore-all"] [data-design]',act:async(page,step)=>{
-    const card=page.locator('ul[aria-labelledby="explore-all"] [data-design]').first();
-    const id=await card.getAttribute('data-design');
+  {id:'exhibition-gallery',path:'/explore',ready:'ul[aria-labelledby="explore-all"] > li a[href^="/explore/"]',act:async(page,step)=>{
+    const link=page.locator('ul[aria-labelledby="explore-all"] > li a[href^="/explore/"]').first();
+    const href=await link.getAttribute('href');
+    if(!href?.startsWith('/explore/'))throw Error('Missing registered exhibition link');
     await step('detail-open',async()=>{
-      await card.locator('a[href^="/explore/"]').first().click();
-      await expect(page).toHaveURL(url=>url.pathname==='/explore/'+id);
+      await link.click();
+      await expect(page).toHaveURL(url=>url.pathname===href);
       await expect(page.getByRole('link',{name:/전체 화면/})).toBeVisible();
     });
     await step('gallery-back',async()=>{
       await page.goBack();
       await expect(page).toHaveURL(url=>url.pathname==='/explore'&&!url.search);
-      await expect(card).toHaveAttribute('data-design',id);
+      await expect(link).toHaveAttribute('href',href);
     });
   }},
 );
