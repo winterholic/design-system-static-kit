@@ -6,7 +6,7 @@ import {dirname} from 'node:path';
 import {parseArgs} from 'node:util';
 import {summarizeEntryResources} from './resource-timing.mjs';
 
-const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false},stress:{type:'boolean',default:false}}});
+const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false},stress:{type:'boolean',default:false},redesign:{type:'boolean',default:false}}});
 if (!values.url || !values.out || !values.commit) throw Error('Use --url --out --commit [--runs]');
 const base=values.url.replace(/\/$/,'');
 const runs=Math.max(3,Number(values.runs)||3);
@@ -227,7 +227,81 @@ if(values.extended||values.stress)scenarios.push(
     });
   }},
 );
-const selectedScenarios=values.stress?scenarios.filter(s=>['chart-catalog','palette-library','purpose-pricing','studio-swap'].includes(s.id)):scenarios;
+// Compare the actual pre-redesign and redesigned journeys, not equivalent-looking
+// screenshots or an arbitrary old Core performance checkpoint.
+const redesignScenarios=[
+  {id:'exhibition-home',path:'/',ready:'h1',act:async(page,step)=>{
+    await step('open-exhibition',async()=>{
+      await page.locator('a[href="/explore"]').first().click();
+      await expect(page).toHaveURL(/\/explore(?:\?|$)/);
+      await expect(page.locator('a[href="/explore/saas-landing"]').first()).toBeVisible();
+    });
+    await step('detail-and-back',async()=>{
+      await page.locator('a[href="/explore/saas-landing"]').first().click();
+      await expect(page).toHaveURL(/\/explore\/saas-landing$/);
+      await expect(page.getByRole('link',{name:'Studio에서 열기'})).toBeVisible();
+      await page.goBack();
+      await expect(page.locator('a[href="/explore/saas-landing"]').first()).toBeVisible();
+    });
+  }},
+  {id:'exhibition-gallery',path:'/explore',ready:'a[href="/explore/saas-landing"]',act:async(page,step)=>{
+    await step('gallery-detail',async()=>{
+      await page.locator('a[href="/explore/saas-landing"]').first().click();
+      await expect(page.getByRole('link',{name:'Studio에서 열기'})).toBeVisible();
+    });
+    await step('gallery-back',async()=>{
+      await page.goBack();
+      await expect(page.locator('a[href="/explore/saas-landing"]').first()).toBeVisible();
+    });
+  }},
+  {id:'palette-to-preview',path:'/materials/palettes',ready:'[data-testid="palette-list"] > li',act:async(page,step)=>{
+    const card=page.getByTestId('palette-list').locator('[data-palette="ocean-cool"]');
+    await step('palette-filter',async()=>{
+      await page.getByRole('searchbox').fill('ocean-cool');
+      await expect(card).toBeVisible();
+      await expect(page).toHaveURL(url=>url.searchParams.get('q')==='ocean-cool');
+    });
+    await step('palette-to-sets',async()=>{
+      await card.click();
+      await expect(page).toHaveURL(url=>url.searchParams.get('palette')==='ocean-cool');
+      await expect(page.getByTestId('set-list').locator('[data-set="standard"]')).toBeVisible();
+      // This is the real user-visible browse state. The older page also pays
+      // for the automatic assembly; report that, not a hypothetical no-preview path.
+      return {previewAlreadyMounted:await page.getByTestId('token-preview').count()>0};
+    });
+    await step('explicit-set-to-preview',async()=>{
+      await page.getByTestId('set-list').locator('[data-set="standard"] a').click();
+      await expect(page).toHaveURL(url=>url.searchParams.get('set')==='standard');
+      const preview=page.getByTestId('token-preview');
+      await expect(preview).toHaveAttribute('data-color-source','core');
+      return {request:JSON.parse(await preview.getAttribute('data-core-request'))};
+    });
+    await step('preview-to-tokens',async()=>{
+      await page.getByRole('tab',{name:'전체 색상 토큰'}).click();
+      await expect(page.getByTestId('color-token-list')).toBeVisible();
+      await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=ocean-cool.*set=standard/);
+    });
+  }},
+  {id:'studio-redesign',path:'/studio/assemble?purpose=work-dashboard&step=swap',ready:'[data-testid="swap-preview"] img',act:async(page,step)=>{
+    const preview=page.getByTestId('swap-preview');
+    const initial=await preview.getAttribute('data-request');
+    await step('device-switch',async()=>{
+      await page.getByRole('link',{name:'모바일 390',exact:true}).click();
+      await expect(preview.locator('img')).toHaveAttribute('width','390');
+      await expect.poll(()=>preview.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      await expect(preview).toHaveAttribute('data-request',initial);
+    });
+    await step('device-back',async()=>{
+      await page.getByRole('link',{name:'데스크톱 1280',exact:true}).click();
+      await expect(preview.locator('img')).toHaveAttribute('width','1280');
+      await expect.poll(()=>preview.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      await expect(preview).toHaveAttribute('data-request',initial);
+    });
+  }},
+];
+const selectedScenarios=values.redesign
+  ? (values.stress?redesignScenarios.filter(s=>s.id!=='exhibition-home'):redesignScenarios)
+  : values.stress?scenarios.filter(s=>['chart-catalog','palette-library','purpose-pricing','studio-swap'].includes(s.id)):scenarios;
 const viewports=values.stress?[{width:390,height:844}]:[{width:390,height:844},{width:1280,height:800}];
 const observations=[];
 const browser=await chromium.launch({headless:true});
@@ -270,6 +344,7 @@ try{
         domNodes:await page.evaluate(()=>document.querySelectorAll('*').length),
         renderer:rendererDelta(beforeRenderer,afterRenderer)};
       if(action==='document-scroll')sample.scroll=detail;
+      if(values.redesign && detail && action!=='document-scroll')sample.detail=detail;
       if(action==='domain-context-erp')sample.firstRscMs=detail.firstRscMs;
       if(memoryBefore){
         const memoryAfter=await retainedMemory(session);

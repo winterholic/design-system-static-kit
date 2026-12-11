@@ -1,0 +1,83 @@
+name: Redesign performance comparison
+on:
+  push:
+    branches: [perf/redesign-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: redesign-performance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: current
+          fetch-depth: 2
+      - uses: actions/checkout@v4
+        with:
+          ref: ada459ef7cf87116679274adc29b9820a85054b5
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: current/.nvmrc
+          cache: npm
+          cache-dependency-path: current/package-lock.json
+      - name: Confirm exact product candidate and harness-only changes
+        working-directory: current
+        run: |
+          git diff --name-only b43c47041f8d867804c2cf488467bf56203d9a9c HEAD
+          test "$(git diff --name-only b43c47041f8d867804c2cf488467bf56203d9a9c HEAD | grep -Ev '^(.github/workflows/redesign-perf.yml|scripts/perf/compare-interactions.mjs|docs/dev/redesign-performance-comparison.md)$' | wc -l)" = 0
+      - name: Install and build both product snapshots
+        run: |
+          for variant in baseline current; do
+            (cd "$variant" && npm ci && npm --workspace apps/web run build)
+          done
+          (cd current && npx playwright install --with-deps chromium)
+      - name: Measure comparable journeys and directional scroll
+        shell: bash
+        run: |
+          mkdir -p perf-evidence
+          result=0
+          for variant in baseline current; do
+            if [ "$variant" = baseline ]; then commit=ada459ef7cf87116679274adc29b9820a85054b5; else commit=b43c47041f8d867804c2cf488467bf56203d9a9c; fi
+            (
+              cd "$variant/apps/web"
+              exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310
+            ) > "perf-evidence/$variant-server.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for n in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if [ "$ready" = 1 ]; then
+              node current/scripts/perf/compare-interactions.mjs --redesign --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant.json" || result=1
+              node current/scripts/perf/compare-interactions.mjs --redesign --stress --url http://127.0.0.1:4310 --commit "$commit" --out "perf-evidence/$variant-stress.json" || result=1
+            else
+              result=1
+            fi
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
+          for suffix in "" "-stress"; do
+            if [ -f "perf-evidence/baseline$suffix.json" ] && [ -f "perf-evidence/current$suffix.json" ]; then
+              node current/scripts/perf/interaction-summary.mjs "perf-evidence/baseline$suffix.json" "perf-evidence/current$suffix.json" "perf-evidence/summary$suffix.md" || result=1
+              cat "perf-evidence/summary$suffix.md" >> "$GITHUB_STEP_SUMMARY"
+            else
+              result=1
+            fi
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redesign-performance-evidence
+          path: perf-evidence/
+          retention-days: 14
