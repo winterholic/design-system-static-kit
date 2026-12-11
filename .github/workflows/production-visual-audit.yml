@@ -1,0 +1,30 @@
+name: Production browser visual audit
+on:
+  push:
+    branches: [candidate/production-readiness-20261211]
+    paths: ['scripts/perf/production-visual-audit.mjs','.github/workflows/production-visual-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Capture deployed UI and verify selected interactions
+        env:
+          EXPECTED_SHA: a75b8de7b93f921c56540fa16129ae0fbe316738
+        run: node scripts/perf/production-visual-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-visual-evidence
+          path: perf-evidence/production-visual/
+          retention-days: 14
