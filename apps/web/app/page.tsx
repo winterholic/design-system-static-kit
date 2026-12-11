@@ -25,12 +25,12 @@ export default function Home() {
   return (
     <div className="page">
       <HashRedirect />
-      <header className={styles.exhibitionIntro}>
+      <div className={styles.exhibitionIntro}>
         <p className="eyebrow">Exhibition</p>
         <h1 className="page-title" id="home-title">디자인을 고르고, 재료를 조합하고, 코드로.</h1>
         <p className="page-lead">실제 Core로 컴파일한 {counts.designs}개 디자인. 마음에 드는 화면에서 재료를 바꾸고 코드로 가져가세요.</p>
         <div className="btn-row"><Link className={styles.entryLink} href="/explore" prefetch={false}>디자인 둘러보기</Link><Link className={styles.entryLink} href="/studio" prefetch={false}>Studio에서 만들기</Link></div>
-      </header>
+      </div>
       <section className={styles.homeSection} aria-labelledby="home-gallery" data-testid="home-exhibition">
         <div className={styles.sectionHeading}><h2 className="section-title" id="home-gallery">완성된 디자인 예시</h2><Link href="/explore?view=types" prefetch={false}>페이지 유형별 보기</Link></div>
         <ul className={styles.chips} aria-label="페이지 유형별 디자인">

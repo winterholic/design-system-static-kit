@@ -93,7 +93,7 @@ test('요청 §12.5 대표 색상·Foundations의 제목과 짧은 표 항목이
   }
 });
 
-test.describe('홈 제목·리드·규약 영역', () => {
+test.describe('홈 제목·리드·전시 영역', () => {
   test('수정 전에 잡히던 폭 상한 문제가 8개 폭 모두에서 없다', async ({page}) => {
     await page.goto('/');
     const results = await checkPage(page, {widths: DEFAULT_WIDTHS, label: '/', exemptions: EXEMPTIONS});
@@ -102,16 +102,19 @@ test.describe('홈 제목·리드·규약 영역', () => {
     for (const r of results) {
       expect(r.roles.heading, `${r.width}px heading 역할을 훑음`).toBeGreaterThan(0);
       expect(r.roles.lead, `${r.width}px lead`).toBeGreaterThanOrEqual(1);
-      expect(r.roles.desc, `${r.width}px 규약 설명(dd)`).toBeGreaterThanOrEqual(4);
+      expect(r.scanned.text, `${r.width}px 전시 화면 텍스트`).toBeGreaterThanOrEqual(20);
     }
   });
 
-  test('1280px에서 제목·리드·규약 설명이 사용 가능한 폭을 쓴다(줄이 폭 상한 때문에 접히지 않는다)', async ({page}) => {
+  test('1280px에서 제목·리드·전시 목록이 사용 가능한 폭을 쓴다(줄이 폭 상한 때문에 접히지 않는다)', async ({page}) => {
     await page.setViewportSize({width: 1280, height: 900});
     await page.goto('/');
     const box = async sel => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect(); return r.width / p.width; });
     expect(await box('h1.page-title')).toBeGreaterThan(0.95);
     expect(await box('p.page-lead')).toBeGreaterThan(0.95);
-    expect(await page.locator('dl').first().evaluate(el => el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width)).toBeGreaterThan(0.9);
+    const gallery = page.getByTestId('home-exhibition');
+    const cards = gallery.locator('[data-design]');
+    await expect(cards).toHaveCount(7);
+    expect(await cards.first().locator('..').evaluate(el => el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width)).toBeGreaterThan(0.9);
   });
 });

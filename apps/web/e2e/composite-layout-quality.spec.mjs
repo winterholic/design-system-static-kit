@@ -1,0 +1,76 @@
+// Actual standalone output, not the scaled SVG thumbnail or web shell.
+// Keep full findings and screenshots even when a case fails; never substitute another combination.
+import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {assembleDesign} from '@winterholic/design-system-static-kit/service';
+import {createHash} from 'node:crypto';
+import {SCENARIOS} from '../features/platform/type-scenarios.mjs';
+import {checkPage,formatReport} from '../../../scripts/layout-quality/run.mjs';
+import {spacingProbe,PROBE_OPTIONS} from '../../../scripts/design-qa/spacing-probe.mjs';
+
+const WIDTHS=[320,390,768,1280];
+const scenario=(id,domainContext,extra={})=>({id,request:{purpose:SCENARIOS[id].purpose,domainContext,candidates:1,content:SCENARIOS[id].content,...extra}});
+const CASES=[
+  scenario('saas','saas-landing'),
+  scenario('erp','erp'),
+  {id:'finance',request:{purpose:'work-dashboard',domainContext:'finance',candidates:1,content:{title:'자산 및 현금 흐름',kpis:[{label:'총 자산',value:'₩128,450,000'},{label:'월간 수익률',value:'2.84%'}],table:{title:'최근 거래',columns:['거래','금액'],rows:[['정기 입금','₩1,250,000'],['결제','₩87,500']]}}}},
+  scenario('commerce','commerce'),
+  scenario('editorial','docs'),
+  scenario('mobile','mobile-app',{context:'listing',pattern:'pattern:mobile-navigation'}),
+  // Existing chat UI is only a proxy; no registered AI-specific domain or full AI workflow.
+  {id:'chat-proxy',path:'/explore/team-chat/render',coverage:'legacy conversation UI only; AI domain not covered'},
+];
+const hash=text=>createHash('sha256').update(text).digest('hex');
+const urlOf=request=>'/platform/render?r='+Buffer.from(JSON.stringify(request)).toString('base64url');
+const include=['html','css','tokens','manifest','blueprint','script','standalone'];
+
+for(const entry of CASES){
+  test('layout-quality composite audit: '+entry.id,async({page,request},info)=>{
+    test.setTimeout(180_000);
+    const path=entry.path??urlOf(entry.request);
+    const report={id:entry.id,request:entry.request??null,path,coverage:entry.coverage??'platform standalone',engine:null,selection:null,quality:null,widths:[],errors:[]};
+    try{
+      if(entry.request){
+        const result=assembleDesign(entry.request,{include});
+        if(!result.ok){report.errors.push({stage:'core',diagnostics:result.errors,blocked:result.blocked});throw Error('Core refused requested case');}
+        const candidate=result.value.candidates[0];
+        report.selection=candidate.selection;report.quality=candidate.quality;report.fingerprint=candidate.fingerprint;
+        const response=await request.get(path);
+        expect(response.ok()).toBe(true);
+        const served=await response.text();
+        report.sha256=hash(served);
+        expect(report.sha256).toBe(hash(candidate.value.standalone));
+        if(!candidate.quality.ok)report.errors.push({stage:'core-quality',quality:candidate.quality});
+      }
+      await page.setViewportSize({width:WIDTHS[0],height:900});
+      const response=await page.goto(path,{waitUntil:'load'});
+      expect(response?.ok()).toBe(true);
+      for(const width of WIDTHS){
+        const [layout]=await checkPage(page,{widths:[width],label:entry.id,height:900});
+        const spacing=await page.evaluate(spacingProbe,PROBE_OPTIONS);
+        const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        const geometry=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,headings:document.querySelectorAll('main h1,main h2,main h3').length,controls:[...document.querySelectorAll('button,input,select,textarea,summary,[role=tab]')].filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0).length}));
+        const row={width,layout,spacing,geometry,axe:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))};
+        report.widths.push(row);
+        if(!layout.scanned.text||!geometry.headings||geometry.scroll>geometry.viewport)report.errors.push({width,stage:'geometry',geometry});
+        const issues=layout.findings.filter(f=>!f.exempt&&f.severity==='error');
+        if(issues.length)report.errors.push({width,stage:'layout',findings:issues});
+        if(spacing.findings.length)report.errors.push({width,stage:'spacing',findings:spacing.findings});
+        const serious=row.axe.filter(v=>['serious','critical'].includes(v.impact));
+        if(serious.length)report.errors.push({width,stage:'axe',findings:serious});
+        if(width===390||width===1280)await info.attach(entry.id+'-'+width+'.png',{body:await page.screenshot({fullPage:true,animations:'disabled'}),contentType:'image/png'});
+      }
+      // Test a genuine focusable control where the compiled document supplies it.
+      const control=page.locator('input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled]),button:not([disabled]),summary').filter({visible:true}).first();
+      if(await control.count()){
+        await control.focus();
+        report.interaction={focusable:true,focused:await control.evaluate(el=>document.activeElement===el)};
+        if(!report.interaction.focused)report.errors.push({stage:'focus'});
+      }else report.interaction={focusable:false,note:'no visible native control; interaction not measured'};
+      expect(report.widths.map(row=>row.width)).toEqual(WIDTHS);
+      expect(report.errors,JSON.stringify(report.errors).slice(0,12000)).toEqual([]);
+    } finally{
+      await info.attach(entry.id+'-quality.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+    }
+  });
+}

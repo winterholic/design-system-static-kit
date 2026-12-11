@@ -68,7 +68,7 @@ jobs:
       - run: node --test tests/layout-quality.test.mjs
       - run: npm --workspace apps/web run build
       - run: npx playwright install --with-deps chromium
-      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
+      - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs e2e/composite-layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/layout-results.json
       - uses: actions/upload-artifact@v4
