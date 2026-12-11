@@ -29,7 +29,7 @@ test('Studio 링크는 동일한 템플릿·테마·변형을 보존한다', asy
   expect(html).toContain('/studio?template=saas-landing&amp;theme=aurora&amp;variant=clean-saas');
 });
 
-test('복합 대표 디자인의 컴파일 HTML·Blueprint·화면·Studio 링크에 슬롯, 팔레트, 모드가 같다', async ({request}) => {
+test('복합 대표 디자인의 컴파일 HTML·Blueprint·화면·Studio 링크에 슬롯, 팔레트, 모드가 같다', async ({request,page:browser}) => {
   const ref = {template: 'saas-landing', palette: 'pearl', layout: {hero: 'product'}};
   const made = resetDocument(null, {...ref, discard: true});
   if (!made.ok) throw new Error(made.errors[0]?.message ?? 'Blueprint 생성 실패');
@@ -60,6 +60,13 @@ test('복합 대표 디자인의 컴파일 HTML·Blueprint·화면·Studio 링�
   // 목록 카드는 사람이 읽는 말(팔레트 이름, 모드)만 보이고 내부 값(hero:product, 팔레트 id)은 상세의 "구성 값 자세히"에만 있다(web-audit E1).
   expect(listHtml).toContain('여러 재료를 함께 바꾼 사례');
   expect(listHtml).toContain('다크 모드');
-  expect(listHtml).not.toContain('hero:product');
-  expect(listHtml).not.toContain('복합 대표 디자인');
+  // Direct edit links now carry the exact internal layout value. It must not
+  // leak into visible card text, but must remain in the actual handoff URL.
+  await browser.goto('/explore');
+  const card=browser.locator(`[data-design="${id}"]`).first();
+  await expect(card).toBeVisible();
+  await expect(card).not.toContainText('hero:product');
+  await expect(card).not.toContainText('복합 대표 디자인');
+  const edit=await card.getByTestId('design-studio-link').getAttribute('href');
+  expect(new URL(edit,'http://localhost').searchParams.get('layout')).toBe('hero:product');
 });

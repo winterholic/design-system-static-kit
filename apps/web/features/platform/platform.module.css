@@ -199,3 +199,9 @@
 .exportFiles a { display:flex; align-items:center; min-height:var(--tap-min); border:1px solid var(--color-line); border-radius:var(--radius); padding-inline:var(--space-3); overflow-wrap:anywhere; }
 .assemblyShare { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; min-width:0; }
 .assemblyShare input { width:100%; min-width:0; font:inherit; }
+
+/* Web #421: preserve the purpose-detail control baseline independently of the
+   new shell body leading; Studio long selected names must wrap, at every width. */
+.componentControls button[role="combobox"] { line-height:1.6; }
+.studioSwapControls button#s-set[role="combobox"] { height:auto; min-height:var(--tap-min); align-items:center; }
+.studioSwapControls button#s-set[role="combobox"] > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }
