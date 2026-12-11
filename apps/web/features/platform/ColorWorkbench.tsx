@@ -97,8 +97,8 @@ export function ColorWorkbench(props:Props) {
       <div className={styles.pagination} aria-label="팔레트 페이지 이동"><button type="button" disabled={page<=1} onClick={()=>setQueryUrl({...query,page:String(page-1)})}>이전</button><span>페이지 {page} / {pageCount}</span><button type="button" disabled={page>=pageCount} onClick={()=>setQueryUrl({...query,page:String(page+1)})}>다음</button></div>
   </>;
   return <div className={styles.workbench} data-testid="color-workbench">
-    <div className={styles.workbenchHead}><div><p className={styles.kicker}>COLOR MATERIALS</p><h2>색을 고르고, 실제 결과로 확인합니다</h2><p>{palettes.length}개 팔레트에서 시작해 호환 세트, 토큰, Studio까지 같은 선택 상태로 이동합니다.</p></div>
-      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{invalidSelection?'사용 불가 세트':sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : <span className={styles.counter}>팔레트 {palettes.length}개 · 세트 {sets.length}개</span>}
+    <div className={styles.workbenchHead}><div><h2>팔레트와 서브토큰</h2><p>{palettes.length}개 팔레트 · {sets.length}개 세트 · Core 검증</p></div>
+      {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{invalidSelection?'사용 불가 세트':sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : null}
     </div>
     <nav className={styles.tabs} role="tablist" aria-label="색상 작업대 단계">
       {tabs.map(t=><Link key={t.id} href={share(t.id)} prefetch={false} role="tab" aria-selected={activeTab===t.id} aria-controls={`color-panel-${t.id}`} id={`color-tab-${t.id}`} className={styles.tab}>{t.label}</Link>)}
@@ -124,10 +124,10 @@ export function ColorWorkbench(props:Props) {
             <div id="related-palette-inventory" className={styles.relatedPaletteInventory} data-open={palettePickerOpen}>{paletteInventory()}</div>
           </aside>
           <div className={styles.relationshipResults}>
-        <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>등록 팔레트의 색으로 각 세트의 호환성과 대비를 확인합니다.</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
+        <div className={styles.libraryTop}><div><h3>{palette.label}와 서브토큰 세트</h3><p>Core 호환성과 대비 평가</p></div><div className={styles.modeSwitch} aria-label="미리보기 모드"><button type="button" aria-pressed={mode==='light'} onClick={()=>setMode('light')}>라이트</button><button type="button" aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}>다크</button></div></div>
         <p className={styles.rights}>출처: {String((palette as any).source?.origin??'Core 팔레트 레지스트리')} · 권리: {String((palette as any).source?.license??'확인 정보 없음')}</p>
         {assemblyErrors.length&&!proposals?<p className={styles.error} role="alert">{assemblyErrors.join(' · ')}</p>:null}
-        <div className={styles.libraryTop}><div><h3 id="recommended-sets">추천 서브토큰 세트</h3><p>같은 팔레트에서 역할 배분을 비교하세요. Core 추천 순서이며 미감의 보증은 아닙니다.</p></div>{selectedProposal ? <a href="#preview-title">선택 조합 미리보기</a> : null}</div>
+        <div className={styles.libraryTop}><div><h3 id="recommended-sets">추천 서브토큰 세트</h3><p>Core 추천 순서 · 미감의 보증은 아닙니다.</p></div>{selectedProposal ? <a href="#preview-title">선택 조합 미리보기</a> : null}</div>
         {proposals ? <p className={styles.selectionNotice} data-testid="set-summary">호환 {rankedSets.length}개 · 사용 불가 {rejectedSets.length}개</p> : null}
         {proposals && !rankedSets.length ? <p className={styles.error} role="status">이 팔레트와 호환되는 서브토큰 세트가 없습니다. 다른 팔레트를 선택하세요.</p> : null}
         {rankedSets.length>=2?<details className={styles.setComparison} open={comparison.length?true:undefined} data-testid="set-comparison">

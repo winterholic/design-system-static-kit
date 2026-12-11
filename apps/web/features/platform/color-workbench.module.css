@@ -219,3 +219,15 @@
 .comparisonItem p { margin:0; }
 .comparisonColumns select:focus-visible,.comparisonClear:focus-visible,.setComparison summary:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 @media (min-width:1000px) { .comparisonColumns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Compact narrow-screen entry without shrinking targets or hiding selection,
+   licensing, Core verdicts, or navigation. Desktop relationship layout stays intact. */
+@media (max-width:480px) {
+  .workbench { gap:var(--space-3); }
+  .workbenchHead { gap:var(--space-2); padding:var(--space-2) 0; }
+  .current { width:100%; min-width:0; grid-template-columns:auto minmax(0,1fr); align-items:baseline; padding:var(--space-2) var(--space-3); }
+  .current strong { overflow-wrap:anywhere; }
+  .current > span:nth-child(3),.currentSwatches { grid-column:1/-1; }
+  .relationshipWorkspace,.relationshipResults { gap:var(--space-3); }
+  .relationshipResults .libraryTop { gap:var(--space-2); }
+}
