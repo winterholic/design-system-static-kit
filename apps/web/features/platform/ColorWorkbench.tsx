@@ -2,18 +2,18 @@
 import {useEffect, useMemo, useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage, colorRoleSwatches } from './color-workbench-state.mjs';
+import {designTokenName, colorWorkbenchHref, filterPalettesBySaturation, normalizeSeedInput, readColorWorkbenchQuery, readColorWorkbenchTab, visiblePalettePage, colorRoleSwatches, readSetComparison } from './color-workbench-state.mjs';
 import {buildColorWorkbenchDisplay} from './color-workbench-display.mjs';
 import {shortId} from './labels';
 import type {ColorDetailValue, Material, PaletteMetadata, ProposeValue} from './types';
 import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
-type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string;browse:string};
+type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string;browse:string;compare:string};
 type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;browse:string;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
-const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',browse:'',...extra});
+const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',browse:'',compare:'',...extra});
 const familyOf = (p:Material) => p.tags?.find(t => t.startsWith('family:'))?.slice(7) ?? 'other';
 const groupOf = (p:Material) => p.tags?.find(t => t.startsWith('group:'))?.slice(6) ?? familyOf(p);
 const colorVars = (source:unknown) => source && typeof source === 'object' ? source as Record<string,string> : {};
@@ -54,13 +54,18 @@ export function ColorWorkbench(props:Props) {
   },[sets,proposals]);
   const rejectedSets=useMemo(()=>sets.filter(set=>proposals?.rejected.some(row=>row.set===set.id)),[sets,proposals]);
   const selectedProposal=proposals?.candidates.find(x=>x.set===selectedSet);
+  const comparison=readSetComparison(query.compare, rankedSets.map(set=>set.id));
+  const updateComparison=(index:number,value:string)=>{
+    const next=index===0?(value?[value,...comparison.slice(1).filter(id=>id!==value)]:[]):[...comparison.slice(0,1),...(value?[value]:[])];
+    setQueryUrl({...query,compare:readSetComparison(next.join(','),rankedSets.map(set=>set.id)).join(',')});
+  };
   const tokenMap=useMemo(()=>colorVars((assembled as any)?.tokens),[assembled]);
   const tokenEntries=useMemo(()=>activeTab==='tokens'?Object.entries(tokenMap).filter(([,value])=>/^#[0-9a-f]{6}$/i.test(value)):[],[activeTab,tokenMap]);
   const tokenGroups=useMemo(()=>activeTab==='tokens'?groupTokens(tokenEntries,palette?.seeds??{}):[],[activeTab,tokenEntries,palette?.seeds]);
   const colorDisplay=useMemo(()=>activeTab==='tokens'&&selectedDetail&&palette?buildColorWorkbenchDisplay({paletteSeeds:palette.seeds,mode,core:selectedDetail,compiledTokens:tokenMap,adjustments:selectedDetail.adjustments}):null,[activeTab,selectedDetail,palette,mode,tokenMap]);
   const share=(tab:Tab, extra:Partial<QueryState>={})=>hrefFromCurrent(props.path,{...query,tab,...extra});
   const shareSelection=()=>copy(new URL(share(activeTab,{palette:palette?shortId(palette.id):'',set:shortId(selectedSet),mode}),window.location.origin).href,'공유 링크');
-  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',browse:'1'});
+  const paletteHref=(p:Material)=>hrefFromCurrent('/materials/color',{...query,palette:shortId(p.id),set:'',tab:'sets',browse:'1',compare:''});
   const setHref=(set:string)=>hrefFromCurrent('/materials/color',{...query,palette:palette?shortId(palette.id):'',set:shortId(set),tab:'sets',browse:''});
   const setMode=(value:'light'|'dark')=>{if(value!==mode) router.push(hrefFromCurrent('/materials/color',{...query,mode:value}),{scroll:false});};
   const copy=async(text:string,label:string)=>{try{await navigator.clipboard.writeText(text);setNotice(`${label} 복사됨`);}catch{setNotice('복사하지 못했습니다. 내보내기 영역에서 직접 선택해 주세요.');}};
@@ -117,6 +122,18 @@ export function ColorWorkbench(props:Props) {
         <div className={styles.libraryTop}><div><h3 id="recommended-sets">추천 서브토큰 세트</h3><p>같은 팔레트에서 역할 배분을 비교하세요. Core 추천 순서이며 미감의 보증은 아닙니다.</p></div>{selectedProposal ? <a href="#preview-title">선택 조합 미리보기</a> : null}</div>
         {proposals ? <p className={styles.selectionNotice} data-testid="set-summary">호환 {rankedSets.length}개 · 사용 불가 {rejectedSets.length}개</p> : null}
         {proposals && !rankedSets.length ? <p className={styles.error} role="status">이 팔레트와 호환되는 서브토큰 세트가 없습니다. 다른 팔레트를 선택하세요.</p> : null}
+        {rankedSets.length>=2?<details className={styles.setComparison} open={comparison.length?true:undefined} data-testid="set-comparison">
+          <summary>서브토큰 세트 두 개 직접 비교{comparison.length? ` · ${comparison.length}/2개 선택`:''}</summary>
+          <p>같은 팔레트와 모드의 Core 역할을 비교합니다. 전체 조립은 아래에서 세트를 선택할 때만 실행됩니다.</p>
+          <div className={styles.comparisonColumns}>{[0,1].map(index=><label key={index}>비교 세트 {index===0?'A':'B'}<select aria-label={`비교 세트 ${index===0?'A':'B'}`} value={comparison[index]??''} disabled={index===1&&!comparison[0]} onChange={event=>updateComparison(index,event.target.value)}><option value="">선택 안 함</option>{rankedSets.filter(set=>shortId(set.id)!==comparison[1-index]).map(set=><option key={set.id} value={shortId(set.id)}>{set.label}</option>)}</select></label>)}</div>
+          {comparison.length===2?<div className={styles.comparisonColumns} data-testid="set-comparison-results">{comparison.map(id=>{
+            const candidate=proposals?.candidates.find(row=>shortId(row.set)===id);
+            if(!candidate)return null;
+            const vars=candidate.modes[mode]?.vars??{};
+            return <section key={id} className={styles.comparisonItem} data-compare-set={id}><h4>{candidate.label}</h4><p>Core 순위 {candidate.rank} · 점수 {candidate.score}</p><ul className={styles.roleSwatches} aria-label="비교 색상 역할">{colorRoleSwatches(vars).map(({key,label,value})=><li key={key} data-role={key} data-value={value}><i style={{background:value}} aria-hidden="true"/><span>{label}</span><code>{value}</code></li>)}</ul><TokenDrivenPreview tokens={vars} compact comparison/><Link href={`${setHref(candidate.set).split('#')[0]}#preview-title`} prefetch={false} className={styles.chooseSet}>이 조합 조립하기</Link></section>;
+          })}</div>:<p>두 세트를 선택하면 색상 역할과 UI 예시가 표시됩니다.</p>}
+          {comparison.length?<button type="button" className={styles.comparisonClear} onClick={()=>setQueryUrl({...query,compare:''})}>비교 선택 지우기</button>:null}
+        </details>:null}
         <ul className={styles.setGrid} data-testid="set-list">{rankedSets.map(set=>{
           const candidate=proposals?.candidates.find(x=>x.set===set.id), evaluation=proposals?.evaluations.find(x=>x.id===set.id), picked=set.id===selectedSet;
           const vars=candidate?.modes?.[mode]?.vars??{};
@@ -180,9 +197,9 @@ export function ColorWorkbench(props:Props) {
   </div>;
 }
 
-function TokenDrivenPreview({tokens, compact = false, request}:{tokens:Record<string,string>;compact?:boolean;request?:Record<string,unknown>|null}) {
+function TokenDrivenPreview({tokens, compact = false, request, comparison = false}:{tokens:Record<string,string>;compact?:boolean;request?:Record<string,unknown>|null;comparison?:boolean}) {
   return <div className={`${styles.tokenPreview} ${compact?styles.compactPreview:''}`} style={tokens as React.CSSProperties}
-    data-testid={compact?'set-color-sample':'token-preview'} data-color-source="core" data-core-request={compact||!request?undefined:JSON.stringify(request)}>
+    data-testid={comparison?'set-comparison-sample':compact?'set-color-sample':'token-preview'} data-color-source="core" data-core-request={compact||!request?undefined:JSON.stringify(request)}>
     <div className={styles.previewCard}>
       <div className={styles.previewTop}>
         <div><h4>분기 성과 요약</h4><p>제품 사용 현황과 주요 변화를 확인합니다.</p></div>
@@ -259,7 +276,7 @@ function hexComponents(value:string){const h=/^#([a-f\d]{6})$/i.exec(value)?.[1]
 function hrefFromCurrent(path:string,state:QueryState){
   if(typeof window==='undefined')return colorWorkbenchHref(path,state);
   const prior=new URLSearchParams(window.location.search);
-  const known=new Set(['palette','set','mode','tab','q','group','tone','saturation','context','page','seeds','browse']);
+  const known=new Set(['palette','set','mode','tab','q','group','tone','saturation','context','page','seeds','browse','compare']);
   for(const key of [...prior.keys()])if(known.has(key))prior.delete(key);
   for(const [key,value] of Object.entries(state))if(value)prior.set(key,value);
   const query=prior.toString();

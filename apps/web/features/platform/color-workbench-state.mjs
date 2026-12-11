@@ -16,10 +16,10 @@ export function readColorWorkbenchTab(entry, value) {
   return Object.values(ENTRY_TAB).includes(value) ? value : ENTRY_TAB[entry] ?? 'library';
 }
 
-const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds', 'browse'];
+const COLOR_PARAMS = ['palette', 'set', 'mode', 'tab', 'q', 'group', 'tone', 'saturation', 'context', 'page', 'seeds', 'browse', 'compare'];
 export function readColorWorkbenchQuery(search = '') {
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
-  return Object.fromEntries(['q','group','tone','saturation','context','page'].map(key => [key, params.get(key) ?? (key === 'page' ? '1' : '')]));
+  return {...Object.fromEntries(['q','group','tone','saturation','context','page'].map(key => [key, params.get(key) ?? (key === 'page' ? '1' : '')])), ...(params.has('compare') ? {compare:params.get('compare') ?? ''} : {})};
 }
 export function colorWorkbenchHref(path, state = {}) {
   const params = new URLSearchParams();
@@ -83,4 +83,13 @@ export function colorRoleSwatches(vars = {}) {
     const value = vars[key];
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? [{key,label,value}] : [];
   });
+}
+
+/** Explicit comparison is a projection of compatible Core candidates only.
+ * @param {string} raw
+ * @param {readonly string[]} candidates full Core set IDs
+ */
+export function readSetComparison(raw = '', candidates = []) {
+  const allowed = new Set(candidates.map(id => id.replace(/^subtoken-set:/, '')));
+  return [...new Set(String(raw).split(',').slice(0, 8).map(id => id.trim().replace(/^subtoken-set:/, '')).filter(id => allowed.has(id)))].slice(0, 2);
 }
