@@ -3,6 +3,8 @@ import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {StudioDeviceLink, StudioDevicePreview} from '@/features/platform/StudioDevicePreview';
 import {StudioWorkspace} from '@/features/platform/StudioWorkspace';
+import {StudioModeNav} from '@/features/studio/components/StudioModeNav';
+import {AssemblyShare} from '@/features/platform/AssemblyShare';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleChartForm, type StudioChartOption} from '@/features/platform/AssembleChartForm';
 import {AssembleContentForm} from '@/features/platform/AssembleContentForm';
@@ -77,10 +79,11 @@ export default async function AssemblePage({searchParams}: Props) {
 
   return (
     <PageShell eyebrow="Studio · 조립" title="디자인을 조립해 코드로 받기" lead="페이지 유형·재료·콘텐츠를 선택하고 Core 미리보기에서 확인한 뒤 코드로 가져갑니다.">
-      <nav className={styles.studioFlowNav} aria-label="Studio 작업 방식"><span aria-current="page">디자인 조립</span><Link href="/studio" prefetch={false}>문서·템플릿 편집으로</Link></nav>
+      <StudioModeNav active="assembly" assembleEnabled />
       <StepBar state={s} />
       <div className={styles.toolbar}>
         <BackButton />
+        <AssemblyShare />
         <span className={styles.meta} data-testid="selection-summary">{purpose ? `${purpose.label}${domain ? ` · ${domain.label}` : ''}${s.style ? ` · 방향 ${label(`style-context:${s.style}`)}` : ''}${s.palette ? ` · ${label(`palette:${s.palette}`)}` : ''}${s.set ? ` · ${label(`subtoken-set:${s.set}`)}` : ''}${s.type ? ` · ${label(`type-system:${s.type}`)}` : ''}${s.family ? ` · ${label(`family:${s.family}`)}` : ''}${s.purposeComponent ? ` · 목적 재료 ${label(`purpose:${s.purposeComponent}`)} (${s.pvisual ?? '시각 기본값'})` : ''}` : '페이지 유형을 골라 주세요'}</span>
       </div>
       {!purposeContentIsReady ? (
@@ -332,15 +335,23 @@ function ExportStep({state}: {state: AssembleState}) {
   return (
     <section aria-labelledby="export-title">
       <h2 className="section-title" id="export-title">코드로 가져가기</h2>
-      <p className={styles.meta} data-testid="checks">검사 결과: 품질 검사 {top.quality.ok ? '통과' : '실패'} · 접근성 대비 {m.contrast?.ok ? '통과' : '확인 필요'}({m.contrast?.roles ?? 0}개 역할, 실패 {m.contrast?.failures?.length ?? 0})</p>
-      <p className={styles.meta}>현재 조합의 검증된 Core 출력입니다. 완성 HTML은 바로 실행할 수 있고 Blueprint는 재조립을 위한 설계입니다.</p>
-      <ul className={styles.chips} aria-label="내려받기" data-testid="downloads">
-        {(['standalone', 'html', 'css', 'manifest', 'blueprint'] as const).map(part => <li key={part}><a href={renderSrc(request, {part, download: true})} download data-part={part}>{{standalone: '완성 HTML 문서', html: 'HTML 본문', css: 'CSS', manifest: 'manifest(JSON)', blueprint: 'Blueprint(JSON)'}[part]}</a></li>)}
-      </ul>
-      <details className={styles.code}><summary>HTML 본문 보기 ({top.value.html.length.toLocaleString()}자)</summary><pre tabIndex={0}><code data-testid="export-html">{top.value.html.slice(0, 20000)}</code></pre></details>
-      <h2 className="section-title">왜 이렇게 됐나</h2>
-      <ul className={styles.recoList} data-testid="why">{out.value.decisions.map(d => <li key={d.slot}><strong>{d.slot}: {label(String(d.id))}</strong><span>{d.source === 'intent' ? '내가 고른 값' : '추천'}{text(d.reasons as {reason?: string}[]).length ? ` · ${text(d.reasons as {reason?: string}[]).join(' · ')}` : ''}</span></li>)}</ul>
-      <p><Link href={writeState({...state, step: 'swap'})} prefetch={false} className={styles.chipLink}>재료 다시 바꾸기</Link></p>
+      <StudioWorkspace id="studio-export" controlLabel="내려받기" initialInspectorOpen
+        preview={<div className={styles.stage}>
+          <div data-testid="export-preview" data-request={JSON.stringify(request)}><StudioDevicePreview src={renderSrc(request)} title="내보낼 디자인 미리보기" /></div>
+          <StudioDeviceLink href={writeState({...state,step:'swap'})} prefetch={false} className={styles.chipLink}>재료 다시 바꾸기</StudioDeviceLink>
+        </div>}
+        controls={<div className={styles.workspaceInspectorContent}>
+          <p className={styles.meta}>현재 조합의 검증된 Core 출력입니다. 완성 HTML은 바로 실행할 수 있고 Blueprint는 재조립을 위한 설계입니다.</p>
+          <ul className={styles.exportFiles} aria-label="내려받기" data-testid="downloads">
+            {(['standalone', 'html', 'css', 'manifest', 'blueprint'] as const).map(part => <li key={part}><a href={renderSrc(request, {part, download: true})} download data-part={part}>{{standalone: '완성 HTML 문서', html: 'HTML 본문', css: 'CSS', manifest: 'manifest(JSON)', blueprint: 'Blueprint(JSON)'}[part]}</a></li>)}
+          </ul>
+          <details className={styles.code}><summary>HTML 본문 보기 ({top.value.html.length.toLocaleString()}자)</summary><pre tabIndex={0}><code data-testid="export-html">{top.value.html.slice(0, 20000)}</code></pre></details>
+        </div>}
+        inspector={<div className={styles.workspaceInspectorContent}>
+          <p className={styles.meta} data-testid="checks">검사 결과: 품질 검사 {top.quality.ok ? '통과' : '실패'} · 접근성 대비 {m.contrast?.ok ? '통과' : '확인 필요'}({m.contrast?.roles ?? 0}개 역할, 실패 {m.contrast?.failures?.length ?? 0})</p>
+          <h3 className={styles.ctlTitle}>왜 이렇게 됐나</h3>
+          <ul className={styles.recoList} data-testid="why">{out.value.decisions.map((d,i) => <li key={d.slot+'-'+i}><strong>{d.slot}: {label(String(d.id))}</strong><span>{d.source === 'intent' ? '내가 고른 값' : '추천'}{text(d.reasons as {reason?: string}[]).length ? ` · ${text(d.reasons as {reason?: string}[]).join(' · ')}` : ''}</span></li>)}</ul>
+        </div>} />
     </section>
   );
 }

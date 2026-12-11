@@ -51,6 +51,32 @@ for(const width of [390,1280]){
     await page.getByRole('link',{name:'내보내기로'}).click();
     await expect(page).toHaveURL(url=>url.searchParams.get('step')==='export'&&url.searchParams.get('device')==='390');
     await expect(page.getByTestId('downloads')).toBeVisible();
+    const exported=page.getByTestId('export-preview');
+    await expect(exported.locator('img')).toHaveCount(1);
+    await expect(exported.locator('img')).toHaveAttribute('width','390');
+    expect(await exported.getAttribute('data-request')).toBe(initialRequest);
+    await expect(page.getByTestId('checks')).toBeVisible();
+    await expect(page.getByTestId('why').locator('li').first()).toBeVisible();
+    for(const link of await page.getByTestId('downloads').locator('a').all()){
+      const url=new URL(await link.getAttribute('href'),'http://localhost');
+      expect(url.searchParams.get('download')).toBe('1');
+      expect(JSON.parse(Buffer.from(url.searchParams.get('r'),'base64url').toString())).toEqual(JSON.parse(initialRequest));
+    }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
+
+test('assembly share uses exact current URL even when clipboard is unavailable',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}}));
+  await page.goto('/studio/assemble?purpose=work-dashboard&step=swap');
+  await page.getByTestId('swap-preview').getByRole('link',{name:'모바일 390'}).click();
+  await page.getByRole('button',{name:'현재 조립 링크 복사'}).click();
+  await expect(page.getByRole('textbox',{name:'현재 조립 링크'})).toHaveValue(page.url());
+  const nav=page.getByRole('navigation',{name:'Studio 작업 방식'});
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('디자인 조립');
+  await nav.getByRole('link',{name:'문서·템플릿 편집으로'}).click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('문서·템플릿 편집');
+  await expect(nav.getByRole('link',{name:'새 디자인 조립'})).toHaveAttribute('href','/studio/assemble');
+  await page.goBack();
+  await expect(page).toHaveURL(url=>url.searchParams.get('purpose')==='work-dashboard'&&url.searchParams.get('device')==='390'&&url.searchParams.get('step')==='swap');
+});

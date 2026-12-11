@@ -15,6 +15,7 @@ import {clearSaved, markLegacyImported, peekSaved, readStored, writeSaved} from 
 import {DEFAULT_VIEW, parseUrl, viewUrl, type UrlView} from './url';
 import type {Diagnostic, NodePath} from './types';
 import {Toolbar} from './components/Toolbar';
+import {StudioModeNav} from './components/StudioModeNav';
 import {StartScreen} from './components/StartScreen';
 import {Banners} from './components/Banners';
 import {StudioCompileManager} from './compiler';
@@ -357,7 +358,8 @@ export function StudioApp({assembleEnabled = false}: {assembleEnabled?: boolean}
       <div className={styles.studio} data-phase={phase} data-pane={view.pane} data-compile-count={compileCount} data-testid="studio-root">
         {phase === 'loading' ? <p className={styles.loading} role="status">Studio를 여는 중입니다…</p> : (
           <>
-            <Toolbar assembleEnabled={assembleEnabled} />
+            <div className={styles.modeNavWrap}><StudioModeNav active="document" assembleEnabled={assembleEnabled} /></div>
+            <Toolbar />
             <Banners />
             {phase === 'start' ? <StartScreen assembleEnabled={assembleEnabled} /> : (
               <Suspense fallback={<div className={styles.loadingPanel}><p className={styles.muted}>작업대를 불러오는 중입니다…</p></div>}>

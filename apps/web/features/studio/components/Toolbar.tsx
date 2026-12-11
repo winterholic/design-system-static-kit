@@ -1,6 +1,5 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
 import {useStudio} from '../context';
 import type {Pane} from '../types';
 import {useNarrow} from '../useNarrow';
@@ -9,7 +8,7 @@ import styles from '../studio.module.css';
 
 const PANE_LABEL: Record<Pane, string> = {split: '나란히', edit: '편집', preview: '미리보기'};
 
-export function Toolbar({assembleEnabled = false}: {assembleEnabled?: boolean}) {
+export function Toolbar() {
   const api = useStudio();
   const narrow = useNarrow();
   const [more, setMore] = useState(false);
@@ -39,7 +38,6 @@ export function Toolbar({assembleEnabled = false}: {assembleEnabled?: boolean}) 
         {hasDoc ? <p className={styles.docStatus} role="status">{session.modified ? '수정됨' : '수정 없음'}{save ? ` · ${save}` : ''}{session.origin ? '' : ' · 가져온 문서'}{session.shareUrl.ok ? '' : ' · 링크 공유 불가(문서가 큼)'}</p> : null}
       </div>
       <div className={styles.actions}>
-        {hasDoc && assembleEnabled ? <Link href="/studio/assemble" prefetch={false} className={styles.assemblyLink}>새 디자인 조립</Link> : null}
         <Button size="sm" disabled={!session.undo.length} onClick={api.undo} aria-keyshortcuts="Control+Z Meta+Z">실행 취소</Button>
         <Button size="sm" disabled={!session.redo.length} onClick={api.redo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">다시 실행</Button>
         {narrow ? (
