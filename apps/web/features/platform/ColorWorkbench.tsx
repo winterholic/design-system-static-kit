@@ -126,7 +126,7 @@ export function ColorWorkbench(props:Props) {
             <div className={styles.setFacts}><span>Core 호환 <b>{accepted?'통과':'거부'}</b></span><span>추천 순위 <b>{candidate?`${candidate.rank}/${proposals?.candidates.length}`:'—'}</b></span><span>추천 점수 <b>{candidate?.score??'—'}</b></span>{candidate?.margin!=null?<span>대비 여유 <b>{candidate.margin.toFixed(2)}</b></span>:null}</div>
             {accepted && candidate.modes[mode] ? <><ul className={styles.roleSwatches} data-testid="set-role-swatches" aria-label="실제 색상 역할">{colorRoleSwatches(vars).map(({key,label,value})=><li key={key} data-role={key} data-value={value}><i style={{background:value}} aria-hidden="true"/><span>{label}</span><code>{value}</code></li>)}</ul><TokenDrivenPreview tokens={vars} compact /></> : null}
             {accepted && evaluation?.reasons.length ? <details className={styles.reasons}><summary>적합도 근거</summary><ul>{evaluation.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details> : null}
-            {accepted ? <Link href={`${setHref(set.id)}#preview-title`} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
+            {accepted ? <Link href={`${setHref(set.id).split('#')[0]}#preview-title`} prefetch={false} className={styles.chooseSet} aria-current={picked?'true':undefined}>{picked?'선택된 세트':'이 세트 미리보기'}</Link> : null}
           </li>;
         })}</ul>
         {selectedProposal ? <section className={styles.previewArea} aria-labelledby="preview-title"><div className={styles.previewIntro}><div><p className={styles.kicker}>CORE ASSEMBLY PREVIEW</p><h3 id="preview-title">{sets.find(x=>x.id===selectedSet)?.label} · {mode==='light'?'라이트':'다크'}</h3><p>선택된 팔레트 × 세트 × 모드의 Core 출력 토큰을 그대로 적용했습니다.</p><a href="#recommended-sets">다른 서브토큰 비교</a></div><div className={styles.previewActions}>{assembled ? <><Link href={share('tokens')} prefetch={false}>전체 색상 토큰 보기</Link><Link href={studioHref} prefetch={false}>Studio에서 열기</Link></> : null}<button type="button" onClick={shareSelection}>공유 링크 복사</button></div></div>
@@ -259,7 +259,7 @@ function hexComponents(value:string){const h=/^#([a-f\d]{6})$/i.exec(value)?.[1]
 function hrefFromCurrent(path:string,state:QueryState){
   if(typeof window==='undefined')return colorWorkbenchHref(path,state);
   const prior=new URLSearchParams(window.location.search);
-  const known=new Set(['palette','set','mode','tab','q','group','tone','saturation','context','page','seeds']);
+  const known=new Set(['palette','set','mode','tab','q','group','tone','saturation','context','page','seeds','browse']);
   for(const key of [...prior.keys()])if(known.has(key))prior.delete(key);
   for(const [key,value] of Object.entries(state))if(value)prior.set(key,value);
   const query=prior.toString();

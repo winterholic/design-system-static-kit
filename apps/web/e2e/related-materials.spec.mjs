@@ -63,6 +63,8 @@ test('style relations query one selected style and hand off exact recommended ma
   await region.getByRole('navigation',{name:'추천 기준 스타일'}).getByRole('link').first().click();
   const panel=region.getByTestId('related-materials');
   await panel.getByRole('link',{name:'시각 패밀리',exact:true}).click();
+  await expect(page).toHaveURL(url=>url.searchParams.get('related')==='family');
+  await expect(panel).toHaveAttribute('data-core-request', /"kind":"family"/);
   const query=JSON.parse(await panel.getAttribute('data-core-request'));
   expect(query.styleContext).toMatch(/^style-context:/);
   expect(query.kind).toBe('family');
