@@ -29,3 +29,36 @@ test('ranked set inventory precedes selected color assembly and continues to tok
   await expect(page.getByTestId('color-token-list')).toBeVisible();
   await expect(page.getByRole('link',{name:'Studio 시작'})).toHaveAttribute('href',/palette=static-kit.*set=standard/);
 });
+
+for(const width of [390,1280])test('explicit set comparison preserves Core roles and browse-only history at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/materials/color?palette=static-kit&tab=sets&browse=1');
+  const list=page.getByTestId('set-list');
+  const ids=await list.locator(':scope > li[data-compatible="true"]').evaluateAll(rows=>rows.slice(0,2).map(row=>row.dataset.set));
+  expect(ids.length).toBe(2);
+  const compare=page.getByTestId('set-comparison');
+  await expect(compare.locator('summary')).toBeVisible();
+  await compare.locator('summary').click();
+  await compare.getByRole('combobox',{name:'비교 세트 A'}).selectOption(ids[0]);
+  await compare.getByRole('combobox',{name:'비교 세트 B'}).selectOption(ids[1]);
+  const results=page.getByTestId('set-comparison-results');
+  await expect(results.locator('[data-compare-set]')).toHaveCount(2);
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  await expect(page).toHaveURL(url=>url.searchParams.get('compare')===ids.join(',')&&url.searchParams.get('browse')==='1'&&!url.searchParams.has('set'));
+  const roles=locator=>locator.locator('[data-role]').evaluateAll(rows=>rows.map(row=>[row.dataset.role,row.dataset.value]));
+  for(const id of ids)expect(await roles(results.locator('[data-compare-set="'+id+'"]'))).toEqual(await roles(list.locator('[data-set="'+id+'"]')));
+  await page.getByRole('button',{name:'다크',exact:true}).click();
+  await expect(page).toHaveURL(url=>url.searchParams.get('mode')==='dark'&&url.searchParams.get('compare')===ids.join(','));
+  await expect(results.locator('[data-compare-set]')).toHaveCount(2);
+  for(const id of ids)expect(await roles(results.locator('[data-compare-set="'+id+'"]'))).toEqual(await roles(list.locator('[data-set="'+id+'"]')));
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.reload();
+  await expect(results.locator('[data-compare-set]')).toHaveCount(2);
+  await results.locator('[data-compare-set="'+ids[0]+'"]').getByRole('link',{name:'이 조합 조립하기'}).click();
+  await expect(page).toHaveURL(url=>url.searchParams.get('set')===ids[0]&&!url.searchParams.has('browse'));
+  await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+  await page.goBack();
+  await expect(results.locator('[data-compare-set]')).toHaveCount(2);
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {colorWorkbenchHref, filterPalettesBySaturation, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage, resolveColorSet, colorRoleSwatches} from './color-workbench-state.mjs';
+import {colorWorkbenchHref, filterPalettesBySaturation, normalizeMaterialId, normalizeSeedInput, preferredPaletteContexts, readColorWorkbenchQuery, readColorWorkbenchTab, designTokenName, visiblePalettePage, resolveColorSet, colorRoleSwatches, readSetComparison} from './color-workbench-state.mjs';
 import * as core from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
 
@@ -80,4 +80,14 @@ test('new browse links do not select a default set, but legacy URLs do',()=>{
 });
 test('comparison swatches preserve exact Core role values and omit absent roles',()=>{
   assert.deepEqual(colorRoleSwatches({'--kit-canvas':'#F1F2F3','--kit-action':'#123456','--kit-accent':'invalid','--kit-other':'#FFFFFF'}),[{key:'--kit-canvas',label:'배경',value:'#F1F2F3'},{key:'--kit-action',label:'주요 동작',value:'#123456'}]);
+});
+
+test('explicit set comparison is bounded, ordered, compatible and replayable without selecting an assembly',()=>{
+  const candidates=['subtoken-set:standard','subtoken-set:analytics','subtoken-set:editorial-warm'];
+  assert.deepEqual(readSetComparison('unknown,subtoken-set:analytics,analytics,standard,editorial-warm',candidates),['analytics','standard']);
+  assert.deepEqual(readSetComparison('rejected,unknown',candidates),[]);
+  assert.deepEqual(readSetComparison('analytics,standard',[]),[]);
+  const href=colorWorkbenchHref('/materials/color',{palette:'ocean-cool',tab:'sets',browse:'1',compare:'analytics,standard'});
+  assert.equal(new URL(href,'https://kit.invalid').searchParams.get('set'),null);
+  assert.equal(readColorWorkbenchQuery(href.split('?')[1]).compare,'analytics,standard');
 });
