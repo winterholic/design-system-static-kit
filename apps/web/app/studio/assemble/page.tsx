@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {StudioDeviceLink, StudioDevicePreview} from '@/features/platform/StudioDevicePreview';
+import {StudioWorkspace} from '@/features/platform/StudioWorkspace';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {AssembleChartForm, type StudioChartOption} from '@/features/platform/AssembleChartForm';
 import {AssembleContentForm} from '@/features/platform/AssembleContentForm';
@@ -75,7 +76,7 @@ export default async function AssemblePage({searchParams}: Props) {
   const detailHref = purposeDetailHref(s, purposeList.ok ? purposeList.value.items.find(f => f.id === `purpose:${s.purposeComponent}`) : undefined);
 
   return (
-    <PageShell eyebrow="Studio · 조립" title="디자인을 조립해 코드로 받기" lead="페이지 유형을 고르면 디자인 방향과 후보를 비교하고, 재료를 바꿔 가며 실행 가능한 코드까지 만듭니다. 모든 화면은 Core 가 방금 조립한 결과입니다.">
+    <PageShell eyebrow="Studio · 조립" title="디자인을 조립해 코드로 받기" lead="페이지 유형·재료·콘텐츠를 선택하고 Core 미리보기에서 확인한 뒤 코드로 가져갑니다.">
       <nav className={styles.studioFlowNav} aria-label="Studio 작업 방식"><span aria-current="page">디자인 조립</span><Link href="/studio" prefetch={false}>문서·템플릿 편집으로</Link></nav>
       <StepBar state={s} />
       <div className={styles.toolbar}>
@@ -249,17 +250,16 @@ function SwapStep({state, here}: StepProps) {
   return (
     <section aria-labelledby="swap-title">
       <h2 className="section-title" id="swap-title">재료를 바꿔 보세요</h2>
-      <div className={styles.studioJump}><a href="#studio-swap-preview">미리보기로 이동</a><a href="#studio-swap-materials">재료 설정으로 이동</a></div>
-      <div className={`${styles.split} ${styles.studioWorkbench}`}>
-        <div className={`${styles.stage} ${styles.studioPreviewStage}`} id="studio-swap-preview" aria-label="현재 조립 미리보기">
+      <StudioWorkspace id="studio-swap" controlLabel="재료 설정" preview={<div className={`${styles.stage} ${styles.studioPreviewStage}`} aria-label="현재 조립 미리보기">
           {out.ok
             ? <div data-testid="swap-preview" data-request={JSON.stringify(request)}><StudioDevicePreview
                 src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div>
             : <StudioDevicePreview error={<div role="alert" className="note" data-testid="swap-error"><p>{out.errors.map(e => `${e.code}: ${e.message}`).join(' / ')}</p>{repaired.dropped.length ? <p><StudioDeviceLink href={writeState({...repaired.state, step: 'swap', pending: null})} prefetch={false} className={styles.chipLink} data-testid="swap-repair">충돌하는 선택({repaired.dropped.map(d => d.what).join(', ')}) 풀고 계속</StudioDeviceLink></p> : null}</div>} />}
-          {out.ok ? <details open className={styles.studioDecisionDetails}><summary>선택 및 추천 근거</summary><ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map(d => <li key={d.slot}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul></details> : null}
           <p><StudioDeviceLink href={here({step: 'content'})} prefetch={false} className={styles.chipLink}>콘텐츠 수정으로</StudioDeviceLink></p>
-        </div>
-        <div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap" id="studio-swap-materials">
+        </div>} inspector={<div className={styles.workspaceInspectorContent}>
+          {out.ok ? <><p className={styles.meta}>품질 검사: {out.value.candidates[0]?.quality.ok ? '통과' : '실패'}</p><h3 className={styles.ctlTitle}>선택 및 추천 근거</h3><ul className={styles.reasons} data-testid="decisions">{out.value.decisions.map((d,i) => <li key={d.slot+'-'+i}>{d.slot}: {shortId(String(d.id))} ({d.source === 'intent' ? '내가 고름' : '추천'}){text(d.reasons as {reason?: string}[]).length ? ` — ${text(d.reasons as {reason?: string}[])[0]}` : ''}</li>)}</ul></> : <p className={styles.meta}>미리보기의 Core 오류를 확인하고 재료를 수정하세요.</p>}
+          <StudioDeviceLink href={here({step:'export'})} prefetch={false} className={styles.chipLink}>내보내기 확인</StudioDeviceLink>
+        </div>} controls={<div className={`${styles.controls} ${styles.studioSwapControls}`} data-testid="swap-controls" data-style-scope="studio-swap">
           <fieldset className={styles.studioControlGroup}><legend>색상·타이포그래피</legend>
           {/* Defer candidate checks until a control opens; palettes are viewport-prioritized in every context. */}
           <SwapSelect id="s-palette" label="팔레트" param="palette" value={state.palette ?? ''} placeholder="추천에 맡김" options={materialOptions.palette} validateBeforeSelect />
@@ -290,8 +290,7 @@ function SwapStep({state, here}: StepProps) {
           <fieldset className={styles.studioControlGroup}><legend>추가 재료</legend>
           <SwapSelect id="s-icon-area" label="아이콘 영역" param="icon" value="" placeholder="Core 연결 대기" options={iconOptions} />
           </fieldset>
-        </div>
-      </div>
+        </div>} />
     </section>
   );
 }
@@ -312,13 +311,14 @@ function ContentStep({state}: {state: AssembleState}) {
   return (
     <section aria-labelledby="content-title">
       <h2 className="section-title" id="content-title">문구를 고쳐 보세요</h2>
-      <div className={styles.split}>
-        <div className={styles.controls}><AssembleContentForm key={JSON.stringify(state.content)} values={state.content} />{state.purpose === 'work-dashboard' || state.chartPreset || state.chartList != null ? <AssembleChartForm state={{chartPreset: state.chartPreset, chartData: state.chartData, chartList: state.chartList}} options={chartOptions()} /> : null}</div>
-        <div className={styles.stage}>
-          {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><Thumb src={renderSrc(request)} title={`${purpose.label} 미리보기 ${state.device}px`} width={state.device} height={state.device === 390 ? 844 : 800} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
-          <p><Link href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</Link></p>
-        </div>
-      </div>
+      <StudioWorkspace id="studio-content" controlLabel="콘텐츠 설정"
+        controls={<div className={styles.controls}><AssembleContentForm key={JSON.stringify(state.content)} values={state.content} />{state.purpose === 'work-dashboard' || state.chartPreset || state.chartList != null ? <AssembleChartForm state={{chartPreset: state.chartPreset, chartData: state.chartData, chartList: state.chartList}} options={chartOptions()} /> : null}</div>}
+        preview={<div className={styles.stage}>
+          {out.ok ? <div data-testid="content-preview" data-request={JSON.stringify(request)}><StudioDevicePreview src={renderSrc(request)} title={`${purpose.label} 미리보기`} /></div> : <p role="alert" className="note">{out.errors.map(e => e.message).join(' ')}</p>}
+          <p><StudioDeviceLink href={writeState({...state, step: 'export'})} prefetch={false} className={styles.chipLink}>내보내기로</StudioDeviceLink></p>
+        </div>}
+        inspector={<div className={styles.workspaceInspectorContent}><p className={styles.meta}>콘텐츠는 적용 후 URL에 저장되며 현재 조합의 Core 요청으로 검증됩니다.</p>{out.ok ? <p className={styles.meta}>품질 검사: {out.value.candidates[0]?.quality.ok ? '통과' : '실패'}</p> : <p className={styles.meta}>미리보기의 오류를 확인하세요.</p>}<StudioDeviceLink href={writeState({...state, step:'swap'})} prefetch={false} className={styles.chipLink}>재료 다시 바꾸기</StudioDeviceLink></div>}
+      />
     </section>
   );
 }
