@@ -8,13 +8,13 @@ import {performance} from 'node:perf_hooks';
 const {values}=parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'}}});
 if(!values.url||!values.out||!values.commit)throw Error('Use --url --out --commit');
 const selector='ul[aria-labelledby="explore-all"] > li [data-preview="static"]';
-const arms=['native','contained','decoded'];
+const arms=['native','contained','decoded','staged-2','staged-4'];
 const observations=[];
 const browser=await chromium.launch();
 let reference;
 try {
   for(let run=0;run<3;run++)for(let index=0;index<arms.length;index++){
-    const arm=arms[(index+run)%arms.length];
+    const arm=arms[(index+run*2)%arms.length];
     const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
     const page=await context.newPage();
     const cdp=await context.newCDPSession(page);
@@ -62,11 +62,46 @@ try {
       const fingerprint=JSON.stringify(geometry);
       if(reference===undefined)reference=fingerprint;
       if(fingerprint!==reference)throw Error('Gallery geometry or image identities changed between arms');
-      const decodedBefore=await page.locator(selector+' img').evaluateAll(images=>images.filter(i=>i.complete&&i.naturalWidth>0).length);
+      const loadedBefore=await page.locator(selector+' img').evaluateAll(images=>images.filter(i=>i.complete&&i.naturalWidth>0).length);
       const entryShot=createHash('sha256').update(await page.screenshot({animations:'disabled'})).digest('hex');
       const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
       await settle();
       const entryRequests=requests.length;
+      // Equal post-entry opportunity for every arm. Staged variants touch only
+      // existing current-page images, at most 2 or 4, one decode in flight.
+      // Do not start work after the first simulated user interaction.
+      const warmStart=performance.now();
+      await page.evaluate(({selector,limit})=>{
+        const receipt={started:0,completed:0,failed:0,stopped:false};
+        window.__galleryWarmReceipt=receipt;
+        if(!limit)return;
+        const next=[...document.querySelectorAll(selector+' img')].filter(i=>!i.complete||!i.naturalWidth).slice(0,limit);
+        const idle=()=>new Promise(resolve=>{
+          if('requestIdleCallback' in window)requestIdleCallback(resolve,{timeout:250});
+          else setTimeout(resolve,50);
+        });
+        void (async()=>{
+          for(const img of next){
+            await idle();
+            if(receipt.stopped||document.visibilityState!=='visible')break;
+            receipt.started++;
+            try{
+              img.fetchPriority='low';
+              img.loading='eager';
+              await img.decode();
+              receipt.completed++;
+            }catch{receipt.failed++;}
+          }
+        })();
+      },{selector,limit:arm==='staged-2'?2:arm==='staged-4'?4:0});
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      const warmAtScroll=await page.evaluate(()=>{
+        window.__galleryWarmReceipt.stopped=true;
+        return {...window.__galleryWarmReceipt};
+      });
+      const warmMs=Math.round(performance.now()-warmStart);
+      const warmRequests=requests.length-entryRequests;
+      const loadedAtScroll=await page.locator(selector+' img').evaluateAll(images=>images.filter(i=>i.complete&&i.naturalWidth>0).length);
       const before=await metrics();
       const scroll=await page.evaluate(async range=>{
         const root=document.scrollingElement;
@@ -96,7 +131,8 @@ try {
       },geometry.range);
       await settle();
       const after=await metrics();
-      const scrollRequests=requests.length-entryRequests;
+      const scrollRequests=requests.length-entryRequests-warmRequests;
+      const warmAfterScroll=await page.evaluate(()=>({...window.__galleryWarmReceipt}));
       // Verify all specimens can actually decode, without including this work in scroll timing.
       await page.locator(selector+' img').evaluateAll(async images=>{
         for(const image of images)image.loading='eager';
@@ -104,7 +140,7 @@ try {
         if(images.some(i=>!i.naturalWidth))throw Error('Broken preview');
       });
       const exitShot=createHash('sha256').update(await page.screenshot({animations:'disabled'})).digest('hex');
-      const row={run:run+1,arm,entryMs,entryRequests,decodedBefore,scrollRequests,range:geometry.range,scroll,taskMs:Math.round((after.TaskDuration-before.TaskDuration)*1000),entryShot,exitShot};
+      const row={run:run+1,arm,entryMs,entryRequests,loadedBefore,warmMs,warmRequests,loadedAtScroll,warmAtScroll,warmAfterScroll,scrollRequests,range:geometry.range,scroll,taskMs:Math.round((after.TaskDuration-before.TaskDuration)*1000),entryShot,exitShot};
       observations.push(row);console.log(JSON.stringify(row));
     }catch(error){observations.push({run:run+1,arm,error:String(error.message??error)});}
     finally{await context.close();}
@@ -112,4 +148,4 @@ try {
 }finally{await browser.close();}
 await mkdir(values.out,{recursive:true});
 await writeFile(values.out+'/gallery-arms.json',JSON.stringify({commit:values.commit,observations},null,2)+'\n');
-if(observations.length!==9||observations.some(row=>row.error))process.exitCode=1;
+if(observations.length!==arms.length*3||observations.some(row=>row.error))process.exitCode=1;
