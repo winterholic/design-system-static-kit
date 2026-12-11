@@ -13,3 +13,8 @@ This is a candidate extension, not a published API change. Before promotion: rec
 ## Generated parity recovery
 
 Verify #446 generated job 149667189602 executed audit, docs, build and check-generated; only the tracked gallery and source mirror diff remained. Restored the gallery by replaying every exact CI diff hunk against its original blob (all context and hunk counts matched); created blob `4fbdbfe847cb2b06cd1b7df99cfe8029bcdd4210`, matching CI's reported `4fbdbfe`. Four changed source mirrors use exact source blob IDs matching CI output, and the missing responsive-quality module is included as an exact source mirror. No preview images, expected response hashes, or thresholds changed. Material coverage already passed #446. This is recovery of CI-produced bytes, not a local build or a claim that re-verification has passed. Latest main 23931a87 has a further independent Studio CSS fix; integrate before promotion. #7 remains separate until its verification finishes.
+
+
+## Explicit channel adoption
+
+The Studio assembly URL supports `renderRevision=responsive-1` and a reversible choice in the layout controls. Omission still selects the existing renderer; an invalid explicit revision reaches Core rather than silently reverting. The choice survives shared URLs, content edits, preview device changes, stage navigation and Blueprint export. REST and MCP now advertise the same optional closed enum; the agent parity suite exercises the revised assembly and exact replay through all three channels. No automatic migration, cache bypass, old response hash updates or default changes. This is implemented on the consolidated candidate; browser and full verification are pending. The legacy conversation proxy remains a distinct failure and must not be waived.

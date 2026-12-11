@@ -151,6 +151,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
   const recommend={kind:'type-system',context:'dashboard',mode:'dark',selected:[palette,'subtoken-set:standard']};
   const compatibility={ids:[palette,'subtoken-set:standard'],mode:'dark',context:'dashboard'};
   const assembly={purpose:'work-dashboard',candidates:1,mode:'dark',palette,subtokenSet:'subtoken-set:standard',content:{title:'운영 현황',kpis:[{label:'완료',value:'12'},{label:'대기',value:'4'}]}};
+  const revisedAssembly={purpose:'saas-landing',candidates:1,renderRevision:'responsive-1',content:{features:[{title:'A',body:'a'},{title:'B',body:'b'}]}};
   const include=['blueprint','manifest','standalone','css'];
   const cases=[
     ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',propose,proposeSubtokenSets(propose)],
@@ -158,6 +159,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     ['recommend','/api/v1/recommend','recommend_materials',recommend,recommendMaterials(recommend)],
     ['compatibility','/api/v1/compatibility','check_compatibility',compatibility,checkCompatibility(compatibility)],
     ['assemble','/api/v1/assemble','assemble_design',{...assembly,include},assembleDesign(assembly,{include})],
+    ['assemble','/api/v1/assemble','assemble_design',{...revisedAssembly,include},assembleDesign(revisedAssembly,{include})],
     ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',{palette:'palette:not-registered'},proposeSubtokenSets({palette:'palette:not-registered'})],
   ];
   try{
@@ -168,6 +170,8 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     const api=await (await request.get('/api/v1/openapi.json')).json();
     const schema=api.paths['/api/v1/platform/propose-subtoken-sets'].post.requestBody.content['application/json'].schema;
     expect(schema.oneOf).toEqual([{required:['palette']},{required:['seeds']}]);
+    expect(api.paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema.properties.renderRevision.enum).toEqual(['responsive-1']);
+    expect((await client.listTools()).tools.find(tool=>tool.name==='assemble_design').inputSchema.properties).toHaveProperty('renderRevision');
     let candidate;
     for(const [i,[command,path,name,args,expected]] of cases.entries()){
       expect(expected.ok,command+' fixture').toBe(i!==cases.length-1);
@@ -186,6 +190,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
       if(command==='assemble')candidate=expected.value.candidates[0].value;
     }
     expect(candidate).toBeDefined();
+    expect(candidate.blueprint.materials.renderRevision).toBe('responsive-1');
     const args={blueprint:candidate.blueprint,include:['html','css'],html:'full'};
     const response=await request.post('/api/v1/compile',{data:args});
     expect(response.ok()).toBe(true);

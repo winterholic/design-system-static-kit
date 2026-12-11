@@ -78,3 +78,5 @@ See [frontend performance closeout](frontend-performance-closeout.md). Historica
 - UX-10 slice C (#9): lazy-load platform CLI adapter only on platform commands; existing service substitution test remains unchanged. Verify failure was eager named imports against the minimal test service. No renderer or baseline changes. Pending CI.
 
 - Integration candidate: prior independent Verify runs green (#7 retry 48695560975, #8 48704293955, #9 48704225498). Compose all three histories in #8 candidate for a single full gate. Preserve explicit responsive revision and shell placement/identity rules, plus CLI/REST/MCP parity. Overlapping generated gallery and source mirrors deliberately remain pre-integration until real CI regeneration; no hash or exemption updates. Legacy chat remains a failing gate. Main unchanged until all acceptance gates pass.
+
+- Integration: make the explicit responsive renderer discoverable in Studio, REST and MCP, preserve it in URL/request/content/export round trips, reject unknown explicit values without silently reverting; test revised CLI/REST/MCP parity and real Studio Blueprint download/replay. Existing defaults remain unchanged. Pending CI.

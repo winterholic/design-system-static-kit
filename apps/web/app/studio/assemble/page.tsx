@@ -286,6 +286,7 @@ function SwapStep({state, here}: StepProps) {
           <SwapSelect id="s-state-pattern" label="상태 패턴" param="state" value={state.state ?? ''} placeholder="Core 추천" options={stateOptions} validateBeforeSelect />
           </fieldset>
           <fieldset className={styles.studioControlGroup}><legend>배치·밀도</legend>
+          <ul className={styles.chips} aria-label="렌더링 버전"><li><StudioDeviceLink href={here({renderRevision: undefined})} prefetch={false} aria-current={state.renderRevision === undefined ? 'true' : undefined}>기존 렌더링</StudioDeviceLink></li><li><StudioDeviceLink href={here({renderRevision: 'responsive-1'})} prefetch={false} aria-current={state.renderRevision === 'responsive-1' ? 'true' : undefined}>반응형 개정판</StudioDeviceLink></li></ul>
           <SwapSelect id="s-shell" label="셸" param="shell" value={state.shell ?? ''} placeholder="방향에 맡김" options={axisOptions('shell')} validateBeforeSelect />
           <SwapSelect id="s-width" label="폭" param="width" value={state.width ?? ''} placeholder="방향에 맡김" options={axisOptions('width')} validateBeforeSelect />
           <SwapSelect id="s-density" label="간격 토큰·밀도" param="density" value={state.density ?? ''} placeholder="방향에 맡김" options={spacingOptions} validateBeforeSelect />

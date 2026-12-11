@@ -7,6 +7,8 @@ import {SCENARIOS} from './type-scenarios.mjs';
 export type AssembleState = {
   purpose: string | null; domainContext: string | null; style: string | null; palette: string | null; set: string | null; type: string | null; family: string | null; typeScenario: keyof typeof SCENARIOS | null;
   mode: 'light' | 'dark' | null; step: Step;
+  /** Omission preserves the original renderer. Explicit values, including invalid ones, reach Core. */
+  renderRevision?: string;
   /** Components 에서 넘어온 기반 컴포넌트(짧은 id)와 시각 패밀리, 카드 제목. 페이지 슬롯에 3개로 놓는다(격자는 2칸 이상). */
   component: string | null; cvisual: string | null; ctitle: string | null;
   /** Purpose detail selection passed through Studio to Core components[]. */
@@ -108,6 +110,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
     set: registry ? (pick(q, 'set') && registry.sets.includes(`subtoken-set:${pick(q, 'set')}`) ? pick(q, 'set') : null) : pick(q, 'set'),
     type: registry ? (pick(q, 'type') && registry.types.includes(`type-system:${pick(q, 'type')}`) ? pick(q, 'type') : null) : pick(q, 'type'), family: pick(q, 'family'),
     mode: mode === 'dark' || mode === 'light' ? mode : null,
+    ...(q.has('renderRevision') ? {renderRevision: q.get('renderRevision')!} : {}),
     surface: pick(q, 'surface'), motion: pick(q, 'motion'), background: pick(q, 'background'), media: pick(q, 'media'),
     spat: /^(empty|loading|error|success)\.[a-z0-9-]{1,40}$/.test(q.get('spat') ?? '') ? q.get('spat') : null,
     shell: pick(q, 'shell'), width: pick(q, 'width'), density: pick(q, 'density'), device: q.get('device') === '390' ? 390 : 1280,
@@ -131,6 +134,7 @@ export function readState(q: URLSearchParams, registry?: PurposeHandoffRegistry)
 export function writeState(state: Partial<AssembleState>): string {
   const q = new URLSearchParams();
   for (const key of ['purpose', 'domainContext', 'style', 'palette', 'set', 'type', 'family', 'mode', 'component', 'cvisual', 'ctitle', 'shell', 'width', 'density', 'layout', 'state', 'pending', 'surface', 'motion', 'background', 'media', 'spat'] as const) if (state[key]) q.set(key, state[key]!);
+  if (state.renderRevision !== undefined) q.set('renderRevision', state.renderRevision);
   if (state.typeScenario && Object.hasOwn(SCENARIOS, state.typeScenario) && SCENARIOS[state.typeScenario].purpose === state.purpose) q.set('typeScenario', state.typeScenario);
   if (state.purposeComponent) {
     q.set('pcid', state.purposeComponent);
@@ -230,6 +234,7 @@ export function requestOf(state: AssembleState, candidates = 1): AssembleRequest
   })) : null;
   return {
     purpose: state.purpose, candidates,
+    ...(state.renderRevision !== undefined ? {renderRevision: state.renderRevision} : {}),
     ...(state.domainContext ? {domainContext: state.domainContext} : {}),
     ...(state.style ? {styleContext: `style-context:${state.style}`} : {}),
     ...(state.palette ? {palette: `palette:${state.palette}`} : {}),
