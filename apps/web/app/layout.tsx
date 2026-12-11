@@ -15,7 +15,7 @@ export const viewport: Viewport = {width: 'device-width', initialScale: 1};
 export default function RootLayout({children}: {children: ReactNode}) {
   const theme = shellTheme();
   return (
-    <html lang="ko" data-shell-theme={theme.source} style={theme.vars}>
+    <html lang="ko" data-shell-theme={theme.source} data-shell-type={theme.typeSource} data-shell-spacing={theme.spacingSource} style={theme.vars}>
       <body>
         <a href="#main" className="visually-hidden">본문으로 건너뛰기</a>
         <SiteHeader />
