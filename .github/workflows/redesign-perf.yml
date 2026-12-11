@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: current
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           ref: ada459ef7cf87116679274adc29b9820a85054b5
@@ -30,7 +30,7 @@ jobs:
         working-directory: current
         run: |
           git diff --name-only b43c47041f8d867804c2cf488467bf56203d9a9c HEAD
-          test "$(git diff --name-only b43c47041f8d867804c2cf488467bf56203d9a9c HEAD | grep -Ev '^(.github/workflows/redesign-perf.yml|scripts/perf/compare-interactions.mjs|docs/dev/redesign-performance-comparison.md)$' | wc -l)" = 0
+          test "$(git diff --name-only b43c47041f8d867804c2cf488467bf56203d9a9c HEAD | grep -Ev '^(.github/workflows/redesign-perf.yml|scripts/perf/compare-interactions.mjs|docs/dev/redesign-performance-comparison.md|scripts/perf/redesign-journey-summary.mjs)$' | wc -l)" = 0
       - name: Install and build both product snapshots
         run: |
           for variant in baseline current; do
@@ -74,6 +74,10 @@ jobs:
               result=1
             fi
           done
+          if [ -f perf-evidence/baseline.json ] && [ -f perf-evidence/current.json ]; then
+            node current/scripts/perf/redesign-journey-summary.mjs perf-evidence/baseline.json perf-evidence/current.json perf-evidence/journey-summary.md || result=1
+            if [ -f perf-evidence/journey-summary.md ]; then cat perf-evidence/journey-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          fi
           exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
