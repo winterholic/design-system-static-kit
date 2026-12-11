@@ -1,0 +1,32 @@
+# Agent workflow using registered materials
+
+Use the same Core inputs in CLI, REST and MCP. Do not generate arbitrary CSS or assume that recommendation alone proves assembly success.
+
+| Task | CLI after `npm run kit -- platform` | REST | MCP |
+|---|---|---|---|
+| Find materials | list query.json | GET /api/v1/platform/materials | list_platform_materials |
+| Inspect material | detail query.json | GET /api/v1/platform/materials/{id} | get_platform_material |
+| Recommend | recommend query.json | POST /api/v1/recommend | recommend_materials |
+| Compatible sets | propose query.json | POST /api/v1/platform/propose-subtoken-sets | propose_subtoken_sets |
+| Check combination | compatibility query.json | POST /api/v1/compatibility | check_compatibility |
+| Assemble | assemble request.json | POST /api/v1/assemble | assemble_design |
+
+The CLI writes a JSON service envelope to stdout; rejected Core requests exit 1 with the same diagnostic envelope. JSON syntax/file errors go to stderr. Choose material IDs from real results, retain the exact chosen IDs, inspect blocked/reason diagnostics, and explicitly request only needed output parts. CLI/REST use the Core default include when omitted; MCP defaults to manifest only, so set include explicitly for parity.
+
+Example discovery JSON: `{"kind":"palette","limit":10}`. Set proposal: `{"palette":"palette:static-kit","mode":"light"}`. Example assembly request (a starting recipe, not a preverified claim):
+
+```json
+{"purpose":"work-dashboard","candidates":1,"content":{"title":"운영 현황","kpis":[{"label":"완료","value":"12"},{"label":"대기","value":"4"}]},"include":["blueprint","manifest"]}
+```
+
+```sh
+npm run --silent kit -- platform assemble request.json > result.json
+node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync("result.json","utf8")); if(!r.ok) throw Error(JSON.stringify(r.errors)); fs.writeFileSync("assembled.json",JSON.stringify(r.value.candidates[0].value.blueprint),{flag:"wx"});'
+npm run kit -- validate assembled.json
+npm run kit -- build assembled.json --out output
+npm run kit -- check output
+```
+
+Do not overwrite an existing Blueprint. The checker verifies every managed artifact against recompilation, not merely the presence of a manifest. For a rejected request, fix the indicated field using the diagnostic path and allowed alternatives; do not silently substitute a different design.
+
+Candidate status: CLI commands and regression tests implemented; full CLI/REST/MCP journey and browser verification pending. No responsive revision or shell candidate adoption is implied.

@@ -6,6 +6,7 @@ import {join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createBlueprint, themes} from '../src/catalog.mjs';
 import {compile} from '../src/compiler.mjs';
+import {listPlatformMaterials,getPlatformMaterial,recommendMaterials,proposeSubtokenSets,checkCompatibility,assembleDesign} from '../src/service/index.mjs';
 import {bundleSource} from '../scripts/bundle.mjs';
 import {buildGallery} from '../scripts/gallery.mjs';
 
@@ -61,4 +62,37 @@ test('the single-file gallery bundle runs the very same compiler as Node', async
   for (const id of ['saas-landing', 'dashboard-analytics', 'settings', 'menu-dining', 'not-found']) assert.equal(K.compile(K.createBlueprint(id)).html, compile(createBlueprint(id)).html, id);
   assert.equal(K.compile(K.createBlueprint('login', 'civic', 'bright-summer-mix')).html, compile(createBlueprint('login', 'civic', 'bright-summer-mix')).html);
   const html = await buildGallery(); assert.match(html, /<title>Static Kit 샘플 갤러리<\/title>/); assert.ok(html.length > 250000); assert.equal((html.match(/<\/script>/g) ?? []).length, 2, 'bundle must not close the script early');
+});
+
+test('platform CLI discovery, recommendation and compatibility match Core envelopes exactly',()=>{
+  const cases=[
+    ['list',{kind:'palette',limit:2},listPlatformMaterials],
+    ['detail',{id:'palette:static-kit'},getPlatformMaterial],
+    ['recommend',{kind:'type-system',context:'dashboard',selected:['palette:static-kit','subtoken-set:standard']},recommendMaterials],
+    ['propose',{palette:'palette:static-kit',mode:'light'},proposeSubtokenSets],
+    ['compatibility',{ids:['palette:static-kit','subtoken-set:standard'],mode:'light'},checkCompatibility],
+    ['detail',{id:'palette:not-registered'},getPlatformMaterial],
+  ];
+  for(const [i,[command,request,service]] of cases.entries()){
+    const file=join(dir,'platform-query-'+i+'.json');writeFileSync(file,JSON.stringify(request));
+    const expected=service(request),r=cli('platform',command,file);
+    assert.equal(r.status,expected.ok?0:1,r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout),expected,command);
+  }
+});
+test('platform CLI assembly can replay and verify the exact standalone output',()=>{
+  const request={purpose:'work-dashboard',candidates:1,content:{title:'운영 현황',kpis:[{label:'완료',value:'12'},{label:'대기',value:'4'}]}};
+  const include=['blueprint','standalone','css','manifest'];
+  const file=join(dir,'platform-assembly-request.json');writeFileSync(file,JSON.stringify({...request,include}));
+  const expected=assembleDesign(request,{include});assert.equal(expected.ok,true,JSON.stringify(expected.errors));
+  const r=cli('platform','assemble',file);assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),expected);
+  const candidate=JSON.parse(r.stdout).value.candidates[0].value;
+  const blueprint=join(dir,'platform-assembled.json');writeFileSync(blueprint,JSON.stringify(candidate.blueprint));
+  const out=join(dir,'platform-assembled-output');const build=cli('build',blueprint,'--out',out);assert.equal(build.status,0,build.stderr);
+  assert.equal(readFileSync(join(out,'index.html'),'utf8'),candidate.standalone);
+  assert.equal(readFileSync(join(out,'tokens.css'),'utf8'),candidate.css);
+  assert.equal(cli('check',out).status,0);
+  writeFileSync(file,JSON.stringify({...request,unknownStyle:'invented',include:['blueprint']}));
+  const invalid=cli('platform','assemble',file);assert.equal(invalid.status,1);assert.deepEqual(JSON.parse(invalid.stdout),assembleDesign({...request,unknownStyle:'invented'},{include:['blueprint']}));
+  assert.equal(cli('platform','constructor',file).status,1);
 });
