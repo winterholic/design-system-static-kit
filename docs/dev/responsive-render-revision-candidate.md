@@ -23,3 +23,8 @@ The Studio assembly URL supports `renderRevision=responsive-1` and a reversible 
 ### Conversation width follow-up
 
 The legacy `team-chat` proxy remains a pinned-output audit case. A separate explicit 2.7 `responsive-1` migration audit retains the same six message texts, senders and tree, uses registered static-kit / standard / mobile-app materials, and checks Core/REST byte parity and the four existing viewport gates. At widths below 360px only, the sender/avatar share a row and the bubble spans the full row. No legacy template, old hash, or audit threshold is modified. Migration and browser outcome remain provisional until CI; this is not an AI-specific workflow.
+
+
+## Public explicit conversation revision
+
+CI ad5300df: the migrated chat passed all four viewports and axe/spacing/focus checks; the original team-chat route still reported two BODY_NARROW_COLUMN errors at 320px. Publish an explicit sibling route `/explore/team-chat/responsive` with exact compiled HTML and Blueprint endpoints, exact Studio share import, and visible links from the original detail/list. The old URL, 2.4 output bytes and strict legacy audit are unchanged. The composite audit now loads the real revised route and checks both Core/REST/served byte parity and all message content. The older route's known failure remains a release blocker until the legacy-output promotion policy is decided; no exemption or expected-failure conversion is made. New route and handoff pending browser CI.

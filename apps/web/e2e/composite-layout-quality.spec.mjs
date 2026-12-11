@@ -19,7 +19,7 @@ const CASES=[
   scenario('mobile','mobile-app',{context:'listing',pattern:'pattern:mobile-navigation',renderRevision:'responsive-1'}),
   // Existing chat UI is only a proxy; no registered AI-specific domain or full AI workflow.
   {id:'chat-proxy',path:'/explore/team-chat/render',coverage:'legacy conversation UI only; AI domain not covered'},
-  {id:'chat-responsive',blueprintPath:'/explore/team-chat/blueprint.json',coverage:'explicit 2.7 responsive migration of the same conversation content; not the legacy default or an AI domain'},
+  {id:'chat-responsive',path:'/explore/team-chat/responsive/render',blueprintPath:'/explore/team-chat/responsive/blueprint.json',coverage:'public explicit 2.7 responsive migration of the same conversation content; not the legacy default or an AI domain'},
 ];
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const urlOf=request=>'/platform/render?r='+Buffer.from(JSON.stringify(request)).toString('base64url');
@@ -28,7 +28,7 @@ const include=['html','css','tokens','manifest','blueprint','script','standalone
 for(const entry of CASES){
   test('layout-quality composite audit: '+entry.id,async({page,request},info)=>{
     test.setTimeout(180_000);
-    const path=entry.blueprintPath?'/api/v1/compile':entry.path??urlOf(entry.request);
+    const path=entry.path??urlOf(entry.request);
     const report={id:entry.id,request:entry.request??null,path,coverage:entry.coverage??'platform standalone',engine:null,selection:null,quality:null,widths:[],errors:[]};
     try{
       if(entry.request){
@@ -45,23 +45,30 @@ for(const entry of CASES){
       }
       await page.setViewportSize({width:WIDTHS[0],height:900});
       if(entry.blueprintPath){
-        const originalResponse=await request.get(entry.blueprintPath);
+        const originalResponse=await request.get('/explore/team-chat/blueprint.json');
         expect(originalResponse.ok()).toBe(true);
         const original=await originalResponse.json();
-        const blueprint={...original,catalogVersion:'2.7.0',materials:{palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:mobile-app',renderRevision:'responsive-1'}};
+        const migrated=await request.get(entry.blueprintPath);
+        expect(migrated.ok()).toBe(true);
+        const blueprint=await migrated.json();
+        expect(blueprint).toEqual({...original,catalogVersion:'2.7.0',materials:{palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:mobile-app',renderRevision:'responsive-1'}});
         const messages=original.tree.children.find(node=>node.type==='chat').messages;
         report.selection=blueprint.materials;
         const opts={include:['html','css'],html:'full'};
         const compiled=compileBlueprint(blueprint,opts);
         if(!compiled.ok){report.errors.push({stage:'core',diagnostics:compiled.errors});throw Error('Core refused explicit chat migration');}
-        const response=await request.post(path,{data:{blueprint,...opts}});
+        const response=await request.post('/api/v1/compile',{data:{blueprint,...opts}});
         const served=await response.json();
         expect(response.ok(),JSON.stringify(served.errors)).toBe(true);
         expect(served.ok).toBe(true);
         expect(served.value.html).toBe(compiled.value.html);
         expect(served.value.css).toBe(compiled.value.css);
         report.sha256=hash(served.value.html);
-        await page.setContent(served.value.html,{waitUntil:'load'});
+        const rendered=await request.get(path);
+        expect(rendered.ok()).toBe(true);
+        expect(await rendered.text()).toBe(served.value.html);
+        const navigation=await page.goto(path,{waitUntil:'load'});
+        expect(navigation?.ok()).toBe(true);
         expect(await page.locator('.kit-chat-log .kit-bubble').allTextContents()).toEqual(messages.map(m=>m.text));
         expect(await page.locator('.kit-chat-log .kit-chat-meta strong').allTextContents()).toEqual(messages.map(m=>m.name));
         const baseline=compileBlueprint(original,opts);

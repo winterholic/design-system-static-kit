@@ -45,6 +45,8 @@ export default async function DesignPage({params}: Props) {
         </div>
       </div>
 
+      {design.id === 'team-chat' ? <p className="note">이 디자인은 기존 출력입니다. <Link href="/explore/team-chat/responsive" prefetch={false}>좁은 모바일 화면을 개선한 반응형 개정판 보기</Link></p> : null}
+
       <Suspense fallback={<div className={styles.previewFallback} aria-label="미리보기 준비 중" />}>
         <PreviewFrame src={render} title={`${design.label} (${design.themeName}) 컴파일 결과`} />
       </Suspense>

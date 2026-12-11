@@ -44,6 +44,7 @@ function ExhibitionCard({d,modeLabel,comparison=false}:{d:Design;modeLabel:(mode
     </Link>
     <div className={styles.cardActions}>
       <Link href={studioHref(d)} prefetch={false} data-testid="design-studio-link" aria-label={`${d.label} · ${d.themeName} Studio 편집`}>Studio 편집</Link>
+      {d.id === 'team-chat' ? <Link href="/explore/team-chat/responsive" prefetch={false}>반응형 개정판</Link> : null}
       <Link href={exploreViewHref('gallery',writeQuery({q:'',type:d.pageType,style:d.styleId,theme:'',sort:'recommended',page:1}))} prefetch={false} aria-label={`비슷한 화면: ${d.label}와 같은 유형·스타일 보기`}>비슷한 화면</Link>
     </div>
   </li>;

@@ -84,3 +84,5 @@ See [frontend performance closeout](frontend-performance-closeout.md). Historica
 - Integrated #7/#8/#9 candidate: recovered combined generated gallery/mirrors from CI job 149739146116 with matching Git blob hashes (5 files); added opt-in narrow conversation correction and separate migration audit preserving legacy proxy and all gates. Pending fresh CI and regenerated artifacts for the new CSS.
 
 - CI ad5300df: Core, static-browser general/families, coverage, handoff audit passed. Web general 469 passed / 2 failed / 1 skipped; the two failures were caused by the shell branch overwriting main's Library navigation and RelatedMaterials overview. Restore main additions while retaining shell example. Layout 13 passed / 1 failed: migrated chat passes; legacy 320px chat remains. Recover exact gallery/mirror bytes from CI job 149743132974; fresh verification pending.
+
+- Expose measured responsive chat revision via an explicit Explore sibling route with exact exported Blueprint and Studio share import, retaining original content and legacy output. Route audit now exercises actual shipped bytes; legacy gate unchanged. Pending CI.

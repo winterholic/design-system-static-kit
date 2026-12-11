@@ -70,3 +70,28 @@ test('복합 대표 디자인의 컴파일 HTML·Blueprint·화면·Studio 링�
   const edit=await card.getByTestId('design-studio-link').getAttribute('href');
   expect(new URL(edit,'http://localhost').searchParams.get('layout')).toBe('hero:product');
 });
+
+
+test('team chat revision has an explicit public path and exact Studio share while legacy stays unchanged',async({request,page})=>{
+  const old=resetDocument(null,{template:'team-chat'});
+  expect(old.ok).toBe(true);
+  const legacy=await request.get('/explore/team-chat/blueprint.json');
+  expect(await legacy.json()).toEqual(old.doc);
+  expect(await (await request.get('/explore/team-chat/render')).text()).toBe(compileBlueprint(old.doc,{include:['html']}).value.html);
+  await page.goto('/explore/team-chat');
+  await page.getByRole('link',{name:'좁은 모바일 화면을 개선한 반응형 개정판 보기'}).click();
+  await expect(page.getByRole('heading',{name:'팀 대화 · 반응형 개정판'})).toBeVisible();
+  const bp=await (await request.get('/explore/team-chat/responsive/blueprint.json')).json();
+  expect(bp.tree).toEqual(old.doc.tree);
+  expect(bp.materials.renderRevision).toBe('responsive-1');
+  expect(await (await request.get('/explore/team-chat/responsive/render')).text()).toBe(compileBlueprint(bp,{include:['html']}).value.html);
+  const href=await page.getByRole('link',{name:'Studio에서 개정판 열기'}).getAttribute('href');
+  const token=new URLSearchParams(new URL(href,'http://localhost').hash.slice(1)).get('d');
+  expect(token).toMatch(/^[zj]\\./);
+  const {inflateRawSync}=await import('node:zlib');
+  const bytes=Buffer.from(token.slice(2),'base64url');
+  const payload=JSON.parse((token.startsWith('z.')?inflateRawSync(bytes):bytes).toString('utf8'));
+  expect(payload.doc).toEqual(bp);
+  expect(payload.origin).toBeNull();
+  expect((await request.get('/explore/inbox/responsive/render')).status()).toBe(404);
+});
