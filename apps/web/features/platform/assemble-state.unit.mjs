@@ -413,3 +413,24 @@ test('multi-chart URL rejects malformed, oversized, mixed and over-capacity inpu
   }
   assert.equal(requestOf(stateFrom(new URLSearchParams({purpose: 'work-dashboard', charts: JSON.stringify([entry]), chart: entry.preset}).toString())), null);
 });
+
+
+test('renderer revision is explicit through Studio share, material edits, purpose changes and Core replay', () => {
+  const base = stateFrom('purpose=saas-landing&step=swap');
+  assert.equal(Object.hasOwn(requestOf(base), 'renderRevision'), false);
+  const revised = stateFrom('purpose=saas-landing&step=swap&renderRevision=responsive-1');
+  const restored = stateFrom(new URL(writeState({...revised, step: 'export'}), 'https://example.test').search);
+  assert.deepEqual(requestOf(restored), requestOf(revised));
+  assert.equal(requestOf(withQueryChoice(restored, 'mode', 'dark')).renderRevision, 'responsive-1');
+  const result = assembleDesign(requestOf(restored), {include: ['blueprint','standalone','css']});
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  const v = result.value.candidates[0].value;
+  assert.equal(v.blueprint.materials.renderRevision, 'responsive-1');
+  assert.equal(service.compileBlueprint(v.blueprint,{include:['html']}).value.html, v.standalone);
+  for (const raw of ['unregistered','']) {
+    const invalid = stateFrom('purpose=saas-landing&renderRevision='+raw);
+    const replay = stateFrom(new URL(writeState(invalid), 'https://example.test').search);
+    assert.equal(requestOf(replay).renderRevision, raw);
+    assert.equal(assembleDesign(requestOf(replay)).ok, false, 'unknown explicit revision must not use the legacy renderer');
+  }
+});

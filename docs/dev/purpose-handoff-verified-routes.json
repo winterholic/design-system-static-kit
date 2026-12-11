@@ -1,12 +1,13 @@
 {
-  "sourceSha": "4a06169ec3b35c91ff650ede8af0a7d11283d5a1",
-  "sourceRun": 48491241279,
+  "sourceSha": "365315d8566c0ba4bf0adec9b66fa3f4ea43f582",
+  "sourceRun": 48494895548,
   "scope": "At least one actual Core page handoff with purpose HTML and Blueprint replay; includes explicit alternative routes, not default compatibility.",
   "verified": [
     "purpose:button.close",
     "purpose:button.copy",
     "purpose:button.destructive",
     "purpose:button.emphasis",
+    "purpose:button.fab",
     "purpose:button.icon",
     "purpose:button.loading",
     "purpose:button.menu",
@@ -90,6 +91,7 @@
     "purpose:mobile.list-cell",
     "purpose:mobile.safe-area",
     "purpose:mobile.sticky-action",
+    "purpose:navigation.bottom",
     "purpose:navigation.collapsible-sidebar",
     "purpose:navigation.command-menu",
     "purpose:navigation.context-menu",

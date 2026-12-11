@@ -1,0 +1,37 @@
+# Responsive renderer revision candidate (PR #8)
+
+## Why
+
+Web #422 measured SaaS and mobile pass, six of seven composite cases; the public shell scan had zero unexempted errors/warnings at 5,376 measurements. Verify #442 failed context-unspecified byte parity (SaaS 265384 → 265660), platform preview parity, generated site and material coverage. Do not rebaseline the old outputs.
+
+## Candidate contract
+
+Optional closed enum `renderRevision: "responsive-1"` on assembly input. Persist the selection in `blueprint.materials.renderRevision`. The renderer emits the measured CSS corrections only for that explicit revision. Omission preserves the previously accepted renderer. Invalid values must be rejected at both boundaries. No freeform CSS, implicit migration, default changes, or request substitution. Existing preview cache keys include the request, so explicit revision requests are distinct. The composite audit now exercises the explicitly revised SaaS/mobile paths with the same fixtures and unchanged thresholds; the existing unversioned hash tests remain unchanged. The legacy chat proxy still fails.
+
+This is a candidate extension, not a published API change. Before promotion: reconcile the public API/schema/ADR versioning policy (avoid globally changing the legacy generator version string), integrate latest main and #7, regenerate site/docs with the real build, run all CI, and explicitly plan opt-in adoption across Studio/CLI/REST/MCP with replay parity. No user-facing defaults have changed; no old Blueprint has been migrated. The current connector environment cannot run the repository build or commit freshly generated output. No generated files or expected hashes have been manually modified.
+
+## Generated parity recovery
+
+Verify #446 generated job 149667189602 executed audit, docs, build and check-generated; only the tracked gallery and source mirror diff remained. Restored the gallery by replaying every exact CI diff hunk against its original blob (all context and hunk counts matched); created blob `4fbdbfe847cb2b06cd1b7df99cfe8029bcdd4210`, matching CI's reported `4fbdbfe`. Four changed source mirrors use exact source blob IDs matching CI output, and the missing responsive-quality module is included as an exact source mirror. No preview images, expected response hashes, or thresholds changed. Material coverage already passed #446. This is recovery of CI-produced bytes, not a local build or a claim that re-verification has passed. Latest main 23931a87 has a further independent Studio CSS fix; integrate before promotion. #7 remains separate until its verification finishes.
+
+
+## Explicit channel adoption
+
+The Studio assembly URL supports `renderRevision=responsive-1` and a reversible choice in the layout controls. Omission still selects the existing renderer; an invalid explicit revision reaches Core rather than silently reverting. The choice survives shared URLs, content edits, preview device changes, stage navigation and Blueprint export. REST and MCP now advertise the same optional closed enum; the agent parity suite exercises the revised assembly and exact replay through all three channels. No automatic migration, cache bypass, old response hash updates or default changes. This is implemented on the consolidated candidate; browser and full verification are pending. The legacy conversation proxy remains a distinct failure and must not be waived.
+
+
+### Conversation width follow-up
+
+The legacy `team-chat` proxy remains a pinned-output audit case. A separate explicit 2.7 `responsive-1` migration audit retains the same six message texts, senders and tree, uses registered static-kit / standard / mobile-app materials, and checks Core/REST byte parity and the four existing viewport gates. At widths below 360px only, the sender/avatar share a row and the bubble spans the full row. No legacy template, old hash, or audit threshold is modified. Migration and browser outcome remain provisional until CI; this is not an AI-specific workflow.
+
+
+## Public explicit conversation revision
+
+CI ad5300df: the migrated chat passed all four viewports and axe/spacing/focus checks; the original team-chat route still reported two BODY_NARROW_COLUMN errors at 320px. Publish an explicit sibling route `/explore/team-chat/responsive` with exact compiled HTML and Blueprint endpoints, exact Studio share import, and visible links from the original detail/list. The old URL, 2.4 output bytes and strict legacy audit are unchanged. The composite audit now loads the real revised route and checks both Core/REST/served byte parity and all message content. The older route's known failure remains a release blocker until the legacy-output promotion policy is decided; no exemption or expected-failure conversion is made. New route and handoff pending browser CI.
+
+
+## Exhibition promotion and historical compatibility decision
+
+Promote only the measured base team-chat specimen to the current Exhibition card and representative image. The card links to the actual revised detail, exact static SVG serialization of revised HTML, actual registered palette seeds, and the same share payload as the revised detail. The legacy URL, original Blueprint, compiler bytes, existing pre-generated previews and other legacy theme variants remain untouched. This is a public presentation choice, not a default compiler migration.
+
+The active composite quality gate still requires zero layout/spacing/accessibility/geometry/focus failures for every current case, including revised chat. The archived team-chat audit still runs identical widths/checkers, reports both known 320px findings as errors in its evidence, validates exact original bytes, and fails on any additional or changed finding. Its expected historical defect signature is exactly BODY_NARROW_COLUMN on messages 3 and 5, and is deliberately not counted as a clean design. This supersedes the earlier provisional decision to gate on an unchangeable legacy specimen. It does not change the detector or exemptions. Actual browser verification of the promoted route and Studio import/export is pending; no claim of an AI domain or of quality for every legacy theme variant.

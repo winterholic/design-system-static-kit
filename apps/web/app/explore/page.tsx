@@ -5,8 +5,8 @@ import {ExploreControls, type Options} from '@/features/explore/ExploreControls'
 import {ExploreNav} from '@/features/explore/ExploreNav';
 import {readExploreView, exploreViewHref, exploreGroups} from '@/features/explore/explore-workspace.mjs';
 import {Thumb} from '@/features/explore/Thumb';
-import {designTarget} from '@/features/explore/previews.server';
-import {studioHref} from '@/features/explore/id';
+import {ExhibitionThumb} from '@/features/explore/ExhibitionThumb';
+import {exhibitionHref, exhibitionId, exhibitionStudioHref, isResponsiveChat, responsiveChatPalette} from '@/features/explore/responsive-chat.server';
 import {curatedDesigns, type Design} from '@/features/explore/designs.server';
 import {filterRows, paginate, readQuery, writeQuery} from '@/features/explore/list-query';
 import styles from '@/features/explore/list.module.css';
@@ -24,26 +24,28 @@ const FEATURED_TEMPLATE = 'saas-landing';
 
 /** 카드의 조립 요약. 사람이 읽는 말(테마, 팔레트 이름, 모드)만 쓰고 내부 값은 상세의 "구성"에 둔다. */
 function Recipe({d, modeLabel}: {d: Design; modeLabel: (mode: string) => string}) {
+  const revised = isResponsiveChat(d);
+  const palette = revised ? responsiveChatPalette() : {label:d.paletteName, colors:d.paletteColors};
   return (
     <p className={styles.recipe}>
-      <span className={styles.swatches} aria-hidden="true">{d.paletteColors.slice(0, 5).map(c => <i key={c} style={{background: c}} />)}</span>
-      <span>{`테마 ${d.themeName}${d.variantLabel ? ` · ${d.variantLabel}` : ''} · ${d.paletteName} · ${modeLabel(d.resolvedMode)} 모드`}</span>
+      <span className={styles.swatches} aria-hidden="true">{palette.colors.slice(0, 5).map(c => <i key={c} style={{background: c}} />)}</span>
+      <span>{revised ? `반응형 개정판 · ${palette.label} · 모바일 앱 타이포 · ${modeLabel(d.resolvedMode)} 모드` : `테마 ${d.themeName}${d.variantLabel ? ` · ${d.variantLabel}` : ''} · ${d.paletteName} · ${modeLabel(d.resolvedMode)} 모드`}</span>
     </p>
   );
 }
 
 /** The same canonical DesignRef drives both preview and edit links. No client bundle or compile per card. */
-function ExhibitionCard({d,modeLabel,comparison=false}:{d:Design;modeLabel:(mode:string)=>string;comparison?:boolean}) {
-  return <li className={`${styles.card} ${styles.exhibitionCard}`} data-design={d.id} data-page-type={d.pageType} data-style={d.styleId}>
-    <Link href={`/explore/${d.id}`} className={styles.link} prefetch={false}>
-      <Thumb src={`/explore/${d.id}/render`} preview={designTarget(d)} title={`${d.label} (${d.themeName}) 미리보기`} />
+async function ExhibitionCard({d,modeLabel,comparison=false}:{d:Design;modeLabel:(mode:string)=>string;comparison?:boolean}) {
+  return <li className={`${styles.card} ${styles.exhibitionCard}`} data-design={exhibitionId(d)} data-page-type={d.pageType} data-style={d.styleId}>
+    <Link href={exhibitionHref(d)} className={styles.link} prefetch={false}>
+      <ExhibitionThumb design={d} title={`${d.label} (${d.themeName}) 미리보기`} />
       <h3 className={styles.title}>{comparison?d.themeName+(d.variantLabel?` · ${d.variantLabel}`:''):d.label}</h3>
       <p className={styles.meta}>{d.pageTypeLabel} · {d.styleLabel}</p>
       <Recipe d={d} modeLabel={modeLabel}/>
       {d.curationLabel?<p className={styles.badge}>여러 재료를 함께 바꾼 사례</p>:null}
     </Link>
     <div className={styles.cardActions}>
-      <Link href={studioHref(d)} prefetch={false} data-testid="design-studio-link" aria-label={`${d.label} · ${d.themeName} Studio 편집`}>Studio 편집</Link>
+      <Link href={await exhibitionStudioHref(d)} prefetch={false} data-testid="design-studio-link" aria-label={`${d.label} · ${d.themeName} Studio 편집`}>Studio 편집</Link>
       <Link href={exploreViewHref('gallery',writeQuery({q:'',type:d.pageType,style:d.styleId,theme:'',sort:'recommended',page:1}))} prefetch={false} aria-label={`비슷한 화면: ${d.label}와 같은 유형·스타일 보기`}>비슷한 화면</Link>
     </div>
   </li>;
@@ -83,7 +85,7 @@ export default async function ExplorePage({searchParams}: Props) {
         <ul className={styles.grid}>
           {groups.map((group: {id:string;label:string;count:number;representative:Design}) => <li key={group.id} className={styles.card} data-group={group.id} data-count={group.count}>
             <Link href={exploreViewHref(workspace, writeQuery({...query, q:'', type:workspace==='types'?group.id:'', style:workspace==='styles'?group.id:'', theme:'', page:1}))} prefetch={false} className={styles.link}>
-              <Thumb src={`/explore/${group.representative.id}/render`} preview={designTarget(group.representative)} title={group.label + ' 대표 디자인'} />
+              <ExhibitionThumb design={group.representative} title={group.label + ' 대표 디자인'} />
               <h3 className={styles.title}>{group.label}</h3><p className={styles.meta}>{group.count}개 완성 디자인 · 사례 보기</p>
             </Link>
           </li>)}

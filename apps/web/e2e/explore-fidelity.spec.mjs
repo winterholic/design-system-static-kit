@@ -70,3 +70,75 @@ test('복합 대표 디자인의 컴파일 HTML·Blueprint·화면·Studio 링�
   const edit=await card.getByTestId('design-studio-link').getAttribute('href');
   expect(new URL(edit,'http://localhost').searchParams.get('layout')).toBe('hero:product');
 });
+
+
+test('team chat revision has an explicit public path and exact Studio share while legacy stays unchanged',async({request,page})=>{
+  const old=resetDocument(null,{template:'team-chat'});
+  expect(old.ok).toBe(true);
+  const legacy=await request.get('/explore/team-chat/blueprint.json');
+  expect(await legacy.json()).toEqual(old.doc);
+  expect(await (await request.get('/explore/team-chat/render')).text()).toBe(compileBlueprint(old.doc,{include:['html']}).value.html);
+  await page.goto('/explore/team-chat');
+  await page.getByRole('link',{name:'좁은 모바일 화면을 개선한 반응형 개정판 보기'}).click();
+  await expect(page.getByRole('heading',{name:'팀 대화 · 반응형 개정판'})).toBeVisible();
+  const bp=await (await request.get('/explore/team-chat/responsive/blueprint.json')).json();
+  expect(bp.tree).toEqual(old.doc.tree);
+  expect(bp.materials.renderRevision).toBe('responsive-1');
+  expect(await (await request.get('/explore/team-chat/responsive/render')).text()).toBe(compileBlueprint(bp,{include:['html']}).value.html);
+  const href=await page.getByRole('link',{name:'Studio에서 개정판 열기'}).getAttribute('href');
+  const token=new URLSearchParams(new URL(href,'http://localhost').hash.slice(1)).get('d');
+  expect(token).toMatch(/^[zj]\./);
+  const {inflateRawSync}=await import('node:zlib');
+  const bytes=Buffer.from(token.slice(2),'base64url');
+  const payload=JSON.parse((token.startsWith('z.')?inflateRawSync(bytes):bytes).toString('utf8'));
+  expect(payload.doc).toEqual(bp);
+  expect(payload.origin).toBeNull();
+  expect((await request.get('/explore/inbox/responsive/render')).status()).toBe(404);
+});
+
+
+test('current conversation exhibition points to the measured revision and exact static preview and editable export',async({page,request})=>{
+  await page.goto('/explore?q=team-chat');
+  const card=page.locator('[data-design="team-chat/responsive"]');
+  await expect(card).toBeVisible();
+  await expect(page.locator('[data-design="team-chat"]')).toHaveCount(0);
+  await expect(card.locator('[data-preview="static"] img')).toHaveAttribute('src','/explore/team-chat/responsive/preview.svg');
+  await expect(card.locator('iframe')).toHaveCount(0);
+  const html=await (await request.get('/explore/team-chat/responsive/render')).text();
+  const {toPreviewSvg}=await import('../lib/api/preview-svg.mjs');
+  const svg=await request.get('/explore/team-chat/responsive/preview.svg');
+  expect(svg.ok()).toBe(true);
+  expect(await svg.text()).toBe(toPreviewSvg(html,{width:1280,height:800,title:'팀 대화 반응형 개정판 미리보기'}));
+  const href=await card.getByTestId('design-studio-link').getAttribute('href');
+  await card.locator('a[href="/explore/team-chat/responsive"]').click();
+  await expect(page.getByRole('link',{name:'Studio에서 개정판 열기'})).toHaveAttribute('href',href);
+  const bp=await (await request.get('/explore/team-chat/responsive/blueprint.json')).json();
+  await page.getByRole('link',{name:'Studio에서 개정판 열기'}).click();
+  await expect(page.locator('[data-phase="ready"]')).toBeVisible({timeout:30000});
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'JSON 내보내기'}).click();
+  const downloaded=await pending;
+  const {readFile}=await import('node:fs/promises');
+  expect(JSON.parse(await readFile(await downloaded.path(),'utf8'))).toEqual(bp);
+});
+
+
+test('responsive chat detail explanation uses registered reading measure without narrowing the preview',async({page})=>{
+  for(const width of [320,390,1024,1280,1440,1600]){
+    await page.setViewportSize({width,height:900});
+    await page.goto('/explore/team-chat/responsive');
+    const desc=page.getByTestId('responsive-chat-description');
+    await expect(desc).toBeVisible();
+    const measured=await desc.evaluate(el=>{
+      const style=getComputedStyle(el);
+      const probe=document.createElement('span');
+      probe.style.cssText='position:absolute;visibility:hidden;width:1ch;display:block';
+      el.append(probe);
+      const ch=probe.getBoundingClientRect().width;
+      probe.remove();
+      return {measure:el.getBoundingClientRect().width/ch,overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    expect(measured.measure).toBeLessThanOrEqual(68.1);
+    expect(measured.overflow).toBe(false);
+  }
+});

@@ -7,9 +7,17 @@ const [command, ...args] = process.argv.slice(2);
 // 검증·컴파일은 Studio·REST·MCP와 같은 서비스 계층(src/service)을 거친다. 출력은 예전 CLI와 같게 path [code] message 줄로 낸다.
 const lines = errors => errors.map(x => `${x.path} [${x.code}] ${x.message}`).join('\n');
 const rejected = r => { throw new Error(r.errors[0].code === 'CONTRAST_GATE' ? 'Contrast gate failed' : r.errors[0].code === 'INTERNAL' ? r.errors[0].message : 'Invalid blueprint:\n' + lines(r.errors)); };
-const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory>';
+const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform <list|detail|recommend|propose|compatibility|assemble> <request.json>';
 try {
   if (command === 'catalog' && args.length === 0) console.log(pretty({counts: {themes: Object.keys(themes).length, palettes: Object.keys(palettes).length, templates: templateList.length, nodeTypes: nodeTypes.length, pageTypes: Object.keys(pageTypes).length}, axes, nodes: Object.fromEntries(nodeTypes.map(t => [t, nodeSpecs[t].label]))}));
+  else if (command === 'platform' && args.length === 2) {
+    // Existing CLI commands must not load the optional platform command adapter.
+    const {platformCommands, runPlatformCommand} = await import('./platform-cli.mjs');
+    if (!platformCommands.includes(args[0])) throw new Error(usage);
+    const result = runPlatformCommand(args[0], await readBlueprint(args[1]));
+    process.stdout.write(pretty(result));
+    if (!result.ok) process.exitCode = 1;
+  }
   else if (command === 'schema' && args.length === 0) console.log(pretty(blueprintSchema()));
   else if (command === 'templates' && args.length === 0) console.log(templateList.map(t => `${t.id.padEnd(22)} ${t.pageType.padEnd(10)} ${t.theme.padEnd(11)} ${t.label}`).join('\n'));
   else if (command === 'themes' && args.length === 0) console.log(Object.values(themes).map(t => `${t.id.padEnd(11)} ${t.category.padEnd(12)} ${t.palettes.join(', ')}`).join('\n'));

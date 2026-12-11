@@ -12,7 +12,7 @@
 import {obj, str, arr, num, en} from './nodes.mjs';
 
 export const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
-export const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes']);
+export const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes', 'renderRevision']);
 /** 상태 화면 표지 노드의 라벨. 번호는 materials.states의 위치다. */
 export const STATE_MARK = /^platform-state-(\d+)$/;
 /** 목적 패밀리 표지 노드의 라벨. */
@@ -47,13 +47,14 @@ const PURPOSE_COMMON = {
 const purposeItem = (id, content) => obj({id: {const: id}, ...PURPOSE_COMMON, content}, ['id', 'visual', 'content']);
 const GENERIC_PURPOSE = obj({
   id: {...MATERIAL_ID, not: {enum: ['purpose:form.settings', 'purpose:form.filter']}},
-  ...PURPOSE_COMMON, placement: en('shell-header', 'shell-drawer', 'shell-aside'), content: OPEN(TWO),
+  ...PURPOSE_COMMON, placement: en('shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom', 'shell-action'), content: OPEN(TWO),
 }, ['id', 'visual', 'content']);
 
 export function materialsSchema() {
   return {
     ...obj({
       palette: MATERIAL_ID, subtokenSet: MATERIAL_ID, typeSystem: MATERIAL_ID, styleContext: MATERIAL_ID,
+      renderRevision: en('responsive-1'),
       families: {type: 'object', properties: {}, additionalProperties: MATERIAL_ID},
       surface: MATERIAL_ID, motion: MATERIAL_ID, background: MATERIAL_ID, media: MATERIAL_ID,
       purposes: arr({'x-discriminator': 'id', oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),

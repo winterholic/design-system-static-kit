@@ -1,6 +1,11 @@
 import {expect, test} from '@playwright/test';
 import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/client';
-import {getComponentSpec} from '@winterholic/design-system-static-kit/service';
+import {getComponentSpec,proposeSubtokenSets,recommendMaterials,checkCompatibility,assembleDesign} from '@winterholic/design-system-static-kit/service';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 
 const tools = ['list_design_system', 'get_design_schema', 'get_component_spec', 'validate_blueprint', 'compile_design', 'explain_design_decisions', 'assemble_design', 'assemble_blueprint', 'list_materials', 'get_material', 'list_platform_materials', 'get_platform_material', 'propose_subtoken_sets', 'assemble_components', 'recommend_materials', 'check_compatibility', 'list_edit_ops', 'apply_edit'];
 
@@ -134,4 +139,65 @@ test('REST and MCP accept explicit 2.5 Blueprints and describe the warning field
   } finally {
     await client.close();
   }
+});
+
+test('agent workflow: CLI, REST and MCP use identical platform inputs and results',async({baseURL,request})=>{
+  test.setTimeout(120_000);
+  const directory=await mkdtemp(join(tmpdir(),'kit-channel-parity-'));
+  const cliFile=fileURLToPath(new URL('../../../scripts/kit.mjs',import.meta.url));
+  const client=new Client({name:'platform-channel-parity',version:'1.0.0'});
+  const palette='palette:static-kit';
+  const propose={palette,mode:'dark',context:'dashboard'};
+  const recommend={kind:'type-system',context:'dashboard',mode:'dark',selected:[palette,'subtoken-set:standard']};
+  const compatibility={ids:[palette,'subtoken-set:standard'],mode:'dark',context:'dashboard'};
+  const assembly={purpose:'work-dashboard',candidates:1,mode:'dark',palette,subtokenSet:'subtoken-set:standard',content:{title:'운영 현황',kpis:[{label:'완료',value:'12'},{label:'대기',value:'4'}]}};
+  const revisedAssembly={purpose:'saas-landing',candidates:1,renderRevision:'responsive-1',content:{features:[{title:'A',body:'a'},{title:'B',body:'b'}]}};
+  const include=['blueprint','manifest','standalone','css'];
+  const cases=[
+    ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',propose,proposeSubtokenSets(propose)],
+    ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',{seeds:['#172554','#ffffff','#2563eb'],mode:'light'},proposeSubtokenSets({seeds:['#172554','#ffffff','#2563eb'],mode:'light'})],
+    ['recommend','/api/v1/recommend','recommend_materials',recommend,recommendMaterials(recommend)],
+    ['compatibility','/api/v1/compatibility','check_compatibility',compatibility,checkCompatibility(compatibility)],
+    ['assemble','/api/v1/assemble','assemble_design',{...assembly,include},assembleDesign(assembly,{include})],
+    ['assemble','/api/v1/assemble','assemble_design',{...revisedAssembly,include},assembleDesign(revisedAssembly,{include})],
+    ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',{palette:'palette:not-registered'},proposeSubtokenSets({palette:'palette:not-registered'})],
+  ];
+  try{
+    await client.connect(new StreamableHTTPClientTransport(new URL('/api/mcp',baseURL)));
+    const advertised=(await client.listTools()).tools.find(tool=>tool.name==='propose_subtoken_sets');
+    expect(advertised.inputSchema.properties).toHaveProperty('palette');
+    expect(advertised.inputSchema.properties).toHaveProperty('mode');
+    const api=await (await request.get('/api/v1/openapi.json')).json();
+    const schema=api.paths['/api/v1/platform/propose-subtoken-sets'].post.requestBody.content['application/json'].schema;
+    expect(schema.oneOf).toEqual([{required:['palette']},{required:['seeds']}]);
+    expect(api.paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema.properties.renderRevision.enum).toEqual(['responsive-1']);
+    expect((await client.listTools()).tools.find(tool=>tool.name==='assemble_design').inputSchema.properties).toHaveProperty('renderRevision');
+    let candidate;
+    for(const [i,[command,path,name,args,expected]] of cases.entries()){
+      expect(expected.ok,command+' fixture').toBe(i!==cases.length-1);
+      const file=join(directory,'request-'+i+'.json');
+      await writeFile(file,JSON.stringify(args));
+      let stdout;
+      try{stdout=execFileSync(process.execPath,[cliFile,'platform',command,file],{encoding:'utf8',maxBuffer:8*1024*1024});expect(expected.ok).toBe(true);}
+      catch(error){if(expected.ok||error.status!==1)throw error;stdout=error.stdout;}
+      expect(JSON.parse(stdout)).toEqual(expected);
+      const response=await request.post(path,{data:args});
+      expect(response.ok()).toBe(expected.ok);
+      expect(await response.json()).toEqual(expected);
+      const result=await client.callTool({name,arguments:args});
+      expect(result.isError).toBe(!expected.ok);
+      expect(result.structuredContent).toEqual(expected);
+      if(command==='assemble')candidate=expected.value.candidates[0].value;
+    }
+    expect(candidate).toBeDefined();
+    expect(candidate.blueprint.materials.renderRevision).toBe('responsive-1');
+    const args={blueprint:candidate.blueprint,include:['html','css'],html:'full'};
+    const response=await request.post('/api/v1/compile',{data:args});
+    expect(response.ok()).toBe(true);
+    const compiled=await response.json();
+    expect(compiled.value.html).toBe(candidate.standalone);
+    expect(compiled.value.css).toBe(candidate.css);
+    const result=await client.callTool({name:'compile_design',arguments:args});
+    expect(result.structuredContent).toEqual(compiled);
+  }finally{await client.close();await rm(directory,{recursive:true,force:true});}
 });

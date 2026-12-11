@@ -2,7 +2,7 @@
 // coverage or equates an isolated specimen with a successful page.
 import * as service from '../src/service/index.mjs';
 import {listAllMaterials,SINGLE_AUTO_PLACEMENT} from '../apps/web/features/platform/material-library.mjs';
-import {evaluatePurposeStudioHandoff,readCQ,VISUALS,registeredExampleCQ,topbarLandingExampleCQ,drawerLandingExampleCQ,sidebarDashboardExampleCQ,collapsibleSidebarSettingsExampleCQ} from '../apps/web/features/platform/purpose-handoff.mjs';
+import {evaluatePurposeStudioHandoff,readCQ,VISUALS,registeredExampleCQ,topbarLandingExampleCQ,drawerLandingExampleCQ,sidebarDashboardExampleCQ,collapsibleSidebarSettingsExampleCQ,bottomMobileExampleCQ} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {HANDOFF_BASELINE} from '../apps/web/features/platform/purpose-handoff-data.mjs';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
@@ -12,7 +12,7 @@ const registry={families:list('purpose-family').map(row=>service.getPlatformMate
 const rows=[];
 function probe(family,visual,placement,example=false){
   const current=readCQ({visual,...(placement?{placement}:{})},family,registry);
-  const cq=example==='shell-example'?(family.id==='purpose:navigation.collapsible-sidebar'?collapsibleSidebarSettingsExampleCQ(current):family.id==='purpose:navigation.sidebar'?sidebarDashboardExampleCQ(current):family.id==='purpose:navigation.drawer'?drawerLandingExampleCQ(current):topbarLandingExampleCQ(current)):example?registeredExampleCQ(family,current):current;
+  const cq=example==='shell-example'?(family.id==='purpose:navigation.bottom'?bottomMobileExampleCQ(current):family.id==='purpose:navigation.collapsible-sidebar'?collapsibleSidebarSettingsExampleCQ(current):family.id==='purpose:navigation.sidebar'?sidebarDashboardExampleCQ(current):family.id==='purpose:navigation.drawer'?drawerLandingExampleCQ(current):topbarLandingExampleCQ(current)):example?registeredExampleCQ(family,current):current;
   const result=evaluatePurposeStudioHandoff({family,cq,service,registry});
   const chosen=result.handoff;
   const candidate=chosen?.result?.value?.candidates?.[0]?.value;
@@ -50,6 +50,7 @@ for(const family of registry.families){
   if(family.id==='purpose:navigation.drawer'&&!initial.verified&&!alternatives.some(x=>x.verified)) alternatives.push(probe(family,'soft','saas-landing:marketing-landing:shell-drawer','shell-example'));
   if(family.id==='purpose:navigation.sidebar'&&!initial.verified&&!alternatives.some(x=>x.verified)) alternatives.push(probe(family,'soft','work-dashboard:dashboard-grid:shell-aside','shell-example'));
   if(family.id==='purpose:navigation.collapsible-sidebar'&&!initial.verified&&!alternatives.some(x=>x.verified)) alternatives.push(probe(family,'soft','work-dashboard:admin-settings:shell-aside','shell-example'));
+  if(family.id==='purpose:navigation.bottom'&&!initial.verified&&!alternatives.some(x=>x.verified)) alternatives.push(probe(family,'soft','work-dashboard:mobile-navigation:shell-bottom','shell-example'));
   const status=initial.verified?'default':alternatives.some(x=>x.verified&&x.configuration==='shell-example')?'shell-example-single':alternatives.some(x=>x.verified&&x.configuration==='registered-example')?'registered-example-single':alternatives.some(x=>x.verified&&x.visual==='soft')?'same-visual-single':alternatives.some(x=>x.verified)?'different-visual-single':'blocked';
   const row={id:family.id,group:family.group,status,initial,alternatives};rows.push(row);
   console.log(JSON.stringify({purposeHandoffAudit:{id:row.id,status,alternative:alternatives.find(x=>x.verified)??null,reason:initial.reason}}));
@@ -61,3 +62,6 @@ const previous=JSON.parse(readFileSync(new URL('../docs/dev/purpose-handoff-veri
 const accepted=new Set(rows.filter(row=>row.status!=='blocked').map(row=>row.id));
 const regressions=previous.verified.filter(id=>!accepted.has(id));
 if(regressions.length)throw Error('Previously verified handoff routes regressed: '+regressions.join(', '));
+
+// Once all registered families have explicit paths, prevent new silent gaps.
+if(counts.blocked)throw Error('Registered purpose families without a verified handoff: '+rows.filter(row=>row.status==='blocked').map(row=>row.id).join(', '));

@@ -19,7 +19,7 @@ import {getPurposeFamily, PURPOSE_FAMILY_IDS} from './families/index.mjs';
 import {DOMAIN_CONTEXTS, DOMAIN_CONTEXT_IDS, getDomainContext, isValidDomainContext, domainContextsForPurpose, normalizeDomainContext} from './domain-context.mjs';
 import {pageTypeIds} from '../catalog/pagetypes.mjs';
 
-export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states']);
+export const PAGE_REQUEST_KEYS = Object.freeze(['purpose', 'context', 'domainContext', 'pattern', 'shell', 'width', 'density', 'mode', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'families', 'components', 'content', 'candidates', 'surface', 'motion', 'background', 'media', 'states', 'renderRevision']);
 /** 컴포넌트는 기반 컴포넌트(base) 또는 목적 패밀리(purpose, 예 purpose:card.kpi) 중 하나다. 목적 패밀리는 variant·id도 받는다. */
 export const PAGE_COMPONENT_KEYS = Object.freeze(['base', 'purpose', 'family', 'props', 'variant', 'content', 'slot', 'id']);
 export const PAGE_CONTENT_KEYS = Object.freeze(['name', 'nav', 'title', 'description', 'actions', 'kpis', 'charts', 'table', 'list', 'hero', 'features', 'featuresTitle', 'quotes', 'faq', 'cta', 'lead', 'sections', 'articles', 'pricing', 'pricingTitle', 'notice', 'products', 'productsTitle', 'status']);
@@ -141,7 +141,9 @@ export function normalizePageRequest(request) {
     if (request[key] !== undefined && !list.includes(request[key])) diagnostics.push(diag('P_ATTR_AXIS', `$.${key}`, `${key}는 ${list.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request[key])})`, {alternatives: list}));
   }
   for (const key of ['pattern', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'surface', 'motion', 'background', 'media']) if (request[key] !== undefined && typeof request[key] !== 'string') diagnostics.push(diag('P_REQUEST', `$.${key}`, `${key}는 문자열입니다`));
+  if (request.renderRevision !== undefined && request.renderRevision !== 'responsive-1') diagnostics.push(diag('P_REQUEST', '$.renderRevision', 'renderRevision은 responsive-1만 지원합니다'));
   const intent = {
+    ...(request.renderRevision === 'responsive-1' ? {renderRevision: request.renderRevision} : {}),
     purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
     families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,
@@ -718,16 +720,18 @@ function placeComponents(ctx, requested) {
     const type = nodeTypeOfBase(base);
     if (purpose && !purpose.contexts.includes('any') && !purpose.contexts.includes(pageType)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.purpose`, `${purpose.id}는 ${pageType} 페이지용이 아닙니다(어울리는 페이지 유형: ${purpose.contexts.join(', ')})`, purpose.contexts); continue; }
     if (!purpose && !baseIsPlaceable(it.c.base)) { ctx.fail('P_PAGE_COMPONENT', `${it.path}.base`, `${it.c.base}는 페이지 노드로 놓을 수 없습니다(노드 문법에 없는 컴포넌트). 놓을 수 있는 컴포넌트: ${placeableBases(ctx).join(', ')}`, placeableBases(ctx)); continue; }
-    if (['shell-header', 'shell-drawer', 'shell-aside'].includes(it.c.slot)) {
+    if (['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom', 'shell-action'].includes(it.c.slot)) {
       const aside = it.c.slot === 'shell-aside';
-      const axis = aside ? 'sidebar' : 'topbar';
-      const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [it.c.slot === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
+      const bottom = it.c.slot === 'shell-bottom';
+      const axis = aside ? 'sidebar' : bottom ? 'dock' : 'topbar';
+      const action = it.c.slot === 'shell-action';
+      const expected = aside ? ['purpose:navigation.sidebar', 'purpose:navigation.collapsible-sidebar'] : [action ? 'purpose:button.fab' : bottom ? 'purpose:navigation.bottom' : it.c.slot === 'shell-header' ? 'purpose:navigation.topbar' : 'purpose:navigation.drawer'];
       if (!expected.includes(purpose?.id) || shellHeader || !ctx.pattern.shells.includes(axis) || !pageTypes[pageType].shells.includes(axis)) {
         ctx.fail('P_PAGE_SLOT', it.path + '.slot', '주 내비게이션 셸은 호환되는 목적 패밀리 하나만 지정할 수 있습니다.'); continue;
       }
-      if (ctx.intent.content.nav !== undefined) { ctx.fail('P_PAGE_SLOT', it.path + '.slot', '명시적 셸 메뉴와 별도 content.nav는 함께 지정할 수 없습니다.'); continue; }
+      if (!action && ctx.intent.content.nav !== undefined) { ctx.fail('P_PAGE_SLOT', it.path + '.slot', '명시적 셸 메뉴와 별도 content.nav는 함께 지정할 수 없습니다.'); continue; }
       shellHeader = true;
-      ctx.note(it.c.slot, purpose.id, '등록된 내비게이션이 기본 셸 메뉴를 명시적으로 대체합니다.');
+      ctx.note(it.c.slot, purpose.id, action ? '등록된 FAB가 기본 헤더 액션을 대체합니다.' : '등록된 내비게이션이 기본 셸 메뉴를 명시적으로 대체합니다.');
       continue;
     }
     const fits = ctx.slots.filter(s => s.id !== 'header' && slotFit(s, type));
@@ -899,8 +903,8 @@ export function planPage(intent, env) {
   const sc = intent.styleContext ? env.registry.get(intent.styleContext) : null;
   const domainCtx = intent.context ? getDomainContext(intent.context) : null;
   const prefs = axis => (sc?.axisPreferences?.[axis] ?? []).map(v => [v, 'style-context']);
-  const shellPlacement = intent.components.find(c => ['shell-header', 'shell-drawer', 'shell-aside'].includes(c.slot));
-  const requiredShell = shellPlacement ? (shellPlacement.slot === 'shell-aside' ? 'sidebar' : 'topbar') : null;
+  const shellPlacement = intent.components.find(c => ['shell-header', 'shell-drawer', 'shell-aside', 'shell-bottom', 'shell-action'].includes(c.slot));
+  const requiredShell = shellPlacement ? (shellPlacement.slot === 'shell-aside' ? 'sidebar' : shellPlacement.slot === 'shell-bottom' ? 'dock' : 'topbar') : null;
   choose('shell', shells, intent.shell, [...(requiredShell ? [[requiredShell, 'content']] : []), ...prefs('shell'), [theme.defaults.shell, 'style-context']]);
   choose('width', widths, intent.width, [...prefs('width'), [theme.defaults.width, 'style-context']]);
   const dense = (c => (c.kpis?.length ?? 0) >= 7 || (c.table?.rows?.length ?? 0) > TABLE_TOOLBAR_ROWS)(intent.content);
