@@ -11,12 +11,12 @@ const VIEW_W = 1280, VIEW_H = 800;
 //  3) 사전 생성 때 Core 가 거부한 조합이면 이유 문구(data-preview="unavailable"). 컴파일하지 않는다.
 //  4) 어느 쪽도 없으면 자리만 둔다(data-preview="missing"). 이 경우는 목록에서 시험이 실패하게 한다.
 // interactive 는 상세 화면의 시험 영역이다. 그때만 격리 iframe(LiveThumb)을 쓴다.
-export function Thumb({src, title, width = VIEW_W, height = VIEW_H, interactive = false, preview, loading = 'lazy', retainOnScroll = false}: {
-  src: string; title: string; width?: number; height?: number; interactive?: boolean; preview?: PreviewTarget; loading?: 'lazy' | 'eager'; retainOnScroll?: boolean;
+export function Thumb({src, title, width = VIEW_W, height = VIEW_H, interactive = false, preview, staticPreviewSrc, loading = 'lazy', retainOnScroll = false}: {
+  src: string; title: string; width?: number; height?: number; interactive?: boolean; preview?: PreviewTarget; staticPreviewSrc?: string; loading?: 'lazy' | 'eager'; retainOnScroll?: boolean;
 }) {
   if (interactive) return <LiveThumb key={retainOnScroll ? src : undefined} src={src} title={title} width={width} height={height} interactive retainOnScroll={retainOnScroll} />;
   const target = preview ? {...preview, width: preview.width ?? width} : null;
-  const stat = target ? previewSrc(target) : null;
+  const stat = staticPreviewSrc ?? (target ? previewSrc(target) : null);
   const refusal = !stat && target ? previewRefusal(target) : null;
   // 사전 생성 때 Core 가 거부한 조합은 컴파일을 되풀이하지 않고 이유를 보인다(요청하면 오류 문서만 돌아온다).
   if (refusal) return <div className={styles.box} style={{aspectRatio: `${width} / ${height}`}} data-preview="unavailable"><p className={styles.refusal} role="status">{refusal}</p></div>;
