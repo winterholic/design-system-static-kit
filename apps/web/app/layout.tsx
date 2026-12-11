@@ -4,6 +4,7 @@ import {SiteFooter} from '@/shell/SiteFooter';
 import {SiteHeader} from '@/shell/SiteHeader';
 import {SITE_NAME} from '@/lib/nav';
 import './globals.css';
+import {shellTheme} from '@/shell/shell-theme.server';
 
 export const metadata: Metadata = {
   title: {default: `${SITE_NAME} · 디자인 탐색, 재료 조합, 코드 조립`, template: `%s · ${SITE_NAME}`},
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {width: 'device-width', initialScale: 1};
 
 export default function RootLayout({children}: {children: ReactNode}) {
+  const theme = shellTheme();
   return (
-    <html lang="ko">
+    <html lang="ko" data-shell-theme={theme.source} style={theme.vars}>
       <body>
         <a href="#main" className="visually-hidden">본문으로 건너뛰기</a>
         <SiteHeader />

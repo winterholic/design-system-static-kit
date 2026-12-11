@@ -5,7 +5,7 @@
 :root {
   color-scheme: light;
 
-  /* 색: 흰 바탕과 잉크색, 강조는 한 가지 */
+  /* Compatibility fallback only. RootLayout projects the registered Core shell colors. */
   --color-bg: #ffffff;
   --color-surface: #f6f7f9;
   --color-fg: #14161a;
@@ -14,6 +14,21 @@
   --color-accent: #2742c8;
   --color-accent-fg: #ffffff;
   --color-focus: #2742c8;
+  --color-link: var(--color-accent);
+  --color-action-hover: var(--color-accent);
+  --color-on-action-hover: var(--color-accent-fg);
+  --color-action-active: var(--color-accent);
+  --color-on-action-active: var(--color-accent-fg);
+  --color-control-bg: var(--color-bg);
+  --color-control-fg: var(--color-fg);
+  --color-control-border: var(--color-muted);
+  --color-control-hover-border: var(--color-muted);
+  --color-control-active-border: var(--color-focus);
+  --color-disabled-bg: var(--color-surface);
+  --color-disabled-fg: var(--color-muted);
+  --color-success: #18714c;
+  --color-danger: #b83543;
+  --color-card-hover: var(--color-surface);
 
   /* 글자 위계 */
   --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
@@ -75,7 +90,7 @@ main { flex: 1 0 auto; }
  * 읽기 폭 상한은 문단(.prose, .note, .link-list)에만 --measure로 둔다. 근거: docs/layout-quality.md */
 h1, h2, h3, h4 { text-wrap: balance; }
 p, li, dd, blockquote, figcaption { text-wrap: pretty; }
-a { color: var(--color-accent); text-underline-offset: 0.18em; }
+a { color: var(--color-link); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 2px; }
 code, kbd, pre { font-family: var(--font-mono); font-size: 0.92em; }

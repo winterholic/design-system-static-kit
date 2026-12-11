@@ -35,8 +35,8 @@
 .formRow { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
 .hex { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-sm); }
 .tag { display: inline-block; padding: 0 var(--space-2); border: 1px solid var(--color-line); border-radius: 999px; font-size: var(--text-xs); color: var(--color-muted); }
-.tag[data-tone="bad"] { border-color: #b83543; color: #b83543; }
-.tag[data-tone="good"] { border-color: #18714c; color: #18714c; }
+.tag[data-tone="bad"] { border-color: var(--color-danger); color: var(--color-danger); }
+.tag[data-tone="good"] { border-color: var(--color-success); color: var(--color-success); }
 .split { display: grid; grid-template-columns: 1fr; gap: var(--space-5); margin-top: var(--space-4); }
 @media (min-width: 1000px) { .split { grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr); gap: var(--space-6); } }
 .controls { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
