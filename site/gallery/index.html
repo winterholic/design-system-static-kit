@@ -25394,8 +25394,12 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const defaultUid = p => p.id.slice('purpose:'.length).replace('.', '-');
   const reserved = new Set([...explicitUids, ...purposes.filter(p => p.uid === undefined).map(defaultUid)]);
   const usedUids = new Set(explicitUids);
+  // The newly supported shell placements opt into page-level identity allocation.
+  // Preserve the established automatic 2.7 render bytes outside these placements:
+  // fixing duplicate default IDs there requires a separately versioned migration.
+  const allocatePageIdentity = purposes.some(p => ['shell-bottom', 'shell-action'].includes(p.placement));
   const purposeUids = purposes.map(p => {
-    if (p.uid !== undefined) return p.uid;
+    if (p.uid !== undefined || !allocatePageIdentity) return p.uid;
     const slug = defaultUid(p);
     let uid = slug, suffix = 2;
     if (usedUids.has(uid)) {
