@@ -6,7 +6,7 @@ import {dirname} from 'node:path';
 import {parseArgs} from 'node:util';
 import {summarizeEntryResources} from './resource-timing.mjs';
 
-const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false},stress:{type:'boolean',default:false}}});
+const {values} = parseArgs({options:{url:{type:'string'},out:{type:'string'},commit:{type:'string'},runs:{type:'string',default:'3'},extended:{type:'boolean',default:false},stress:{type:'boolean',default:false},redesign:{type:'boolean',default:false}}});
 if (!values.url || !values.out || !values.commit) throw Error('Use --url --out --commit [--runs]');
 const base=values.url.replace(/\/$/,'');
 const runs=Math.max(3,Number(values.runs)||3);
@@ -187,7 +187,7 @@ const scenarios=[
 ];
 // The redesigned exhibition is newer than the fixed historical baseline.
 // Measure these routes on current explicitly; do not fabricate a before row.
-if(values.extended||values.stress)scenarios.push(
+if(values.extended||values.stress||values.redesign)scenarios.push(
   {id:'chart-catalog',path:'/components?category=charts',ready:'[data-testid="components-list"][aria-busy="false"] [data-presentation="chart"]',act:async(page,step)=>{
     const search=page.getByRole('searchbox',{name:'검색'});
     await step('draft-search',async()=>{
@@ -227,7 +227,59 @@ if(values.extended||values.stress)scenarios.push(
     });
   }},
 );
-const selectedScenarios=values.stress?scenarios.filter(s=>['chart-catalog','palette-library','purpose-pricing','studio-swap'].includes(s.id)):scenarios;
+// Compare the actual same product intent, not an old full preview against a
+// new browse-only page. Report the distinct navigation steps and the complete
+// palette-to-preview journey (including all intermediate Core calls).
+if(values.redesign)scenarios.push(
+  {id:'palette-set-journey',path:'/materials/palettes?tab=library&q=ocean',ready:'[data-testid="palette-list"] a[data-palette="ocean-cool"]',act:async(page,step)=>{
+    const card=page.getByTestId('palette-list').locator('a[data-palette="ocean-cool"]');
+    const set=page.getByTestId('set-list').locator('[data-set="standard"][data-compatible="true"]');
+    await step('palette-to-explicit-preview',async()=>{
+      const start=performance.now();
+      await card.click();
+      await expect(page).toHaveURL(/palette=ocean-cool/);
+      await expect(set).toBeVisible();
+      const browseOnly=new URL(page.url()).searchParams.get('browse')==='1';
+      if(browseOnly)await expect(page.getByTestId('token-preview')).toHaveCount(0);
+      const browseMs=Math.round(performance.now()-start);
+      const selectionStart=performance.now();
+      await set.getByRole('link',{name:/^(이 세트 미리보기|선택된 세트)$/}).click();
+      await expect(page).toHaveURL(url=>url.searchParams.get('palette')==='ocean-cool'&&url.searchParams.get('set')==='standard'&&!url.searchParams.has('browse'));
+      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+      await expect(set).toHaveAttribute('data-selected','true');
+      return {browseOnly,browseMs,selectionMs:Math.round(performance.now()-selectionStart)};
+    });
+    await step('mode-change',async()=>{
+      await page.getByRole('button',{name:'다크',exact:true}).click();
+      await expect(page).toHaveURL(/mode=dark/);
+      await expect(set).toHaveAttribute('data-selected','true');
+      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+    });
+    await step('history-back',async()=>{
+      await page.goBack();
+      await expect(page).toHaveURL(url=>url.searchParams.get('set')==='standard'&&url.searchParams.get('mode')!=='dark');
+      await expect(page.getByTestId('token-preview')).toHaveAttribute('data-color-source','core');
+    });
+  }},
+  {id:'exhibition-gallery',path:'/explore',ready:'ul[aria-labelledby="explore-all"] > li a[href^="/explore/"]',act:async(page,step)=>{
+    const link=page.locator('ul[aria-labelledby="explore-all"] > li a[href^="/explore/"]').first();
+    const href=await link.getAttribute('href');
+    if(!href?.startsWith('/explore/'))throw Error('Missing registered exhibition link');
+    await step('detail-open',async()=>{
+      await link.click();
+      await expect(page).toHaveURL(url=>url.pathname===href);
+      await expect(page.getByRole('link',{name:/전체 화면/})).toBeVisible();
+    });
+    await step('gallery-back',async()=>{
+      await page.goBack();
+      await expect(page).toHaveURL(url=>url.pathname==='/explore'&&!url.search);
+      await expect(link).toHaveAttribute('href',href);
+    });
+  }},
+);
+const selectedScenarios=values.redesign
+  ? scenarios.filter(s=>(values.stress?['palette-library','palette-set-journey','exhibition-gallery','studio-swap','chart-catalog']:['palette-set-journey','exhibition-gallery','studio-swap','studio-erp','palette-library']).includes(s.id))
+  : values.stress?scenarios.filter(s=>['chart-catalog','palette-library','purpose-pricing','studio-swap'].includes(s.id)):scenarios;
 const viewports=values.stress?[{width:390,height:844}]:[{width:390,height:844},{width:1280,height:800}];
 const observations=[];
 const browser=await chromium.launch({headless:true});
@@ -271,6 +323,8 @@ try{
         renderer:rendererDelta(beforeRenderer,afterRenderer)};
       if(action==='document-scroll')sample.scroll=detail;
       if(action==='domain-context-erp')sample.firstRscMs=detail.firstRscMs;
+      if(action==='palette-to-explicit-preview')sample.palettePhases=detail;
+      if(action==='palette-to-explicit-preview')sample.browseOnly=detail.browseOnly;
       if(memoryBefore){
         const memoryAfter=await retainedMemory(session);
         sample.retention={before:memoryBefore,after:memoryAfter,delta:Object.fromEntries(Object.keys(memoryBefore).map(key=>[key,memoryAfter[key]-memoryBefore[key]]))};
