@@ -31,3 +31,5 @@ run 48952301452 전체 성공: 등록/접근성 집중 시험, 390px overflow �
 ## EXP-01F · 기본 Studio 전달 보강
 
 #21의 generated baseline은 재고 조정 기본 전달에서 dashboard-grid detail 3개, ERP work 4개를 배치하여 거절되었다. 기존 단일 ERP 실물 조립이 통과한 계약을 바탕으로 이 목적 ID에만 자동 단일 work placement 후보를 추가한다. 명시적 배치 선택과 다른 패밀리의 기존 기본값은 바꾸지 않는다. URL의 compare/swap/content/export 전 단계에서 요청·콘텐츠·폭·단일 목적 재료 및 실제 Blueprint replay를 검증한다. coverage 정의 위치는 실제 등록 entry 모듈로 교정한다. 공식 coverage/build 재생성 및 전체 CI 전에는 Studio 지원 완료로 기록하지 않는다. 현재 #21 진행 중인 CI를 보존하기 위해 독립 후속 브랜치로 분리.
+
+run 48954452166 성공: 공식 coverage/build/check-generated, Web unit 전수, material manifest 및 handoff 감사. 생성물 01849924. 임시 workflow 제거 후 main 대상 PR에서 최종 검증한다.
