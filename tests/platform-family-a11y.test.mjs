@@ -720,9 +720,9 @@ SPEC['purpose:table.inventory-adjustment'] = {
   role: d => { one(d, 'table'); const region=one(d,'.inv-scroll[role=region]'); assert.equal(region.attrs.tabindex,'0'); ok(accName(d,region).length>0,'named scroll region'); },
   keyboard: d => { for(const control of query(d,'[data-inv-input],[data-inv-edit],[data-inv-apply],[data-inv-cancel]')) ok(accName(d,control).length>0,'named inventory operation'); },
   checks: {
-    '품목별 입력 및 작업 이름': d => { for(const row of query(d,'[data-inv-row]')) { const sku=textOf(one(d,'.inv-sku',row)); for(const el of query(d,'input,button',row)) ok(accName(d,el).includes(sku),'name carries row SKU'); } },
+    '품목별 입력 및 작업 이름': d => { for(const row of query(d,'[data-inv-row]')) { const skuNode=query(d,'.inv-sku',row); assert.equal(skuNode.length,1,'one SKU per row'); const sku=textOf(skuNode[0]); for(const el of query(d,'input,button',row)) ok(accName(d,el).includes(sku),'name carries row SKU'); } },
     '오류와 변경 수의 텍스트 안내': d => { for(const el of query(d,'[data-inv-input]')) ok(d.byId.has(el.attrs['aria-describedby']),'error reference resolves'); ok(textOf(one(d,'[data-inv-count]')).includes('변경 0건'),'initial change count'); assert.equal(one(d,'[data-inv-live]').attrs.role,'status'); },
-    '읽기 전용 행 편집 불가': d => { const rows=query(d,'[data-locked]'); ok(rows.length>0,'locked example'); for(const row of rows) ok(has(one(d,'[data-inv-edit]',row),'disabled'),'locked edit disabled'); },
+    '읽기 전용 행 편집 불가': d => { const rows=query(d,'[data-locked]'); ok(rows.length>0,'locked example'); for(const row of rows) {const edits=query(d,'[data-inv-edit]',row);assert.equal(edits.length,1);ok(has(edits[0],'disabled'),'locked edit disabled');} },
   },
 };
 

@@ -1,4 +1,4 @@
-name: EXP-01E final candidate regeneration
+name: EXP-01E scoped contract and candidate regeneration
 on:
   push:
     branches: [candidate/exp-01e-inventory-public-20261212]
