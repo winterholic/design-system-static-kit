@@ -1,5 +1,5 @@
 // Attach to existing rendered purpose nodes. No network, filesystem or evaluator.
-export function attachIdeWorkspace(doc,data){
+export function attachIdeWorkspace(doc,data,{attachWorkspaceSplit,attachWorkspaceTabs}){
  const tree=doc.querySelector('[data-purpose="table.tree"]'),code=doc.querySelector('[data-purpose="table.diff"]'),log=doc.querySelector('[data-purpose="table.log-viewer"]');
  if(!tree||!code||tree.dataset.ideAttached)return false;
  const nodes=[...tree.querySelectorAll('[role=treeitem]')],heading=code.querySelector('h3'),sections=code.querySelectorAll('.pf-diff section'),grid=tree.parentElement;
@@ -10,14 +10,16 @@ export function attachIdeWorkspace(doc,data){
  if(!before||!after||rows.length!==data.logs.length)return false;
  const files=new Map(data.files.map(f=>[f.id,f])),drafts=new Map(data.files.map(f=>[f.id,f.after]));
  const make=(tag,txt)=>{const e=doc.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
- const tool=make('div');tool.className='ide-tools';
- const label=make('label','탐색기 너비');const range=make('input');range.type='range';range.min='22';range.max='42';range.step='2';range.value='30';range.setAttribute('aria-label','탐색기 너비');label.append(range);tool.append(label);
- const state=make('p');state.setAttribute('role','status');state.className='ide-status';tool.append(state);
- grid.before(tool);grid.classList.add('ide-workspace-grid');grid.style.setProperty('--ide-split','30%');
- range.addEventListener('input',()=>grid.style.setProperty('--ide-split',range.value+'%'));
+ const split=attachWorkspaceSplit(grid,{label:'탐색기 너비'});if(!split)return false;
+ grid.classList.add('ide-workspace-grid');
+ const state=make('p');state.setAttribute('role','status');state.className='ide-status';split.toolbar.append(state);
  const editor=make('textarea');editor.className='ide-editor';editor.maxLength=6000;editor.spellcheck=false;editor.setAttribute('aria-label','로컬 코드 초안');editor.rows=9;
  const reset=make('button','초기 초안 복원');reset.type='button';reset.className='ide-reset';
- const editLabel=make('label','로컬 코드 초안 (서버 저장 없음)');editLabel.className='ide-edit-label';editLabel.append(editor);sections[1].append(editLabel,reset);
+ const editLabel=make('label','로컬 코드 초안 (서버 저장 없음)');editLabel.className='ide-edit-label';editLabel.append(editor);
+ const comparison=code.querySelector('.pf-diff'),tabHost=make('div'),editPanel=make('div');
+ comparison.before(tabHost);tabHost.append(comparison,editPanel);editPanel.append(editLabel,reset);
+ const tabs=attachWorkspaceTabs(tabHost,{id:'ide-code-view',label:'코드 보기',initial:'edit',items:[{id:'edit',label:'초안 편집',panel:editPanel},{id:'compare',label:'변경 비교',panel:comparison}]});
+ if(!tabs)return false;
  const logNote=make('p');logNote.className='ide-status';logNote.setAttribute('role','status');if(log)log.prepend(logNote);else grid.after(logNote);
  let selected=data.selected;
  const draw=(list,source,kind)=>{list.replaceChildren(...source.split('\n').map(line=>{const li=make('li',line||'\u00a0');li.dataset.change=kind;return li}))};
@@ -39,4 +41,4 @@ export function attachIdeWorkspace(doc,data){
  if(initial){let group=initial.closest('[role=group]');while(group){const control=group.parentElement.querySelector(':scope > [role=treeitem]');if(control&&group.hidden)control.click();group=group.parentElement.closest('[role=group]');}}
  tree.dataset.ideAttached='true';select(selected);return true;
 }
-export const IDE_WORKSPACE_CSS = '.ide-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--kit-sp-near);flex-wrap:wrap;min-width:0}.ide-tools label{display:flex;gap:var(--kit-sp-near);align-items:center;font-size:var(--kit-t-small);color:var(--kit-muted)}.ide-tools input{accent-color:var(--kit-action);max-width:12rem;min-height:32px}.ide-status{color:var(--kit-muted);font-size:var(--kit-t-small);overflow-wrap:anywhere;margin:var(--kit-sp-near) 0}.ide-workspace-grid>*{min-width:0}.ide-workspace-grid [role=treeitem][aria-selected=true]{background:var(--kit-soft);font-weight:600;outline:1px solid var(--kit-border)}.ide-editor{display:block;box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:var(--kit-sp-near);font:inherit;font-family:var(--kit-mono);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius);white-space:pre;overflow:auto}.ide-edit-label{display:block;font-size:var(--kit-t-small);margin-top:var(--kit-sp-item)}.ide-reset{font:inherit;font-size:var(--kit-t-small);padding:var(--kit-sp-near);margin-top:var(--kit-sp-near);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius)}.ide-workspace-grid :is(button,textarea):focus-visible,.ide-tools input:focus-visible{outline:2px solid var(--kit-focus);outline-offset:2px}[data-purpose="table.log-viewer"] tr[hidden]{display:none!important}@media(min-width:1000px){.ide-workspace-grid{grid-template-columns:minmax(0,var(--ide-split)) minmax(0,1fr)!important}}@media(max-width:999px){.ide-tools label{display:none}.ide-workspace-grid{grid-template-columns:minmax(0,1fr)!important}.ide-reset{min-height:44px}}';
+export const IDE_WORKSPACE_CSS = '.ide-status{color:var(--kit-muted);font-size:var(--kit-t-small);overflow-wrap:anywhere;margin:var(--kit-sp-near) 0}.ide-workspace-grid>*{min-width:0}.ide-workspace-grid [role=treeitem][aria-selected=true]{background:var(--kit-soft);font-weight:600;outline:1px solid var(--kit-border)}.ide-editor{display:block;box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:var(--kit-sp-near);font:inherit;font-family:var(--kit-mono);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius);white-space:pre;overflow:auto}.ide-edit-label{display:block;font-size:var(--kit-t-small);margin-top:var(--kit-sp-item)}.ide-reset{font:inherit;font-size:var(--kit-t-small);padding:var(--kit-sp-near);margin-top:var(--kit-sp-near);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius)}.ide-workspace-grid :is(button,textarea):focus-visible{outline:2px solid var(--kit-focus);outline-offset:2px}[data-purpose="table.log-viewer"] tr[hidden]{display:none!important}@media(max-width:999px){.ide-reset{min-height:44px}}';
