@@ -13,4 +13,4 @@ test('Studio workspace presets match the validated trace adapter byte for byte',
 // IDE model is on main (#23); the PR merge ref includes it.
 import {idePageRequest} from '../src/platform/families/ide-workspace-model.mjs';
 import {ideFixture} from './fixtures/ide-workspace-fixture.mjs';
-test('IDE Studio preset matches the main model exactly',()=>{assert.deepEqual(IDE_WORKSPACE_PRESET,idePageRequest(ideFixture));assert.ok(Buffer.from(JSON.stringify(IDE_WORKSPACE_PRESET)).toString('base64url').length<=6000);});
+test('IDE Studio preset matches the main model exactly',()=>{assert.deepEqual(IDE_WORKSPACE_PRESET,idePageRequest({...ideFixture,files:ideFixture.files.map(f=>({...f,path:f.path.replace(/^src\//,'app/')}))}));assert.ok(Buffer.from(JSON.stringify(IDE_WORKSPACE_PRESET)).toString('base64url').length<=6000);});

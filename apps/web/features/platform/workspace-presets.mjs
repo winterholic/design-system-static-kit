@@ -349,7 +349,7 @@ export const IDE_WORKSPACE_PRESET = {
         "items": [
           {
             "id": "dir-0",
-            "label": "src"
+            "label": "app"
           },
           {
             "id": "dir-1",
@@ -388,7 +388,7 @@ export const IDE_WORKSPACE_PRESET = {
       "slot": "insights",
       "id": "ide-code",
       "content": {
-        "title": "src/services/inventory/reconcile.mjs",
+        "title": "app/services/inventory/reconcile.mjs",
         "beforeLabel": "기준 코드",
         "afterLabel": "작업 초안",
         "before": "const retry = 2;\nreturn reconcile(retry);",
