@@ -18592,7 +18592,7 @@ const purposeRecords = PURPOSE_FAMILIES.map(f => definePlatformMaterial({
   quality: {status: f.verification.status, evidence: f.verification.evidence},
 }));
 
-const purposeFamilyVisualCheck = defineCheck({
+const createPurposeFamilyVisualCheck = (visuals = VISUAL_LANGUAGES) => defineCheck({
   id: 'purpose-family-visual', kinds: ['purpose-family', 'family'], reason: '목적 구조가 시각 패밀리의 모든 기반 구성원과 맥락·밀도 조건에 맞는다',
   run(purpose, visual, ctx = {}) {
     const source = PURPOSE_FAMILIES.find(f => f.id === purpose.id);
@@ -18600,10 +18600,12 @@ const purposeFamilyVisualCheck = defineCheck({
     if (ctx.context && !source.contexts.includes('any') && !source.contexts.includes(ctx.context)) return {ok: false, reason: `${purpose.id}는 ${ctx.context} 페이지용이 아닙니다(어울리는 페이지 유형: ${source.contexts.join(', ')})`};
     const densityValues = source.props?.density ?? source.variants?.density;
     if (ctx.density && densityValues && !densityValues.includes(ctx.density)) return {ok: false, reason: `${purpose.id}는 ${ctx.density} 밀도를 받지 않습니다(허용: ${densityValues.join('·')})`};
-    const fit = checkPurposeCombination(source, {visual: visual.id, variant: source.example.variant, props: source.example.props, content: source.example.content});
+    const fit = checkPurposeCombination(source, {visual: visual.id, variant: source.example.variant, props: source.example.props, content: source.example.content}, {visuals});
     return fit.ok ? {ok: true, detail: {visual: visual.id, bases: purpose.bases}} : {ok: false, reason: fit.errors.map(e => e.message).join('; ')};
   },
 });
+
+const purposeFamilyVisualCheck = createPurposeFamilyVisualCheck();
 
 const purposeFamilyBaseCheck = defineCheck({
   id: 'purpose-family-base', kinds: ['purpose-family', 'base-component'], reason: '목적 패밀리가 기반 컴포넌트를 구성원으로 선언한다',
@@ -18632,6 +18634,7 @@ const MINIMAL_REQUEST = Object.freeze({
   ],
 });
 
+exports.createPurposeFamilyVisualCheck = createPurposeFamilyVisualCheck;
 exports.purposeFamilyVisualCheck = purposeFamilyVisualCheck;
 exports.purposeFamilyBaseCheck = purposeFamilyBaseCheck;
 exports.PURPOSE_CHECKS = PURPOSE_CHECKS;
@@ -21636,14 +21639,15 @@ function renderPurposeFamily(env, purposeId, request = {}) {
   const family = getPurposeFamily(purposeId);
   const fail = errors => ({ok: false, html: null, errors, resolved: null, bases: []});
   if (!family) return fail([{code: 'P_PURPOSE_UNKNOWN', message: `등록되지 않은 목적 패밀리: ${purposeId}`}]);
+  const visuals = env.visuals ?? VISUAL_LANGUAGES;
   const visualRecord = env.registry.get(request.visual);
-  if (!visualRecord || visualRecord.kind !== 'family' || !VISUAL_LANGUAGES[request.visual]) return fail([{code: 'P_PURPOSE_VISUAL_UNKNOWN', message: `시각 패밀리가 아닙니다: ${request.visual}`}]);
+  if (!visualRecord || visualRecord.kind !== 'family' || !visuals[request.visual]) return fail([{code: 'P_PURPOSE_VISUAL_UNKNOWN', message: `시각 패밀리가 아닙니다: ${request.visual}`}]);
   const uid = request.id ?? slug(purposeId);
   if (!SAFE.test(uid)) return fail([{code: 'P_PURPOSE_ID', message: 'id는 소문자 kebab-case입니다'}]);
   const {content = {}} = request;
-  const checked = checkPurposeCombination(family, {visual: request.visual, variant: request.variant, props: request.props, content});
+  const checked = checkPurposeCombination(family, {visual: request.visual, variant: request.variant, props: request.props, content}, {visuals});
   if (!checked.ok) return {...fail(checked.errors), resolved: checked.resolved};
-  const language = VISUAL_LANGUAGES[request.visual], bases = new Set();
+  const language = visuals[request.visual], bases = new Set();
   const ctx = {
     id: uid, variant: checked.resolved.variant, props: checked.resolved.props, content, visual: {id: request.visual, key: language.key, recipe: language.recipe, metrics: language.metrics},
     uid: suffix => `${uid}-${suffix}`,
@@ -21691,6 +21695,7 @@ const PAGE_CSS = `.kit-platform{display:grid;gap:var(--kit-gap);padding:var(--ki
 
 /** options.definitions: 시험용으로 CSS·색 쌍을 바꿔 끼우는 {id → 정의} Map(렌더는 등록된 정의로 한다). 검사가 실제로 잡는지 보이는 데 쓴다. */
 function assembleFamilies(env, request, {definitions = new Map()} = {}) {
+  const visuals = env.visuals ?? VISUAL_LANGUAGES;
   const def = id => definitions.get(id) ?? getPurposeFamily(id);
   const items = request?.items ?? [];
   const {items: _drop, ...platformRequest} = request ?? {};
@@ -21717,7 +21722,8 @@ function assembleFamilies(env, request, {definitions = new Map()} = {}) {
   const purposeCss = [...new Set(usedPurposes.map(p => def(p).sharedCss).filter(Boolean)), ...usedPurposes.map(p => def(p).css)];
   const css = [
     base.value.css, PAGE_CSS,
-    ...usedVisuals.map(v => declBlock(`[data-family="${VISUAL_LANGUAGES[v].key}"]`, familyShapeVars(env.registry.get(v)))),
+    ...usedVisuals.map(v => declBlock(`[data-family="${visuals[v].key}"]`, familyShapeVars(env.registry.get(v), visuals))),
+    ...usedVisuals.filter(v => !Object.hasOwn(VISUAL_LANGUAGES,v) && visuals[v].scopeCss).map(v => visuals[v].scopeCss),
     ...[...new Set(baseCss)], ...purposeCss,
   ].join('\n');
   const html = `<div class="kit-platform" data-mode="${request.mode ?? 'light'}">${rendered.map(x => x.html).join('')}</div>`;
@@ -23922,6 +23928,10 @@ function visualMismatch(needs = {}, language) {
   return out;
 }
 
+// Authored candidate studies use this exact trait compiler without changing the released catalog.
+
+
+exports.defineVisualLanguage = define;
 exports.VISUAL_LANGUAGES = VISUAL_LANGUAGES;
 exports.FAMILY_SCOPE_CSS = FAMILY_SCOPE_CSS;
 exports.VISUAL_KEYS = VISUAL_KEYS;
@@ -24184,9 +24194,9 @@ const familyRequiresCheck = defineCheck({
 const FAMILY_CHECKS = Object.freeze([familyMemberCheck, familyRequiresCheck]);
 
 /** 패밀리 범위 변수 = 모양(기존 축 값 표) + 시각 언어 변수(--pf-*). 모두 [data-family] 범위에만 놓인다. 컨트롤 파생 색(hover·active·control-*)은 색 작업의 bindColor가 :root에 낸다. */
-function familyShapeVars(family) {
+function familyShapeVars(family, visuals = VISUAL_LANGUAGES) {
   const {radius, elevation, motion = 'subtle'} = family.shape;
-  return {'--kit-radius': `${RADIUS[radius]}px`, '--kit-shadow': ELEVATION[elevation].shadow, '--kit-shadow-hover': ELEVATION[elevation].hover, '--kit-dur': MOTION[motion].dur, '--kit-lift': MOTION[motion].lift, ...(VISUAL_LANGUAGES[family.id]?.vars ?? {})};
+  return {'--kit-radius': `${RADIUS[radius]}px`, '--kit-shadow': ELEVATION[elevation].shadow, '--kit-shadow-hover': ELEVATION[elevation].hover, '--kit-dur': MOTION[motion].dur, '--kit-lift': MOTION[motion].lift, ...(visuals[family.id]?.vars ?? {})};
 }
 
 /**
