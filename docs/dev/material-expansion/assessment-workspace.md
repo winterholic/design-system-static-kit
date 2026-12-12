@@ -1,0 +1,3 @@
+# EXP-08A · LMS 학습 평가 작업 공간
+
+기준 main 70be272d5b55394e2e2c5cf673f369ea32fe2513. D26 교육. 기존 form.radio-group과 work.workflow-steps는 입력/단계 표현에 재사용 가능하나 응답·점수·제출·재시험의 상태 계약은 별도 필요. 실제 Core inspector 2개 기반, 내부 version 1 snapshot과 canonical browser runtime. 1~8 단일 선택 문항, 2~6 선택지, 정수 배점, 유일 ID·응답 참조, draft/submitted/expired, 명시 모의 시간 진행(벽시계 미사용), 미응답 제출 확인, 종료 후 변경 거절, 재시험 한도 및 초기화. 미채점 null과 실제 0점 분리. 결과에 정답 및 설명, 키보드 native radio, 문항 이동, 접근 가능한 진행, 좁은 폭 대응. 로컬 JSON 재생. 정답은 합성 견본 소스에 포함되므로 실제 시험 보안/감독/학생 성적 시스템이 아님. 개인정보 없음. 실제 CI, 외부 사례 및 미감 검토 대기. 신규 공개 목적 재료/Studio 없음. 후속 방문 기록·지원자 평가·공공 단계 과업. EXP-08 체크 유지.
