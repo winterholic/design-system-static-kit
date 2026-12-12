@@ -34,3 +34,5 @@ export {HINTS, DEFAULT_HINT, hintFor, withHint, diagnostic} from './errors.mjs';
 export {assembleAgentRun, AGENT_RUN_PRESETS} from './agent-run.mjs';
 
 export {assembleServiceTopology, TOPOLOGY_PRESETS} from './service-topology.mjs';
+
+export {assembleTimeline, TIMELINE_PRESETS} from './timeline.mjs';
