@@ -21,7 +21,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Verify deployed SHA and public route availability
         env:
-          EXPECTED_SHA: ${{ inputs.expected_sha || 'a75b8de7b93f921c56540fa16129ae0fbe316738' }}
+          EXPECTED_SHA: ${{ inputs.expected_sha || 'a34221748d8b27b258cdfdcf94f963623d4fdee5' }}
         run: |
           # Allow the actual production alias to settle after the merge.
           # Only retry the read-only identity probe; never mask a smoke failure.
