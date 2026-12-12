@@ -23,3 +23,16 @@ test('real Core assembly, base Blueprint replay and enhanced envelope replay',()
  }
  const r=spawnSync(process.execPath,['scripts/generate-topology-runtime.mjs','--check'],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);
 });
+
+test('uncertain mutual reachability is not presented as confirmed cycle',()=>{
+ const x={...f,links:f.links.map(e=>e.from==='stock'?{...e,status:'unknown'}:e)};
+ const group=planServiceTopology(x).groups.find(g=>g.cyclic);assert.equal(group.confirmed,false);
+});
+
+test('public topology export and replay retain exact bytes and reject unsupported requests',async()=>{
+ const {assembleServiceTopology:publicAssembly,TOPOLOGY_PRESETS}=await import('../src/service/index.mjs');
+ for(const p of TOPOLOGY_PRESETS)for(const mode of ['light','dark']){
+  const r=publicAssembly({preset:p.id,mode});assert.equal(r.ok,true,JSON.stringify(r.errors));assert.equal(r.contractVersion,'1.3.0');assert.deepEqual(publicAssembly(r.value.envelope).value,r.value);
+ }
+ for(const q of [null,{preset:'bad',mode:'light'},{version:1,mode:'light',input:{}},{preset:'order',mode:'dark',extra:true}])assert.equal(publicAssembly(q).errors[0].code,'BAD_REQUEST');
+});

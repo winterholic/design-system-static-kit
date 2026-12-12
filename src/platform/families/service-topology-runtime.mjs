@@ -21,7 +21,7 @@ export function attachServiceTopology(doc,data,plan){
  const groups=new Map(),buttons=new Map(),owner=new Map();let selected;
  for(const g of plan.groups){
   const item=make('li',undefined,'topology-group');item.dataset.groupId=g.id;item.style.gridColumn=String(g.depth+1);item.style.gridRow=String(g.row+1);
-  if(g.cyclic)item.append(make('strong','순환 연결 그룹','topology-cycle'));
+  if(g.cyclic)item.append(make('strong',g.confirmed?'순환 연결 그룹':'미확인 포함 순환 그룹','topology-cycle'));
   for(const id of g.members){
    const s=services.get(id),button=make('button',undefined,'topology-node');button.type='button';button.dataset.serviceId=id;button.dataset.serviceStatus=s.status;
    button.append(make('strong',s.label),make('span',labels[s.status],'topology-note'));
@@ -44,7 +44,7 @@ export function attachServiceTopology(doc,data,plan){
  function select(id){
   selected=id;const s=services.get(id);title.textContent=s.label;state.textContent='관측 상태: '+labels[s.status];note.textContent=s.note;
   const display=(records,key)=>records.map(e=>services.get(e[key]).label+' ('+(e.status==='observed'?'관측':'미확인')+')').join(', ')||'연결 기록 없음';
-  const fields=[['호출하는 서비스',display(data.links.filter(e=>e.from===id),'to')],['이 서비스를 호출하는 곳',display(data.links.filter(e=>e.to===id),'from')],['순환 그룹',plan.groups.find(g=>g.id===owner.get(id)).cyclic?'있음':'없음']];
+  const fields=[['호출하는 서비스',display(data.links.filter(e=>e.from===id),'to')],['이 서비스를 호출하는 곳',display(data.links.filter(e=>e.to===id),'from')],['순환 그룹',(g=>g.cyclic?(g.confirmed?'관측됨':'미확인 포함'):'없음')(plan.groups.find(g=>g.id===owner.get(id)))]];
   facts.replaceChildren(...fields.flatMap(([k,v])=>[make('dt',k),make('dd',v)]));
   for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));draw();
  }
