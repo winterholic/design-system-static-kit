@@ -6,6 +6,7 @@ import {z} from 'zod';
 import {
   CATALOG_KINDS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard,
 } from '@winterholic/design-system-static-kit/service';
 import {COST, MAX_BODY_BYTES, TOOL_TIMEOUT_MS} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -136,6 +137,21 @@ export const TOOLS = [
     description: 'steps([{op, args?}])를 Blueprint 에 차례로 적용한다. 하나라도 실패하면 아무것도 적용하지 않고 연산이 낸 오류(code·path·message·hint)를 준다. 결과 문서는 validate_blueprint 로 확인하라.',
     input: loose({blueprint: z.unknown().optional(), steps: z.array(anyObject).optional(), catalogVersion}), output: envelopeOf(z.looseObject({blueprint: anyObject, changes: z.array(z.unknown()), steps: z.number()})), cost: COST.validate,
   },
+  {
+    name:'list_workspace_specimens', title:'전문 디자인 견본 탐색', run:'listWorkspaceSpecimens',
+    description:'전문 디자인 견본의 ID, 과업, 도메인 갭을 조회한다. 렌더링하지 않으며 관련 후보를 도메인 완성으로 간주하지 않는다.',
+    input:loose({q:z.string().optional(),group:z.string().optional(),domain:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:0,
+  },
+  {
+    name:'assemble_workspace_specimen', title:'전문 견본 조립', run:'assembleWorkspaceSpecimen',
+    description:'list_workspace_specimens에서 고른 ID의 실제 HTML과 재생 요청, 기반 Blueprint를 받는다. 합성 견본이며 외부 동작은 실행하지 않는다.',
+    input:loose({version:z.number().optional(),id:z.string().optional(),mode:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
+  },
+  {
+    name:'assemble_workspace_board', title:'전문 문서 조립 보드', run:'assembleWorkspaceBoard',
+    description:'고정 견본 ID 2~3개를 순서대로 독립 sandbox 문서에 조립한다. HTML 및 재생 JSON을 받으며 통합 상태나 실제 실행은 없다.',
+    input:loose({version:z.number().optional(),mode:z.string().optional(),layout:z.string().optional(),items:z.array(z.string()).optional(),catalogVersion}),output:envelopeOf(anyObject),cost:3*COST.assemble,
+  },
 ];
 
 
@@ -168,6 +184,9 @@ const RUN = {
   checkCompatibility: a => checkCompatibility(withoutVersion(a)),
   proposeSubtokenSets: a => proposeSubtokenSets(withoutVersion(a)),
   assembleComponents: a => assembleComponents(withoutVersion(a)),
+  listWorkspaceSpecimens: a => listWorkspaceSpecimens(withoutVersion(a)),
+  assembleWorkspaceSpecimen: a => assembleWorkspaceSpecimen(withoutVersion(a)),
+  assembleWorkspaceBoard: a => assembleWorkspaceBoard(withoutVersion(a)),
   listEditOps: () => listEditOps(),
   applyEdit: a => applyEdit(withoutVersion(a)),
   explain: ({catalogVersion: _v, blueprint, manifest, ...opts}) => {
@@ -206,6 +225,7 @@ export function executeTool(tool, args, request) {
 }
 
 const INSTRUCTIONS = [
+  '전문 과업: list_workspace_specimens(q/group/domain)로 메타데이터부터 찾고 assemble_workspace_specimen 또는 assemble_workspace_board로 고정 견본을 조립한다. 독립 문서 조합은 범용 단일 페이지 조립이 아니다.',
   'Static Kit 디자인 시스템: 카탈로그가 허용한 값만 조합해 접근성 게이트를 통과한 HTML 을 만든다.',
   '빠른 길: assemble_design(목적·콘텐츠 → 복수 후보와 이유; 재료는 list_platform_materials·recommend_materials·check_compatibility 로 확인) → 후보의 value.blueprint(2.7.0)를 compile_design 으로 컴파일. 편집은 list_edit_ops·apply_edit.',
   '목적 패밀리 미리보기: list_platform_materials(kind:"purpose-family") → get_platform_material → propose_subtoken_sets(등록 팔레트 또는 사용자 hex 시드) → assemble_components(선택한 visual·variant·props·색·타이포). 사용자 시드는 저장되지 않는다.',

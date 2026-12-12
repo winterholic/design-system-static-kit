@@ -7,7 +7,7 @@ const [command, ...args] = process.argv.slice(2);
 // 검증·컴파일은 Studio·REST·MCP와 같은 서비스 계층(src/service)을 거친다. 출력은 예전 CLI와 같게 path [code] message 줄로 낸다.
 const lines = errors => errors.map(x => `${x.path} [${x.code}] ${x.message}`).join('\n');
 const rejected = r => { throw new Error(r.errors[0].code === 'CONTRAST_GATE' ? 'Contrast gate failed' : r.errors[0].code === 'INTERNAL' ? r.errors[0].message : 'Invalid blueprint:\n' + lines(r.errors)); };
-const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform <list|detail|recommend|propose|compatibility|assemble> <request.json>';
+const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform <list|detail|recommend|propose|compatibility|assemble|workspaces|workspace-specimen|workspace-board> <request.json>';
 try {
   if (command === 'catalog' && args.length === 0) console.log(pretty({counts: {themes: Object.keys(themes).length, palettes: Object.keys(palettes).length, templates: templateList.length, nodeTypes: nodeTypes.length, pageTypes: Object.keys(pageTypes).length}, axes, nodes: Object.fromEntries(nodeTypes.map(t => [t, nodeSpecs[t].label]))}));
   else if (command === 'platform' && args.length === 2) {

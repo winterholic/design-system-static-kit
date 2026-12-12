@@ -163,3 +163,11 @@
 ## 16. EXP-12/13 전문 견본 통합 후보 — 2026-12-13
 
 [전문 디자인 백과사전과 조립 보드](material-expansion/workspace-library.md). 45개 기존 견본, 40개 도메인 요구/갭, 6개 복합 검토 보드, 실제 Core dispatch 및 URL 기반 탐색·선택·내보내기를 한 후보로 연결한다. 문서 간 격리 조합이며 통합 단일 페이지 완료가 아니다. 전체 CI 및 미감, 범용 페이지/채널 확대 전 완료 체크 유지.
+
+## 17. EXP-14 통합 안정화 — 2026-12-13
+
+[통합 안정화 ledger](material-expansion/exp-14-integration-ledger.md). #41/#42 검증 완료 후 main 병합 및 Git tree 일치 확인. #43 생성물, #44 TypeScript 실패 수정. 전문 견본·보드의 REST/OpenAPI/MCP/CLI 진입점과 동등성 테스트를 연결한 후속 후보. 검증 완료 및 미감/도메인/성능 게이트 전 체크 유지.
+
+## 18. EXP-14 실제 시각 출력 감사 — 2026-12-13
+
+[실제 시각 언어 출력 감사](material-expansion/visual-output-audit.md). 선언 차이 대신 실제 CSS 계산값, 화면 폭, 시각별 고유 형태 및 Chromium 캡처를 확인한다. 후보 스코프 우선순위와 Sculpted 입력 경계를 보강했다. #45 기존 통합 후보에서 검증하며 미감 승인은 별도 유지.

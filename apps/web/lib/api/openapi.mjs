@@ -30,6 +30,9 @@ const POST_ERRORS = {
 };
 
 const VALUE_SCHEMAS = {
+  listWorkspaceSpecimens: {type:'object',properties:{items:{type:'array',items:{type:'object'}},groups:{type:'array',items:{type:'object'}},domains:{type:'array',items:{type:'object'}},boards:{type:'array',items:{type:'object'}}}},
+  assembleWorkspaceSpecimen: {type:'object',properties:{meta:{type:'object'},request:{type:'object'},envelope:{type:'object'},standalone:{type:'string'},baseBlueprint:{type:'object'}}},
+  assembleWorkspaceBoard: {type:'object',properties:{envelope:{type:'object'},standalone:{type:'string'},panels:{type:'array',items:{type:'object'}},boundary:{const:'isolated-documents'}}},
   getCatalog: {type: 'object', properties: {kind: {type: 'string'}, items: {type: 'array', items: {type: 'object'}}, total: {type: 'integer'}, nextCursor: {type: ['string', 'null']}}},
   getSchema: {type: 'object', description: 'JSON Schema 2020-12 (+ x-runtimeRules)'},
   getComponent: {type: 'object', description: '부품 명세. type 은 항상 포함'},
@@ -54,7 +57,7 @@ Object.assign(VALUE_SCHEMAS, {
 VALUE_SCHEMAS.listThemes = VALUE_SCHEMAS.getCatalog;
 VALUE_SCHEMAS.listComponents = VALUE_SCHEMAS.getCatalog;
 
-const PLATFORM_OPS = new Set(['assembleDesign', 'assembleBlueprint', 'listPlatformMaterials', 'getPlatformMaterial', 'recommendMaterials', 'checkCompatibility', 'proposeSubtokenSets', 'assembleComponents']);
+const PLATFORM_OPS = new Set(['assembleDesign', 'assembleBlueprint', 'listPlatformMaterials', 'getPlatformMaterial', 'recommendMaterials', 'checkCompatibility', 'proposeSubtokenSets', 'assembleComponents', 'listWorkspaceSpecimens', 'assembleWorkspaceSpecimen', 'assembleWorkspaceBoard']);
 const tagOf = op => (op.path.startsWith('/api/v1/components') ? 'components' : op.path.startsWith('/api/v1/edit') ? 'edit' : op.path.startsWith('/api/v1/materials') ? 'materials' : PLATFORM_OPS.has(op.id) ? 'assemble' : op.method === 'GET' ? 'read' : 'blueprint');
 
 function operationObject(op) {
