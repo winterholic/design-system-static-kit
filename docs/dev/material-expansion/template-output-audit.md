@@ -14,3 +14,9 @@
 기준 7b01c6d1 / Actions 49005831537: 85개 × 3모드, 250 렌더, 5 명시 라이트 거부, 기본 거부/런타임 오류/누락 0. 오류 571, 경고 63. 1440px 오류 119(작은 글자 48, 잘림 39, 바 정렬 20, 제목 줄바꿈 6, 좁은 본문 6), 390px 오류 452. 전체 작은 글자 480 중 SVG 라벨 390, 제목 90. 검사기의 코드별 결과 상한(12)이 있으므로 발견 수는 실제 결함의 완전한 개수라고 볼 수 없다.
 
 quality-study-1: 검증된 기본 컴파일러 출력 위에 고정 작성한 후보 CSS만 적용한다. 제목/차트 라벨, 상품 카드 수축, 달력 캡션, CTA 폭, 텍스트 벤토 열, 인증/오류 셸의 헤더/본문 기하. 임의 CSS 입력 및 기존 Blueprint·공개 카탈로그 변경 없음. 현재 단계는 별도 실험 재생 계약이며 정식 출력 승격 아님. 기준/후보 동일 환경 전수 감사, 차이 JSON 및 양쪽 화면을 저장한다. 새 오류/거부 변화도 표시한다. 검사 규칙과 면제를 변경하지 않는다. 실제 미감 및 전체 조합 회귀 확인 후 버전 계약으로 통합한다.
+
+## 2차 실측 및 캡처 교차 검토 (55beed38)
+
+Actions [49006613494](https://github.com/winterholic/design-system-static-kit/actions/runs/49006613494), artifact 16631050612: 571→3 error (-99.47%), desktop 119→0, 390px 452→3, warning 63→63, runtime/누락/기본 거부 0. 250 rendered/5 refused unchanged. 568 resolved finding instances, 0 new diagnostic identities. **동일 경고의 악화는 기존 비교가 놓쳤다.** 실제 product-landing 전후 캡처와 report evidence를 비교하니 1440px 정사각 램프가 594×328.4에서 1214×206.9로 바뀌어 크롭 44.7%→83.0%(3 modes). 시각 회귀로 판단하고 승격하지 않는다. 390px forbidden 3모드의 18px 본문/294px 칸(25.7ch)이 남았다.
+
+quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2열 확장 대상에서 제외하고, 좁은 에러 본문은 16px 상한만 적용한다. 비교기는 동일 SVG_SLICE_CROP identity의 cropPercent가 1%p 초과 증가하는 경우도 별도 기록한다. 전수 baseline 대비 새 진단, 크롭 악화, 상태 변화, 남은 error/runtime error가 있으면 후보 감사 실패. 기존 크롭 63건은 구도 판단이 필요한 경고로 기록하고 감추지 않는다. 신규 후보의 실제 결과 대기. 정식 출력/카탈로그 변경 없음.

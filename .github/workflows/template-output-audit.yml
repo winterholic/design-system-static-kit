@@ -24,7 +24,7 @@ jobs:
       - run: node --test tests/template-audit-report.test.mjs tests/template-audit-quality-study.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: node scripts/design-qa/template-audit.mjs --out "${{ runner.temp }}/template-output-audit/baseline"
-      - run: node scripts/design-qa/template-audit.mjs --out "${{ runner.temp }}/template-output-audit/candidate" quality-study-1
+      - run: node scripts/design-qa/template-audit.mjs --out "${{ runner.temp }}/template-output-audit/candidate" quality-study-2
       - run: node scripts/design-qa/template-audit-compare.mjs "${{ runner.temp }}/template-output-audit"
       - uses: actions/upload-artifact@v4
         if: always()

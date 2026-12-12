@@ -1,7 +1,9 @@
 // Closed, authored quality study. Not part of released Blueprint output.
 import {compileBlueprint} from '../../src/service/index.mjs';
-export const TEMPLATE_QUALITY_REVISION='quality-study-1';
-export function qualityStudyCSS(blueprint,html){
+export const TEMPLATE_QUALITY_REVISION='quality-study-2';
+export const TEMPLATE_QUALITY_REVISIONS=Object.freeze(['quality-study-1',TEMPLATE_QUALITY_REVISION]);
+export function qualityStudyCSS(blueprint,html,revision=TEMPLATE_QUALITY_REVISION){
+ if(!TEMPLATE_QUALITY_REVISIONS.includes(revision))throw Error('Unregistered quality revision');
  const rules=[];
  // Only actual heading elements: preserve the higher typography roles.
  if(/class="kit-(?:logos|lane|tags|links)"/.test(html)||html.includes('class="kit-lane"')){
@@ -16,19 +18,23 @@ export function qualityStudyCSS(blueprint,html){
  if(html.includes('class="kit-cta"'))rules.push('.kit-cta :is(h2,h3,h4){max-width:none;text-wrap:balance}');
  // Text-heavy bento cells need more readable width; retain a feature cell
  // spanning the full row in the two-column regime, single column at narrow widths.
- if(html.includes('class="kit-bento"'))rules.push('@container kit (min-width:480px) and (max-width:1399px){.kit-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+ if(html.includes('class="kit-bento"')){
+  if(revision==='quality-study-1')rules.push('@container kit (min-width:480px) and (max-width:1399px){.kit-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+  else rules.push('@container kit (min-width:1180px) and (max-width:1399px){.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media)){grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media))>.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media))>.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+ }
  // Form and error screens use a narrow centered content column. Share that
  // geometry with the full-width header, rather than enlarging the form.
  if(blueprint.pageType==='auth')rules.push('[data-page=auth] .kit-header{padding-inline:max(var(--kit-gutter),calc((100% - 496px)/2))}');
  if(blueprint.pageType==='error')rules.push('[data-page=error] .kit-main{--kit-cw:min(560px,calc(100% - 2 * var(--kit-gutter)))}[data-page=error] .kit-main>.kit-empty{width:100%}[data-page=error] .kit-header{padding-inline:calc(max(var(--kit-gutter), (100% - 560px)/2) + var(--kit-inset))}');
+ if(revision==='quality-study-2'&&blueprint.pageType==='error')rules.push('@media(max-width:479px){[data-page=error] .kit-empty>p:not([class]){font-size:min(16px,var(--kit-t-lead))}}');
  return rules.join('\n');
 }
 export function compileQualityStudy(blueprint,revision){
- if(revision!==TEMPLATE_QUALITY_REVISION)throw Error('Unregistered quality revision');
+ if(!TEMPLATE_QUALITY_REVISIONS.includes(revision))throw Error('Unregistered quality revision');
  const core=compileBlueprint(blueprint,{include:['html','manifest']});
  if(!core.ok)return core;
- const css=qualityStudyCSS(blueprint,core.value.html);
+ const css=qualityStudyCSS(blueprint,core.value.html,revision);
  if(!css)return core;
  if(!core.value.html.includes('</style>'))throw Error('Missing compiler stylesheet');
- return {...core,value:{...core.value,html:core.value.html.replace('</style>',()=> '\n/* '+TEMPLATE_QUALITY_REVISION+' */\n'+css+'\n</style>')}};
+ return {...core,value:{...core.value,html:core.value.html.replace('</style>',()=> '\n/* ' +revision+' */\n'+css+'\n</style>')}};
 }
