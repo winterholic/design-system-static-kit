@@ -26,6 +26,7 @@ export const ledgerFixture={title:'월말 전표 및 은행 대사',accounts:[{i
  ],statement:[{id:'bank-a',accountId:'bank',label:'은행 입금 기록',amount:78000},{id:'bank-b',accountId:'bank',label:'은행 출금 기록',amount:-23999},{id:'bank-c',accountId:'bank',label:'원장 미연결 입금',amount:5000}],matches:[{lineId:'sale-bank',statementId:'bank-a'},{lineId:'expense-bank',statementId:'bank-b'}]};
 export const emptyLedger={...ledgerFixture,entries:[],statement:[],matches:[]};
 
+/** @type {Array<[string, 'commerce'|'fulfillment'|'market-depth'|'ledger', string, string, object]>} */
 const cases=[
  ['product','commerce','상품 옵션·장바구니','옵션별 가격·재고와 로컬 장바구니',commerceFixture],
  ['empty-cart','commerce','빈 장바구니','주문 전 빈 상태와 배송비',emptyCommerce],
