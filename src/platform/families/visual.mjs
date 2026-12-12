@@ -283,3 +283,6 @@ export function visualMismatch(needs = {}, language) {
   if (needs.minBorderW !== undefined && m.borderW < needs.minBorderW) out.push(`테두리 ${m.borderW}px가 이 패밀리의 하한 ${needs.minBorderW}px에 못 미친다`);
   return out;
 }
+
+// Authored candidate studies use this exact trait compiler without changing the released catalog.
+export {define as defineVisualLanguage};

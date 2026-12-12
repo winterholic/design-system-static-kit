@@ -101,14 +101,15 @@ export function renderPurposeFamily(env, purposeId, request = {}) {
   const family = getPurposeFamily(purposeId);
   const fail = errors => ({ok: false, html: null, errors, resolved: null, bases: []});
   if (!family) return fail([{code: 'P_PURPOSE_UNKNOWN', message: `등록되지 않은 목적 패밀리: ${purposeId}`}]);
+  const visuals = env.visuals ?? VISUAL_LANGUAGES;
   const visualRecord = env.registry.get(request.visual);
-  if (!visualRecord || visualRecord.kind !== 'family' || !VISUAL_LANGUAGES[request.visual]) return fail([{code: 'P_PURPOSE_VISUAL_UNKNOWN', message: `시각 패밀리가 아닙니다: ${request.visual}`}]);
+  if (!visualRecord || visualRecord.kind !== 'family' || !visuals[request.visual]) return fail([{code: 'P_PURPOSE_VISUAL_UNKNOWN', message: `시각 패밀리가 아닙니다: ${request.visual}`}]);
   const uid = request.id ?? slug(purposeId);
   if (!SAFE.test(uid)) return fail([{code: 'P_PURPOSE_ID', message: 'id는 소문자 kebab-case입니다'}]);
   const {content = {}} = request;
-  const checked = checkPurposeCombination(family, {visual: request.visual, variant: request.variant, props: request.props, content});
+  const checked = checkPurposeCombination(family, {visual: request.visual, variant: request.variant, props: request.props, content}, {visuals});
   if (!checked.ok) return {...fail(checked.errors), resolved: checked.resolved};
-  const language = VISUAL_LANGUAGES[request.visual], bases = new Set();
+  const language = visuals[request.visual], bases = new Set();
   const ctx = {
     id: uid, variant: checked.resolved.variant, props: checked.resolved.props, content, visual: {id: request.visual, key: language.key, recipe: language.recipe, metrics: language.metrics},
     uid: suffix => `${uid}-${suffix}`,
@@ -156,6 +157,7 @@ const PAGE_CSS = `.kit-platform{display:grid;gap:var(--kit-gap);padding:var(--ki
 
 /** options.definitions: 시험용으로 CSS·색 쌍을 바꿔 끼우는 {id → 정의} Map(렌더는 등록된 정의로 한다). 검사가 실제로 잡는지 보이는 데 쓴다. */
 export function assembleFamilies(env, request, {definitions = new Map()} = {}) {
+  const visuals = env.visuals ?? VISUAL_LANGUAGES;
   const def = id => definitions.get(id) ?? getPurposeFamily(id);
   const items = request?.items ?? [];
   const {items: _drop, ...platformRequest} = request ?? {};
@@ -182,7 +184,8 @@ export function assembleFamilies(env, request, {definitions = new Map()} = {}) {
   const purposeCss = [...new Set(usedPurposes.map(p => def(p).sharedCss).filter(Boolean)), ...usedPurposes.map(p => def(p).css)];
   const css = [
     base.value.css, PAGE_CSS,
-    ...usedVisuals.map(v => declBlock(`[data-family="${VISUAL_LANGUAGES[v].key}"]`, familyShapeVars(env.registry.get(v)))),
+    ...usedVisuals.map(v => declBlock(`[data-family="${visuals[v].key}"]`, familyShapeVars(env.registry.get(v), visuals))),
+    ...usedVisuals.filter(v => !Object.hasOwn(VISUAL_LANGUAGES,v) && visuals[v].scopeCss).map(v => visuals[v].scopeCss),
     ...[...new Set(baseCss)], ...purposeCss,
   ].join('\n');
   const html = `<div class="kit-platform" data-mode="${request.mode ?? 'light'}">${rendered.map(x => x.html).join('')}</div>`;

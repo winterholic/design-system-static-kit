@@ -200,7 +200,10 @@ function standalone({mode, css, html, script, manifest}) {
  * request.items는 목적 패밀리 시연을 위해 선택한 시각 언어·변형·props·콘텐츠다.
  * seeds를 주면 그 요청에 한해 palette:user-seeds를 만들고, 제안 통과한 세트만 조립한다.
  */
-export function assembleComponents(request) {
+export function assembleComponents(request) { return assembleComponentsInEnvironment(request); }
+
+// Internal entry for a curated, isolated study environment; public requests cannot select an environment.
+export function assembleComponentsInEnvironment(request, environment) {
   return guard(() => {
     if (!isPlain(request)) return fail([badRequest('$args', '요청은 {context, items} 객체여야 합니다.')]);
     const unknown = checkKeys(request, REQUEST_KEYS, '$args');
@@ -254,8 +257,9 @@ export function assembleComponents(request) {
         if (uid !== undefined && request.commerce.findIndex(x => x.props?.id === uid) !== i) return fail([badRequest(`$args.commerce[${i}].props.id`, `id가 겹칩니다: ${String(uid)}. 항목마다 다른 id를 주세요.`)]);
       }
     }
-    let env = platformEnv(), palette = request.palette, subtokenSet = request.subtokenSet, userPalette = null;
+    let env = environment ?? platformEnv(), palette = request.palette, subtokenSet = request.subtokenSet, userPalette = null;
     if (request.seeds !== undefined) {
+      if (environment) return fail([badRequest('$args.seeds', 'Study uses a fixed registered palette')]);
       const p = paletteForSeeds(request.seeds, request.subtokenSet);
       if (p.error) return fail(p.error);
       env = createPlatform({records: [p.record]}); palette = p.record.id; subtokenSet = p.selectedSet; userPalette = {id: palette, seeds: p.proposal.palette.seeds};
