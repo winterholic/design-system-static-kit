@@ -500,7 +500,19 @@ export function validateBlueprint(input) {
     c.forEach((n, i) => { if (n?.type === 'hero' && i !== 1) error(`$.tree.children[${i}]`, 'HERO_POSITION', '히어로는 page-header 바로 다음에만 올 수 있습니다.'); });
     const pt = Object.hasOwn(pageTypes, input.pageType) ? pageTypes[input.pageType] : null;
     if (pt) {
-      for (const groupOf of pt.require) if (!groupOf.some(x => types.has(x))) error('$.tree', 'PAGE_REQUIRE', `${pt.label} 페이지에는 ${groupOf.join(' · ')} 중 하나 이상이 필요합니다.`);
+      // The 2.7 page renderer replaces a bound metric marker with its purpose.
+      // Only a real, top-level business table is a listing-table witness; a
+      // normal metric, an unknown/orphan marker, or a shell purpose is not.
+      // Keep all other page-type constraints and the full render validation.
+      const purposeTable = input.catalogVersion === '2.7.0' && input.pageType === 'listing'
+        && Array.isArray(input.materials?.purposes) && c.some(n => {
+          const match = n?.type === 'metric' && n.value === '0' && typeof n.label === 'string'
+            ? /^platform-purpose-(0|[1-9]\d*)$/.exec(n.label) : null;
+          if (!match) return false;
+          const p = input.materials.purposes[Number(match[1])];
+          return plain(p) && p.id === 'purpose:table.business' && p.placement === undefined;
+        });
+      for (const groupOf of pt.require) if (!groupOf.some(x => types.has(x) || (x === 'table' && purposeTable))) error('$.tree', 'PAGE_REQUIRE', `${pt.label} 페이지에는 ${groupOf.join(' · ')} 중 하나 이상이 필요합니다.`);
       for (const x of pt.forbid ?? []) if (types.has(x)) error(firstSeen[x], 'PAGE_FORBID', `${pt.label} 페이지에는 ${x}를 둘 수 없습니다.`);
       if (pt.allow) c.forEach((n, i) => { if (n && !pt.allow.includes(n.type)) error(`$.tree.children[${i}].type`, 'PAGE_ALLOW', `${pt.label} 페이지의 허용 부품: ${pt.allow.join(', ')}`); });
       if (pt.maxChildren && c.length > pt.maxChildren) error('$.tree.children', 'PAGE_MAX', `${pt.label} 페이지는 최상위 노드 ${pt.maxChildren}개 이하입니다.`);

@@ -131,3 +131,7 @@
 ## 8. EXP-01A 후보 착수 — 2026-12-12
 
 [편집형 재고 그리드 후보 및 실측 결과](material-expansion/inventory-grid-candidate.md). 기존 페이지 파일럿 정상 1/5, 반례 1/1. 로컬 편집 후보 렌더·입력 계약·런타임·Node/Chromium 테스트를 추가한다. 신규 등록·Studio 연결·미감 검증은 미완료. EXP-00/01 체크 유지.
+
+## 9. EXP-01B — ERP 기존 표 조립 복구
+
+[ERP 표 계약 수정](material-expansion/erp-table-contract.md). PR #17 main 병합 완료. 실제 D02 실패 2건의 좁은 원인 수정 및 회귀 gate 추가. 이번 변경의 CI와 생성 바이트 검증 대기. 신규 편집 그리드 등록 및 EXP 완료 체크는 보류.
