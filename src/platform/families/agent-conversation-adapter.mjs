@@ -1,10 +1,11 @@
 import {assembleDesign} from '../../service/assemble-design.mjs';
 import {normalizeAgentRun,agentRunPageRequest} from './agent-run-evidence.mjs';
-import {attachAgentConversation,AGENT_CONVERSATION_CSS} from './agent-conversation-runtime.mjs';
+import {AGENT_CONVERSATION_CSS} from './agent-conversation-runtime.mjs';
 import {planAgentGraph} from './agent-graph-model.mjs';
-import {attachAgentGraph,AGENT_GRAPH_CSS} from './agent-graph-runtime.mjs';
-import {normalizeWorkflowDraft,editWorkflowDraft,workflowDraftFromRun} from './workflow-draft-model.mjs';
-import {attachWorkflowDraft,WORKFLOW_DRAFT_CSS} from './workflow-draft-runtime.mjs';
+import {AGENT_GRAPH_CSS} from './agent-graph-runtime.mjs';
+import {workflowDraftFromRun} from './workflow-draft-model.mjs';
+import {WORKFLOW_DRAFT_CSS} from './workflow-draft-runtime.mjs';
+import {attachAgentConversationSource,attachAgentGraphSource,normalizeWorkflowDraftSource,editWorkflowDraftSource,attachWorkflowDraftSource} from './agent-runtime-source.generated.mjs';
 const safeJSON=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 // Internal versioned envelope: regenerate from input, not a caller-supplied independent Blueprint.
 export function assembleAgentConversation(input,{mode='light'}={}){
@@ -16,7 +17,7 @@ export function assembleAgentConversation(input,{mode='light'}={}){
  const base=candidate.value;
  if(!base.standalone.includes('</style>')||!base.standalone.includes('</body>'))throw new TypeError('Core standalone required');
  const plan=planAgentGraph(data.steps),draft=workflowDraftFromRun(data.steps);
- const script=';(function(){const data='+safeJSON(data)+';const attached=('+attachAgentConversation.toString()+')(document,data);if(attached&&('+attachAgentGraph.toString()+')(document,data,'+safeJSON(plan)+')){const normalizeWorkflowDraft='+normalizeWorkflowDraft.toString()+';const editWorkflowDraft='+editWorkflowDraft.toString()+';('+attachWorkflowDraft.toString()+')(document,'+safeJSON(draft)+',{normalizeWorkflowDraft,editWorkflowDraft});}})();';
+ const script=';(function(){const data='+safeJSON(data)+';const attached=('+attachAgentConversationSource+')(document,data);if(attached&&('+attachAgentGraphSource+')(document,data,'+safeJSON(plan)+')){const normalizeWorkflowDraft='+normalizeWorkflowDraftSource+';const editWorkflowDraft='+editWorkflowDraftSource+';('+attachWorkflowDraftSource+')(document,'+safeJSON(draft)+',{normalizeWorkflowDraft,editWorkflowDraft});}})();';
  const standalone=base.standalone.replace('</style>',()=>AGENT_CONVERSATION_CSS+AGENT_GRAPH_CSS+WORKFLOW_DRAFT_CSS+'</style>').replace('</body>',()=>'<script>'+script+'</script></body>');
  return {ok:true,value:{envelope:{version:1,mode,input:JSON.parse(JSON.stringify(input))},baseBlueprint:base.blueprint,standalone}};
 }
