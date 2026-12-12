@@ -135,3 +135,7 @@
 ## 9. EXP-01B — ERP 기존 표 조립 복구
 
 [ERP 표 계약 수정](material-expansion/erp-table-contract.md). PR #17 main 병합 완료. 실제 D02 실패 2건의 좁은 원인 수정 및 회귀 gate 추가. 이번 변경의 CI와 생성 바이트 검증 대기. 신규 편집 그리드 등록 및 EXP 완료 체크는 보류.
+
+## 10. EXP-01C/D — 비교 행렬 및 실제 조립 연결
+
+#18, #19 각 CI 성공 및 main 병합 완료. [피벗 후보](material-expansion/pivot-matrix-candidate.md), [기존 분석형 표 조립 연결](material-expansion/pivot-page-adapter.md). D02/D08의 공통 집계·결측 의미를 기존 공개 조립으로 시험한다. 새 ID 등록이 아니라 재사용 범위 검증이며 후속 CI 및 Studio/미감/범용 편집 그리드 등록 미완료. EXP-01 체크 유지.
