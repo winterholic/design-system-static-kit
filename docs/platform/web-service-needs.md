@@ -68,3 +68,7 @@ HTML, CSS, manifest는 각각 완전히 일치했다. standalone은 비스크립
 | `<script>` 본문 | `581d95b1565fdeba102f0f2fb2addead3abda74362cc10796be91b295de0010b` | `8feee8f032dec4b0bf7b042a6683f7763ce12cde1d7747d7b650c10ce7d761e7` | Core 4,964 / Web 4,273 | 다름 |
 
 교정 요청: 목적 패밀리 출력의 `script`를 번들된 함수의 `Function.toString()` 결과에 의존하지 않는 안정된 문자열로 제공해 Node Core와 최적화 웹 서버에서 standalone 바이트가 같아지게 해 주세요. 이 항목은 Core 소유이므로 웹 쪽에서는 변경하지 않았다.
+
+## AI 실행 작업 공간 (EXP-03)
+
+`assembleAgentRun({preset,mode})` 또는 `assembleAgentRun({version:1,mode,input})`는 기존 서비스 봉투에 `{standalone,envelope,baseBlueprint}`를 반환한다. `/studio/agent-runs`와 `/platform/agent-run`은 등록 견본만 URL에서 선택한다. version 1 실행 기록을 재입력하면 전체 향상 문서를 재생하며 baseBlueprint는 기본 Core 문서만 재생한다. 실제 실행·승인·모델 호출 없음. 이 package service 추가는 REST v1/MCP/CLI 명령 추가를 의미하지 않는다. 일반 Core envelope 계약 1.3.0은 그대로 유지한다.
