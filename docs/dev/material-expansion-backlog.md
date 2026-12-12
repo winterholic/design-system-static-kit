@@ -143,3 +143,7 @@
 ## 11. EXP-02A — API 관측 작업대
 
 [API 관측 작업대 재사용 연결](material-expansion/api-console-page-adapter.md). EXP-01D #20 main 병합 완료. #21 신규 재료 생성물 검증과 독립적으로 기존 inspector 2개 및 log viewer를 실제 요청/응답/이벤트에 연결한다. D05 전체의 일반적 슬롯 해결, 편집/resize/Studio/미감 검증은 미완료. EXP-02 체크 유지.
+
+## 12. EXP-01~03 통합 및 EXP-04A 착수
+
+#21/#22/#25/#26 모두 Verify/Web/handoff 감사 성공 후 main 병합(0567ff40). 각 세부 계약과 미감·도메인·공개 등록의 남은 게이트는 별도 유지. [D13 서비스 토폴로지](material-expansion/service-topology.md): D07 자동화 DAG의 순환 금지와 실제 관측 연결의 순환 그룹 표시를 분리. EXP-04A 내부 후보, 실제 CI 대기.
