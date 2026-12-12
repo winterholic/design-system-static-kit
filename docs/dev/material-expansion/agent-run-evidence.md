@@ -13,3 +13,7 @@
 ## EXP-03B · 대화·근거 상세 및 승인 시연
 
 03A의 실제 Core 검사기 두 개/로그 보기 조립을 기본 문서로 유지하고 내부 version=1 envelope에서만 DOM 향상을 적용한다. 메시지 순서·역할, 인용 버튼→해당 출처 disclosure 및 키보드 포커스, 첨부 상태, 단계별 기록 이벤트. 승인 대기 단계에만 로컬 선택/초기화 UI를 제공하며 기록된 상태·로그·KPI에는 손대지 않는다. HTML 대신 textContent, script JSON escaping, 실제 모델/툴/network 호출 없음. JavaScript 미실행 시 Core 기본 검토 문서가 그대로 남는다. replay는 동일 input/mode를 재조립하므로 독립 base Blueprint와 binding을 임의 결합하지 않는다. 표준 Blueprint는 여전히 기본 문서만 표현하며 향상 envelope는 공개 계약 아님. 브라우저 및 replay 시험 추가, 신규 ID 없음. 실제 CI/미감 확인 전 완료 처리 금지.
+
+## EXP-03C · 실행 DAG와 노드 인스펙터
+
+기존 순서 검증 모델에서 실제 선행 의존성만 추출하고 longest predecessor depth/입력 순서로 결정적인 레이어·행을 계산한다. 분기/합류/실패한 선행 단계 때문에 대기하는 노드의 fixture 추가. 네이티브 노드 버튼으로 선택, 선행·후속 단계/승인 필요/실제 이벤트 수 표시, 기록 이동 및 포커스, SVG 연결선은 장식이며 상태를 변경하지 않는다. 좁은 화면에서는 순서 목록과 명시적 선행 텍스트로 전환하고 그래프만 지역 스크롤 허용. 내부 envelope 재생 유지, 표준 Blueprint에는 향상 그래프 미포함. 그래프 편집, 포트 타입, 노드 추가/삭제 및 실제 실행은 미지원. 순수 모델 smoke 및 runtime 문법 확인; Core/브라우저 CI 필요. EXP-03 완료 체크 유지.
