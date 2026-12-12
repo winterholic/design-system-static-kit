@@ -62,3 +62,26 @@ for(const width of [390,1280])test('explicit set comparison preserves Core roles
   await expect(results.locator('[data-compare-set]')).toHaveCount(2);
   await expect(page.getByTestId('token-preview')).toHaveCount(0);
 });
+
+for(const width of [320,390])test('compact mobile material navigation retains all targets and palette evidence at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/materials/color?palette=static-kit&tab=sets&browse=1');
+  const nav=page.getByTestId('library-nav');
+  const links=nav.getByRole('link');
+  await expect(links).toHaveCount(6);
+  const heights=await links.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+  expect(heights.every(height=>height>=44)).toBe(true);
+  await expect(nav.getByRole('link',{name:'색상 작업대'})).toHaveAttribute('aria-current','page');
+  await expect(page.getByTestId('set-summary')).toBeVisible();
+  await expect(page.getByText(/출처:.*권리:/)).toBeVisible();
+  await expect(page.getByRole('button',{name:'다른 팔레트 선택'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'라이트',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByTestId('set-comparison').locator('summary')).toBeVisible();
+  await expect(page.getByTestId('set-list').locator('[data-compatible="true"]').first()).toBeVisible();
+  await expect(page.getByTestId('token-preview')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await nav.getByRole('link',{name:'UI 부품·차트·레이아웃'}).click();
+  await expect(page).toHaveURL(/\/components$/);
+  await expect(nav.getByRole('link',{name:'UI 부품·차트·레이아웃'})).toHaveAttribute('aria-current','page');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

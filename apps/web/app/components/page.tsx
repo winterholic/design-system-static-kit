@@ -16,7 +16,7 @@ export default async function ComponentsPage({searchParams}: Props) {
   const kind = readCatalogKind({get: (name: string) => first(params[name])}, kindOptions);
   const family = first(params.family) ?? 'family:soft';
   return (
-    <PageShell eyebrow="Library · Components" title="컴포넌트 카탈로그" lead="기본 UI부터 복합 화면까지, 필요한 컴포넌트를 찾고 실제 렌더를 비교하세요. 상세 화면에서 변형을 확인하고 조립에 사용합니다.">
+    <PageShell eyebrow="Library · Components" title="컴포넌트 카탈로그" lead="부품·차트·레이아웃의 실제 렌더를 비교하고 Studio에서 조립하세요.">
       <MaterialsNav current="components" />
       <CatalogList kind={kind} kindOptions={kindOptions} category={query.category} q={query.q} page={query.page} family={family}
         counts={counts} familyOptions={familyOptions} />
