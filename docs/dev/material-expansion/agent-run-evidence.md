@@ -9,3 +9,7 @@
 - 다음 EXP-03B: 대화 세그먼트/근거 상세의 실제 읽기 계층과 로컬 승인 시연을 분리하고, 03C 실행 DAG 시각화 및 키보드 대안, 03D 두 도메인 Studio/export/등록 검사. EXP-03 완료 체크 유지.
 
 순수 모델 smoke는 수행. Core·Chromium은 CI 검증 필요. 외부 사례 출처 및 미감 승인 또한 미완료.
+
+## EXP-03B · 대화·근거 상세 및 승인 시연
+
+03A의 실제 Core 검사기 두 개/로그 보기 조립을 기본 문서로 유지하고 내부 version=1 envelope에서만 DOM 향상을 적용한다. 메시지 순서·역할, 인용 버튼→해당 출처 disclosure 및 키보드 포커스, 첨부 상태, 단계별 기록 이벤트. 승인 대기 단계에만 로컬 선택/초기화 UI를 제공하며 기록된 상태·로그·KPI에는 손대지 않는다. HTML 대신 textContent, script JSON escaping, 실제 모델/툴/network 호출 없음. JavaScript 미실행 시 Core 기본 검토 문서가 그대로 남는다. replay는 동일 input/mode를 재조립하므로 독립 base Blueprint와 binding을 임의 결합하지 않는다. 표준 Blueprint는 여전히 기본 문서만 표현하며 향상 envelope는 공개 계약 아님. 브라우저 및 replay 시험 추가, 신규 ID 없음. 실제 CI/미감 확인 전 완료 처리 금지.
