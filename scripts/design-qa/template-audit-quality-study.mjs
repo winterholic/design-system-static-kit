@@ -1,0 +1,34 @@
+// Closed, authored quality study. Not part of released Blueprint output.
+import {compileBlueprint} from '../../src/service/index.mjs';
+export const TEMPLATE_QUALITY_REVISION='quality-study-1';
+export function qualityStudyCSS(blueprint,html){
+ const rules=[];
+ // Only actual heading elements: preserve the higher typography roles.
+ if(/class="kit-(?:logos|lane|tags|links)"/.test(html)||html.includes('class="kit-lane"')){
+  rules.push('.kit-logos :is(h2,h3,h4),.kit-lane :is(h2,h3,h4),.kit-tags :is(h2,h3,h4),.kit-links :is(h2,h3,h4){font-size:max(16px,var(--kit-t-small))}');
+ }
+ // The source chart plot is 360 SVG units wide; a 13-unit label at 0.8
+ // scale still reads at 10.4 CSS pixels. Test actual label overlap separately.
+ if(html.includes('class="kit-chart'))rules.push('.kit-chart :is(.ch-t,.ch-v,.ch-vh){font-size:max(13px,var(--kit-t-micro))}');
+ if(html.includes('data-product="yes"'))rules.push('.kit-card[data-product=yes]{overflow:visible}.kit-card[data-product=yes]>.kit-card-body{flex:1 0 auto;min-height:0}.kit-card[data-product=yes]>.kit-card-media{flex:none}');
+ // Keep the calendar caption visible rather than clipping it into a 1px box.
+ if(html.includes('class="kit-calendar"'))rules.push('.kit-calendar caption{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;padding-block-end:var(--kit-sp-near)}');
+ if(html.includes('class="kit-cta"'))rules.push('.kit-cta :is(h2,h3,h4){max-width:none;text-wrap:balance}');
+ // Text-heavy bento cells need more readable width; retain a feature cell
+ // spanning the full row in the two-column regime, single column at narrow widths.
+ if(html.includes('class="kit-bento"'))rules.push('@container kit (min-width:480px) and (max-width:1399px){.kit-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+ // Form and error screens use a narrow centered content column. Share that
+ // geometry with the full-width header, rather than enlarging the form.
+ if(blueprint.pageType==='auth')rules.push('[data-page=auth] .kit-header{padding-inline:max(var(--kit-gutter),calc((100% - 496px)/2))}');
+ if(blueprint.pageType==='error')rules.push('[data-page=error] .kit-main{--kit-cw:min(560px,calc(100% - 2 * var(--kit-gutter)))}[data-page=error] .kit-main>.kit-empty{width:100%}[data-page=error] .kit-header{padding-inline:calc(max(var(--kit-gutter), (100% - 560px)/2) + var(--kit-inset))}');
+ return rules.join('\n');
+}
+export function compileQualityStudy(blueprint,revision){
+ if(revision!==TEMPLATE_QUALITY_REVISION)throw Error('Unregistered quality revision');
+ const core=compileBlueprint(blueprint,{include:['html','manifest']});
+ if(!core.ok)return core;
+ const css=qualityStudyCSS(blueprint,core.value.html);
+ if(!css)return core;
+ if(!core.value.html.includes('</style>'))throw Error('Missing compiler stylesheet');
+ return {...core,value:{...core.value,html:core.value.html.replace('</style>',()=> '\n/* '+TEMPLATE_QUALITY_REVISION+' */\n'+css+'\n</style>')}};
+}

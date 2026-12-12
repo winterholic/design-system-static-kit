@@ -8,8 +8,11 @@ import {compileBlueprint} from '../../src/service/index.mjs';
 import {checkPage} from '../layout-quality/run.mjs';
 import {pageMetrics} from './quality-metrics.mjs';
 import {MODES,WIDTHS,summarizeTemplateAudit,reviewHtml} from './template-audit-report.mjs';
+import {compileQualityStudy,TEMPLATE_QUALITY_REVISION} from './template-audit-quality-study.mjs';
 const args=process.argv.slice(2);
-if(args.length!==2||args[0]!=='--out'||!args[1])throw Error('Usage: node scripts/design-qa/template-audit.mjs --out <directory>');
+const revision=args[2]??'baseline';
+const build=revision==='baseline'?b=>compileBlueprint(b,{include:['html','manifest']}):b=>compileQualityStudy(b,revision);
+if(![2,3].includes(args.length)||args[0]!=='--out'||!args[1]||!['baseline',TEMPLATE_QUALITY_REVISION].includes(revision))throw Error('Usage: node scripts/design-qa/template-audit.mjs --out <directory>');
 const out=resolve(args[1]);
 await mkdir(out,{recursive:true});
 const catalog=templateList.map(({id,label,pageType})=>({id,label,pageType}));
@@ -30,9 +33,9 @@ async function lane(){
    page.on('pageerror',error);
    try{
     const original=createBlueprint(slot.id),blueprint=slot.mode==='default'?original:{...original,mode:slot.mode};
-    const r=compileBlueprint(blueprint,{include:['html','manifest']});
+    const r=build(blueprint);
     if(!r.ok){rows[i]={...slot,status:'refused',diagnostics:r.errors};continue;}
-    const replay=compileBlueprint(JSON.parse(JSON.stringify(blueprint)),{include:['html']});
+    const replay=build(JSON.parse(JSON.stringify(blueprint)));
     if(!replay.ok||replay.value.html!==r.value.html)throw Error('Non-deterministic Blueprint replay');
     await page.emulateMedia({colorScheme:blueprint.mode==='dark'?'dark':'light'});
     await page.setViewportSize({width:1440,height:1000});
@@ -61,10 +64,10 @@ try{
 }finally{
  await browser.close();
  const completed=rows.filter(Boolean),summary=summarizeTemplateAudit(catalog,completed);
- const report={version:1,sourceSha:process.env.GITHUB_SHA??null,catalog,rows:completed,summary,laneErrors,scope:{viewportWidths:WIDTHS,desktopCaptureHeight:1000,modeCases:MODES,defaultAutoEmulation:'light',layoutFindings:'review-only',network:'blocked'}};
+ const report={version:1,sourceSha:process.env.GITHUB_SHA??null,catalog,rows:completed,summary,laneErrors,scope:{revision,viewportWidths:WIDTHS,desktopCaptureHeight:1000,modeCases:MODES,defaultAutoEmulation:'light',layoutFindings:'review-only',network:'blocked'}};
  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');
  await writeFile(resolve(out,'index.html'),reviewHtml(report));
- const line='Template output audit: '+JSON.stringify(summary.totals)+' · evidence complete='+summary.complete;
+ const line='Template output audit ('+revision+'): '+JSON.stringify(summary.totals)+' · evidence complete='+summary.complete;
  console.log(line);for(const issue of [...summary.issues,...laneErrors])console.error(issue);
  if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,'## Existing template audit\n\n'+line+'\n\nSee template-output-audit artifact. Layout findings are review-only; human review pending.\n');
  if(!summary.complete||laneErrors.length)process.exitCode=1;
