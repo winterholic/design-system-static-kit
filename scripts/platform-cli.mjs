@@ -1,7 +1,7 @@
 /** Thin local agent channel: same Core results, no independent recommendation or compiler. */
-import {listPlatformMaterials,getPlatformMaterial,recommendMaterials,proposeSubtokenSets,checkCompatibility,assembleDesign} from '../src/service/index.mjs';
+import {listPlatformMaterials,getPlatformMaterial,recommendMaterials,proposeSubtokenSets,checkCompatibility,assembleDesign,listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard} from '../src/service/index.mjs';
 import {isPlain,fail,badRequest} from '../src/service/envelope.mjs';
-const reads=Object.freeze({list:listPlatformMaterials,detail:getPlatformMaterial,recommend:recommendMaterials,propose:proposeSubtokenSets,compatibility:checkCompatibility});
+const reads=Object.freeze({list:listPlatformMaterials,detail:getPlatformMaterial,recommend:recommendMaterials,propose:proposeSubtokenSets,compatibility:checkCompatibility,'workspaces':listWorkspaceSpecimens,'workspace-specimen':assembleWorkspaceSpecimen,'workspace-board':assembleWorkspaceBoard});
 export const platformCommands=Object.freeze([...Object.keys(reads),'assemble']);
 export function runPlatformCommand(command,body){
   if(!platformCommands.includes(command))return fail([badRequest('$command','지원하지 않는 플랫폼 명령입니다.',platformCommands.join(', '))]);
