@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {compileBlueprint} from '../../src/service/index.mjs';
 import {compileQualityStudy,TEMPLATE_QUALITY_REVISION} from './template-audit-quality-study.mjs';
 import {variantCases,VARIANT_WIDTHS} from './quality-variant-cases.mjs';
+import {reviewWidths,residualErrors} from './quality-variant-review.mjs';
 import {compareReports} from './template-audit-compare.mjs';
 import {checkPage} from '../layout-quality/run.mjs';
 import {pageMetrics} from './quality-metrics.mjs';
@@ -50,11 +51,16 @@ async function lane(){
    }
    if(pair.before&&pair.after){
     const r=compareReports({rows:[pair.before],summary:{totals:{}}},{rows:[pair.after],summary:{totals:{}}});
-    if(r.regressions.length||r.worsened.length||pair.after.runtimeErrors.length){
+    const widths=reviewWidths(pair.after,r);
+    if(widths.length){
      for(const [phase,build] of [['before',v=>compileBlueprint(v,{include:['html']})],['after',v=>compileQualityStudy(v,TEMPLATE_QUALITY_REVISION)]]){
-      await page.setViewportSize({width:1440,height:1000});
-      await page.setContent(build(b).value.html,{waitUntil:'load',timeout:20000});
-      await page.screenshot({path:resolve(out,c.id+'-'+phase+'.png'),animations:'disabled'});
+      const html=build(b).value.html;
+      for(const width of widths){
+       await page.emulateMedia({colorScheme:b.mode==='dark'?'dark':'light'});
+       await page.setViewportSize({width,height:1000});
+       await page.setContent(html,{waitUntil:'load',timeout:20000});
+       await page.screenshot({path:resolve(out,c.id+'-'+width+'-'+phase+'.png'),animations:'disabled'});
+      }
      }
     }
    }
@@ -69,10 +75,12 @@ const pairedBefore=before.filter((x,i)=>x&&after[i]),pairedAfter=after.filter((x
 const left={sourceSha:process.env.GITHUB_SHA??null,rows:pairedBefore,summary:summary(pairedBefore)},right={sourceSha:process.env.GITHUB_SHA??null,rows:pairedAfter,summary:summary(pairedAfter)};
 const diff=compareReports(left,right);
 const complete=selection.uncovered.length===0&&pairedBefore.length===selection.cases.length&&failed.length===0&&selection.coverage.alternateTemplates===selection.coverage.templates&&selection.coverage.actualThemes===selection.coverage.themes&&selection.coverage.changedLayouts===selection.coverage.layoutEligible;
-const passed=complete&&!diff.regressions.length&&!diff.worsened.length&&!diff.statusChanges.length&&!right.summary.totals.runtimeErrors;
-const result={version:1,sourceSha:right.sourceSha,revision:TEMPLATE_QUALITY_REVISION,coverage:selection.coverage,planned:selection.cases.length,paired:pairedBefore.length,widths:VARIANT_WIDTHS,failed,uncovered:selection.uncovered,complete,passed,comparison:diff};
+const passed=complete&&!diff.regressions.length&&!diff.worsened.length&&!diff.statusChanges.length&&!left.summary.totals.runtimeErrors&&!right.summary.totals.runtimeErrors;
+const residual=residualErrors(pairedAfter);
+const result={version:1,residualErrors:residual,sourceSha:right.sourceSha,revision:TEMPLATE_QUALITY_REVISION,coverage:selection.coverage,planned:selection.cases.length,paired:pairedBefore.length,widths:VARIANT_WIDTHS,failed,uncovered:selection.uncovered,complete,passed,comparison:diff};
 for(const [name,data] of [['baseline',left],['candidate',right],['comparison',result]])await writeFile(resolve(out,name+'.json'),JSON.stringify(data,null,2)+'\n');
 const line='QUALITY_VARIANTS '+JSON.stringify({coverage:result.coverage,planned:result.planned,paired:result.paired,complete,passed,baseline:diff.baseline,candidate:diff.candidate,regressions:diff.regressions.length,worsened:diff.worsened.length,failed:failed.length});
 console.log(line);
+for(const row of residual)console.log('QUALITY_RESIDUAL '+JSON.stringify(row));
 if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,'## Quality revision variant compatibility\n\n'+line+'\n\nSee quality-variant-evidence. Existing baseline findings remain visible.\n');
 if(!passed)process.exitCode=1;
