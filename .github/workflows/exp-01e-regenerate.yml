@@ -20,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check material before expensive generation
+        run: node --test tests/inventory-adjustment-public.test.mjs
       - name: Regenerate using the existing verification commands
         run: |
           npm run coverage:materials

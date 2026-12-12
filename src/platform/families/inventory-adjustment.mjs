@@ -14,7 +14,7 @@ export const inventoryAdjustment=definePurposeFamily({
  interactions:[{on:'편집·Enter·Escape·적용·취소',behavior:'수량 유효성 검사, 로컬 반영과 포커스 복구. 외부 저장 없음',runtime:'attachInventoryCandidate'}],
  responsive:{strategy:'container',breakpoints:['640px'],behavior:'식별 열과 머리글을 고정하고 표 자체만 가로·세로 스크롤한다.'},
  a11y:{role:'native table in labelled region',keyboard:'Tab으로 편집 버튼과 수량 입력, Enter 적용, Escape 취소',conditions:['품목별 입력 및 작업 이름','오류와 변경 수의 텍스트 안내','읽기 전용 행 편집 불가']},
- pairs:[['--kit-text','--kit-surface',7,'table values'],['--kit-muted','--kit-surface',4.5,'descriptions'],['--kit-text','--kit-sunken',4.5,'table headers'],['--kit-danger','--kit-surface',4.5,'validation text'],['--kit-on-action','--kit-action',4.5,'apply'],['--kit-focus','--kit-surface',3,'keyboard focus']],
+ pairs:[['--kit-text','--kit-surface',7,'table values'],['--kit-muted','--kit-surface',4.5,'descriptions'],['--kit-text','--kit-sunken',4.5,'table headers'],['--kit-danger','--kit-surface',4.5,'validation text'],['--kit-onAction','--kit-action',4.5,'apply'],['--kit-focus','--kit-surface',3,'keyboard focus']],
  parents:['slot:main'],
  example:{variant:{},props:{state:'ready'},content:{title:'센터 재고 조정',rows:[{id:'a',sku:'RM-4812',name:'스테인리스 체결 부품',location:'인천 A-12',available:120,quantity:18},{id:'b',sku:'RM-4813',name:'정밀 가공 하우징',location:'평택 B-09',available:8,quantity:3,issue:'부분 실패 · 재검토 필요'},{id:'c',sku:'RM-4820',name:'검수 대기 소재',location:'인천 Q-04',available:50,quantity:0,locked:true}]}},
  render:renderInventoryAdjustment,
