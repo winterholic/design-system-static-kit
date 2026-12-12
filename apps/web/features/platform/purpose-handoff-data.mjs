@@ -1326,9 +1326,13 @@ export const HANDOFF_BASELINE = {
     "id": "purpose:table.inventory-adjustment",
     "materialVersion": "1.0.0",
     "signature": "19e1ca58034e9a39d1827151a985d1c8",
-    "allowed": false,
-    "pagePurpose": null,
-    "href": null,
+    "allowed": true,
+    "pagePurpose": {
+      "id": "work-dashboard",
+      "label": "업무 대시보드",
+      "context": "dashboard"
+    },
+    "href": "/studio/assemble?purpose=work-dashboard&mode=light&layout=erp-workspace&pcid=table.inventory-adjustment&pcslot=work&pcvisual=soft&pcp_state=ready&pc_title=%22%EC%84%BC%ED%84%B0+%EC%9E%AC%EA%B3%A0+%EC%A1%B0%EC%A0%95%22&pc_rows=%5B%7B%22id%22%3A%22a%22%2C%22sku%22%3A%22RM-4812%22%2C%22name%22%3A%22%EC%8A%A4%ED%85%8C%EC%9D%B8%EB%A6%AC%EC%8A%A4+%EC%B2%B4%EA%B2%B0+%EB%B6%80%ED%92%88%22%2C%22location%22%3A%22%EC%9D%B8%EC%B2%9C+A-12%22%2C%22available%22%3A120%2C%22quantity%22%3A18%7D%2C%7B%22id%22%3A%22b%22%2C%22sku%22%3A%22RM-4813%22%2C%22name%22%3A%22%EC%A0%95%EB%B0%80+%EA%B0%80%EA%B3%B5+%ED%95%98%EC%9A%B0%EC%A7%95%22%2C%22location%22%3A%22%ED%8F%89%ED%83%9D+B-09%22%2C%22available%22%3A8%2C%22quantity%22%3A3%2C%22issue%22%3A%22%EB%B6%80%EB%B6%84+%EC%8B%A4%ED%8C%A8+%C2%B7+%EC%9E%AC%EA%B2%80%ED%86%A0+%ED%95%84%EC%9A%94%22%7D%2C%7B%22id%22%3A%22c%22%2C%22sku%22%3A%22RM-4820%22%2C%22name%22%3A%22%EA%B2%80%EC%88%98+%EB%8C%80%EA%B8%B0+%EC%86%8C%EC%9E%AC%22%2C%22location%22%3A%22%EC%9D%B8%EC%B2%9C+Q-04%22%2C%22available%22%3A50%2C%22quantity%22%3A0%2C%22locked%22%3Atrue%7D%5D&pcv=1&step=compare",
     "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 슬롯 detail는 노드 1개까지입니다(3개) P_PAGE_SLOT: [erp-workspace] 슬롯 work는 노드 2개까지입니다(4개)"
   },
   "purpose:table.log-viewer": {

@@ -1097,3 +1097,24 @@ test('FAB explicit action slot survives Studio and replay with registered conten
   const back=new URL(purposeDetailHref(result.handoff.normalized,family),'http://localhost');
   assert.equal(back.searchParams.get('placement'),cq.placement);
 });
+
+test('inventory default handoff uses one operational ERP grid and preserves the actual request and export', () => {
+ const family=families.find(f=>f.id==='purpose:table.inventory-adjustment');
+ const cq=readCQ({visual:'soft',device:'390'},family,registry);
+ const evaluated=evaluatePurposeStudioHandoff({family,cq,service,registry});
+ assert.equal(evaluated.allowed,true,evaluated.handoffReason);
+ let state=readState(new URL(evaluated.handoff.href,'http://localhost').searchParams,registry);
+ for(const step of ['compare','swap','content','export']){
+   state=readState(new URL(writeState({...state,step}),'http://localhost').searchParams,registry);
+   const request=requestOf(state,1);
+   assert.equal(request.pattern,'erp-workspace');assert.equal(state.device,390);assert.equal(request.components.length,1);
+   assert.equal(request.components[0].purpose,family.id);assert.equal(request.components[0].slot,'work');
+   assert.deepEqual(request.components[0].content,contentOf(family,cq));
+ }
+ const assembled=service.assembleDesign(requestOf(state,1),{include:['standalone','blueprint']});
+ assert.equal(assembled.ok,true,JSON.stringify(assembled.errors));
+ const value=assembled.value.candidates[0].value;
+ assert.match(value.standalone,/data-purpose="table.inventory-adjustment"/);
+ const replay=service.compileBlueprint(value.blueprint,{include:['html']});
+ assert.equal(replay.ok,true,JSON.stringify(replay.errors));assert.equal(replay.value.html,value.standalone);
+});

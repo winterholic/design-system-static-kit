@@ -211,7 +211,7 @@
           "apps/web/features/platform/assemble-state.ts"
         ],
         "proven": true,
-        "materials": 103
+        "materials": 104
       }
     },
     "channelProof": {
@@ -383,9 +383,9 @@
         "metadata-only": 427,
         "defined": 21,
         "renderable": 332,
-        "catalog-visible": 189,
+        "catalog-visible": 188,
         "assemblable": 4,
-        "verified": 769
+        "verified": 770
       },
       "registeredByRegistry": {
         "platform": 643,
@@ -577,11 +577,11 @@
       "purpose-family": {
         "registered": 126,
         "actualMaterial": 126,
-        "assemblableVerified": 102,
+        "assemblableVerified": 103,
         "distinctOutputs": 126,
         "byStatus": {
-          "catalog-visible": 24,
-          "verified": 102
+          "catalog-visible": 23,
+          "verified": 103
         }
       },
       "recipe": {
@@ -104434,8 +104434,8 @@
       "registry": "platform",
       "category": "table",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104444,7 +104444,7 @@
         "materialVersion": "1.0.0",
         "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
       },
-      "definitionPath": "src/platform/families/table.mjs",
+      "definitionPath": "src/platform/families/inventory-adjustment.mjs",
       "rendererConnected": true,
       "rendererEntry": "src/platform/families/inventory-adjustment.mjs#renderInventoryAdjustment",
       "usesTokensAndCss": true,
@@ -104468,8 +104468,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/assemble#component-handoff"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104489,7 +104491,7 @@
         }
       ],
       "evidence": {
-        "definition": "src/platform/families/table.mjs",
+        "definition": "src/platform/families/inventory-adjustment.mjs",
         "renderer": "src/platform/families/inventory-adjustment.mjs#renderInventoryAdjustment",
         "probe": {
           "method": "assembleComponents",
