@@ -12,3 +12,7 @@
 ## 시스템을 개발하는 에이전트
 
 `docs/adr/0001-catalog-compiler.md`, `docs/adr/0002-axes-bans-page-types.md`, `docs/architecture.md`, `docs/governance.md`를 먼저 읽는다. 문법은 `src/catalog/`에서 수정한다. 새 축 값은 구현표(`src/styles/base.mjs`)와 enum을 함께 둔다. 새 금지 조합은 `uses`·`why`·`source`·`fix`를 적는다. 신규 동작은 실패하는 계약 테스트부터 쓴다. 조립 플랫폼(`src/platform/`)을 다루면 `docs/adr/0012-assembly-platform.md`와 `docs/platform/wbs.md`의 파일 소유를 먼저 읽는다. UI는 Chromium에서 검사한다(`npm run test:browser`). `npm run verify`를 실행하고 산출물(`site/`, `docs/*.html`, `docs/evidence/`)을 재생성해 함께 커밋한다. 카탈로그/검사기의 권한 우회 방지 한계를 숨기지 않는다. 사용자 승인이나 미감을 보증했다는 기록을 만들지 않는다. 동료 저장소(AGPL-3.0)의 코드·토큰·CSS·문구·아이콘은 복사하지 않는다.
+
+## 표현 범위 확장 / 디자인 백과사전 (2026-12-12)
+
+신규 컴포넌트·레이아웃·시각 패밀리·페이지 작업은 [로드맵](docs/dev/material-expansion-roadmap.md)과 [EXP 백로그](docs/dev/material-expansion-backlog.md)를 먼저 읽고 해당 수직 단위 및 G0–G8 / D01–D12를 따른다. 수량 채우기, 색만 바꾼 재료 복제, 전시용 견본을 조립 가능으로 과장하는 일을 금지한다. 기존 계약·WBS 우선. 실제 디자인 검토와 자동 검증은 분리한다. 승인된 작업 범위는 매번 별도 승인을 요구하지 않고 의미 있는 단위로 검증·커밋·푸시·기록 갱신한다.
