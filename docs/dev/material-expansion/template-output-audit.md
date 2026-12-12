@@ -20,3 +20,11 @@ quality-study-1: 검증된 기본 컴파일러 출력 위에 고정 작성한 �
 Actions [49006613494](https://github.com/winterholic/design-system-static-kit/actions/runs/49006613494), artifact 16631050612: 571→3 error (-99.47%), desktop 119→0, 390px 452→3, warning 63→63, runtime/누락/기본 거부 0. 250 rendered/5 refused unchanged. 568 resolved finding instances, 0 new diagnostic identities. **동일 경고의 악화는 기존 비교가 놓쳤다.** 실제 product-landing 전후 캡처와 report evidence를 비교하니 1440px 정사각 램프가 594×328.4에서 1214×206.9로 바뀌어 크롭 44.7%→83.0%(3 modes). 시각 회귀로 판단하고 승격하지 않는다. 390px forbidden 3모드의 18px 본문/294px 칸(25.7ch)이 남았다.
 
 quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2열 확장 대상에서 제외하고, 좁은 에러 본문은 16px 상한만 적용한다. 비교기는 동일 SVG_SLICE_CROP identity의 cropPercent가 1%p 초과 증가하는 경우도 별도 기록한다. 전수 baseline 대비 새 진단, 크롭 악화, 상태 변화, 남은 error/runtime error가 있으면 후보 감사 실패. 기존 크롭 63건은 구도 판단이 필요한 경고로 기록하고 감추지 않는다. 신규 후보의 실제 결과 대기. 정식 출력/카탈로그 변경 없음.
+
+## 3. 2차 실제 통과 및 승격 전 호환성 감사
+
+932a3cd1 / [Actions 49007345393](https://github.com/winterholic/design-system-static-kit/actions/runs/49007345393), artifact 16630358882: 571→0 error, 63→63 warning, 0 new findings, 0 worsened SVG crop, 0 status changes, 250 rendered/5 refused both, runtime/누락/기본 거부 0. 동일 조건 1440/390px 전체 85 템플릿의 근거이며 전 테마·레이아웃 조합 보증은 아니다. 기존 경고는 여전히 별도 미감 검토 대상이다.
+
+승격 전 독립 호환성 감사: 각 템플릿의 기본과 다른 실제 유효 테마 1개, 추천 단일 레이아웃 변화가 있는 각 템플릿의 실제 변화 1개, 누락 테마 보충. 테마 변형·팔레트도 실제 등록 ID를 고른다. 후보가 거부되면 사유 기록 후 다음 후보를 검사하며 no-op 레이아웃은 불인정. 1440/1024/390 실제 실측·정확 replay, 비교 JSON과 회귀 화면 저장. 기존 오류는 숨기지 않되 새 진단과 크롭 악화, 실행 오류, 누락을 게이트로 삼는다. 전체 카테시안 조합을 검사한다고 주장하지 않는다.
+
+거버넌스의 기존 바이트 고정 규칙 때문에 현재 default 2.4.0, 2.6.0 및 opt-in 2.7.0 출력은 바꾸지 않는다. 다음 정식 렌더 리비전은 감사 결과 확인 후 별도의 명시적 버전 계약(validator, schema, compile, manifest, CLI, web, replay, 이전 해시 검증)으로 통합한다. 버전 번호/기본 전환은 아직 확정하지 않는다.
