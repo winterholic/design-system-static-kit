@@ -9,7 +9,10 @@ test('public component and page runtime edit only local row, with keyboard and I
  const assembled=assembleDesign({purpose:'work-dashboard',pattern:'erp-workspace',candidates:1,content:{title:'재고 운영'},components:[{...component,slot:'work'}]},{include:['standalone']});
  expect(assembled.ok,JSON.stringify(assembled.errors)).toBe(true);
  for(const html of [specimen.value.standalone,assembled.value.candidates[0].value.standalone]){
-  await page.setViewportSize({width:1440,height:900});await page.setContent(html);
+  await page.setViewportSize({width:390,height:900});await page.setContent(html);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  const scroll=page.locator('[data-inv-root] .inv-scroll');expect(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+  await page.setViewportSize({width:1440,height:900});
   const root=page.locator('[data-purpose="table.inventory-adjustment"]');
   const row=root.locator('[data-inv-row="a"]'),input=row.locator('[data-inv-input]');
   await row.locator('[data-inv-edit]').click();await input.fill('23');

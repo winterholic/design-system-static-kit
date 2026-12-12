@@ -16,6 +16,7 @@ import {FEEDBACK_FAMILIES} from './feedback.mjs';
 import {INFO_MEDIA_FAMILIES} from './info-media.mjs';
 import {EHI_FAMILIES} from './ehi.mjs';
 import {DATA_DISPLAY_FAMILIES} from './data-display.mjs';
+import {inventoryAdjustment,renderInventoryAdjustment} from './inventory-adjustment.mjs';
 import {WORK_PATTERN_FAMILIES} from './work-patterns.mjs';
 import {MOBILE_FAMILIES} from './mobile.mjs';
 import {renderButton} from '../../materials/button.mjs';
@@ -144,7 +145,7 @@ const normalizePurpose = f => {
 
 export const COMPONENT_CONTRACTS = Object.freeze([
   ...BASE_COMPONENTS.map(normalizeBase),
-  ...[...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES].map(normalizePurpose),
+  ...[...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, inventoryAdjustment, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES].map(normalizePurpose),
 ]);
 
 export function validateComponentContracts(contracts = ALL_COMPONENT_CONTRACTS) {
@@ -204,6 +205,7 @@ const RENDERER_MODULE_EXPORTS = Object.freeze({
   'src/platform/families/form-controls.mjs': {renderFormControl: Renderer15_renderFormControl},
   'src/platform/families/table.mjs': {renderTableBusiness: Renderer16_renderTableBusiness, renderTableAnalytic: Renderer16_renderTableAnalytic, renderTableDense: Renderer16_renderTableDense},
   'src/platform/families/data-display.mjs': {renderFilterable: Renderer17_renderFilterable, renderExpandable: Renderer17_renderExpandable, renderGrouped: Renderer17_renderGrouped, renderTree: Renderer17_renderTree, renderInspector: Renderer17_renderInspector, renderLogViewer: Renderer17_renderLogViewer, renderDiff: Renderer17_renderDiff},
+  'src/platform/families/inventory-adjustment.mjs': {renderInventoryAdjustment},
   'src/platform/families/feedback.mjs': {renderFeedbackConfirm: Renderer18_renderFeedbackConfirm, renderFeedbackError: Renderer18_renderFeedbackError, renderFeedbackWarning: Renderer18_renderFeedbackWarning, renderFeedbackProgress: Renderer18_renderFeedbackProgress, renderFeedbackResult: Renderer18_renderFeedbackResult},
   'src/platform/families/info-media.mjs': {renderStatusBadge: Renderer19_renderStatusBadge, renderAvatar: Renderer19_renderAvatar, renderAvatarGroup: Renderer19_renderAvatarGroup, renderAccordion: Renderer19_renderAccordion, renderCollapsible: Renderer19_renderCollapsible, renderCounter: Renderer19_renderCounter, renderNotificationIndicator: Renderer19_renderNotificationIndicator, renderKeyboardShortcut: Renderer19_renderKeyboardShortcut, renderMetadataRow: Renderer19_renderMetadataRow, renderStatComparison: Renderer19_renderStatComparison, renderResponsiveImage: Renderer19_renderResponsiveImage, renderCarousel: Renderer19_renderCarousel, renderAudioPlayer: Renderer19_renderAudioPlayer, renderFilePreview: Renderer19_renderFilePreview, renderImageComparison: Renderer19_renderImageComparison, renderFigureCaption: Renderer19_renderFigureCaption},
   'src/platform/families/ehi.mjs': {renderCollapsibleSidebar: Renderer20_renderCollapsibleSidebar, renderNavigationDrawer: Renderer20_renderNavigationDrawer, renderCommandMenu: Renderer20_renderCommandMenu, renderContextMenu: Renderer20_renderContextMenu, renderDrawer: Renderer20_renderDrawer, renderPopover: Renderer20_renderPopover, renderDropdownMenu: Renderer20_renderDropdownMenu, renderContextualHelp: Renderer20_renderContextualHelp, renderCallout: Renderer20_renderCallout, renderCircularProgress: Renderer20_renderCircularProgress, renderLoadingOverlay: Renderer20_renderLoadingOverlay, renderStatusIndicator: Renderer20_renderStatusIndicator},

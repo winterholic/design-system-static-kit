@@ -21,10 +21,10 @@ test('purpose inventory counts registered records and component types without co
   const contracts = PURPOSE_FAMILIES.map(family => ALL_COMPONENT_CONTRACTS.find(contract => contract.id === family.id));
   const purpose = contracts.filter(contract => contract.layer === 'Purpose');
   const composite = contracts.filter(contract => contract.layer === 'Composite');
-  assert.deepEqual([contracts.length, countDistinctComponentTypes(contracts)], [125, 120]);
-  assert.deepEqual([purpose.length, countDistinctComponentTypes(purpose)], [100, 95]);
+  assert.deepEqual([contracts.length, countDistinctComponentTypes(contracts)], [126, 121]);
+  assert.deepEqual([purpose.length, countDistinctComponentTypes(purpose)], [101, 96]);
   assert.deepEqual([composite.length, countDistinctComponentTypes(composite)], [25, 25]);
-  assert.deepEqual([ALL_COMPONENT_CONTRACTS.length, countDistinctComponentTypes(ALL_COMPONENT_CONTRACTS)], [165, 145]);
+  assert.deepEqual([ALL_COMPONENT_CONTRACTS.length, countDistinctComponentTypes(ALL_COMPONENT_CONTRACTS)], [166, 146]);
   for (const family of PURPOSE_FAMILIES) {
     const contract = contracts.find(candidate => candidate.id === family.id);
     for (const [field, axis] of [['appearance', 'appearance'], ['sizes', 'size'], ['density', 'density']]) {

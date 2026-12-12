@@ -17,3 +17,7 @@
 run 48924991682 성공: 직접 material 시험, 공식 생성물 재생성·byte 검사, handoff 전수 감사와 후보 브랜치 커밋(dd41153c)까지 통과. 임시 write workflow 제거. 봇 커밋 이후 PR checks action_required 상태이므로 사람 계정의 후속 커밋으로 정상 PR 검증을 시작한다. #22 run 48924686391/48924686433의 실패는 Chromium 설치 이전 Ubuntu 26.04 Microsoft apt 403이며 Core/coverage/generated 및 Web 본체는 성공했다. Verify/Web runner를 24.04로 고정해 재현 가능한 기반을 사용한다. 검증 명령·required checks는 변경하지 않는다. 전체 CI와 browser 성공 전 main 병합 금지.
 
 후속 run 48926295058: static build generated 성공. coverage는 site/search-index.json 및 catalog chunks가 갱신된 뒤 2차 생성 시 신규 inventory ID의 목록 노출 1개와 합계 270→271이 추가되는 순서 의존성을 발견했다. 정확한 CI 출력 2개 hunk만 적용했다. 재검증 필요. 앞으로 catalog build 후 coverage 재생성 및 --check 순서를 사용한다.
+
+## 전체 CI 결함 조치
+
+run 48927119493: coverage/generated 성공, 전체 family layer registry·고정 ID·목적 수 누락, HTML marker와 runtime selector 중복, 대표 측정의 등록 수 125→126 차이, 390px 표 overflow 및 small text 확인. layer와 renderer registry를 완결하고 count/ID 기대값을 정확히 신규 등록으로 확장한다. 실제 grid track을 minmax(0,1fr), 스크롤 상자를 min-width:0 및 width:100%/border-box로 제한하고 작은 글씨 하한을 높인다. 전역 검사기/반례는 변경하지 않는다. 기존 측정의 대표 출력 수는 임의로 변경하지 않고 등록 수만 실제 live registry와 대조해 갱신한다. 공식 build 이후 coverage 생성 및 재검증, 직접 시험과 390px overflow 시험을 먼저 실행한다. 임시 workflow는 종료 후 제거 필요.

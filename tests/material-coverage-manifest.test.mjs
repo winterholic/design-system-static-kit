@@ -434,7 +434,7 @@ test('purpose-family probes stay connected to all shared visual family IDs', () 
   const visualFamilies = manifest.materials.filter(material => material.kind === 'family');
   const expectedVisualIds = VISUALS.map(visual => `family:${visual}`).sort();
 
-  assert.equal(purposes.length, 125, 'all purpose-family records must be checked');
+  assert.equal(purposes.length, 126, 'all purpose-family records must be checked');
   assert.deepEqual(visualFamilies.map(material => material.id).sort(), expectedVisualIds);
   for (const material of visualFamilies) {
     assert.ok(material.catalogSurfaces.includes('web:/components/purpose/[group]/[name]#visual-families'), `${material.id} must appear in the purpose detail visual catalog`);

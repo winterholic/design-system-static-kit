@@ -50,7 +50,7 @@ export const PURPOSE_FAMILY_IDS = Object.freeze([
   'purpose:form.slider', 'purpose:form.range-slider', 'purpose:form.rating', 'purpose:form.color', 'purpose:form.date', 'purpose:form.date-range',
   'purpose:form.time', 'purpose:form.datetime', 'purpose:form.month', 'purpose:form.week', 'purpose:form.schedule',
   'purpose:table.business', 'purpose:table.analytic', 'purpose:table.dense',
-  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff',
+  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff', 'purpose:table.inventory-adjustment',
   'purpose:feedback.confirm', 'purpose:feedback.error', 'purpose:feedback.warning', 'purpose:feedback.progress', 'purpose:feedback.result',
   'purpose:info.status-badge', 'purpose:info.avatar', 'purpose:info.avatar-group', 'purpose:info.accordion', 'purpose:info.collapsible',
   'purpose:info.counter', 'purpose:info.notification-indicator', 'purpose:info.keyboard-shortcut', 'purpose:info.metadata-row', 'purpose:info.stat-comparison',

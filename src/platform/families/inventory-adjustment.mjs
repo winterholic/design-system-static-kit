@@ -35,4 +35,4 @@ export function renderInventoryAdjustment(ctx){
  ctx.resolve(TABLE,{state:ctx.props.state,sortable:false,selectable:false,responsive:'scroll'});
  return renderInventoryCandidate(ctx.content,ctx.id);
 }
-export const inventoryRuntimeFor=ids=>ids.includes(INVENTORY_PURPOSE)?`;(function(){${integer.toString()};${attachInventoryCandidate.toString()};document.querySelectorAll('[data-purpose="table.inventory-adjustment"] [data-inv-root]').forEach(attachInventoryCandidate);})();`:'';
+export const inventoryRuntimeFor=ids=>ids.includes(INVENTORY_PURPOSE)?`;(function(){${integer.toString()};${attachInventoryCandidate.toString()};document.querySelectorAll('[data-inv-root]').forEach(root=>{if(root.closest('[data-purpose]')?.dataset.purpose==='table.inventory-adjustment')attachInventoryCandidate(root)});})();`:'';
