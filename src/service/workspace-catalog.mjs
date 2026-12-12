@@ -546,13 +546,13 @@ export function assembleWorkspaceSpecimen(request){
   return ok({meta:record.meta,request:{version:1,id:request.id,mode:request.mode},...r.value});
  });
 }
-const attr=x=>escapeHTML(x).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+const attr=escapeHTML;
 export function assembleWorkspaceBoard(request){
  return guard(()=>{
   if(!exact(request,['version','mode','layout','items'])||request.version!==1||!validMode(request.mode)||!['columns','stack'].includes(request.layout)||!Array.isArray(request.items)||request.items.length<2||request.items.length>3||request.items.some(id=>typeof id!=='string'||!records.has(id))||new Set(request.items).size!==request.items.length)return reject('$args','Expected 2–3 distinct registered specimen ids, mode and layout');
   const panels=[];
   for(const id of request.items){const r=assembleWorkspaceSpecimen({version:1,id,mode:request.mode});if(!r.ok)return r;panels.push(r.value);}
-  const dark=request.mode==='dark',envelope={version:1,mode:request.mode,layout:request.layout,items:[...request.items]};
+  const envelope={version:1,mode:request.mode,layout:request.layout,items:[...request.items]};
   // Each canonical Core document keeps its own IDs, styles and local runtime.
   // The opaque iframe deliberately disallows same-origin, forms, navigation and storage.
   const content=panels.map(p=>'<section><h2>'+escapeHTML(p.meta.label)+'</h2><p>'+escapeHTML(p.meta.description)+'</p><iframe sandbox="allow-scripts" title="'+attr(p.meta.label)+'" srcdoc="'+attr(p.standalone)+'"></iframe></section>').join('');
