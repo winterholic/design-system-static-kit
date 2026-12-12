@@ -36,7 +36,7 @@ test('registered color matches use the exact palette roles and reject ambiguous 
 
 test('the service exposes the declared platform APIs, including the read-only typography specimen query, and nothing else callable', () => {
   const fns = Object.entries(service).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
-  assert.deepEqual(fns, ['applyEdit', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
+  assert.deepEqual(fns, ['applyEdit', 'assembleAgentRun', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
   assert.equal(CONTRACT_VERSION, '1.3.0');
 });
 
@@ -50,7 +50,7 @@ test('functions never throw on hostile input: they answer ok:false with a struct
   const cyc = {}; cyc.self = cyc;
   const inputs = [undefined, null, 0, 'x', [], cyc, {__proto__: null}, () => 1, Symbol.iterator.description, {kind: 5}, {type: {}}, {target: []}, 1n];
   for (const input of inputs) {
-    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets]) {
+    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets, service.assembleAgentRun]) {
       let r; assert.doesNotThrow(() => { r = fn(input); }, `${fn.name}(${typeof input})`);
       envelope(r);
     }
@@ -364,4 +364,8 @@ test('exposed shared inventories are deeply frozen so public consumers cannot mu
 
   const afterCss = compileBlueprint(bp).value.css;
   assert.equal(afterCss, initialCss, 'compilation output is strictly deterministic and unmutated');
+});
+
+ test('agent run is a declared, versioned service with genuine envelope and replay', () => {
+ const r=envelope(service.assembleAgentRun({preset:'approval',mode:'light'})); assert.equal(r.ok,true); assert.equal(r.value.envelope.version,1); assert.deepEqual(envelope(service.assembleAgentRun(r.value.envelope)).value,r.value); assert.equal(envelope(service.assembleAgentRun({preset:'missing',mode:'light'})).ok,false);
 });

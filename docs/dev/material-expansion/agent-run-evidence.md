@@ -29,3 +29,5 @@
 ## EXP-03 통합 점검
 
 run 48953306214 generated 실패: 공식 build가 src 전체를 site/src로 복사하나 신규 서비스 진입점 및 가족 모듈의 사본 누락. scripts/build.mjs의 실제 cp 계약에 맞춰 11개 소스 파일의 동일 바이트 사본을 반영한다. 8개 DAG의 최대 28개 연결이 기존 run 모델에서 허용되므로 초안 상한도 28개로 정합화하고 최대 그래프 회귀 시험을 추가한다. build 재현성은 실제 CI 재검증 필요. 전체 EXP-03 체크는 유지.
+
+run 48954130830: generated/material-coverage/static-browser general 및 families 성공. core-tests 단일 실패는 공개 service callable allowlist의 assembleAgentRun 누락. 명시적 API 추가를 계약 검사에 반영하며 hostile input 및 정식 envelope/replay 검사를 확대한다. 기존 목록의 다른 함수나 버전은 변경하지 않는다.
