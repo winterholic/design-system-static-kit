@@ -36,7 +36,7 @@ test('registered color matches use the exact palette roles and reject ambiguous 
 
 test('the service exposes the declared platform APIs, including the read-only typography specimen query, and nothing else callable', () => {
   const fns = Object.entries(service).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
-  assert.deepEqual(fns, ['applyEdit', 'assembleAgentRun', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'assembleServiceTopology', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
+  assert.deepEqual(fns, ['applyEdit', 'assembleAgentRun', 'assembleBlueprint', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleLayoutSpecimen', 'assembleServiceTopology', 'assembleSpatial', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listPlatformMaterials', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
   assert.equal(CONTRACT_VERSION, '1.3.0');
 });
 
@@ -50,7 +50,7 @@ test('functions never throw on hostile input: they answer ok:false with a struct
   const cyc = {}; cyc.self = cyc;
   const inputs = [undefined, null, 0, 'x', [], cyc, {__proto__: null}, () => 1, Symbol.iterator.description, {kind: 5}, {type: {}}, {target: []}, 1n];
   for (const input of inputs) {
-    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets, service.assembleAgentRun, service.assembleServiceTopology]) {
+    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets, service.assembleAgentRun, service.assembleServiceTopology, service.assembleSpatial]) {
       let r; assert.doesNotThrow(() => { r = fn(input); }, `${fn.name}(${typeof input})`);
       envelope(r);
     }
