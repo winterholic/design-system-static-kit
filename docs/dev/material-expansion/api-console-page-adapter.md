@@ -1,0 +1,14 @@
+# EXP-02A · API 관측 작업대 재사용 연결
+
+기준 main d55f3105eae7f2e2770fd03c5f0b21847728bef2. EXP-01D는 PR #20 Verify/Web/handoff 3개 성공 후 병합됐다. EXP-01E는 독립 후보 #21에서 생성물 검증 중이다.
+
+## 과업과 구조
+기존 D05 파일럿은 요청 inspector 하나를 2칸 이상 필요한 insights grid에 넣고 detail에 log를 넣어 실패했다. 의미 없는 filler나 격자 최소 칸 완화 대신, 실제 필요한 요청·응답 inspector 두 개를 같은 grid에 배치하고 관측 이벤트 표를 detail에 배치한다. KPI는 결과/HTTP 상태/경과 시간/이벤트 수에서 계산한다. pending과 HTTP 오류·timeout·전송 실패를 분리하고, 기록 없는 이벤트는 표를 만들지 않고 응답 panel에 명시한다.
+
+새 public ID나 generated material 변경 없이 기존 public assembleDesign 요청을 만드는 내부 adapter다. 경로는 URL 대신 template, 헤더는 이름만 허용하고 값은 항상 [redacted], raw body/log는 계약에 없다. log는 고정 이벤트 코드와 elapsed timestamp를 사용한다. 관측하지 않은 상태/로그를 생성하지 않는다. 합성 trace 전용이며 범용 보안 필터나 실제 HTTP 실행기가 아니다.
+
+## 검증
+- 실제 D05 timeout/success/pending fixture, light/dark assembly, 요청·응답 마커, 관측 로그 수, 미확정/마스킹, JSON export byte replay 테스트.
+- Chromium 390/1280/1440/1600에서 패널 분리, 긴 경로, overflow, 빈 이벤트, 스크린샷 테스트.
+- 원래 단일 inspector D05 실패를 일반적으로 해결한 것은 아니다. 편집형 헤더, 요청 보내기, 응답 body, trace timeline, resize, IDE panel binding, Studio 공개 입력 및 사람 미감 리뷰 미완료. EXP-02 체크 유지.
+- 로컬 git DNS 제한으로 Core/Chromium 실행은 PR CI에서 확인한다.

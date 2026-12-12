@@ -139,3 +139,7 @@
 ## 10. EXP-01C/D — 비교 행렬 및 실제 조립 연결
 
 #18, #19 각 CI 성공 및 main 병합 완료. [피벗 후보](material-expansion/pivot-matrix-candidate.md), [기존 분석형 표 조립 연결](material-expansion/pivot-page-adapter.md). D02/D08의 공통 집계·결측 의미를 기존 공개 조립으로 시험한다. 새 ID 등록이 아니라 재사용 범위 검증이며 후속 CI 및 Studio/미감/범용 편집 그리드 등록 미완료. EXP-01 체크 유지.
+
+## 11. EXP-02A — API 관측 작업대
+
+[API 관측 작업대 재사용 연결](material-expansion/api-console-page-adapter.md). EXP-01D #20 main 병합 완료. #21 신규 재료 생성물 검증과 독립적으로 기존 inspector 2개 및 log viewer를 실제 요청/응답/이벤트에 연결한다. D05 전체의 일반적 슬롯 해결, 편집/resize/Studio/미감 검증은 미완료. EXP-02 체크 유지.
