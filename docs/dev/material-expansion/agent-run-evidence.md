@@ -21,3 +21,7 @@
 ## EXP-03D · 공개 서비스 및 Studio 견본 연결
 
 공개 package service 진입점에 assembleAgentRun({preset,mode}) 및 assembleAgentRun({version:1,mode,input})을 추가한다. 기존 ok/fail/guard 봉투와 Core quality gate 유지. 합성 입력 원천은 Core 내부에 한 번만 정의하고 tests fixture는 재수출한다. /studio/agent-runs에서 승인 대기·분기 실패·거부·도구 실패·기록 없음 다섯 견본, 모드/폭, 실제 격리 iframe, 기존 목적 재료 상세 링크, HTML 및 version=1 실행 기록 JSON 다운로드, 기반 Blueprint 별도 제공. /platform/agent-run GET은 허용된 preset/mode/part만 받고 임의 input을 URL로 받지 않는다. HTML은 같은 서비스 출력 바이트 그대로 제공; JSON 재생은 전체 향상 문서 재조립, 표준 Blueprint는 기본 문서만. 신규 재료 ID·REST v1/MCP/CLI 명령 등록·범용 그래프 편집·모델 비교는 미완료이며 EXP-03 체크 유지. 실제 CI/시각 승인 필요. 기존 /studio/workspaces(#22)와 경로 충돌하지 않도록 별도 진입점을 사용한다.
+
+## EXP-03E · 계획 초안 편집과 모델 비교
+
+기록된 DAG는 변경하지 않고 별도 typed draft(nodes 1~8, edges 0~24, control/text/json/none 포트)로 파생한다. 추가/이름 변경/삭제/연결/해제를 원자적으로 검증, 중복/포트 불일치/순환/연결된 노드 삭제를 거절한다. 네이티브 폼·JSON 복사·초기화와 기존 graph/로그 상태 불변 테스트. 초안은 메모리 내 로컬 상태이며 내보낸 실행 기록 JSON에는 반영하지 않는다. 두 모델 비교는 하나의 프롬프트에 대응하는 제공 기록만 조립하고 완료/실패/대기/취소, 0과 미측정 null을 구분한다. 기존 Core 검사기 두 개와 표준 Blueprint replay 사용. 비교는 아직 공개 Studio 선택지에 등록하지 않았으며 모델 호출/품질 순위/비용 추정 없음. 노드 포트는 단일 입력/출력 원형, 캔버스 드래그 및 영속화는 미지원. 순수 모델 smoke와 문법 확인, 실제 Core/브라우저 CI 미완료.
