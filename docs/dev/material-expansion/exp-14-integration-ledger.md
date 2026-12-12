@@ -21,3 +21,7 @@ G0~G8 및 D01~D12 체크는 유지. 40개 도메인 완결 페이지, 85개 템�
 ## 실제 시각 출력 보강
 
 [실제 시각 언어 출력 감사](visual-output-audit.md). 후보 전용 CSS 특이도 및 입력 상자 경계 보강, 17종 × 2모드 렌더/거부 증거, 12개 실제 Chromium PNG와 계산 스타일 기록을 기존 브라우저 산출물에 연결. CI 및 사람 검토 대기.
+
+## Web library regression and parity assertions
+
+#44 fix 818e8547 carried forward. Explicit accessible filters, preview above list, bounded result cache, actual search and ordered board export. Cross-channel parity now asserts actual success of valid specimens/board/list, and rejection of duplicate board, before comparing envelopes. Previous Web suite only library E2E failed; do not promote until new Web and Verify pass.

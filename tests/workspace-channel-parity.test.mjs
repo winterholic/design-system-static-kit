@@ -12,8 +12,8 @@ test('workspace discovery, specimen and board use identical service, REST, MCP a
  ['workspace-board','POST','/api/v1/platform/workspace-board','assemble_workspace_board',{version:1,mode:'light',layout:'stack',items:['expression:interval','expression:matrix']},assembleWorkspaceBoard],
  ['workspace-board','POST','/api/v1/platform/workspace-board','assemble_workspace_board',{version:1,mode:'light',layout:'stack',items:['expression:interval','expression:interval']},assembleWorkspaceBoard]
  ];
- for(const [cmd,method,path,tool,q,fn] of cases){
-  const core=fn(q);const viaRest=await rest(method,path,method==='POST'?{body:q}:{});const viaMcp=await client.callTool({name:tool,arguments:q});const cli=runPlatformCommand(cmd,q);
+ for(const [i,[cmd,method,path,tool,q,fn]] of cases.entries()){
+  const core=fn(q);assert.equal(core.ok,i<3,JSON.stringify(core.errors));const viaRest=await rest(method,path,method==='POST'?{body:q}:{});const viaMcp=await client.callTool({name:tool,arguments:q});const cli=runPlatformCommand(cmd,q);
   assert.equal(viaRest.status,core.ok?200:400);assert.deepEqual(viaRest.json,JSON.parse(JSON.stringify(core)));assert.deepEqual(viaMcp.structuredContent,JSON.parse(JSON.stringify(core)));assert.deepEqual(cli,core);
  }
  }finally{await client.close();}
