@@ -58,7 +58,6 @@ export const PURPOSE_FAMILY_IDS = Object.freeze([
   'purpose:navigation.collapsible-sidebar', 'purpose:navigation.drawer', 'purpose:navigation.command-menu', 'purpose:navigation.context-menu',
   'purpose:overlay.drawer', 'purpose:overlay.popover', 'purpose:overlay.dropdown-menu', 'purpose:overlay.contextual-help',
   'purpose:feedback.callout', 'purpose:feedback.circular-progress', 'purpose:feedback.loading-overlay', 'purpose:feedback.status-indicator',
-  'purpose:table.inventory-adjustment',
   ...WORK_PATTERN_IDS,
   ...MOBILE_FAMILIES.map(f => f.id),
 ]);

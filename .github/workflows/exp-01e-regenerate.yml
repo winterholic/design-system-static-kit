@@ -18,9 +18,18 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify actual registry and public rendering first
-        run: node --test tests/inventory-adjustment-public.test.mjs tests/platform-family-contract.test.mjs tests/platform-family-purpose.test.mjs
+        run: node --test tests/inventory-adjustment-public.test.mjs tests/platform-family-contract.test.mjs tests/platform-family-purpose.test.mjs tests/platform-family-a11y.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test e2e/inventory-adjustment-public.spec.mjs e2e/platform-family-a11y.spec.mjs --grep 'public component and page|all purpose families keep the page'
+      - name: Verify entire table family layout before generation
+        run: |
+          node --input-type=module <<'JS'
+          import {measureAll} from './scripts/families/measure.mjs';
+          const rows=await measureAll({groups:['table'],modes:['light','dark']});
+          const failures=rows.filter(r=>!r.ok);
+          if(failures.length){console.error(JSON.stringify(failures.map(r=>({visual:r.visual,mode:r.mode,viewport:r.viewport,fail:r.fail,probeErrors:r.probeErrors})),null,2));process.exit(1);}
+          console.log('table family layout passed',rows.length);
+          JS
       - name: Update registered count only from live registry, preserve historical representative outputs
         run: |
           node --input-type=module <<'JS'
