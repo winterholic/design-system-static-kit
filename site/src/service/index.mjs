@@ -38,3 +38,7 @@ export {assembleServiceTopology, TOPOLOGY_PRESETS} from './service-topology.mjs'
 export {assembleTimeline, TIMELINE_PRESETS} from './timeline.mjs';
 
 export {assembleSpatial, SPATIAL_PRESETS} from './spatial.mjs';
+
+export {assembleTradeWorkspace, TRADE_PRESETS} from './trade-workspace.mjs';
+
+export {assembleCivicLearningWorkspace, CIVIC_LEARNING_PRESETS} from './civic-learning-workspace.mjs';
