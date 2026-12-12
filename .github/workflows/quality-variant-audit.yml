@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'scripts/design-qa/quality-variant*.mjs'
+      - 'tests/quality-variant*.test.mjs'
+      - 'scripts/design-qa/template-audit-*.mjs'
       - '.github/workflows/quality-variant-audit.yml'
 permissions:
   contents: read
@@ -21,7 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: node --test tests/quality-variant-cases.test.mjs
+      - run: node --test tests/quality-variant-cases.test.mjs tests/quality-variant-review.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: node scripts/design-qa/quality-variant-audit.mjs "${{ runner.temp }}/quality-variant-evidence"
       - uses: actions/upload-artifact@v4
