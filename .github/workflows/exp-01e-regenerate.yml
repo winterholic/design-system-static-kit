@@ -1,0 +1,54 @@
+name: EXP-01E candidate regeneration
+on:
+  push:
+    branches: [candidate/exp-01e-inventory-public-20261212]
+    paths: [.github/workflows/exp-01e-regenerate.yml]
+permissions:
+  contents: write
+concurrency:
+  group: exp-01e-candidate-regeneration
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.repository == 'winterholic/design-system-static-kit' && github.ref == 'refs/heads/candidate/exp-01e-inventory-public-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Regenerate using the existing verification commands
+        run: |
+          npm run coverage:materials
+          node docs/platform/evidence/components/build.mjs
+          node scripts/materials/chart-presets-evidence.mjs
+          node tests/platform-style-doc.mjs --write
+          npm run audit
+          npm run docs
+          npm run build
+          node scripts/check-generated.mjs
+      - name: Verify new material and route before committing
+        run: |
+          node --test tests/inventory-adjustment-public.test.mjs
+          node --experimental-strip-types --experimental-loader ./apps/web/features/studio/node-ts-loader.mjs scripts/audit-purpose-handoffs.mjs evidence/purpose-handoff-audit.json
+      - name: Commit generated files on the candidate branch only
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git fetch origin "$GITHUB_REF"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git add -A -- site docs apps/web/features/platform/purpose-handoff-data.mjs
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "EXP-01E: regenerate committed catalog and handoff evidence"
+          git push origin "HEAD:$GITHUB_REF"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exp-01e-handoff-evidence
+          path: evidence/purpose-handoff-audit.json
+          if-no-files-found: warn

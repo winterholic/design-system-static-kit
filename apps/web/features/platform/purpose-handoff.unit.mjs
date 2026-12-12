@@ -75,7 +75,8 @@ const PRE_EXPANSION_HANDOFFS = [
 ];
 
 test('all registered purpose families retain previous successful handoffs and report actual availability', () => {
-  assert.equal(families.length, 125, 'Total 125 purpose families registered');
+  assert.equal(families.length, 126, 'Total 126 purpose families registered');
+  assert.ok(families.some(f => f.id === 'purpose:table.inventory-adjustment'), 'new inventory purpose is registered');
 
   const evaluations = families.map(family => ({
     id: family.id,
@@ -448,7 +449,7 @@ test('modified user query or non-default combination falls back to executing liv
   assert.ok(assembleDesignCalls > 0, 'non-default fallback must execute actual Core assembly');
 });
 
-test('all 125 default families maintain exact value equivalence between cached display verification and live Core execution', () => {
+test('all 126 default families maintain exact value equivalence between cached display verification and live Core execution', () => {
   const cachedService = {
     assembleComponents() { assert.fail('default display must reuse the verification data'); },
     assembleDesign() { assert.fail('default display must reuse the verification data'); },
