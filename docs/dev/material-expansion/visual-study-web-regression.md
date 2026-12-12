@@ -1,0 +1,3 @@
+# EXP-11 Web regression (2026-12-13)
+
+#43 c976815f Verify all success; Web visual-study exact HTML replay failed because attachFormControls.toString() was rewritten/minified by Next bundling. #44 ebe17eab Layout Quality reported document width 401 at viewport 320 (select intrinsic width). Canonical form-control runtime string is generated from the original function declaration and preserves existing Node HTML bytes; source mirror and static gallery bundle updated. Node test checks source parity, existing Web replay test is not weakened. Flex/grid select intrinsic width is bounded; explicit 320/360/390 regression added. Actual revalidation pending. No layout exemptions or release promotion.
