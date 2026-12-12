@@ -123,3 +123,11 @@
 ## 6. EXP-00A 진행 — 2026-12-12
 
 [기준선 대조 및 실제 조립 격차 1차 감사](material-expansion/baseline-reconciliation.md). Manifest 102/23과 별도 125/125 handoff 성공 경로 증거를 ID 전수 대조했다. 23개를 조립 불가능으로 단정하지 않는다. 현행 제품의 새 live probe, 실제 과업 단위 조립, export 및 미감 감사가 남아 있어 EXP-00A 체크는 유지한다. 다음은 기존 감사 재사용 및 D02/D04/D05 실제 갭 조사. 신규 재료를 막 추가하지 않는다.
+
+## 7. EXP-00B/C 파일럿 착수 — 2026-12-12
+
+[D02/D04/D05 재사용 및 갭 가설, 실제 페이지 probe](material-expansion/pilot-workspaces.md). 정상/반례 6개 입력과 Core 조립·byte replay 증거 수집기를 추가한다. 실제 실행 결과, 외부 참조 조사, Chromium/Studio/미감 검증은 미완료이며 EXP-00 체크는 유지한다. 신규 재료를 등록하지 않았다.
+
+## 8. EXP-01A 후보 착수 — 2026-12-12
+
+[편집형 재고 그리드 후보 및 실측 결과](material-expansion/inventory-grid-candidate.md). 기존 페이지 파일럿 정상 1/5, 반례 1/1. 로컬 편집 후보 렌더·입력 계약·런타임·Node/Chromium 테스트를 추가한다. 신규 등록·Studio 연결·미감 검증은 미완료. EXP-00/01 체크 유지.
