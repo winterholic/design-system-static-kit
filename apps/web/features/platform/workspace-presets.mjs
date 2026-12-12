@@ -306,3 +306,116 @@ export const API_WORKSPACE_PRESETS = {
     ]
   }
 };
+
+// Exact snapshot of the main IDE model request; parity test below guards drift.
+export const IDE_WORKSPACE_PRESET = {
+  "purpose": "work-dashboard",
+  "pattern": "dashboard-grid",
+  "mode": "light",
+  "candidates": 1,
+  "content": {
+    "title": "재고 서비스 작업대",
+    "description": "파일 스냅샷 · 로컬 초안 편집 · 기록된 진단만 표시",
+    "kpis": [
+      {
+        "label": "파일",
+        "value": "3",
+        "unit": "개"
+      },
+      {
+        "label": "초기 변경",
+        "value": "2",
+        "unit": "개"
+      },
+      {
+        "label": "기록된 오류",
+        "value": "1",
+        "unit": "건"
+      },
+      {
+        "label": "기록된 진단",
+        "value": "2",
+        "unit": "건"
+      }
+    ]
+  },
+  "components": [
+    {
+      "purpose": "purpose:table.tree",
+      "slot": "insights",
+      "id": "ide-files",
+      "content": {
+        "title": "파일 탐색기",
+        "items": [
+          {
+            "id": "dir-0",
+            "label": "src"
+          },
+          {
+            "id": "dir-1",
+            "parent": "dir-0",
+            "label": "services"
+          },
+          {
+            "id": "dir-2",
+            "parent": "dir-1",
+            "label": "inventory"
+          },
+          {
+            "id": "file-reconcile",
+            "parent": "dir-2",
+            "label": "reconcile.mjs"
+          },
+          {
+            "id": "file-client",
+            "parent": "dir-2",
+            "label": "client.mjs"
+          },
+          {
+            "id": "dir-3",
+            "label": "tests"
+          },
+          {
+            "id": "file-test",
+            "parent": "dir-3",
+            "label": "inventory.test.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "purpose": "purpose:table.diff",
+      "slot": "insights",
+      "id": "ide-code",
+      "content": {
+        "title": "src/services/inventory/reconcile.mjs",
+        "beforeLabel": "기준 코드",
+        "afterLabel": "작업 초안",
+        "before": "const retry = 2;\nreturn reconcile(retry);",
+        "after": "const retry = 3;\nreturn reconcile(retry);"
+      }
+    },
+    {
+      "purpose": "purpose:table.log-viewer",
+      "slot": "detail",
+      "id": "ide-logs",
+      "content": {
+        "title": "기록된 진단",
+        "rows": [
+          {
+            "id": "l1",
+            "time": "10:42:01",
+            "level": "ERROR",
+            "message": "UPSTREAM_TIMEOUT"
+          },
+          {
+            "id": "l2",
+            "time": "10:42:02",
+            "level": "WARN",
+            "message": "RETRY_SCHEDULED"
+          }
+        ]
+      }
+    }
+  ]
+};

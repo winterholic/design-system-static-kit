@@ -16,3 +16,7 @@
 ## EXP-02D Studio 견본 진입
 
 기존 단일 purpose-component 조립 state를 억지로 확장하지 않고 `/studio/workspaces`에 이종 목적 재료를 함께 쓰는 읽기 전용 API 견본 진입을 추가한다. 실제 Core 조립 결과·기존 render route·HTML/Blueprint byte replay를 사용하며 실패 시 export 차단. 웹은 공개 service 경계만 호출하며 합성 요청 데이터는 Core adapter parity 테스트로 고정한다. 3개 상황·light/dark·기존 목적 상세로 이동 가능. arbitrary multi-component editing, IDE enhanced binding export, actual network, 디자인/브라우저 검증은 미완료. 기존 Studio 흐름과 public IDs 변경 없음.
+
+## 통합 보완
+
+#22 Core/Verify 통과, Web 483 pass/1 skip/1 fail. 새 workspace E2E는 Next navigation 직후 이전 light 요청을 읽었다. URL만 기다리지 않고 실제 data-request의 시나리오·모드·컴포넌트 일치를 대기한다. #23 main 669f62ec의 IDE 읽기 전용 모델을 같은 Studio 경로에 합쳐 중복 #24 경로를 대체한다. CSS/Manifest export 추가. 동적 편집 및 extension envelope는 아직 공개하지 않는다.
