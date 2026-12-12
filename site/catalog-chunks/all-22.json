@@ -2,7 +2,7 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 22,
   "pages": 32,
   "materials": [
@@ -786,6 +786,49 @@
       }
     },
     {
+      "id": "purpose:table.inventory-adjustment",
+      "kind": "purpose-family",
+      "category": "purpose-family",
+      "label": "재고 수량 조정",
+      "contexts": [
+        "listing",
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "tags": [
+        "table",
+        "listing",
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "previewUrl": "/previews/14460d9a0c2f82d91428ce03973b8329.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "implemented",
+      "license": "internal",
+      "url": "/components/purpose/table/inventory-adjustment",
+      "purpose": "품목의 가용 수량 안에서 조정 수량을 행별로 입력하고 검증·적용·취소하는 로컬 견본. 고정 식별 열과 읽기 전용 행을 지원한다.",
+      "relatedCategories": [
+        "data"
+      ],
+      "previewUrlsByFamily": {
+        "family:bold": "/previews/6ca5f1e7d423aa719f2b5b5b850f0a08.svg",
+        "family:corporate-formal": "/previews/f2e45ce267a821fecdd4b2aa41eae47e.svg",
+        "family:dense-enterprise": "/previews/d55264423df6d86657d99fc836464a8d.svg",
+        "family:editorial": "/previews/b156817e6def1f7893b71473dc0a9352.svg",
+        "family:elevated-material": "/previews/633eba1c0487b0c1ed5ac1e8ced2f94e.svg",
+        "family:expressive": "/previews/1ba49817a48907ccd5784ed6da613e29.svg",
+        "family:glass": "/previews/3621106772c2ced9cb0a43ab4e1de3f4.svg",
+        "family:luxury": "/previews/a72a67ead0cd742fc5de2b3b6c02828b.svg",
+        "family:outline-precise": "/previews/4a7c18a692d53a7f4e06d3bd7022ce06.svg",
+        "family:quiet": "/previews/97e0fed5c697de357af64bd517874272.svg",
+        "family:soft": "/previews/14460d9a0c2f82d91428ce03973b8329.svg",
+        "family:tonal-layered": "/previews/95506eacfed40dba353e0e372ffbaebd.svg"
+      }
+    },
+    {
       "id": "purpose:table.log-viewer",
       "kind": "purpose-family",
       "category": "purpose-family",
@@ -906,47 +949,6 @@
         "family:quiet": "/previews/a518379108aa6888785c757c161bb1c8.svg",
         "family:soft": "/previews/f584d743623af64f1e1e4b692cea5e7d.svg",
         "family:tonal-layered": "/previews/a8b32169b0d02cad39a962b55cd5439e.svg"
-      }
-    },
-    {
-      "id": "purpose:work.audit-log",
-      "kind": "purpose-family",
-      "category": "purpose-family",
-      "label": "Audit Log",
-      "contexts": [
-        "dashboard",
-        "data",
-        "admin"
-      ],
-      "tags": [
-        "work",
-        "dashboard",
-        "data",
-        "admin"
-      ],
-      "previewUrl": "/previews/33d41493257ca139063ba97596e3aaed.svg",
-      "variantsCount": 1,
-      "statesCount": 0,
-      "qualityStatus": "implemented",
-      "license": "internal",
-      "url": "/components/purpose/work/audit-log",
-      "purpose": "행위자·변경 내용·시각을 표의 헤더 관계로 기록한다.",
-      "relatedCategories": [
-        "work-patterns"
-      ],
-      "previewUrlsByFamily": {
-        "family:bold": "/previews/addede3212409270d77a3a09c786b26a.svg",
-        "family:corporate-formal": "/previews/e194d4505cc60e09c77f8e0bb60839f3.svg",
-        "family:dense-enterprise": "/previews/8d4d587e40a71bd980836076b3d02688.svg",
-        "family:editorial": "/previews/ba246b37de5e72fc36cda6cdf8f47aff.svg",
-        "family:elevated-material": "/previews/c6c57dea5b8659848bd1bc5dd004f2ec.svg",
-        "family:expressive": "/previews/8251ac85b99e563eb09e358a6c46166b.svg",
-        "family:glass": "/previews/e86e4c512bebcfce628afc662e59e640.svg",
-        "family:luxury": "/previews/e16c58f4170df8d8858125df73625b52.svg",
-        "family:outline-precise": "/previews/92d4698ed005c44b13629a987edafa13.svg",
-        "family:quiet": "/previews/3d19eb367c701a54c08c9413fc0fce09.svg",
-        "family:soft": "/previews/33d41493257ca139063ba97596e3aaed.svg",
-        "family:tonal-layered": "/previews/59301793408b68e06fafbc09c06f6a53.svg"
       }
     }
   ]

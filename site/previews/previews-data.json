@@ -2,7 +2,7 @@
   "schemaVersion": "previews/1.0",
   "engineVersion": "0.9.0/1.3.0",
   "catalogVersion": "2.4.0",
-  "totalPreviews": 1926,
+  "totalPreviews": 1938,
   "skipped": [
     {
       "kind": "explore-layout-refusal",
@@ -1968,6 +1968,18 @@
       "height": 360,
       "htmlHash": "e6447c8fe0dbbea7677fbac918030d21"
     },
+    "14460d9a0c2f82d91428ce03973b8329": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/14460d9a0c2f82d91428ce03973b8329.svg",
+      "title": "재고 수량 조정 부드러운 채움 (Soft Rounded)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "754dd3a8af76354db2f984b62be40ab7"
+    },
     "14a2a6528a92e2b5177b8b110d4127f8": {
       "kind": "purpose-family",
       "id": "purpose:card.profile",
@@ -2663,6 +2675,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "fc708aab2e1a4085a68c97e34fd757e9"
+    },
+    "1ba49817a48907ccd5784ed6da613e29": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/1ba49817a48907ccd5784ed6da613e29.svg",
+      "title": "재고 수량 조정 표현형 (Expressive)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "e6f6595e1354e4b5c78a0dc8626806c8"
     },
     "1bd384b825bf922cb71e1069be2bb529": {
       "kind": "purpose-family",
@@ -4932,6 +4956,18 @@
       "height": 360,
       "htmlHash": "6e926e7c59b01a31e8f4d67d8f7fb831"
     },
+    "3621106772c2ced9cb0a43ab4e1de3f4": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/3621106772c2ced9cb0a43ab4e1de3f4.svg",
+      "title": "재고 수량 조정 유리 질감 (Glass)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "95c6ac6706efa9f07b7b2233ce6c55f8"
+    },
     "36942f6b026c8b73a2383af8c9d72b4b": {
       "kind": "purpose-family",
       "id": "purpose:form.checkbox",
@@ -6503,6 +6539,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "bd2c6840691e819e296b0bce6fe58f41"
+    },
+    "4a7c18a692d53a7f4e06d3bd7022ce06": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/4a7c18a692d53a7f4e06d3bd7022ce06.svg",
+      "title": "재고 수량 조정 정밀 외곽선 (Outline Precise)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "7f0fc205739291ece402c99248b04917"
     },
     "4aa22a7b30a40755e0274c75d6a8a00a": {
       "kind": "purpose-family",
@@ -8724,6 +8772,18 @@
       "height": 360,
       "htmlHash": "31e2ebe1f4f94f4d7d6dc83923b68652"
     },
+    "633eba1c0487b0c1ed5ac1e8ced2f94e": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/633eba1c0487b0c1ed5ac1e8ced2f94e.svg",
+      "title": "재고 수량 조정 입체 머티리얼 (Elevated Material)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "701a81d040ebfd721585587f050e4a21"
+    },
     "637eef26ffb3ae55860a3ae4f83db80f": {
       "kind": "purpose-family",
       "id": "purpose:form.grouped-select",
@@ -9587,6 +9647,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "92c1bb679977af31c8806f58a916b460"
+    },
+    "6ca5f1e7d423aa719f2b5b5b850f0a08": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/6ca5f1e7d423aa719f2b5b5b850f0a08.svg",
+      "title": "재고 수량 조정 굵은 대비 (Brutalist)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "3fbc0dde0b7257d09e723705d906a797"
     },
     "6ca6c6206d9d507403665945734421b6": {
       "kind": "chart-preset",
@@ -13176,6 +13248,18 @@
       "height": 360,
       "htmlHash": "6002a1f16eeb6cb11fe92ac2059c8f6e"
     },
+    "95506eacfed40dba353e0e372ffbaebd": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/95506eacfed40dba353e0e372ffbaebd.svg",
+      "title": "재고 수량 조정 톤 계층 (Tonal Layered)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "9daf6925449c09feb35b7ecc5d3dfb83"
+    },
     "956fddbae263b6ff68e95f29f7161361": {
       "kind": "purpose-family",
       "id": "purpose:button.loading",
@@ -13379,6 +13463,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "9f24d7a0bdfdd062b1ddf693d65ddaae"
+    },
+    "97e0fed5c697de357af64bd517874272": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/97e0fed5c697de357af64bd517874272.svg",
+      "title": "재고 수량 조정 조용한 업무 (Minimal Flat)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "e6c03875f41cb3514b7933270eb8b94d"
     },
     "980fbc1a4fdb0a37a7c6e3d919b3e129": {
       "kind": "purpose-family",
@@ -14652,6 +14748,18 @@
       "height": 360,
       "htmlHash": "99dbc2a760c2512ebb61a10a86aa469c"
     },
+    "a72a67ead0cd742fc5de2b3b6c02828b": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/a72a67ead0cd742fc5de2b3b6c02828b.svg",
+      "title": "재고 수량 조정 럭셔리 (Luxury)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "9adfaf2cdffda7962a3cfbda8d9246ac"
+    },
     "a74b33079b7b1f4f2207dcb2a214bc8b": {
       "kind": "chart-preset",
       "id": "chart-preset:erp-treemap-costs",
@@ -15587,6 +15695,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "e016d295fbc39ffa9fabb11a0f58699e"
+    },
+    "b156817e6def1f7893b71473dc0a9352": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/b156817e6def1f7893b71473dc0a9352.svg",
+      "title": "재고 수량 조정 에디토리얼 (Editorial)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "d82ccd8ba6c4897af4f6c3acd4751287"
     },
     "b15cdc8294a737d034fe0198b99dd6af": {
       "kind": "purpose-family",
@@ -18888,6 +19008,18 @@
       "height": 360,
       "htmlHash": "b8007fe11ef433d2886f2064b762f738"
     },
+    "d55264423df6d86657d99fc836464a8d": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/d55264423df6d86657d99fc836464a8d.svg",
+      "title": "재고 수량 조정 고밀도 엔터프라이즈 (Dense Enterprise)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "6c20948c82c14831777fd43a848e8f15"
+    },
     "d5bf19c5fd7d50fa72598976b890e9a6": {
       "kind": "purpose-family",
       "id": "purpose:button.secondary",
@@ -21935,6 +22067,18 @@
       "width": 480,
       "height": 360,
       "htmlHash": "1b8991bf7ce1362210a1be7c37556b78"
+    },
+    "f2e45ce267a821fecdd4b2aa41eae47e": {
+      "kind": "purpose-family",
+      "id": "purpose:table.inventory-adjustment",
+      "ids": [
+        "purpose-family:purpose:table.inventory-adjustment"
+      ],
+      "path": "/previews/f2e45ce267a821fecdd4b2aa41eae47e.svg",
+      "title": "재고 수량 조정 안정된 기업형 (Corporate Formal)",
+      "width": 480,
+      "height": 360,
+      "htmlHash": "3288da8ce4ca7449ec96ff18b6c15f13"
     },
     "f337c934f18a8520f1c556bd6a1a7396": {
       "kind": "purpose-family",

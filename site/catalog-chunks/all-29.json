@@ -2,10 +2,32 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 29,
   "pages": 32,
   "materials": [
+    {
+      "id": "icon:area-security",
+      "kind": "icon",
+      "category": "icon",
+      "label": "security icons",
+      "contexts": [
+        "any"
+      ],
+      "tags": [
+        "icon",
+        "security"
+      ],
+      "previewUrl": null,
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "internal",
+      "url": "/materials",
+      "purpose": "security icons",
+      "relatedCategories": [],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "icon:area-settings",
       "kind": "icon",
@@ -627,35 +649,6 @@
       "license": "internal",
       "url": "/components/layout:single-column",
       "purpose": "Single Column",
-      "relatedCategories": [
-        "layouts"
-      ],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "layout:split-hero",
-      "kind": "layout",
-      "category": "layout",
-      "label": "Split Hero",
-      "contexts": [
-        "landing",
-        "pricing",
-        "commerce",
-        "general"
-      ],
-      "tags": [
-        "layout",
-        "split-hero",
-        "saas-landing",
-        "commerce"
-      ],
-      "previewUrl": "/previews/4d3593e4eba91e997a51c54285559aa5.svg",
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "internal",
-      "url": "/components/layout:split-hero",
-      "purpose": "Split Hero",
       "relatedCategories": [
         "layouts"
       ],

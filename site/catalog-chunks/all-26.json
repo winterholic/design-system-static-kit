@@ -2,10 +2,32 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 26,
   "pages": 32,
   "materials": [
+    {
+      "id": "axis-value:typography.grotesk",
+      "kind": "axis-value",
+      "category": "axis-value",
+      "label": "typography=grotesk",
+      "contexts": [
+        "any"
+      ],
+      "tags": [
+        "axis",
+        "typography"
+      ],
+      "previewUrl": null,
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "implemented",
+      "license": "internal",
+      "url": "/materials",
+      "purpose": "typography=grotesk",
+      "relatedCategories": [],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "axis-value:typography.humanist",
       "kind": "axis-value",
@@ -522,28 +544,6 @@
       "license": "internal",
       "url": "/materials",
       "purpose": "굵은 윤곽과 오프셋",
-      "relatedCategories": [],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "surface:soft-layered",
-      "kind": "surface",
-      "category": "surface",
-      "label": "부드러운 겹침",
-      "contexts": [
-        "any"
-      ],
-      "tags": [
-        "shadow",
-        "product"
-      ],
-      "previewUrl": null,
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "internal",
-      "url": "/materials",
-      "purpose": "부드러운 겹침",
       "relatedCategories": [],
       "previewUrlsByFamily": {}
     }
