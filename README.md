@@ -24,6 +24,8 @@ Core(`src/`)는 React나 Next.js에 의존하지 않습니다. 웹 앱, CLI, RES
 
 ## 현재 플랫폼 상태 (2026-12-04)
 
+후속 개발 방향(2026-12-12): [표현 범위 확장·디자인 백과사전 로드맵](docs/dev/material-expansion-roadmap.md)과 [도메인 시나리오·실행 백로그](docs/dev/material-expansion-backlog.md). 등록 수보다 실제 조립 범위, 디자인 디테일, 탐색/비교/내보내기 증거를 우선한다. 계획이며 구현 완료를 뜻하지 않는다.
+
 신규 조립 경로는 Blueprint 2.7.0(opt-in), 플랫폼 재료 계약 0.9.0, 서비스 계약 1.3.0을 사용한다. 기존 2.4.0 기본 경로와 하위 버전의 호환성은 유지한다. 아래 CLI·REST·MCP 빠른 시작은 기존 호환 경로의 예시이며 전체 최신 기능 목록은 아니다.
 
 최신 커버리지의 출처는 [Material Coverage Manifest](docs/dev/catalog-platform-upgrade/MATERIAL-COVERAGE.json)이다. [초기 플랫폼 기준선](docs/evidence/platform/baseline.json)과 WBS의 과거 수치를 현재 등록량으로 해석하지 않는다. Manifest의 freshness 표시는 두 자료가 다름을 명시한다.

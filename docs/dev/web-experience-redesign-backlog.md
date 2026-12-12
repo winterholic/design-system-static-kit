@@ -1,5 +1,7 @@
 # Web experience redesign backlog — 2026-12-11
 
+2026-12-12 후속 제품 확장 정본: [표현 범위·디자인 백과사전 로드맵](material-expansion-roadmap.md) 및 [실행 백로그](material-expansion-backlog.md). 기존 웹 회귀와 미검증 증거는 본 문서에 유지한다. 물리 iPhone Safari 검증은 확장의 필수 조건에서 제외(데스크톱 핵심, 생성 화면 모바일 대응 및 기존 자동 검사는 유지).
+
 ## Product goal and constraints
 Static Kit is a deterministic design assembly toolkit, not a marketing site, template marketplace or freeform CSS editor. The web UI is a visual exhibition and relationship-aware navigator of the same registered materials and Core contracts used by CLI/REST/MCP. The primary user task is to discover an attractive combination, understand its materials, assemble, validate, and export it without arbitrary code generation. Preserve existing URLs, share links, exports, accessibility, Core compatibility, and measured optimization; do not invent material values or equate compatibility with aesthetic quality.
 
