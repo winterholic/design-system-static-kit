@@ -78,4 +78,6 @@ for (const pilot of pilots) {
 const output=process.argv[2]??'evidence/material-expansion-pilots.json';
 mkdirSync(dirname(output),{recursive:true});
 writeFileSync(output,JSON.stringify({scope:'page-assembly-and-byte-replay-only',sourceSha:process.env.GITHUB_SHA??null,rows},null,2)+'\n');
-if(rows.some(row=>row.status==='unexpected-acceptance'||row.status==='accepted-incomplete'))process.exitCode=1;
+// Once repaired, the two ERP routes are regression gates rather than exploratory gaps.
+const required = new Set(['D02-list','D02-empty','D04-workbench']);
+if(rows.some(row=>row.status==='unexpected-acceptance'||row.status==='accepted-incomplete'||(required.has(row.id)&&row.status!=='render-replay')))process.exitCode=1;

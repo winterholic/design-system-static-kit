@@ -110,7 +110,13 @@ export function checkPurposeCombination(family, {visual, variant = {}, props = {
     else if (!family.props[a].includes(v)) errors.push({code: 'P_PURPOSE_PROP', message: `${a}=${v}는 허용 값이 아닙니다(${family.props[a].join('·')})`});
   }
   for (const k of Object.keys(content)) if (!Object.hasOwn(family.content, k)) errors.push({code: 'P_PURPOSE_CONTENT', message: `${k}는 ${family.id}의 콘텐츠 필드가 아닙니다(허용: ${Object.keys(family.content).join(', ')})`});
-  for (const [k, s] of Object.entries(family.content)) if (s.required && (content[k] === undefined || content[k] === '' || (Array.isArray(content[k]) && !content[k].length))) errors.push({code: 'P_PURPOSE_CONTENT', message: `필수 콘텐츠 없음: ${k}`});
+  // A business table in a non-row state still requires an explicit rows
+  // array, but it may be empty. Ready/partial, all other required content,
+  // and the forbidden sort/selection combinations remain unchanged.
+  const emptyBusinessRows = family.id === 'purpose:table.business'
+    && ['empty', 'loading', 'error'].includes(props.state ?? family.defaults.state);
+  for (const [k, s] of Object.entries(family.content)) if (s.required && (content[k] === undefined || content[k] === '' || (Array.isArray(content[k]) && !content[k].length && !(k === 'rows' && emptyBusinessRows)))) errors.push({code: 'P_PURPOSE_CONTENT', message: `필수 콘텐츠 없음: ${k}`});
+  if (emptyBusinessRows && !Array.isArray(content.rows)) errors.push({code: 'P_PURPOSE_CONTENT', message: 'rows는 배열이어야 합니다'});
   const resolved = {variant: {}, props: {}, visual};
   for (const a of Object.keys(family.variants)) resolved.variant[a] = variant[a] ?? family.defaults[a];
   for (const a of Object.keys(family.props)) resolved.props[a] = props[a] ?? family.defaults[a];
