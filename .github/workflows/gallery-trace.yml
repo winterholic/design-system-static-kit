@@ -1,0 +1,42 @@
+name: Gallery slow-frame attribution
+on:
+  push:
+    branches: [candidate/gallery-trace-20261212]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          node --check scripts/perf/gallery-trace-attribution.mjs
+          npm --workspace apps/web run build
+          npx playwright install --with-deps chromium
+      - name: Collect trace and untraced controls
+        run: |
+          mkdir -p perf-evidence
+          (cd apps/web && exec env DSK_PERF_METRICS=1 API_RATE_BUDGET=10000 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4310) > perf-evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for n in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4310/api/dev/perf-counters >/dev/null; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node scripts/perf/gallery-trace-attribution.mjs --url http://127.0.0.1:4310 --commit "$GITHUB_SHA" --out perf-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery-trace-evidence
+          path: perf-evidence/
+          retention-days: 14

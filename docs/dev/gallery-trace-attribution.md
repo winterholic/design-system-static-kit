@@ -1,0 +1,7 @@
+# Gallery slow-frame attribution — 2026-12-12
+
+Product tree a3422174; no product modification. Scaling candidate 7822c53f / run 48908735963 rejected: exact card/image geometry 96/96, exact PNG hashes 0/96 (24 per Chromium/WebKit × 390/1280), no timing performed. Keep transform scaling. Previous lazy warm/containment/CSS trimming experiments already rejected; do not repeat them.
+
+Collect Chromium CDP traces for the unchanged gallery, alternating three traced and three untraced cold contexts, same 390×844 viewport, CPU4x, same 24 SVGs/geometry, full first down/up 1500ms per leg. Browser user timing marker anchors trace clock to slow-frame intervals; report overlapping complete and paired begin/end events, distinguished by main vs other thread. Retain raw compressed traces and request counts. Report trace perturbation versus untraced controls before interpreting. Events are nested and overlap, cannot sum durations or infer causation from overlap alone. Linux Chromium timing cannot establish native iOS GPU/touch behavior. Only change product if evidence identifies a specific actionable path with preserved fidelity and measured improvement. Otherwise end automated tuning and retain physical-device acceptance as open.
+
+Final product identity verified run 48908085477. Main CI 48908023244 / 48908023281 still running at inspection. Separate diagnostic branch deliberately avoids cancelling main validation.
