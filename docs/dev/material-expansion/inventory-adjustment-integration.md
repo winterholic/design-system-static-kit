@@ -11,3 +11,7 @@
 초기 SHA a068952f에서 handoff baseline 누락, 125개 고정 단언, 생성물 drift가 확인됐다. 기존 125개 성공 경로 집합은 변경하지 않고 총 등록 수만 126으로 확장한다. 후보 브랜치 전용 재생성 작업은 기존 공식 생성 명령을 실행하고 새 재료 단위 시험 및 handoff 감사 통과 후 site/docs/cache만 동일 브랜치에 fast-forward 커밋한다. main 쓰기 및 강제 푸시 금지. 재생성 이후 임시 workflow 제거와 전체 PR CI 재실행이 필요하다.
 
 재생성 1차 run 48924347557: 생성 명령은 통과했으나 신규 material 직접 검증 3건에서 미정의 `--kit-on-action`으로 조립 실패. 기존 버튼 패밀리와 같은 `--kit-onAction`으로 CSS 및 대비 쌍을 교정한다. 새 재생성 run은 비용이 큰 생성 전 직접 검증을 먼저 수행한다. 대비 검사를 완화하지 않는다.
+
+## 생성물 반영 및 CI 환경 안정화
+
+run 48924991682 성공: 직접 material 시험, 공식 생성물 재생성·byte 검사, handoff 전수 감사와 후보 브랜치 커밋(dd41153c)까지 통과. 임시 write workflow 제거. 봇 커밋 이후 PR checks action_required 상태이므로 사람 계정의 후속 커밋으로 정상 PR 검증을 시작한다. #22 run 48924686391/48924686433의 실패는 Chromium 설치 이전 Ubuntu 26.04 Microsoft apt 403이며 Core/coverage/generated 및 Web 본체는 성공했다. Verify/Web runner를 24.04로 고정해 재현 가능한 기반을 사용한다. 검증 명령·required checks는 변경하지 않는다. 전체 CI와 browser 성공 전 main 병합 금지.
