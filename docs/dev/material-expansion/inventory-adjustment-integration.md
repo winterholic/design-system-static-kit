@@ -27,3 +27,7 @@ run 48927119493: coverage/generated 성공, 전체 family layer registry·고정
 run 48951122462: scoped a11y assertion failure was caused by `one(dom, selector)` not accepting a scope parameter. It repeatedly read first-row SKU. Use query(dom,selector,row) and assert exactly one match for each row, including locked control. All names must still contain their own SKU. Retrigger candidate regeneration.
 
 run 48952301452 전체 성공: 등록/접근성 집중 시험, 390px overflow 및 편집 browser, table family layout 전수, 공식 재생성, coverage bytes, handoff audit까지 완료. 생성물 커밋 e62b113a. 임시 branch-scoped regeneration workflow 제거 후 최종 전체 CI 재요청. EXP-01 완료 체크는 별도 유지.
+
+## EXP-01F · 기본 Studio 전달 보강
+
+#21의 generated baseline은 재고 조정 기본 전달에서 dashboard-grid detail 3개, ERP work 4개를 배치하여 거절되었다. 기존 단일 ERP 실물 조립이 통과한 계약을 바탕으로 이 목적 ID에만 자동 단일 work placement 후보를 추가한다. 명시적 배치 선택과 다른 패밀리의 기존 기본값은 바꾸지 않는다. URL의 compare/swap/content/export 전 단계에서 요청·콘텐츠·폭·단일 목적 재료 및 실제 Blueprint replay를 검증한다. coverage 정의 위치는 실제 등록 entry 모듈로 교정한다. 공식 coverage/build 재생성 및 전체 CI 전에는 Studio 지원 완료로 기록하지 않는다. 현재 #21 진행 중인 CI를 보존하기 위해 독립 후속 브랜치로 분리.

@@ -222,6 +222,15 @@ export function evaluatePurposeStudioHandoff({family, cq, service, registry}) {
       if (attempt.normalized.pcontentIssues.length) break;
     }
   }
+  // A stock adjustment grid is one operational surface, not three independent specimens.
+  if (!currentCq.placement && !handoff && family.id === 'purpose:table.inventory-adjustment') {
+    const dashboard = pagePurposes.find(pagePurpose => pagePurpose.id === 'work-dashboard');
+    if (dashboard) {
+      const attempt = checkHandoff(dashboard, {layout: 'erp-workspace', purposeSlot: 'work', device: currentCq.device});
+      handoffAttempts.push(attempt);
+      if (accepted(attempt)) handoff = attempt;
+    }
+  }
   // A dense table variant can occupy the dashboard's single detail slot.
   if (!currentCq.placement && !handoff && family.id === 'purpose:table.dense' && currentCq.visual === 'dense-enterprise') {
     const dashboard = pagePurposes.find(pagePurpose => pagePurpose.id === 'work-dashboard');

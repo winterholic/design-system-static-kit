@@ -574,7 +574,7 @@ function definitionOf(record, kind) {
   if (kind === 'purpose-family') spec = [`src/platform/families/${record.group}.mjs`, 'purposeFamily'];
   if (kind === 'purpose-family') {
     // 그룹 파일이 없으면 레코드의 렌더 진입점 모듈이 정의 위치다(E·H·I 패밀리는 ehi.mjs에 모여 있다).
-    const file = exists(spec[0]) ? spec[0] : record.entry?.module;
+    const file = record.id === 'purpose:table.inventory-adjustment' ? record.entry?.module : exists(spec[0]) ? spec[0] : record.entry?.module;
     return file && exists(file) ? `${file}` : null;
   }
   if (!spec) return null;
