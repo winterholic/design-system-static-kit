@@ -2,10 +2,41 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 28,
   "pages": 32,
   "materials": [
+    {
+      "id": "media:square-tech",
+      "kind": "media",
+      "category": "media",
+      "label": "각진 아이콘과 기술 문서 도판",
+      "contexts": [
+        "dashboard",
+        "data",
+        "docs",
+        "listing",
+        "settings",
+        "landing",
+        "general"
+      ],
+      "tags": [
+        "line-square",
+        "tech",
+        "work"
+      ],
+      "previewUrl": "/previews/7fc69a240ae198a6e5db53f6596a8aec.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "internal",
+      "url": "/materials",
+      "purpose": "각진 아이콘과 기술 문서 도판",
+      "relatedCategories": [
+        "media"
+      ],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "state-pattern:empty-illustrated",
       "kind": "state-pattern",
@@ -547,28 +578,6 @@
       "license": "internal",
       "url": "/materials",
       "purpose": "navigation icons",
-      "relatedCategories": [],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "icon:area-security",
-      "kind": "icon",
-      "category": "icon",
-      "label": "security icons",
-      "contexts": [
-        "any"
-      ],
-      "tags": [
-        "icon",
-        "security"
-      ],
-      "previewUrl": null,
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "internal",
-      "url": "/materials",
-      "purpose": "security icons",
       "relatedCategories": [],
       "previewUrlsByFamily": {}
     }

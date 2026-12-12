@@ -2,10 +2,36 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 31,
   "pages": 32,
   "materials": [
+    {
+      "id": "chart-preset:analytics-retention-heatmap",
+      "kind": "chart-preset",
+      "category": "chart",
+      "label": "분석 코호트 잔존율",
+      "contexts": [
+        "data"
+      ],
+      "tags": [
+        "chart",
+        "analytics",
+        "heatmap",
+        "data"
+      ],
+      "previewUrl": "/previews/df344fcfa53e8d3ff3c7f16631023eeb.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "MIT",
+      "url": "/components/chart-preset:analytics-retention-heatmap",
+      "purpose": "분석 코호트 잔존율: heatmap 차트로 analytics 맥락의 데이터를 보여 줍니다.",
+      "relatedCategories": [
+        "charts"
+      ],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "chart-preset:analytics-traffic-lines",
       "kind": "chart-preset",
@@ -601,30 +627,6 @@
       "purpose": "ERP 프로젝트 완료율: progress-chart 차트로 erp 맥락의 데이터를 보여 줍니다.",
       "relatedCategories": [
         "charts"
-      ],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "component:stack",
-      "kind": "layout-component",
-      "category": "layout-component",
-      "label": "Stack",
-      "contexts": [
-        "any"
-      ],
-      "tags": [
-        "layout",
-        "stack"
-      ],
-      "previewUrl": "/previews/a19b33bd75d35ea1c05e2ed32eb15601.svg",
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "internal",
-      "url": "/components/component:stack",
-      "purpose": "Stack 레이아웃 부품: 화면 영역을 배치합니다.",
-      "relatedCategories": [
-        "layouts"
       ],
       "previewUrlsByFamily": {}
     }

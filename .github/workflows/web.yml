@@ -21,7 +21,7 @@ concurrency:
 jobs:
   web:
     if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
   web-layout:
     name: Layout Quality
     if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

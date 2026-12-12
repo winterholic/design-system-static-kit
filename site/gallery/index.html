@@ -20216,6 +20216,7 @@ const {FEEDBACK_FAMILIES} = __m("platform/families/feedback.mjs");
 const {INFO_MEDIA_FAMILIES} = __m("platform/families/info-media.mjs");
 const {EHI_FAMILIES} = __m("platform/families/ehi.mjs");
 const {DATA_DISPLAY_FAMILIES} = __m("platform/families/data-display.mjs");
+const {inventoryAdjustment, renderInventoryAdjustment} = __m("platform/families/inventory-adjustment.mjs");
 const {WORK_PATTERN_FAMILIES} = __m("platform/families/work-patterns.mjs");
 const {MOBILE_FAMILIES} = __m("platform/families/mobile.mjs");
 const {renderButton} = __m("materials/button.mjs");
@@ -20344,7 +20345,7 @@ const normalizePurpose = f => {
 
 const COMPONENT_CONTRACTS = Object.freeze([
   ...BASE_COMPONENTS.map(normalizeBase),
-  ...[...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES].map(normalizePurpose),
+  ...[...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, inventoryAdjustment, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES].map(normalizePurpose),
 ]);
 
 function validateComponentContracts(contracts = ALL_COMPONENT_CONTRACTS) {
@@ -20404,6 +20405,7 @@ const RENDERER_MODULE_EXPORTS = Object.freeze({
   'src/platform/families/form-controls.mjs': {renderFormControl: Renderer15_renderFormControl},
   'src/platform/families/table.mjs': {renderTableBusiness: Renderer16_renderTableBusiness, renderTableAnalytic: Renderer16_renderTableAnalytic, renderTableDense: Renderer16_renderTableDense},
   'src/platform/families/data-display.mjs': {renderFilterable: Renderer17_renderFilterable, renderExpandable: Renderer17_renderExpandable, renderGrouped: Renderer17_renderGrouped, renderTree: Renderer17_renderTree, renderInspector: Renderer17_renderInspector, renderLogViewer: Renderer17_renderLogViewer, renderDiff: Renderer17_renderDiff},
+  'src/platform/families/inventory-adjustment.mjs': {renderInventoryAdjustment},
   'src/platform/families/feedback.mjs': {renderFeedbackConfirm: Renderer18_renderFeedbackConfirm, renderFeedbackError: Renderer18_renderFeedbackError, renderFeedbackWarning: Renderer18_renderFeedbackWarning, renderFeedbackProgress: Renderer18_renderFeedbackProgress, renderFeedbackResult: Renderer18_renderFeedbackResult},
   'src/platform/families/info-media.mjs': {renderStatusBadge: Renderer19_renderStatusBadge, renderAvatar: Renderer19_renderAvatar, renderAvatarGroup: Renderer19_renderAvatarGroup, renderAccordion: Renderer19_renderAccordion, renderCollapsible: Renderer19_renderCollapsible, renderCounter: Renderer19_renderCounter, renderNotificationIndicator: Renderer19_renderNotificationIndicator, renderKeyboardShortcut: Renderer19_renderKeyboardShortcut, renderMetadataRow: Renderer19_renderMetadataRow, renderStatComparison: Renderer19_renderStatComparison, renderResponsiveImage: Renderer19_renderResponsiveImage, renderCarousel: Renderer19_renderCarousel, renderAudioPlayer: Renderer19_renderAudioPlayer, renderFilePreview: Renderer19_renderFilePreview, renderImageComparison: Renderer19_renderImageComparison, renderFigureCaption: Renderer19_renderFigureCaption},
   'src/platform/families/ehi.mjs': {renderCollapsibleSidebar: Renderer20_renderCollapsibleSidebar, renderNavigationDrawer: Renderer20_renderNavigationDrawer, renderCommandMenu: Renderer20_renderCommandMenu, renderContextMenu: Renderer20_renderContextMenu, renderDrawer: Renderer20_renderDrawer, renderPopover: Renderer20_renderPopover, renderDropdownMenu: Renderer20_renderDropdownMenu, renderContextualHelp: Renderer20_renderContextualHelp, renderCallout: Renderer20_renderCallout, renderCircularProgress: Renderer20_renderCircularProgress, renderLoadingOverlay: Renderer20_renderLoadingOverlay, renderStatusIndicator: Renderer20_renderStatusIndicator},
@@ -21562,6 +21564,7 @@ const {FEEDBACK_FAMILIES} = __m("platform/families/feedback.mjs");
 const {INFO_MEDIA_FAMILIES, INFO_FAMILIES, MEDIA_FAMILIES} = __m("platform/families/info-media.mjs");
 const {EHI_FAMILIES} = __m("platform/families/ehi.mjs");
 const {DATA_DISPLAY_FAMILIES} = __m("platform/families/data-display.mjs");
+const {inventoryAdjustment} = __m("platform/families/inventory-adjustment.mjs");
 const {WORK_PATTERN_FAMILIES, WORK_PATTERN_IDS} = __m("platform/families/work-patterns.mjs");
 const {MOBILE_FAMILIES} = __m("platform/families/mobile.mjs");
 
@@ -21582,7 +21585,7 @@ const PURPOSE_FAMILY_IDS = Object.freeze([
   'purpose:form.slider', 'purpose:form.range-slider', 'purpose:form.rating', 'purpose:form.color', 'purpose:form.date', 'purpose:form.date-range',
   'purpose:form.time', 'purpose:form.datetime', 'purpose:form.month', 'purpose:form.week', 'purpose:form.schedule',
   'purpose:table.business', 'purpose:table.analytic', 'purpose:table.dense',
-  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff',
+  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff', 'purpose:table.inventory-adjustment',
   'purpose:feedback.confirm', 'purpose:feedback.error', 'purpose:feedback.warning', 'purpose:feedback.progress', 'purpose:feedback.result',
   'purpose:info.status-badge', 'purpose:info.avatar', 'purpose:info.avatar-group', 'purpose:info.accordion', 'purpose:info.collapsible',
   'purpose:info.counter', 'purpose:info.notification-indicator', 'purpose:info.keyboard-shortcut', 'purpose:info.metadata-row', 'purpose:info.stat-comparison',
@@ -21594,7 +21597,7 @@ const PURPOSE_FAMILY_IDS = Object.freeze([
   ...MOBILE_FAMILIES.map(f => f.id),
 ]);
 
-const PURPOSE_FAMILIES = Object.freeze([...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES]);
+const PURPOSE_FAMILIES = Object.freeze([...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, inventoryAdjustment, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES]);
 const BY_ID = new Map(PURPOSE_FAMILIES.map(f => [f.id, f]));
 const getPurposeFamily = id => BY_ID.get(id) ?? null;
 const listPurposeFamilies = group => PURPOSE_FAMILIES.filter(f => !group || f.group === group);
@@ -22609,6 +22612,119 @@ exports.INFO_MEDIA_FAMILIES = INFO_MEDIA_FAMILIES;
 exports.INFO_MEDIA_RUNTIME_IDS = INFO_MEDIA_RUNTIME_IDS;
 exports.INFO_MEDIA_RUNTIME = INFO_MEDIA_RUNTIME;
 };
+__defs["platform/families/inventory-adjustment.mjs"] = function (exports, __m) {
+// EXP-01E: purpose-specific stock quantity adjustment. No remote writes.
+const {definePurposeFamily} = __m("platform/families/kit.mjs");
+const {integer, normalizeInventory, renderInventoryCandidate, attachInventoryCandidate, INVENTORY_CANDIDATE_CSS} = __m("platform/families/inventory-grid-candidate.mjs");
+const TABLE='base-component:data-table';
+const INVENTORY_PURPOSE='purpose:table.inventory-adjustment';
+const inventoryAdjustment=definePurposeFamily({
+ id:INVENTORY_PURPOSE, group:'table',label:'재고 수량 조정',
+ purpose:'품목의 가용 수량 안에서 조정 수량을 행별로 입력하고 검증·적용·취소하는 로컬 견본. 고정 식별 열과 읽기 전용 행을 지원한다.',
+ contexts:['listing','dashboard','data','admin'],bases:[TABLE],children:[TABLE],
+ entry:{module:'src/platform/families/inventory-adjustment.mjs',export:'renderInventoryAdjustment'},
+ variants:{},props:{state:['ready','empty']},defaults:{state:'ready'},
+ content:{title:{required:true,type:'string'},rows:{required:true,type:'array<{id,sku,name,location,available,quantity,locked?,issue?}>'}},
+ states:['ready','empty','editing','invalid','locked','locally-changed'],
+ interactions:[{on:'편집·Enter·Escape·적용·취소',behavior:'수량 유효성 검사, 로컬 반영과 포커스 복구. 외부 저장 없음',runtime:'attachInventoryCandidate'}],
+ responsive:{strategy:'container',breakpoints:['640px'],behavior:'식별 열과 머리글을 고정하고 표 자체만 가로·세로 스크롤한다.'},
+ a11y:{role:'native table in labelled region',keyboard:'Tab으로 편집 버튼과 수량 입력, Enter 적용, Escape 취소',conditions:['품목별 입력 및 작업 이름','오류와 변경 수의 텍스트 안내','읽기 전용 행 편집 불가']},
+ pairs:[['--kit-text','--kit-surface',7,'table values'],['--kit-muted','--kit-surface',4.5,'descriptions'],['--kit-text','--kit-sunken',4.5,'table headers'],['--kit-danger','--kit-surface',4.5,'validation text'],['--kit-onAction','--kit-action',4.5,'apply'],['--kit-focus','--kit-surface',3,'keyboard focus']],
+ parents:['slot:main'],
+ example:{variant:{},props:{state:'ready'},content:{title:'센터 재고 조정',rows:[{id:'a',sku:'RM-4812',name:'스테인리스 체결 부품',location:'인천 A-12',available:120,quantity:18},{id:'b',sku:'RM-4813',name:'정밀 가공 하우징',location:'평택 B-09',available:8,quantity:3,issue:'부분 실패 · 재검토 필요'},{id:'c',sku:'RM-4820',name:'검수 대기 소재',location:'인천 Q-04',available:50,quantity:0,locked:true}]}},
+ render:renderInventoryAdjustment,
+ css:INVENTORY_CANDIDATE_CSS+`
+ .pf-table-inventory-adjustment .inv-candidate{border:var(--pf-border);padding:var(--pf-pad);gap:var(--pf-gap)}
+ .pf-table-inventory-adjustment .inv-head h2{font-weight:var(--pf-title-weight)}
+ .pf-table-inventory-adjustment .inv-scroll{border:var(--pf-border);border-radius:var(--kit-radius)}
+ .pf-table-inventory-adjustment .inv-scroll th,.pf-table-inventory-adjustment .inv-scroll td{padding-block:var(--pf-cell-pad)}
+ .pf-table-inventory-adjustment .inv-scroll thead th{border-bottom:var(--pf-rule);letter-spacing:var(--pf-label-track)}
+ .pf-table-inventory-adjustment .inv-candidate :is(button,input,.inv-scroll):focus-visible{outline-width:var(--pf-focus-w);outline-offset:var(--pf-focus-off)}
+ `
+});
+function renderInventoryAdjustment(ctx){
+ const data=normalizeInventory(ctx.content);
+ if((ctx.props.state==='empty')!==(!data.rows.length))throw new TypeError('Inventory state must match rows');
+ // Resolve the real table member before using its visual context. The editable
+ // native cell structure is purpose-specific, not the read-only base table.
+ ctx.resolve(TABLE,{state:ctx.props.state,sortable:false,selectable:false,responsive:'scroll'});
+ return renderInventoryCandidate(ctx.content,ctx.id);
+}
+const inventoryRuntimeFor=ids=>ids.includes(INVENTORY_PURPOSE)?`;(function(){${integer.toString()};${attachInventoryCandidate.toString()};document.querySelectorAll('[data-inv-root]').forEach(root=>{if(root.closest('[data-purpose]')?.dataset.purpose==='table.inventory-adjustment')attachInventoryCandidate(root)});})();`:'';
+
+exports.INVENTORY_PURPOSE = INVENTORY_PURPOSE;
+exports.inventoryAdjustment = inventoryAdjustment;
+exports.renderInventoryAdjustment = renderInventoryAdjustment;
+exports.inventoryRuntimeFor = inventoryRuntimeFor;
+};
+__defs["platform/families/inventory-grid-candidate.mjs"] = function (exports, __m) {
+// EXP-01 internal candidate. Not a registered material or public API.
+function integer(raw,min,max){if(typeof raw!=='string'||! /^(0|[1-9]\d*)$/.test(raw))return null;const n=Number(raw);return Number.isSafeInteger(n)&&n>=min&&n<=max?n:null}
+
+function normalizeInventory(input){
+  const fail=msg=>{throw new TypeError(msg)};
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['title','rows'].includes(k)))fail('Invalid inventory input');
+  const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+  if(!text(input.title,100)||!Array.isArray(input.rows)||input.rows.length>40)fail('Invalid inventory title or row count');
+  const ids=new Set();
+  return {title:input.title,rows:input.rows.map(r=>{
+    if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!['id','sku','name','location','available','quantity','locked','issue'].includes(k)))fail('Invalid row shape');
+    if(typeof r.id!=='string'||!/^[a-z][a-z0-9-]{0,47}$/.test(r.id)||ids.has(r.id))fail('Invalid or duplicate row id');
+    ids.add(r.id);
+    if(!text(r.sku,64)||!text(r.name,120)||!text(r.location,80))fail('Invalid row text');
+    if(!Number.isSafeInteger(r.available)||r.available<0||r.available>1000000||!Number.isSafeInteger(r.quantity)||r.quantity<0||r.quantity>r.available)fail('Invalid row quantity');
+    if(r.locked!==undefined&&typeof r.locked!=='boolean')fail('Invalid row lock');
+    if(r.issue!==undefined&&!text(r.issue,160))fail('Invalid row issue');
+    return {id:r.id,sku:r.sku,name:r.name,location:r.location,available:r.available,quantity:r.quantity,locked:r.locked??false,issue:r.issue??''};
+  })};
+}
+
+function escapeText(value){return String(value).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+
+function renderInventoryCandidate(input,id='inventory-candidate'){
+  const data=normalizeInventory(input),e=escapeText;
+  if(typeof id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(id))throw new TypeError('Invalid instance id');
+  const body=data.rows.map(r=>`<tr data-inv-row="${e(r.id)}" data-available="${r.available}" data-original="${r.quantity}" data-current="${r.quantity}"${r.locked?' data-locked':''}>
+<th scope="row"><span class="inv-sku">${e(r.sku)}</span><span class="inv-name">${e(r.name)}</span></th>
+<td>${e(r.location)}</td><td class="inv-number">${r.available}</td>
+<td class="inv-number"><span data-inv-value>${r.quantity}</span><input hidden data-inv-input type="text" inputmode="numeric" maxlength="7" aria-label="${e(r.sku)} 조정 수량" aria-describedby="${id}-${r.id}-error" value="${r.quantity}"><span class="inv-error" id="${id}-${r.id}-error" data-inv-error></span></td>
+<td><span data-inv-state>${r.locked?'읽기 전용':r.issue?'확인 필요':'미변경'}</span>${r.issue?`<small class="inv-issue">${e(r.issue)}</small>`:''}</td>
+<td class="inv-actions"><button type="button" data-inv-edit disabled aria-label="${e(r.sku)} 편집">편집</button><button type="button" data-inv-apply hidden aria-label="${e(r.sku)} 적용">적용</button><button type="button" data-inv-cancel hidden aria-label="${e(r.sku)} 취소">취소</button></td></tr>`).join('');
+  return `<section class="inv-candidate" data-inv-root aria-labelledby="${id}-title"><header class="inv-head"><div><p class="inv-eyebrow">재고 운영 / 로컬 견본</p><h2 id="${id}-title">${e(data.title)}</h2><p>수량을 수정하고 행별로 적용하거나 취소합니다. 서버에 저장하지 않습니다.</p></div><p class="inv-count" data-inv-count role="status">${data.rows.length}건 · 변경 0건</p></header>
+<div class="inv-scroll" data-layout-scroll role="region" aria-label="재고 조정 표" tabindex="0"><table><thead><tr><th scope="col">SKU / 품목</th><th scope="col">보관 위치</th><th scope="col">가용 수량</th><th scope="col">조정 수량</th><th scope="col">상태</th><th scope="col">작업</th></tr></thead><tbody>${body||'<tr><td colspan="6" class="inv-empty">조정할 재고가 없습니다.</td></tr>'}</tbody></table></div>
+<p class="inv-foot" data-inv-live role="status" aria-live="polite">로컬 변경만 표시합니다.</p></section>`;
+}
+
+function attachInventoryCandidate(root){
+  if(!root||!root.matches('[data-inv-root]'))throw new TypeError('Inventory root required');
+  if(root.dataset.invAttached==='true')return;
+  root.dataset.invAttached='true';
+  for(const row of root.querySelectorAll('[data-inv-row]:not([data-locked])'))row.querySelector('[data-inv-edit]').disabled=false;
+  const q=(row,key)=>row.querySelector('[data-inv-'+key+']');
+  const announce=msg=>q(root,'live').textContent=msg;
+  const updateCount=()=>{const rows=[...root.querySelectorAll('[data-inv-row]')];q(root,'count').textContent=rows.length+'건 · 변경 '+rows.filter(r=>r.dataset.current!==r.dataset.original).length+'건'};
+  function close(row){q(row,'input').hidden=true;q(row,'value').hidden=false;q(row,'edit').hidden=false;q(row,'apply').hidden=true;q(row,'cancel').hidden=true;q(row,'input').removeAttribute('aria-invalid');q(row,'error').textContent='';q(row,'edit').focus();}
+  function edit(row){if(row.hasAttribute('data-locked'))return;const input=q(row,'input');input.value=row.dataset.current;input.hidden=false;q(row,'value').hidden=true;q(row,'edit').hidden=true;q(row,'apply').hidden=false;q(row,'cancel').hidden=false;input.focus();input.select();}
+  function cancel(row){close(row);announce('편집을 취소했습니다.');}
+  function apply(row){const input=q(row,'input'),n=integer(input.value,0,Number(row.dataset.available));if(n===null){input.setAttribute('aria-invalid','true');q(row,'error').textContent='0~'+row.dataset.available+' 사이의 정수를 입력하세요.';input.focus();announce('수량을 확인하세요.');return;}
+    row.dataset.current=String(n);q(row,'value').textContent=String(n);
+    q(row,'state').textContent=row.dataset.current===row.dataset.original?(row.querySelector('.inv-issue')?'확인 필요':'미변경'):'로컬 변경';
+    close(row);updateCount();announce('수량을 로컬에 반영했습니다. 서버 저장은 하지 않았습니다.');
+    root.dispatchEvent(new CustomEvent('kit-inventory-preview-change',{bubbles:true,detail:{id:row.dataset.invRow,quantity:n}}));
+  }
+  root.addEventListener('click',event=>{const b=event.target.closest('button');if(!b||!root.contains(b)||b.disabled)return;const row=b.closest('[data-inv-row]');if(!row||row.hasAttribute('data-locked')||b.hidden)return;if(b.hasAttribute('data-inv-edit'))edit(row);else if(b.hasAttribute('data-inv-cancel'))cancel(row);else if(b.hasAttribute('data-inv-apply'))apply(row)});
+  root.addEventListener('keydown',event=>{const input=event.target.closest('[data-inv-input]');if(!input||!root.contains(input)||input.hidden||event.isComposing||event.keyCode===229)return;const row=input.closest('[data-inv-row]');if(event.key==='Escape'){event.preventDefault();cancel(row)}else if(event.key==='Enter'){event.preventDefault();apply(row)}});
+}
+
+const INVENTORY_CANDIDATE_CSS = ".inv-candidate{font:inherit;color:var(--kit-text);background:var(--kit-surface);min-width:0;width:100%;max-width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--kit-sp-item);border:1px solid var(--kit-border);border-radius:var(--kit-radius);padding:var(--kit-sp-item)}\n.inv-candidate [hidden]{display:none!important}.inv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--kit-sp-item);flex-wrap:wrap}.inv-head h2{font:600 max(16px,var(--kit-t-sub))/1.3 var(--kit-heading);margin:0}.inv-head p,.inv-foot{margin:0;color:var(--kit-muted);font-size:max(14px,var(--kit-t-small));overflow-wrap:anywhere}.inv-head .inv-eyebrow{font-size:max(14px,var(--kit-t-caption));font-weight:600;margin-bottom:var(--kit-sp-tight)}.inv-count{font-variant-numeric:tabular-nums;white-space:nowrap}\n.inv-scroll{min-width:0;width:100%;box-sizing:border-box;max-width:100%;max-height:26rem;overflow:auto;border:1px solid var(--kit-border)}.inv-scroll table{border-collapse:separate;border-spacing:0;width:100%;min-width:52rem;font-size:max(14px,var(--kit-t-small))}.inv-scroll th,.inv-scroll td{padding:var(--kit-sp-near);border-bottom:1px solid var(--kit-border);text-align:start;vertical-align:middle;background:var(--kit-surface)}.inv-scroll thead th{position:sticky;top:0;z-index:2;background:var(--kit-sunken);font-weight:600;white-space:nowrap}.inv-scroll tr>th:first-child{position:sticky;left:0;z-index:1;min-width:10rem;max-width:14rem;border-right:1px solid var(--kit-border)}.inv-scroll thead th:first-child{z-index:3}.inv-sku,.inv-name,.inv-issue,.inv-error{display:block;overflow-wrap:anywhere}.inv-sku{font-family:var(--kit-mono);font-weight:600}.inv-name,.inv-issue{font-size:max(14px,var(--kit-t-caption));color:var(--kit-muted)}.inv-error{color:var(--kit-danger);max-width:12rem}.inv-scroll td.inv-number{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.inv-number input{width:7ch;text-align:end}.inv-actions{white-space:nowrap}.inv-actions button+button{margin-inline-start:var(--kit-sp-tight)}.inv-candidate button,.inv-candidate input{font:inherit;color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius);padding:var(--kit-sp-tight) var(--kit-sp-near);min-height:32px;position:relative;box-sizing:border-box}.inv-candidate button[data-inv-apply]{background:var(--kit-action);color:var(--kit-onAction)}.inv-candidate button:disabled{opacity:.55;cursor:not-allowed}.inv-candidate :is(button,input,.inv-scroll):focus-visible{outline:2px solid var(--kit-focus);outline-offset:-2px}.inv-candidate input[aria-invalid=true]{border-color:var(--kit-danger)}.inv-scroll .inv-empty{text-align:center;padding:var(--kit-sp-item)}@media(max-width:640px){.inv-candidate button,.inv-candidate input{min-height:44px}.inv-scroll tr>th:first-child{min-width:8rem;max-width:10rem}}";
+
+
+exports.integer = integer;
+exports.normalizeInventory = normalizeInventory;
+exports.renderInventoryCandidate = renderInventoryCandidate;
+exports.attachInventoryCandidate = attachInventoryCandidate;
+exports.INVENTORY_CANDIDATE_CSS = INVENTORY_CANDIDATE_CSS;
+};
 __defs["platform/families/inventory.mjs"] = function (exports, __m) {
 /**
  * §6.2 필수 컴포넌트 207항목의 분류(docs/platform/components.md 분류표의 원천).
@@ -22773,8 +22889,9 @@ function checkPurposeCombination(family, {visual, variant = {}, props = {}, cont
   // A business table in a non-row state still requires an explicit rows
   // array, but it may be empty. Ready/partial, all other required content,
   // and the forbidden sort/selection combinations remain unchanged.
-  const emptyBusinessRows = family.id === 'purpose:table.business'
-    && ['empty', 'loading', 'error'].includes(props.state ?? family.defaults.state);
+  const emptyBusinessRows = (family.id === 'purpose:table.business'
+    && ['empty', 'loading', 'error'].includes(props.state ?? family.defaults.state))
+    || (family.id === 'purpose:table.inventory-adjustment' && (props.state ?? family.defaults.state) === 'empty');
   for (const [k, s] of Object.entries(family.content)) if (s.required && (content[k] === undefined || content[k] === '' || (Array.isArray(content[k]) && !content[k].length && !(k === 'rows' && emptyBusinessRows)))) errors.push({code: 'P_PURPOSE_CONTENT', message: `필수 콘텐츠 없음: ${k}`});
   if (emptyBusinessRows && !Array.isArray(content.rows)) errors.push({code: 'P_PURPOSE_CONTENT', message: 'rows는 배열이어야 합니다'});
   const resolved = {variant: {}, props: {}, visual};
@@ -25242,6 +25359,7 @@ const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
+const {inventoryRuntimeFor} = __m("platform/families/inventory-adjustment.mjs");
 const {renderState} = __m("platform/data/states.mjs");
 const {typeErrorCode} = __m("platform/pipeline.mjs");
 const {responsiveQualityCSS} = __m("platform/responsive-quality.mjs");
@@ -25516,7 +25634,7 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + fabRuntime;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));
@@ -30690,7 +30808,7 @@ function validateBlueprint(input) {
             ? /^platform-purpose-(0|[1-9]\d*)$/.exec(n.label) : null;
           if (!match) return false;
           const p = input.materials.purposes[Number(match[1])];
-          return plain(p) && p.id === 'purpose:table.business' && p.placement === undefined;
+          return plain(p) && ['purpose:table.business', 'purpose:table.inventory-adjustment'].includes(p.id) && p.placement === undefined;
         });
       for (const groupOf of pt.require) if (!groupOf.some(x => types.has(x) || (x === 'table' && purposeTable))) error('$.tree', 'PAGE_REQUIRE', `${pt.label} 페이지에는 ${groupOf.join(' · ')} 중 하나 이상이 필요합니다.`);
       for (const x of pt.forbid ?? []) if (types.has(x)) error(firstSeen[x], 'PAGE_FORBID', `${pt.label} 페이지에는 ${x}를 둘 수 없습니다.`);

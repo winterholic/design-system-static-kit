@@ -29,6 +29,7 @@ import {FEEDBACK_FAMILIES} from './feedback.mjs';
 import {INFO_MEDIA_FAMILIES, INFO_FAMILIES, MEDIA_FAMILIES} from './info-media.mjs';
 import {EHI_FAMILIES} from './ehi.mjs';
 import {DATA_DISPLAY_FAMILIES} from './data-display.mjs';
+import {inventoryAdjustment} from './inventory-adjustment.mjs';
 import {WORK_PATTERN_FAMILIES, WORK_PATTERN_IDS} from './work-patterns.mjs';
 import {MOBILE_FAMILIES} from './mobile.mjs';
 
@@ -49,7 +50,7 @@ export const PURPOSE_FAMILY_IDS = Object.freeze([
   'purpose:form.slider', 'purpose:form.range-slider', 'purpose:form.rating', 'purpose:form.color', 'purpose:form.date', 'purpose:form.date-range',
   'purpose:form.time', 'purpose:form.datetime', 'purpose:form.month', 'purpose:form.week', 'purpose:form.schedule',
   'purpose:table.business', 'purpose:table.analytic', 'purpose:table.dense',
-  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff',
+  'purpose:table.filterable', 'purpose:table.expandable', 'purpose:table.grouped', 'purpose:table.tree', 'purpose:table.inspector', 'purpose:table.log-viewer', 'purpose:table.diff', 'purpose:table.inventory-adjustment',
   'purpose:feedback.confirm', 'purpose:feedback.error', 'purpose:feedback.warning', 'purpose:feedback.progress', 'purpose:feedback.result',
   'purpose:info.status-badge', 'purpose:info.avatar', 'purpose:info.avatar-group', 'purpose:info.accordion', 'purpose:info.collapsible',
   'purpose:info.counter', 'purpose:info.notification-indicator', 'purpose:info.keyboard-shortcut', 'purpose:info.metadata-row', 'purpose:info.stat-comparison',
@@ -61,7 +62,7 @@ export const PURPOSE_FAMILY_IDS = Object.freeze([
   ...MOBILE_FAMILIES.map(f => f.id),
 ]);
 
-export const PURPOSE_FAMILIES = Object.freeze([...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES]);
+export const PURPOSE_FAMILIES = Object.freeze([...CARD_FAMILIES, ...BUTTON_FAMILIES, ...NAVIGATION_FAMILIES, ...FORM_FAMILIES, ...FORM_CONTROL_FAMILIES, ...TABLE_FAMILIES, ...DATA_DISPLAY_FAMILIES, inventoryAdjustment, ...FEEDBACK_FAMILIES, ...INFO_MEDIA_FAMILIES, ...EHI_FAMILIES, ...WORK_PATTERN_FAMILIES, ...MOBILE_FAMILIES]);
 const BY_ID = new Map(PURPOSE_FAMILIES.map(f => [f.id, f]));
 export const getPurposeFamily = id => BY_ID.get(id) ?? null;
 export const listPurposeFamilies = group => PURPOSE_FAMILIES.filter(f => !group || f.group === group);

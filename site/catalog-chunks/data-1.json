@@ -2,7 +2,7 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "data",
   "label": "데이터",
-  "itemCount": 22,
+  "itemCount": 23,
   "page": 1,
   "pages": 1,
   "materials": [
@@ -588,6 +588,49 @@
         "family:quiet": "/previews/d22e7612fbcb39422ccb5c3020b4102f.svg",
         "family:soft": "/previews/5e0c085a144080eb3a11f384367d6c71.svg",
         "family:tonal-layered": "/previews/6ad8b12ed98a9324bd39357fc8e66caf.svg"
+      }
+    },
+    {
+      "id": "purpose:table.inventory-adjustment",
+      "kind": "purpose-family",
+      "category": "purpose-family",
+      "label": "재고 수량 조정",
+      "contexts": [
+        "listing",
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "tags": [
+        "table",
+        "listing",
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "previewUrl": "/previews/14460d9a0c2f82d91428ce03973b8329.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "implemented",
+      "license": "internal",
+      "url": "/components/purpose/table/inventory-adjustment",
+      "purpose": "품목의 가용 수량 안에서 조정 수량을 행별로 입력하고 검증·적용·취소하는 로컬 견본. 고정 식별 열과 읽기 전용 행을 지원한다.",
+      "relatedCategories": [
+        "data"
+      ],
+      "previewUrlsByFamily": {
+        "family:bold": "/previews/6ca5f1e7d423aa719f2b5b5b850f0a08.svg",
+        "family:corporate-formal": "/previews/f2e45ce267a821fecdd4b2aa41eae47e.svg",
+        "family:dense-enterprise": "/previews/d55264423df6d86657d99fc836464a8d.svg",
+        "family:editorial": "/previews/b156817e6def1f7893b71473dc0a9352.svg",
+        "family:elevated-material": "/previews/633eba1c0487b0c1ed5ac1e8ced2f94e.svg",
+        "family:expressive": "/previews/1ba49817a48907ccd5784ed6da613e29.svg",
+        "family:glass": "/previews/3621106772c2ced9cb0a43ab4e1de3f4.svg",
+        "family:luxury": "/previews/a72a67ead0cd742fc5de2b3b6c02828b.svg",
+        "family:outline-precise": "/previews/4a7c18a692d53a7f4e06d3bd7022ce06.svg",
+        "family:quiet": "/previews/97e0fed5c697de357af64bd517874272.svg",
+        "family:soft": "/previews/14460d9a0c2f82d91428ce03973b8329.svg",
+        "family:tonal-layered": "/previews/95506eacfed40dba353e0e372ffbaebd.svg"
       }
     },
     {

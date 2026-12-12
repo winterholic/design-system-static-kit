@@ -2,10 +2,39 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 30,
   "pages": 32,
   "materials": [
+    {
+      "id": "layout:split-hero",
+      "kind": "layout",
+      "category": "layout",
+      "label": "Split Hero",
+      "contexts": [
+        "landing",
+        "pricing",
+        "commerce",
+        "general"
+      ],
+      "tags": [
+        "layout",
+        "split-hero",
+        "saas-landing",
+        "commerce"
+      ],
+      "previewUrl": "/previews/4d3593e4eba91e997a51c54285559aa5.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "internal",
+      "url": "/components/layout:split-hero",
+      "purpose": "Split Hero",
+      "relatedCategories": [
+        "layouts"
+      ],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "layout:sticky-action-layout",
       "kind": "layout",
@@ -607,32 +636,6 @@
       "license": "MIT",
       "url": "/components/chart-preset:analytics-session-histogram",
       "purpose": "분석 세션 길이 분포: histogram 차트로 analytics 맥락의 데이터를 보여 줍니다.",
-      "relatedCategories": [
-        "charts"
-      ],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "chart-preset:analytics-retention-heatmap",
-      "kind": "chart-preset",
-      "category": "chart",
-      "label": "분석 코호트 잔존율",
-      "contexts": [
-        "data"
-      ],
-      "tags": [
-        "chart",
-        "analytics",
-        "heatmap",
-        "data"
-      ],
-      "previewUrl": "/previews/df344fcfa53e8d3ff3c7f16631023eeb.svg",
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "MIT",
-      "url": "/components/chart-preset:analytics-retention-heatmap",
-      "purpose": "분석 코호트 잔존율: heatmap 차트로 analytics 맥락의 데이터를 보여 줍니다.",
       "relatedCategories": [
         "charts"
       ],

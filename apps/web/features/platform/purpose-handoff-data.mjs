@@ -1322,6 +1322,15 @@ export const HANDOFF_BASELINE = {
     "href": "/studio/assemble?purpose=work-dashboard&mode=light&pcid=table.inspector&pcvisual=soft&pcp_density=comfortable&pcp_state=ready&pc_title=%22%EC%9A%94%EC%B2%AD+%EC%A0%95%EB%B3%B4%22&pc_items=%5B%7B%22key%22%3A%22requestId%22%2C%22value%22%3A%22req_01JABCD%22%7D%2C%7B%22key%22%3A%22source%22%2C%22value%22%3A%22mobile-client%22%7D%2C%7B%22key%22%3A%22details%22%2C%22value%22%3A%22%ED%95%9C+%EC%A4%84%EB%B3%B4%EB%8B%A4+%EA%B8%B4+%EC%A7%84%EB%8B%A8+%EA%B0%92%EC%9D%80+%EB%AA%A8%EB%B0%94%EC%9D%BC%EC%97%90%EC%84%9C%EB%8F%84+%EC%9D%BD%EC%9D%84+%EC%88%98+%EC%9E%88%EB%8F%84%EB%A1%9D+%EC%A4%84%EB%B0%94%EA%BF%88%EB%90%A9%EB%8B%88%EB%8B%A4.%22%7D%5D&pcv=1&step=compare",
     "handoffReason": null
   },
+  "purpose:table.inventory-adjustment": {
+    "id": "purpose:table.inventory-adjustment",
+    "materialVersion": "1.0.0",
+    "signature": "19e1ca58034e9a39d1827151a985d1c8",
+    "allowed": false,
+    "pagePurpose": null,
+    "href": null,
+    "handoffReason": "P_PAGE_SLOT: [dashboard-grid] 슬롯 detail는 노드 1개까지입니다(3개) P_PAGE_SLOT: [erp-workspace] 슬롯 work는 노드 2개까지입니다(4개)"
+  },
   "purpose:table.log-viewer": {
     "id": "purpose:table.log-viewer",
     "materialVersion": "1.0.0",

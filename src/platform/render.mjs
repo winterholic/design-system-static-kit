@@ -28,6 +28,7 @@ import {dataDisplayRuntimeFor} from './families/data-display.mjs';
 import {cardSelectionRuntimeFor} from './families/card-extra.mjs';
 import {mobileDialogRuntimeFor} from './families/mobile.mjs';
 import {workPatternRuntimeFor} from './families/work-patterns.mjs';
+import {inventoryRuntimeFor} from './families/inventory-adjustment.mjs';
 import {renderState} from './data/states.mjs';
 import {typeErrorCode} from './pipeline.mjs';
 import {responsiveQualityCSS} from './responsive-quality.mjs';
@@ -302,7 +303,7 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + fabRuntime;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));

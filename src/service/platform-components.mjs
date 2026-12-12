@@ -14,6 +14,7 @@ import {layoutRuntimeFor} from '../platform/families/layout.mjs';
 import {dataDisplayRuntimeFor} from '../platform/families/data-display.mjs';
 import {cardSelectionRuntimeFor} from '../platform/families/card-extra.mjs';
 import {workPatternRuntimeFor} from '../platform/families/work-patterns.mjs';
+import {inventoryRuntimeFor} from '../platform/families/inventory-adjustment.mjs';
 import {mobileDialogRuntimeFor} from '../platform/families/mobile.mjs';
 
 const PROPOSE_KEYS = ['seeds', 'palette', 'context', 'mode'];
@@ -285,7 +286,8 @@ export function assembleComponents(request) {
       + (commerceItems.length ? COMMERCE_COMPONENT_RUNTIME : '')
       + dataDisplayRuntimeFor(request.items.map(item => item.purpose))
       + cardSelectionRuntimeFor(request.items.map(item => item.purpose))
-      + workPatternRuntimeFor(request.items.map(item => item.purpose));
+      + workPatternRuntimeFor(request.items.map(item => item.purpose))
+      + inventoryRuntimeFor(request.items.map(item => item.purpose));
     const mobileRuntime = mobileDialogRuntimeFor(request.items.map(item => item.purpose));
     const withMobileRuntime = script + mobileRuntime;
     const purposeItems = request.items.map(item => {

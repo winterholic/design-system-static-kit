@@ -2,10 +2,51 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 23,
   "pages": 32,
   "materials": [
+    {
+      "id": "purpose:work.audit-log",
+      "kind": "purpose-family",
+      "category": "purpose-family",
+      "label": "Audit Log",
+      "contexts": [
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "tags": [
+        "work",
+        "dashboard",
+        "data",
+        "admin"
+      ],
+      "previewUrl": "/previews/33d41493257ca139063ba97596e3aaed.svg",
+      "variantsCount": 1,
+      "statesCount": 0,
+      "qualityStatus": "implemented",
+      "license": "internal",
+      "url": "/components/purpose/work/audit-log",
+      "purpose": "행위자·변경 내용·시각을 표의 헤더 관계로 기록한다.",
+      "relatedCategories": [
+        "work-patterns"
+      ],
+      "previewUrlsByFamily": {
+        "family:bold": "/previews/addede3212409270d77a3a09c786b26a.svg",
+        "family:corporate-formal": "/previews/e194d4505cc60e09c77f8e0bb60839f3.svg",
+        "family:dense-enterprise": "/previews/8d4d587e40a71bd980836076b3d02688.svg",
+        "family:editorial": "/previews/ba246b37de5e72fc36cda6cdf8f47aff.svg",
+        "family:elevated-material": "/previews/c6c57dea5b8659848bd1bc5dd004f2ec.svg",
+        "family:expressive": "/previews/8251ac85b99e563eb09e358a6c46166b.svg",
+        "family:glass": "/previews/e86e4c512bebcfce628afc662e59e640.svg",
+        "family:luxury": "/previews/e16c58f4170df8d8858125df73625b52.svg",
+        "family:outline-precise": "/previews/92d4698ed005c44b13629a987edafa13.svg",
+        "family:quiet": "/previews/3d19eb367c701a54c08c9413fc0fce09.svg",
+        "family:soft": "/previews/33d41493257ca139063ba97596e3aaed.svg",
+        "family:tonal-layered": "/previews/59301793408b68e06fafbc09c06f6a53.svg"
+      }
+    },
     {
       "id": "purpose:work.bulk-action-toolbar",
       "kind": "purpose-family",
@@ -756,28 +797,6 @@
       "license": "internal",
       "url": "/materials",
       "purpose": "density=spacious",
-      "relatedCategories": [],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "axis-value:elevation.flat",
-      "kind": "axis-value",
-      "category": "axis-value",
-      "label": "elevation=flat",
-      "contexts": [
-        "any"
-      ],
-      "tags": [
-        "axis",
-        "elevation"
-      ],
-      "previewUrl": null,
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "implemented",
-      "license": "internal",
-      "url": "/materials",
-      "purpose": "elevation=flat",
       "relatedCategories": [],
       "previewUrlsByFamily": {}
     }

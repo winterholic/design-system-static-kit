@@ -2,10 +2,32 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 27,
   "pages": 32,
   "materials": [
+    {
+      "id": "surface:soft-layered",
+      "kind": "surface",
+      "category": "surface",
+      "label": "부드러운 겹침",
+      "contexts": [
+        "any"
+      ],
+      "tags": [
+        "shadow",
+        "product"
+      ],
+      "previewUrl": null,
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "internal",
+      "url": "/materials",
+      "purpose": "부드러운 겹침",
+      "relatedCategories": [],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "surface:tonal-sheet",
       "kind": "surface",
@@ -620,37 +642,6 @@
       "license": "internal",
       "url": "/materials",
       "purpose": "채움 아이콘과 커버 사진",
-      "relatedCategories": [
-        "media"
-      ],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "media:square-tech",
-      "kind": "media",
-      "category": "media",
-      "label": "각진 아이콘과 기술 문서 도판",
-      "contexts": [
-        "dashboard",
-        "data",
-        "docs",
-        "listing",
-        "settings",
-        "landing",
-        "general"
-      ],
-      "tags": [
-        "line-square",
-        "tech",
-        "work"
-      ],
-      "previewUrl": "/previews/7fc69a240ae198a6e5db53f6596a8aec.svg",
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "verified",
-      "license": "internal",
-      "url": "/materials",
-      "purpose": "각진 아이콘과 기술 문서 도판",
       "relatedCategories": [
         "media"
       ],

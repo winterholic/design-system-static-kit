@@ -510,7 +510,7 @@ export function validateBlueprint(input) {
             ? /^platform-purpose-(0|[1-9]\d*)$/.exec(n.label) : null;
           if (!match) return false;
           const p = input.materials.purposes[Number(match[1])];
-          return plain(p) && p.id === 'purpose:table.business' && p.placement === undefined;
+          return plain(p) && ['purpose:table.business', 'purpose:table.inventory-adjustment'].includes(p.id) && p.placement === undefined;
         });
       for (const groupOf of pt.require) if (!groupOf.some(x => types.has(x) || (x === 'table' && purposeTable))) error('$.tree', 'PAGE_REQUIRE', `${pt.label} 페이지에는 ${groupOf.join(' · ')} 중 하나 이상이 필요합니다.`);
       for (const x of pt.forbid ?? []) if (types.has(x)) error(firstSeen[x], 'PAGE_FORBID', `${pt.label} 페이지에는 ${x}를 둘 수 없습니다.`);

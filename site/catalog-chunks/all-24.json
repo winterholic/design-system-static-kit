@@ -2,10 +2,32 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 24,
   "pages": 32,
   "materials": [
+    {
+      "id": "axis-value:elevation.flat",
+      "kind": "axis-value",
+      "category": "axis-value",
+      "label": "elevation=flat",
+      "contexts": [
+        "any"
+      ],
+      "tags": [
+        "axis",
+        "elevation"
+      ],
+      "previewUrl": null,
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "implemented",
+      "license": "internal",
+      "url": "/materials",
+      "purpose": "elevation=flat",
+      "relatedCategories": [],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "axis-value:elevation.glow",
       "kind": "axis-value",
@@ -509,28 +531,6 @@
       "license": "internal",
       "url": "/materials",
       "purpose": "ornament=lines",
-      "relatedCategories": [],
-      "previewUrlsByFamily": {}
-    },
-    {
-      "id": "axis-value:ornament.none",
-      "kind": "axis-value",
-      "category": "axis-value",
-      "label": "ornament=none",
-      "contexts": [
-        "any"
-      ],
-      "tags": [
-        "axis",
-        "ornament"
-      ],
-      "previewUrl": null,
-      "variantsCount": 0,
-      "statesCount": 0,
-      "qualityStatus": "implemented",
-      "license": "internal",
-      "url": "/materials",
-      "purpose": "ornament=none",
       "relatedCategories": [],
       "previewUrlsByFamily": {}
     }

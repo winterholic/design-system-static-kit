@@ -113,8 +113,9 @@ export function checkPurposeCombination(family, {visual, variant = {}, props = {
   // A business table in a non-row state still requires an explicit rows
   // array, but it may be empty. Ready/partial, all other required content,
   // and the forbidden sort/selection combinations remain unchanged.
-  const emptyBusinessRows = family.id === 'purpose:table.business'
-    && ['empty', 'loading', 'error'].includes(props.state ?? family.defaults.state);
+  const emptyBusinessRows = (family.id === 'purpose:table.business'
+    && ['empty', 'loading', 'error'].includes(props.state ?? family.defaults.state))
+    || (family.id === 'purpose:table.inventory-adjustment' && (props.state ?? family.defaults.state) === 'empty');
   for (const [k, s] of Object.entries(family.content)) if (s.required && (content[k] === undefined || content[k] === '' || (Array.isArray(content[k]) && !content[k].length && !(k === 'rows' && emptyBusinessRows)))) errors.push({code: 'P_PURPOSE_CONTENT', message: `필수 콘텐츠 없음: ${k}`});
   if (emptyBusinessRows && !Array.isArray(content.rows)) errors.push({code: 'P_PURPOSE_CONTENT', message: 'rows는 배열이어야 합니다'});
   const resolved = {variant: {}, props: {}, visual};

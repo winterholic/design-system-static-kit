@@ -2,10 +2,34 @@
   "schemaVersion": "catalog-index/1.0",
   "category": "all",
   "label": "전체",
-  "itemCount": 756,
+  "itemCount": 757,
   "page": 32,
   "pages": 32,
   "materials": [
+    {
+      "id": "component:stack",
+      "kind": "layout-component",
+      "category": "layout-component",
+      "label": "Stack",
+      "contexts": [
+        "any"
+      ],
+      "tags": [
+        "layout",
+        "stack"
+      ],
+      "previewUrl": "/previews/a19b33bd75d35ea1c05e2ed32eb15601.svg",
+      "variantsCount": 0,
+      "statesCount": 0,
+      "qualityStatus": "verified",
+      "license": "internal",
+      "url": "/components/component:stack",
+      "purpose": "Stack 레이아웃 부품: 화면 영역을 배치합니다.",
+      "relatedCategories": [
+        "layouts"
+      ],
+      "previewUrlsByFamily": {}
+    },
     {
       "id": "component:responsive-grid",
       "kind": "layout-component",

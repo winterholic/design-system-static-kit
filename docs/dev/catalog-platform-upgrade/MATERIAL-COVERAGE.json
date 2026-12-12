@@ -23,7 +23,7 @@
       "total": 406
     },
     "registries": {
-      "platform": "style-context:54 palette:637 subtoken-set:25 type-system:41 base-component:10 family:12 purpose-family:125 axis-value:79 surface:5 motion:4 background:13 media:6 state-pattern:8 spacing:3 icon:103 layout:24",
+      "platform": "style-context:54 palette:637 subtoken-set:25 type-system:41 base-component:10 family:12 purpose-family:126 axis-value:79 surface:5 motion:4 background:13 media:6 state-pattern:8 spacing:3 icon:103 layout:24",
       "design": "axis:15 chart-preset:44 color-token:257 component:65 icon:103 layout-primitive:6 page-type:16 palette:637 pattern:11 profile:7 recipe:3 template:85 theme:54 type-preset:18 type-role-preset:4"
     },
     "liveProbes": "service.assembleDesign / assembleComponents / compileBlueprint / getMaterial / getPlatformMaterial 와 src/edit 연산을 재료마다 실제로 호출한 결과",
@@ -35,7 +35,7 @@
           "apps/web/features/components/CatalogList.tsx"
         ],
         "proven": true,
-        "materials": 270
+        "materials": 271
       },
       "web:/components/[componentId]": {
         "role": "detail",
@@ -51,7 +51,7 @@
           "apps/web/app/components/purpose/[group]/[name]/page.tsx"
         ],
         "proven": true,
-        "materials": 125
+        "materials": 126
       },
       "web:/materials/palettes": {
         "role": "catalog",
@@ -377,18 +377,18 @@
       }
     },
     "materials": {
-      "totalRecords": 1741,
+      "totalRecords": 1742,
       "statusDistribution": {
         "missing": 0,
         "metadata-only": 427,
         "defined": 21,
         "renderable": 332,
-        "catalog-visible": 188,
+        "catalog-visible": 189,
         "assemblable": 4,
         "verified": 769
       },
       "registeredByRegistry": {
-        "platform": 642,
+        "platform": 643,
         "design": 1099
       }
     },
@@ -575,12 +575,12 @@
         }
       },
       "purpose-family": {
-        "registered": 125,
-        "actualMaterial": 125,
+        "registered": 126,
+        "actualMaterial": 126,
         "assemblableVerified": 102,
-        "distinctOutputs": 125,
+        "distinctOutputs": 126,
         "byStatus": {
-          "catalog-visible": 23,
+          "catalog-visible": 24,
           "verified": 102
         }
       },
@@ -819,8 +819,8 @@
       {
         "material": "목적별 컴포넌트",
         "previousBaseline": 32,
-        "currentMeasured": 125,
-        "delta": 93,
+        "currentMeasured": 126,
+        "delta": 94,
         "status": "drift",
         "measuredBy": "live registry count"
       },
@@ -104424,6 +104424,81 @@
           "qualityOk": true
         },
         "outputHash": "0946ca9efe012cc8",
+        "duplicateOutputOf": []
+      }
+    },
+    {
+      "id": "purpose:table.inventory-adjustment",
+      "name": "재고 수량 조정",
+      "kind": "purpose-family",
+      "registry": "platform",
+      "category": "table",
+      "requirementIds": [],
+      "status": "catalog-visible",
+      "blockedBy": "no-studio-choice",
+      "supportedVersions": {
+        "supported": [
+          "2.7.0"
+        ],
+        "introducedIn": null,
+        "materialVersion": "1.0.0",
+        "note": "플랫폼 조립(Blueprint 2.7.0 materials opt-in)에서만 선택된다"
+      },
+      "definitionPath": "src/platform/families/table.mjs",
+      "rendererConnected": true,
+      "rendererEntry": "src/platform/families/inventory-adjustment.mjs#renderInventoryAdjustment",
+      "usesTokensAndCss": true,
+      "supportedVariantsAndStates": {
+        "variants": {},
+        "states": [
+          "ready",
+          "empty",
+          "editing",
+          "invalid",
+          "locked",
+          "locally-changed"
+        ]
+      },
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/components",
+        "web:/components/purpose/[group]/[name]"
+      ],
+      "detailPageExists": true,
+      "detailSurfaces": [
+        "web:/components/purpose/[group]/[name]"
+      ],
+      "studioAssemblable": false,
+      "studioSurfaces": [],
+      "restAndMcpAvailable": true,
+      "blueprintExpressible": true,
+      "exportReflected": true,
+      "a11yAndResponsiveTested": true,
+      "qualityVerdict": {
+        "status": "implemented",
+        "evidenceRefs": [],
+        "invalidEvidenceRefs": [],
+        "liveProbe": "passed"
+      },
+      "rightsAndLicense": "internal",
+      "legacyDuplicateRelation": [
+        {
+          "relationType": "reuses",
+          "targetId": "base-component:data-table",
+          "source": "record.reuses"
+        }
+      ],
+      "evidence": {
+        "definition": "src/platform/families/table.mjs",
+        "renderer": "src/platform/families/inventory-adjustment.mjs#renderInventoryAdjustment",
+        "probe": {
+          "method": "assembleComponents",
+          "ran": true,
+          "ok": true,
+          "visual": "family:quiet",
+          "qualityOk": true
+        },
+        "outputHash": "d550617d940728c1",
         "duplicateOutputOf": []
       }
     },
