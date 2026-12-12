@@ -139,7 +139,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
   return (
     <section aria-labelledby="purpose-title">
       <h2 className="section-title" id="purpose-title">무엇을 만들까요?</h2>
-      <p><Link href="/studio/agent-runs" prefetch={false} className={styles.chipLink}>AI 실행 작업 공간</Link> <span className={styles.meta}>대화·근거·실행 그래프 견본을 검토하고 내보냅니다.</span></p>
+      <p><Link href="/studio/agent-runs" prefetch={false} className={styles.chipLink}>AI 실행 작업 공간</Link> <Link href="/studio/topology" prefetch={false} className={styles.chipLink}>서비스 의존 그래프</Link> <span className={styles.meta}>대화·근거·실행 그래프 견본을 검토하고 내보냅니다.</span></p>
       <ul className={styles.grid} data-cols="3" data-testid="purpose-grid">
         {PURPOSES.map(p => {
           const request: AssembleRequest = {purpose: p.id, candidates: 1};
