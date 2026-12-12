@@ -1,3 +1,1 @@
-export const marketFixture={title:'모의 호가·체결 작업 공간',symbol:'DEMO-KRW',state:'delayed',asOf:'14:30:00',tickSize:100,bids:[{price:50100,quantity:120},{price:50000,quantity:340},{price:49900,quantity:180}],asks:[{price:50200,quantity:80},{price:50300,quantity:210},{price:50400,quantity:150}],trades:[{id:'trade-a',time:'14:29:59',price:50200,quantity:12,side:'buy'},{id:'trade-b',time:'14:29:55',price:50100,quantity:30,side:'sell'},{id:'trade-c',time:'14:29:50',price:50100,quantity:5,side:'unknown'}]};
-export const unavailableMarket={...marketFixture,state:'unavailable',asOf:null,bids:[],asks:[],trades:[]};
-export const oneSidedMarket={...marketFixture,state:'recorded',asks:[],trades:[]};
+export {marketFixture,unavailableMarket,oneSidedMarket} from '../../src/platform/families/trade-presets.mjs';

@@ -11,6 +11,6 @@ export function assembleCommerce(input,{mode='light'}={}){
  return {ok:true,value:{envelope:{version:1,mode,input:data},baseBlueprint:base.blueprint,standalone:base.standalone.replace('</style>',()=>COMMERCE_CSS+'</style>').replace('</body>',()=>'<script>'+script+'</script></body>')}};
 }
 export function replayCommerce(e){
- if(!e||typeof e!=='object'||Array.isArray(e)||Object.keys(e).length!==3||!Object.hasOwn(e,'input')||!Object.hasOwn(e,'mode')||e.version!==1||!['light','dark'].includes(e.mode))throw new TypeError('Invalid commerce envelope');
+ if(!e||typeof e!=='object'||Array.isArray(e)||(Object.keys(e).length!==3&&(Object.keys(e).length!==4||e.kind!=='commerce'))||!Object.hasOwn(e,'input')||!Object.hasOwn(e,'mode')||e.version!==1||!['light','dark'].includes(e.mode))throw new TypeError('Invalid commerce envelope');
  return assembleCommerce(e.input,{mode:e.mode});
 }

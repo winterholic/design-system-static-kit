@@ -40,7 +40,7 @@ export function attachCommerce(doc,input,api){
   }
   if(!t.lines.length)lines.append(make('li','담긴 상품 없음'));
   totals.replaceChildren(...[['상품 금액',t.subtotal],['정가 대비 할인',t.discount],['배송비',t.shipping],['합계',t.total]].flatMap(([k,v])=>[make('dt',k),make('dd',api.commerceMoney(v))]));
-  output.value=JSON.stringify({version:1,mode:api.mode,input:data},null,2);
+  output.value=JSON.stringify({version:1,kind:'commerce',mode:api.mode,input:data},null,2);
  }
  colors.append(swatches);sizes.append(choices);add.addEventListener('click',()=>{const v=active();if(v)change(v.id,quantity(v.id)+1);});
  reset.addEventListener('click',()=>{data=api.normalizeCommerce(input);render();status.textContent='원본 장바구니로 초기화';});
