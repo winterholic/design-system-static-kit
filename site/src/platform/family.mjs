@@ -74,9 +74,9 @@ export const familyRequiresCheck = defineCheck({
 export const FAMILY_CHECKS = Object.freeze([familyMemberCheck, familyRequiresCheck]);
 
 /** 패밀리 범위 변수 = 모양(기존 축 값 표) + 시각 언어 변수(--pf-*). 모두 [data-family] 범위에만 놓인다. 컨트롤 파생 색(hover·active·control-*)은 색 작업의 bindColor가 :root에 낸다. */
-export function familyShapeVars(family) {
+export function familyShapeVars(family, visuals = VISUAL_LANGUAGES) {
   const {radius, elevation, motion = 'subtle'} = family.shape;
-  return {'--kit-radius': `${RADIUS[radius]}px`, '--kit-shadow': ELEVATION[elevation].shadow, '--kit-shadow-hover': ELEVATION[elevation].hover, '--kit-dur': MOTION[motion].dur, '--kit-lift': MOTION[motion].lift, ...(VISUAL_LANGUAGES[family.id]?.vars ?? {})};
+  return {'--kit-radius': `${RADIUS[radius]}px`, '--kit-shadow': ELEVATION[elevation].shadow, '--kit-shadow-hover': ELEVATION[elevation].hover, '--kit-dur': MOTION[motion].dur, '--kit-lift': MOTION[motion].lift, ...(visuals[family.id]?.vars ?? {})};
 }
 
 /**

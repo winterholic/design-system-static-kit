@@ -40,7 +40,7 @@ const purposeRecords = PURPOSE_FAMILIES.map(f => definePlatformMaterial({
   quality: {status: f.verification.status, evidence: f.verification.evidence},
 }));
 
-export const purposeFamilyVisualCheck = defineCheck({
+export const createPurposeFamilyVisualCheck = (visuals = VISUAL_LANGUAGES) => defineCheck({
   id: 'purpose-family-visual', kinds: ['purpose-family', 'family'], reason: '목적 구조가 시각 패밀리의 모든 기반 구성원과 맥락·밀도 조건에 맞는다',
   run(purpose, visual, ctx = {}) {
     const source = PURPOSE_FAMILIES.find(f => f.id === purpose.id);
@@ -48,10 +48,12 @@ export const purposeFamilyVisualCheck = defineCheck({
     if (ctx.context && !source.contexts.includes('any') && !source.contexts.includes(ctx.context)) return {ok: false, reason: `${purpose.id}는 ${ctx.context} 페이지용이 아닙니다(어울리는 페이지 유형: ${source.contexts.join(', ')})`};
     const densityValues = source.props?.density ?? source.variants?.density;
     if (ctx.density && densityValues && !densityValues.includes(ctx.density)) return {ok: false, reason: `${purpose.id}는 ${ctx.density} 밀도를 받지 않습니다(허용: ${densityValues.join('·')})`};
-    const fit = checkPurposeCombination(source, {visual: visual.id, variant: source.example.variant, props: source.example.props, content: source.example.content});
+    const fit = checkPurposeCombination(source, {visual: visual.id, variant: source.example.variant, props: source.example.props, content: source.example.content}, {visuals});
     return fit.ok ? {ok: true, detail: {visual: visual.id, bases: purpose.bases}} : {ok: false, reason: fit.errors.map(e => e.message).join('; ')};
   },
 });
+
+export const purposeFamilyVisualCheck = createPurposeFamilyVisualCheck();
 
 export const purposeFamilyBaseCheck = defineCheck({
   id: 'purpose-family-base', kinds: ['purpose-family', 'base-component'], reason: '목적 패밀리가 기반 컴포넌트를 구성원으로 선언한다',

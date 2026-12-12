@@ -44,3 +44,5 @@ export {assembleTradeWorkspace, TRADE_PRESETS} from './trade-workspace.mjs';
 export {assembleCivicLearningWorkspace, CIVIC_LEARNING_PRESETS} from './civic-learning-workspace.mjs';
 
 export {assembleExpressionWorkspace, EXPRESSION_PRESETS} from './expression-workspace.mjs';
+
+export {assembleVisualStudy, VISUAL_STUDY_PRESETS} from './visual-study.mjs';
