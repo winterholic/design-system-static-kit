@@ -12,3 +12,7 @@
 - Chromium 390/1280/1440/1600에서 패널 분리, 긴 경로, overflow, 빈 이벤트, 스크린샷 테스트.
 - 원래 단일 inspector D05 실패를 일반적으로 해결한 것은 아니다. 편집형 헤더, 요청 보내기, 응답 body, trace timeline, resize, IDE panel binding, Studio 공개 입력 및 사람 미감 리뷰 미완료. EXP-02 체크 유지.
 - 로컬 git DNS 제한으로 Core/Chromium 실행은 PR CI에서 확인한다.
+
+## EXP-02D Studio 견본 진입
+
+기존 단일 purpose-component 조립 state를 억지로 확장하지 않고 `/studio/workspaces`에 이종 목적 재료를 함께 쓰는 읽기 전용 API 견본 진입을 추가한다. 실제 Core 조립 결과·기존 render route·HTML/Blueprint byte replay를 사용하며 실패 시 export 차단. 웹은 공개 service 경계만 호출하며 합성 요청 데이터는 Core adapter parity 테스트로 고정한다. 3개 상황·light/dark·기존 목적 상세로 이동 가능. arbitrary multi-component editing, IDE enhanced binding export, actual network, 디자인/브라우저 검증은 미완료. 기존 Studio 흐름과 public IDs 변경 없음.
