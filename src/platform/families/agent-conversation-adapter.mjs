@@ -1,4 +1,4 @@
-import {assembleDesign} from '../../service/index.mjs';
+import {assembleDesign} from '../../service/assemble-design.mjs';
 import {normalizeAgentRun,agentRunPageRequest} from './agent-run-evidence.mjs';
 import {attachAgentConversation,AGENT_CONVERSATION_CSS} from './agent-conversation-runtime.mjs';
 import {planAgentGraph} from './agent-graph-model.mjs';
@@ -9,7 +9,9 @@ export function assembleAgentConversation(input,{mode='light'}={}){
  const data=normalizeAgentRun(input);
  const result=assembleDesign(agentRunPageRequest(input,{mode}),{include:['standalone','blueprint']});
  if(!result.ok)return result;
- const base=result.value.candidates[0].value;
+ const candidate=result.value.candidates[0];
+ if(!candidate?.quality?.ok)throw new TypeError('Core candidate quality gate failed');
+ const base=candidate.value;
  if(!base.standalone.includes('</style>')||!base.standalone.includes('</body>'))throw new TypeError('Core standalone required');
  const plan=planAgentGraph(data.steps);
  const script=';(function(){const data='+safeJSON(data)+';const attached=('+attachAgentConversation.toString()+')(document,data);if(attached)('+attachAgentGraph.toString()+')(document,data,'+safeJSON(plan)+');})();';

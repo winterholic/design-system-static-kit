@@ -29,3 +29,6 @@ export {PLATFORM_CONTRACT_VERSION} from '../platform/contract.mjs';
 export {DOMAIN_CONTEXTS} from '../platform/domain-context.mjs';
 export {HINTS, DEFAULT_HINT, hintFor, withHint, diagnostic} from './errors.mjs';
 
+
+// Versioned agent snapshot workspace; standard page Blueprint remains the base view.
+export {assembleAgentRun, AGENT_RUN_PRESETS} from './agent-run.mjs';

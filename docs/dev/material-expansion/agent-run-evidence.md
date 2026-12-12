@@ -17,3 +17,7 @@
 ## EXP-03C · 실행 DAG와 노드 인스펙터
 
 기존 순서 검증 모델에서 실제 선행 의존성만 추출하고 longest predecessor depth/입력 순서로 결정적인 레이어·행을 계산한다. 분기/합류/실패한 선행 단계 때문에 대기하는 노드의 fixture 추가. 네이티브 노드 버튼으로 선택, 선행·후속 단계/승인 필요/실제 이벤트 수 표시, 기록 이동 및 포커스, SVG 연결선은 장식이며 상태를 변경하지 않는다. 좁은 화면에서는 순서 목록과 명시적 선행 텍스트로 전환하고 그래프만 지역 스크롤 허용. 내부 envelope 재생 유지, 표준 Blueprint에는 향상 그래프 미포함. 그래프 편집, 포트 타입, 노드 추가/삭제 및 실제 실행은 미지원. 순수 모델 smoke 및 runtime 문법 확인; Core/브라우저 CI 필요. EXP-03 완료 체크 유지.
+
+## EXP-03D · 공개 서비스 및 Studio 견본 연결
+
+공개 package service 진입점에 assembleAgentRun({preset,mode}) 및 assembleAgentRun({version:1,mode,input})을 추가한다. 기존 ok/fail/guard 봉투와 Core quality gate 유지. 합성 입력 원천은 Core 내부에 한 번만 정의하고 tests fixture는 재수출한다. /studio/agent-runs에서 승인 대기·분기 실패·거부·도구 실패·기록 없음 다섯 견본, 모드/폭, 실제 격리 iframe, 기존 목적 재료 상세 링크, HTML 및 version=1 실행 기록 JSON 다운로드, 기반 Blueprint 별도 제공. /platform/agent-run GET은 허용된 preset/mode/part만 받고 임의 input을 URL로 받지 않는다. HTML은 같은 서비스 출력 바이트 그대로 제공; JSON 재생은 전체 향상 문서 재조립, 표준 Blueprint는 기본 문서만. 신규 재료 ID·REST v1/MCP/CLI 명령 등록·범용 그래프 편집·모델 비교는 미완료이며 EXP-03 체크 유지. 실제 CI/시각 승인 필요. 기존 /studio/workspaces(#22)와 경로 충돌하지 않도록 별도 진입점을 사용한다.
