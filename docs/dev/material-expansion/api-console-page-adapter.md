@@ -22,3 +22,5 @@
 #22 Core/Verify 통과, Web 483 pass/1 skip/1 fail. 새 workspace E2E는 Next navigation 직후 이전 light 요청을 읽었다. URL만 기다리지 않고 실제 data-request의 시나리오·모드·컴포넌트 일치를 대기한다. #23 main 669f62ec의 IDE 읽기 전용 모델을 같은 Studio 경로에 합쳐 중복 #24 경로를 대체한다. CSS/Manifest export 추가. 동적 편집 및 extension envelope는 아직 공개하지 않는다.
 
 후속 Web run 48934607115: 경계 검사에서 합성 IDE 경로 src/services/... 문자열을 Core 내부 경로로 판정했다. 합성 프로젝트를 app/services/...로 변경하고 parity 입력도 동일하게 구성한다. 경계 규칙은 그대로 유지한다.
+
+run 48951036609: Verify/경계/빌드/레이아웃 성공, Web E2E에서 scenario 변경 전 이전 scenario의 다크 링크를 눌렀다. 실제 새 요청의 KPI를 확인한 뒤 모드 변경하고 최종 요청을 대조하도록 수정한다. 서비스 구현 및 검증 기준은 유지.
