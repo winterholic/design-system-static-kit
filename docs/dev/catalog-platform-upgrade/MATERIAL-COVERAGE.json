@@ -35,7 +35,7 @@
           "apps/web/features/components/CatalogList.tsx"
         ],
         "proven": true,
-        "materials": 270
+        "materials": 271
       },
       "web:/components/[componentId]": {
         "role": "detail",
@@ -104461,6 +104461,7 @@
       },
       "catalogVisible": true,
       "catalogSurfaces": [
+        "web:/components",
         "web:/components/purpose/[group]/[name]"
       ],
       "detailPageExists": true,

@@ -15,3 +15,5 @@
 ## 생성물 반영 및 CI 환경 안정화
 
 run 48924991682 성공: 직접 material 시험, 공식 생성물 재생성·byte 검사, handoff 전수 감사와 후보 브랜치 커밋(dd41153c)까지 통과. 임시 write workflow 제거. 봇 커밋 이후 PR checks action_required 상태이므로 사람 계정의 후속 커밋으로 정상 PR 검증을 시작한다. #22 run 48924686391/48924686433의 실패는 Chromium 설치 이전 Ubuntu 26.04 Microsoft apt 403이며 Core/coverage/generated 및 Web 본체는 성공했다. Verify/Web runner를 24.04로 고정해 재현 가능한 기반을 사용한다. 검증 명령·required checks는 변경하지 않는다. 전체 CI와 browser 성공 전 main 병합 금지.
+
+후속 run 48926295058: static build generated 성공. coverage는 site/search-index.json 및 catalog chunks가 갱신된 뒤 2차 생성 시 신규 inventory ID의 목록 노출 1개와 합계 270→271이 추가되는 순서 의존성을 발견했다. 정확한 CI 출력 2개 hunk만 적용했다. 재검증 필요. 앞으로 catalog build 후 coverage 재생성 및 --check 순서를 사용한다.
