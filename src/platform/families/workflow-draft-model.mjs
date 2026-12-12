@@ -3,7 +3,7 @@ export function normalizeWorkflowDraft(input){
  const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
  const id=x=>typeof x==='string'&&/^[a-z][a-z0-9-]{0,47}$/.test(x);
  const kinds=['control','text','json',null];
- if(!exact(input,['nodes','edges'])||!Array.isArray(input.nodes)||input.nodes.length<1||input.nodes.length>8||!Array.isArray(input.edges)||input.edges.length>24)throw new TypeError('초안은 노드 1~8개, 연결 0~24개를 허용합니다.');
+ if(!exact(input,['nodes','edges'])||!Array.isArray(input.nodes)||input.nodes.length<1||input.nodes.length>8||!Array.isArray(input.edges)||input.edges.length>28)throw new TypeError('초안은 노드 1~8개, 연결 0~28개를 허용합니다.');
  const byId=new Map();
  for(const n of input.nodes){
   if(!exact(n,['id','label','input','output'])||!id(n.id)||byId.has(n.id)||typeof n.label!=='string'||!n.label.trim()||n.label.length>80||!kinds.includes(n.input)||!kinds.includes(n.output))throw new TypeError('유효하지 않은 노드 또는 포트입니다.');

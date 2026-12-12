@@ -26,3 +26,8 @@ test('model comparison preserves zero vs unknown, rejects fabricated completion,
   const v=r.value.candidates[0].value;const replay=compileBlueprint(v.blueprint,{include:['html','css']});assert.equal(replay.ok,true);assert.equal(replay.value.html,v.standalone);assert.equal(replay.value.css,v.css);
  }
 });
+
+test('maximal valid eight-node run maps to a 28-edge draft without losing edges',()=>{
+ const steps=Array.from({length:8},(_,i)=>({id:'n'+i,label:'단계 '+i,dependsOn:Array.from({length:i},(_,j)=>'n'+j)}));
+ const draft=workflowDraftFromRun(steps);assert.equal(draft.edges.length,28);assert.equal(draft.nodes.length,8);
+});
