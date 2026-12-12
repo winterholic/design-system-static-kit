@@ -147,3 +147,7 @@
 ## 12. EXP-01~03 통합 및 EXP-04A 착수
 
 #21/#22/#25/#26 모두 Verify/Web/handoff 감사 성공 후 main 병합(0567ff40). 각 세부 계약과 미감·도메인·공개 등록의 남은 게이트는 별도 유지. [D13 서비스 토폴로지](material-expansion/service-topology.md): D07 자동화 DAG의 순환 금지와 실제 관측 연결의 순환 그룹 표시를 분리. EXP-04A 내부 후보, 실제 CI 대기.
+
+## 13. EXP-07/08 통합 후보 — 2026-12-13
+
+#36의 9개 상거래·금융 견본과 #38~40 및 main EXP-08A의 13개 교육·의료·인사·공공 견본을 한 통합 후보로 검증한다. [통합 Studio 계약](material-expansion/civic-learning-studio.md). 후보 병합·전체 CI·미감 완료 전 패키지 체크 유지. 개별 후보 재구현 및 중복 PR 병합 금지; 기존 검증 기록은 보존한다.

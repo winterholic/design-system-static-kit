@@ -142,6 +142,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
       <p><Link href="/studio/agent-runs" prefetch={false} className={styles.chipLink}>AI 실행 작업 공간</Link> <Link href="/studio/topology" prefetch={false} className={styles.chipLink}>서비스 의존 그래프</Link> <Link href="/studio/timeline" prefetch={false} className={styles.chipLink}>시간축 작업 공간</Link> <span className={styles.meta}>대화·근거·실행 그래프 견본을 검토하고 내보냅니다.</span></p>
       <p><Link href="/studio/spatial" prefetch={false} className={styles.chipLink}>공간형 작업 공간</Link> <span className={styles.meta}>좌석·위치·시설 상태 견본</span></p>
       <p><Link href="/studio/trade" prefetch={false} className={styles.chipLink}>상거래·금융 작업 공간</Link> <span className={styles.meta}>상품·배송·호가·회계 원장 견본</span></p>
+      <p><Link href="/studio/civic-learning" prefetch={false} className={styles.chipLink}>교육·의료·인사·공공 작업 공간</Link> <span className={styles.meta}>평가·방문 기록·지원자 비교·단계별 신청 견본</span></p>
       <ul className={styles.grid} data-cols="3" data-testid="purpose-grid">
         {PURPOSES.map(p => {
           const request: AssembleRequest = {purpose: p.id, candidates: 1};
