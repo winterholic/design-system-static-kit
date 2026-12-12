@@ -1,0 +1,34 @@
+name: Template output audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/design-qa/template-audit*.mjs'
+      - '.github/workflows/template-output-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: template-output-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  template-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/template-audit-report.test.mjs tests/template-audit-quality-study.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/template-audit.mjs --out "${{ runner.temp }}/template-output-audit/baseline"
+      - run: node scripts/design-qa/template-audit.mjs --out "${{ runner.temp }}/template-output-audit/candidate" quality-study-2
+      - run: node scripts/design-qa/template-audit-compare.mjs "${{ runner.temp }}/template-output-audit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: template-output-audit
+          path: ${{ runner.temp }}/template-output-audit/
+          retention-days: 14

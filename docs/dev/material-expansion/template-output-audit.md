@@ -1,0 +1,22 @@
+# EXP-13/14 · 기존 템플릿 전수 실제 출력 감사 (2026-12-13)
+
+목적: 85개 템플릿의 기존 디자인을 임의로 바꾸지 않고 실제 화면의 위계, 정렬, 여백, 정보 밀도, 레이아웃 문제를 전수 재검토할 수 있는 기준 증거를 만든다. 수치는 현재 카탈로그에서 동적으로 산출한다.
+
+- 기존 createBlueprint + compileBlueprint를 사용하며 기본 Blueprint를 임의 수리하거나 새로운 렌더러를 만들지 않는다. 기본/명시 라이트/명시 다크의 3개 요청씩; auto 기본은 light 환경에서 측정한다. 명시 모드가 거부되면 원인 기록, 기본 거부는 증거 실패.
+- 1440px 데스크톱 중심, 390px은 보조. 기존 production layout-quality 검사기 및 pageMetrics로 실제 측정. 원본 JSON replay의 HTML 바이트 동일성 확인.
+- 모든 정상 결과의 1440×1000 상단 PNG, JSON 및 비교용 index.html 보존. 긴 페이지는 상단 캡처임을 명시, 전체 DOM 실측은 따로 기록. 네트워크 차단, 합성 데이터만 사용.
+- 중복·누락·빈 검사·기본 거부·렌더 실패는 감사 실패. 기존 레이아웃 발견은 모두 기록하고 신규 미감 게이트로 일괄 실패시키지 않는다. 기존 CI gate 유지. 실제 사람의 시각 판단 및 후보별 수정은 후속.
+- 로컬: `node scripts/design-qa/template-audit.mjs --out .qa/template-output`. 별도 Template output audit workflow는 이번 감사 구현 변경 시 및 수동 실행 시 동작하며 기존 Verify/Web를 교체하지 않는다. GitHub Actions artifact를 풀고 index.html을 연다.
+- 현재 구현과 CI 요청만 완료; 실제 PNG, 측정 결과 및 템플릿 개선 건수는 실행 이후 기록한다. #43~45 진행 중인 후보를 변경하지 않는 독립 QA 단위이며 정식 템플릿/카탈로그 수를 늘리지 않는다.
+
+## 1차 실측 및 수정 후보
+
+기준 7b01c6d1 / Actions 49005831537: 85개 × 3모드, 250 렌더, 5 명시 라이트 거부, 기본 거부/런타임 오류/누락 0. 오류 571, 경고 63. 1440px 오류 119(작은 글자 48, 잘림 39, 바 정렬 20, 제목 줄바꿈 6, 좁은 본문 6), 390px 오류 452. 전체 작은 글자 480 중 SVG 라벨 390, 제목 90. 검사기의 코드별 결과 상한(12)이 있으므로 발견 수는 실제 결함의 완전한 개수라고 볼 수 없다.
+
+quality-study-1: 검증된 기본 컴파일러 출력 위에 고정 작성한 후보 CSS만 적용한다. 제목/차트 라벨, 상품 카드 수축, 달력 캡션, CTA 폭, 텍스트 벤토 열, 인증/오류 셸의 헤더/본문 기하. 임의 CSS 입력 및 기존 Blueprint·공개 카탈로그 변경 없음. 현재 단계는 별도 실험 재생 계약이며 정식 출력 승격 아님. 기준/후보 동일 환경 전수 감사, 차이 JSON 및 양쪽 화면을 저장한다. 새 오류/거부 변화도 표시한다. 검사 규칙과 면제를 변경하지 않는다. 실제 미감 및 전체 조합 회귀 확인 후 버전 계약으로 통합한다.
+
+## 2차 실측 및 캡처 교차 검토 (55beed38)
+
+Actions [49006613494](https://github.com/winterholic/design-system-static-kit/actions/runs/49006613494), artifact 16631050612: 571→3 error (-99.47%), desktop 119→0, 390px 452→3, warning 63→63, runtime/누락/기본 거부 0. 250 rendered/5 refused unchanged. 568 resolved finding instances, 0 new diagnostic identities. **동일 경고의 악화는 기존 비교가 놓쳤다.** 실제 product-landing 전후 캡처와 report evidence를 비교하니 1440px 정사각 램프가 594×328.4에서 1214×206.9로 바뀌어 크롭 44.7%→83.0%(3 modes). 시각 회귀로 판단하고 승격하지 않는다. 390px forbidden 3모드의 18px 본문/294px 칸(25.7ch)이 남았다.
+
+quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2열 확장 대상에서 제외하고, 좁은 에러 본문은 16px 상한만 적용한다. 비교기는 동일 SVG_SLICE_CROP identity의 cropPercent가 1%p 초과 증가하는 경우도 별도 기록한다. 전수 baseline 대비 새 진단, 크롭 악화, 상태 변화, 남은 error/runtime error가 있으면 후보 감사 실패. 기존 크롭 63건은 구도 판단이 필요한 경고로 기록하고 감추지 않는다. 신규 후보의 실제 결과 대기. 정식 출력/카탈로그 변경 없음.
