@@ -144,6 +144,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
       <p><Link href="/studio/trade" prefetch={false} className={styles.chipLink}>상거래·금융 작업 공간</Link> <span className={styles.meta}>상품·배송·호가·회계 원장 견본</span></p>
       <p><Link href="/studio/civic-learning" prefetch={false} className={styles.chipLink}>교육·의료·인사·공공 작업 공간</Link> <span className={styles.meta}>평가·방문 기록·지원자 비교·단계별 신청 견본</span></p>
       <p><Link href="/studio/expression" prefetch={false} className={styles.chipLink}>창작·전문 시각화 작업 공간</Link> <span className={styles.meta}>파형·레이어·인벤토리·작품·분포·관측 행렬</span></p>
+      <p><Link href="/studio/library" prefetch={false} className={styles.chipLink}>전문 디자인 백과사전 및 조립 보드</Link> <span className={styles.meta}>도메인 과업, 전문 견본, 독립 문서 조합</span></p>
       <p><Link href="/studio/visual-study" prefetch={false} className={styles.chipLink}>시각 언어 비교 연구</Link> <span className={styles.meta}>기존 12종과 신규 후보 5종의 동일 조건 비교</span></p>
       <ul className={styles.grid} data-cols="3" data-testid="purpose-grid">
         {PURPOSES.map(p => {
