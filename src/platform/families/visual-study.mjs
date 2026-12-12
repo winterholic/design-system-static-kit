@@ -8,8 +8,8 @@ const scope=k=>':is([data-family='+k+'],[data-family='+k+'] *)';
 const emphasis=(secondary,tertiary='ghost')=>({primary:'solid',secondary,emphasis:'solid',tertiary});
 const variants={
  swiss:{label:'Swiss Grid',summary:'기준선과 타이포 위계 중심의 국제주의 편집 구조. 직각, 넓은 정렬 여백, 아래 규칙선.',density:'spacious',
-  traits:{corner:'square',border:{width:0,tone:'border'},rule:{width:2,tone:'text'},shadow:'flat',surface:{fill:'surface'},controlHeight:42,controlPadX:24,padding:'inset',gap:'item',cellPadY:10,icon:'line-square',buttonEmphasis:emphasis('outline'),state:{focusWidth:3,focusOffset:4},cardStructure:{appearance:'flat',shape:'square',accentBar:0},navExpression:{appearance:'underline',shape:'square'},motion:'none',type:{titleWeight:800,labelCase:'none',labelTrack:'-.035em',statScale:1.35,controlWeight:650}},
-  preset:{button:{shape:'square'},input:{appearance:'underline',shape:'square'},modal:{appearance:'outline',shape:'square'},tabs:{appearance:'underline',shape:'square'},tooltip:{appearance:'inverse',shape:'square'},feedback:{appearance:'plain',shape:'square'},select:{shape:'square'}},
+  traits:{corner:'square',border:{width:0,tone:'border'},rule:{width:2,tone:'text'},shadow:'flat',surface:{fill:'surface'},controlHeight:42,controlPadX:24,padding:'inset',gap:'item',cellPadY:10,icon:'line-square',buttonEmphasis:emphasis('outline'),state:{focusWidth:3,focusOffset:4},cardStructure:{appearance:'flat',shape:'soft',accentBar:0},navExpression:{appearance:'underline',shape:'soft'},motion:'none',type:{titleWeight:800,labelCase:'none',labelTrack:'-.035em',statScale:1.35,controlWeight:650}},
+  preset:{button:{shape:'square'},input:{appearance:'underline',shape:'soft'},modal:{appearance:'outline',shape:'square'},tabs:{appearance:'underline',shape:'soft'},tooltip:{appearance:'inverse',shape:'square'},feedback:{appearance:'plain',shape:'square'},select:{shape:'square'}},
   css:k=>'.kit-ctl-card'+scope(k)+'{border-block-start:2px solid var(--kit-text);border-inline:0;border-block-end:0}.kit-ctl-nav-link'+scope(k)+'{text-align:start}.pf-table-head'+scope(k)+'{border-block-end:2px solid var(--kit-text);padding-block-end:var(--kit-sp-near)}',
   layout:'swiss'},
  terminal:{label:'Terminal Rail',summary:'개발 도구와 관측 화면의 낮은 밀도 비용, 분절 내비와 연속 상태선. 실제 터미널이나 명령 실행 아님.',density:'compact',
@@ -29,7 +29,7 @@ const variants={
   layout:'organic'},
  sculpted:{label:'Sculpted Surface',summary:'외부 그림자와 안쪽 음영을 구분하는 촉각적 표면. 명확한 경계와 포커스는 제거하지 않음.',density:'comfortable',
   traits:{corner:'round',border:{width:1,tone:'border'},rule:{width:1,tone:'strong'},shadow:'soft',layers:{rest:'soft',float:'lifted'},surface:{fill:'surface'},controlHeight:44,controlPadX:22,padding:'insetS',gap:'item',cellPadY:7,icon:'solid',buttonEmphasis:emphasis('outline'),state:{focusWidth:4,focusOffset:1},cardStructure:{appearance:'elevated',shape:'round',accentBar:2},navExpression:{appearance:'block',shape:'soft'},motion:'subtle',type:{titleWeight:650,labelCase:'none',labelTrack:'.025em',statScale:1.08,controlWeight:600}},
-  preset:{button:{shape:'soft'},input:{appearance:'filled',shape:'round'},modal:{appearance:'elevated',shape:'round'},tabs:{appearance:'segmented',shape:'soft'},tooltip:{appearance:'inverse',shape:'round'},feedback:{appearance:'outline',shape:'soft'},select:{shape:'soft'}},
+  preset:{button:{shape:'soft'},input:{appearance:'filled',shape:'soft'},modal:{appearance:'elevated',shape:'round'},tabs:{appearance:'segmented',shape:'soft'},tooltip:{appearance:'inverse',shape:'soft'},feedback:{appearance:'outline',shape:'soft'},select:{shape:'soft'}},
   css:k=>'.kit-ctl-card'+scope(k)+'{box-shadow:var(--pf-elev-rest),inset 0 1px 0 var(--kit-border)}.kit-ctl-button'+scope(k)+':not([data-appearance=link]){box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--kit-text) 12%,transparent)}.kit-ctl-input'+scope(k)+'{box-shadow:inset 0 1px 3px var(--kit-shade)}',
   layout:'sculpted'}
 };
