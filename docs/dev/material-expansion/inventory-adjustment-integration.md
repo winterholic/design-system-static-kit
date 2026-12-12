@@ -25,3 +25,5 @@ run 48927119493: coverage/generated 성공, 전체 family layer registry·고정
 후속 run 48934721347: static-browser general 성공(390px overflow 해결), family 모바일 SMALL_TEXT 잔존. 실제 고정 ID가 두 번 선언된 위치를 제거하고, 모바일 heading 하한을 16px로 유지하며 숨은 edit 텍스트 대신 SKU가 포함된 명시적 접근성 이름을 사용한다. 접근성 SPEC은 품목별 이름/오류 연결/변경 수/잠금 검사로 강화한다. 전수 table family 측정을 공식 재생성 전에 추가해 실패 세부를 출력한다. stale preview 때문에 실패한 Web parity 및 Core preview는 재생성 이후에 재검증한다.
 
 run 48951122462: scoped a11y assertion failure was caused by `one(dom, selector)` not accepting a scope parameter. It repeatedly read first-row SKU. Use query(dom,selector,row) and assert exactly one match for each row, including locked control. All names must still contain their own SKU. Retrigger candidate regeneration.
+
+run 48952301452 전체 성공: 등록/접근성 집중 시험, 390px overflow 및 편집 browser, table family layout 전수, 공식 재생성, coverage bytes, handoff audit까지 완료. 생성물 커밋 e62b113a. 임시 branch-scoped regeneration workflow 제거 후 최종 전체 CI 재요청. EXP-01 완료 체크는 별도 유지.
