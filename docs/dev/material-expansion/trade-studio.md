@@ -5,3 +5,5 @@
 ## 통합 CI 수정
 
 Web 48996808915의 Next TypeScript 오류 TS2322: heterogeneous preset 배열이 tuple이 아닌 union 배열로 추론되어 id/label/description에 snapshot 객체 타입이 전파됨. 원천 cases에 JSDoc tuple 타입을 선언해 public metadata를 문자열/도메인으로 한정. 타입 검사 우회 없음. 재검증 필요.
+
+Verify 48997187847: ledger mobile overflow 417px at viewport 390. Grid auto minimum from nested table corrected with minmax(0,1fr), bounded entry detail and local scroll width; assert local scroll still works. Actual CI pending.

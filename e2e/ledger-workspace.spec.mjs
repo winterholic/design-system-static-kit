@@ -9,6 +9,6 @@ test('ledger separates draft imbalance and reconciliation differences and missin
  await rec.getByLabel('대사 상태 필터').selectOption('mismatch');await expect(rec.locator('[data-reconcile-id]')).toHaveCount(1);
  await rec.locator('[data-reconcile-state=mismatch]').click();await expect(rec.locator('.ledger-facts')).toContainText('-1원');
  await rec.getByLabel('대사 상태 필터').selectOption('ledger-only');await rec.locator('[data-reconcile-state=ledger-only]').click();await expect(rec.locator('.ledger-facts')).toContainText('기록 없음');
- await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.setViewportSize({width:390,height:844});const sc=journal.getByRole('region',{name:'선택 전표 차변·대변'});expect(await sc.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  const empty=assembleLedger(emptyLedger);expect(empty.ok).toBe(true);await page.setContent(empty.value.standalone);await expect(journal).toContainText('전표 기록 없음');await expect(rec).toContainText('해당 대사 기록 없음');
 });
