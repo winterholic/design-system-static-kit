@@ -13,11 +13,11 @@ export function renderReuseCase(preset,taskId,mode){
  const q=structuredClone(task.request);let registered,blueprint=null,request,scope;
  if(c.kind==='page'){
   request={...q,mode,background:c.target,candidates:1};
-  const v=checked(assembleDesign(request,{include:['html','css','blueprint','manifest']}),'page assembly').candidates[0].value;
+  const v=checked(assembleDesign(request,{include:['html','css','standalone','blueprint','manifest']}),'page assembly').candidates[0].value;
   blueprint=v.blueprint;const replay=checked(compileBlueprint(blueprint),'page replay');
-  if(replay.html!==v.html||replay.css!==v.css)throw Error('Page replay differs');
+  if(replay.html!==v.standalone||replay.css!==v.css)throw Error('Page replay differs');
   if(blueprint.materials?.background!==c.target)throw Error('Requested registered background lost');
-  registered=v.html;scope='registered-page';
+  registered=v.standalone;scope='registered-page';
  }else if(c.kind==='purpose'){
   request={...base,context:'dashboard',mode,items:[{purpose:c.target,visual:'family:quiet',id:'reuse-progress',content:q}]};
   registered=checked(assembleComponents(request),'purpose assembly').standalone;scope='registered-purpose';

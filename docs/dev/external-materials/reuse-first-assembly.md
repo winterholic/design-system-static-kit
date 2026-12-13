@@ -20,3 +20,5 @@ npm run test:browser -- --grep 'reuse-first '
 ```
 
 20 planned deterministic Core cases and 40 Chromium cases across two widths and two modes, paired screenshots, actual search/keyboard/value checks, overflow and no external requests. Exact CI pending; no local Chromium results. Output reports are not committed generated site assets. Reuse first; do not add a duplicate public component merely because isolated preset differs in appearance.
+
+CI correction: first Verify exposed an audit mismatch between fragment HTML and full standalone HTML. Compare the full `standalone` output with `compileBlueprint(...).value.html` and export that full document, retaining exact CSS equality. Initial run: 49168911308; corrected head still requires CI.
