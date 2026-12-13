@@ -1,0 +1,32 @@
+name: External material lifecycle evidence
+on:
+  pull_request:
+    paths:
+      - 'scripts/design-qa/external-lifecycle-*.mjs'
+      - 'tests/external-lifecycle-plan.test.mjs'
+      - '.github/workflows/external-lifecycle-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/external-lifecycle-plan.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/external-lifecycle-audit.mjs "${{ runner.temp }}/external-lifecycle"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-lifecycle-evidence
+          path: ${{ runner.temp }}/external-lifecycle/
+          retention-days: 14
