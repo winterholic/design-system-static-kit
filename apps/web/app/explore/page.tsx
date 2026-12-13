@@ -79,6 +79,7 @@ export default async function ExplorePage({searchParams}: Props) {
   return (
     <PageShell eyebrow="Exhibition" title="디자인 탐색" lead={`페이지 구조를 찾거나 스타일을 비교하고, Core가 컴파일한 완성 화면 ${designs.length}개에서 Studio 편집으로 이어갈 수 있습니다.`}>
       <ExploreNav active={workspace} availableCases={platformReady()} />
+      <p><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전 · 40개 도메인 과업 탐색</Link> · <Link href="/studio/visual-study" prefetch={false}>동일 조건 시각 언어 비교</Link></p>
       {groupOverview ? <section aria-labelledby="explore-groups" data-testid="explore-groups">
         <h2 className="section-title" id="explore-groups">{workspace === 'types' ? '어떤 화면을 만들고 싶으세요?' : '어떤 분위기를 찾으세요?'}</h2>
         <p className={styles.featuredLead}>대표 미리보기는 등록된 실제 디자인입니다. 그룹을 열면 해당 조건의 모든 사례를 볼 수 있습니다.</p>

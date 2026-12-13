@@ -46,3 +46,5 @@ export {assembleCivicLearningWorkspace, CIVIC_LEARNING_PRESETS} from './civic-le
 export {assembleExpressionWorkspace, EXPRESSION_PRESETS} from './expression-workspace.mjs';
 
 export {assembleVisualStudy, VISUAL_STUDY_PRESETS} from './visual-study.mjs';
+
+export {listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, WORKSPACE_SPECIMENS, WORKSPACE_DOMAINS, WORKSPACE_BOARDS} from './workspace-catalog.mjs';
