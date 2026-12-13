@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {listNativeStudies,assembleNativeStudy,NATIVE_STUDY_PRESETS} from '../src/service/index.mjs';
+import {runPlatformCommand} from '../scripts/platform-cli.mjs';import {mcpConnect,rest} from './channel-support.mjs';import {buildOpenApi} from '../apps/web/lib/api/openapi.mjs';
+test('native study metadata is closed, no compilation or promotion',()=>{const r=listNativeStudies({});assert.equal(r.ok,true);assert.equal(r.value.total,11);assert.equal(r.value.items.filter(x=>x.kind==='material').length,9);assert.equal(r.value.items.filter(x=>x.kind==='composition').length,2);assert.equal(new Set(NATIVE_STUDY_PRESETS).size,11);assert.equal(listNativeStudies({group:'unknown'}).ok,false);assert.equal(listNativeStudies({q:'angle'}).value.total,1);});
+test('native study catalog and assembly exact Core REST MCP CLI parity',async()=>{const client=await mcpConnect('modern');try{
+ const list=listNativeStudies({group:'motion'});assert.deepEqual((await rest('GET','/api/v1/platform/native-studies?group=motion')).json,list);assert.deepEqual((await client.callTool({name:'list_native_studies',arguments:{group:'motion'}})).structuredContent,list);assert.deepEqual(runPlatformCommand('native-studies',{group:'motion'}),list);
+ for(const q of [...NATIVE_STUDY_PRESETS.map(preset=>({version:1,preset,mode:'dark'})),{version:1,preset:'unknown',mode:'light'},{version:1,preset:'image-crop',mode:'light',content:{src:'https://example.com'}},{version:1,preset:'creative-review',mode:'light',content:{items:['angle-slider']}}]){
+ const core=assembleNativeStudy(q);assert.equal(core.ok,NATIVE_STUDY_PRESETS.includes(q.preset)&&!q.content,JSON.stringify(core.errors));const r=await rest('POST','/api/v1/platform/native-study',{body:q}),m=await client.callTool({name:'assemble_native_study',arguments:q});assert.equal(r.status,core.ok?200:400);assert.deepEqual(r.json,core);assert.deepEqual(m.structuredContent,core);assert.deepEqual(runPlatformCommand('native-study',q),core);if(core.ok){assert.deepEqual(assembleNativeStudy(core.value.envelope),core);assert.equal(core.value.nativeStudy.productionPromotion,false);}
+ }
+ }finally{await client.close();}
+ const schema=buildOpenApi().paths['/api/v1/platform/native-study'].post.requestBody.content['application/json'].schema;assert.deepEqual(schema.properties.preset.enum,NATIVE_STUDY_PRESETS);
+});
