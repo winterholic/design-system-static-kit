@@ -746,6 +746,72 @@
       "changes": "Six deterministic head/tail streaks, one optional group animation with finite duration; no random placement or perpetual meteor loops.",
       "runtimeDependencies": [],
       "assets": []
+    },
+    {
+      "id": "magic-ui-glyph-matrix",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/glyph-matrix.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/glyph-matrix.tsx.txt",
+          "blob": "cfbdada56a187ac8ef35a95a83f190c2e2d16155"
+        }
+      ],
+      "changes": "Adapt glyph grid, row fading and cell variation as fixed seeded SVG/text artwork with state-labeled controls and explicit bounded static frame changes. No canvas, RAF, Math.random or external font.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-animated-beam",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/animated-beam.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/animated-beam.tsx.txt",
+          "blob": "3b2e9cb5363398f63a529ae5c2d8a2c1ecf4a55f"
+        }
+      ],
+      "changes": "Adapt quadratic curve geometry with fixed synthetic nodes, bounded state inputs and explicit finite dash travel; semantic path list and no DOM measurements or animation runtime.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-icon-cloud",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/icon-cloud.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/icon-cloud.tsx.txt",
+          "blob": "ada6311dc09a8d021f80c06073e3a6f8d3176a8d"
+        }
+      ],
+      "changes": "Adapt Fibonacci sphere positions and two-axis rotation as fixed projections of synthetic labels; use bounded native controls and SVG circles instead of images/icons, canvas, pointer loops or network.",
+      "runtimeDependencies": [],
+      "assets": []
     }
   ]
 }
