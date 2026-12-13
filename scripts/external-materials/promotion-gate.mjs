@@ -27,6 +27,12 @@ export function auditPromotionEvidence(ledger, rights, intake, presetIds) {
   for(const [i,o] of ledger.observations.entries()){
     const p='ledger.observations.'+i;
     if(!obj(o)||!sha(o.sha)||observed.has(o.sha)||!sha(o.mergeSha)||!Number.isSafeInteger(o.pr)||o.pr<=0||!Number.isSafeInteger(o.verifyRun)||o.verifyRun<=0||!Number.isSafeInteger(o.webRun)||o.webRun<=0||o.result!=='success'||typeof o.scope!=='string'||!o.scope.includes('not production promotion')){fail(p,'invalid historical candidate CI observation');continue;}
+    if(!Array.isArray(o.presetIds)||!o.presetIds.length||new Set(o.presetIds).size!==o.presetIds.length||o.presetIds.some(id=>!expected.has(id))) {fail(p+'.presetIds','invalid candidate coverage');continue;}
+    if(o.evidenceKind==='per-preset-replay'){
+      if(!Number.isSafeInteger(o.coreJob)||o.coreJob<=0||o.replayPassCount!==2*o.presetIds.length){fail(p,'invalid two-mode replay observation');continue;}
+    }else if(o.evidenceKind!=='historical-candidate'||Object.hasOwn(o,'coreJob')||Object.hasOwn(o,'replayPassCount')){
+      fail(p,'invalid observation evidence kind');continue;
+    }
     observed.set(o.sha,o);
   }
   for(const [i,r] of ledger.records.entries()){
@@ -39,7 +45,7 @@ export function auditPromotionEvidence(ledger, rights, intake, presetIds) {
     if(r.stage!=='isolated-candidate'||r.rightsScope!=='isolated-study-only'||r.productionPromotion!==false)fail(p,'candidate ledger cannot authorize production promotion');
     if(!obj(r.gates)||Object.keys(r.gates).length!==9||Object.entries(allowedGates).some(([k,v])=>!v.includes(r.gates[k])))fail(p+'.gates','missing or overstated X0–X8 evidence');
     if(!Array.isArray(r.blockers)||!r.blockers.length||r.blockers.some(b=>typeof b!=='string'||!b.trim()))fail(p+'.blockers','explicit unresolved promotion blockers required');
-    if(r.observedCI!==null&&!observed.has(r.observedCI))fail(p+'.observedCI','unknown historical CI reference');
+    if(r.observedCI!==null&&!observed.get(r.observedCI)?.presetIds.includes(r.id))fail(p+'.observedCI','unknown or out-of-scope historical CI reference');
     if(r.observedCI===null)counts.withoutHistoricalCI++;else counts.historicalCI++;
     if(r.license==='MIT'||r.license==='Apache-2.0')counts[r.license]++;
   }
