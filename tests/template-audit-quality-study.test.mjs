@@ -28,10 +28,20 @@ test('comparison detects worsened crop even when diagnostic identity is unchange
  assert.equal(compareReports(report(44.7),report(45.2)).worsened.length,0);
 });
 test('quality-study-1 remains replayable and v2 bounds media feature changes',()=>{
- const b=createBlueprint('product-landing'),v1=compileQualityStudy(b,'quality-study-1'),v2=compileQualityStudy(b,TEMPLATE_QUALITY_REVISION);
+ const b=createBlueprint('product-landing'),v1=compileQualityStudy(b,'quality-study-1'),v2=compileQualityStudy(b,'quality-study-2');
  assert.equal(v1.ok,true);assert.equal(v2.ok,true);assert.notEqual(v1.value.html,v2.value.html);
  assert.match(v2.value.html,/:not\(:has\(>\.kit-bento-cell\[data-cell=feature\]>\.kit-media\)\)/);
  assert.equal(compileQualityStudy(b,'quality-study-1').value.html,v1.value.html);
  const error=compileQualityStudy(createBlueprint('forbidden'),TEMPLATE_QUALITY_REVISION);
  assert.equal(error.ok,true);assert.match(error.value.html,/font-size:min\(16px,var\(--kit-t-lead\)\)/);
+});
+
+test('v3 repairs intermediate calendar and narrow chat without changing prior study revisions',()=>{
+ for(const [id,rule] of [['calendar-view','max-width:840px'],['team-chat','padding-inline:8px']]){
+  const b=createBlueprint(id),old=compileQualityStudy(b,'quality-study-2'),fixed=compileQualityStudy(b,'quality-study-3');
+  assert.equal(old.ok,true);assert.equal(fixed.ok,true);
+  assert.ok(fixed.value.html.includes(rule));assert.ok(!old.value.html.includes(rule));
+  assert.equal(compileQualityStudy(JSON.parse(JSON.stringify(b)),'quality-study-3').value.html,fixed.value.html);
+  assert.equal(compileQualityStudy(b,'quality-study-2').value.html,old.value.html);
+ }
 });

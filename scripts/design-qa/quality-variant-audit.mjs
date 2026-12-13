@@ -51,7 +51,7 @@ async function lane(){
    }
    if(pair.before&&pair.after){
     const r=compareReports({rows:[pair.before],summary:{totals:{}}},{rows:[pair.after],summary:{totals:{}}});
-    const widths=reviewWidths(pair.after,r);
+    const widths=[...new Set([...reviewWidths(pair.after,r),...(c.templateId==='calendar-view'?[1024]:c.templateId==='team-chat'?[390]:[])])].sort((a,b)=>b-a);
     if(widths.length){
      for(const [phase,build] of [['before',v=>compileBlueprint(v,{include:['html']})],['after',v=>compileQualityStudy(v,TEMPLATE_QUALITY_REVISION)]]){
       const html=build(b).value.html;
@@ -75,7 +75,7 @@ const pairedBefore=before.filter((x,i)=>x&&after[i]),pairedAfter=after.filter((x
 const left={sourceSha:process.env.GITHUB_SHA??null,rows:pairedBefore,summary:summary(pairedBefore)},right={sourceSha:process.env.GITHUB_SHA??null,rows:pairedAfter,summary:summary(pairedAfter)};
 const diff=compareReports(left,right);
 const complete=selection.uncovered.length===0&&pairedBefore.length===selection.cases.length&&failed.length===0&&selection.coverage.alternateTemplates===selection.coverage.templates&&selection.coverage.actualThemes===selection.coverage.themes&&selection.coverage.changedLayouts===selection.coverage.layoutEligible;
-const passed=complete&&!diff.regressions.length&&!diff.worsened.length&&!diff.statusChanges.length&&!left.summary.totals.runtimeErrors&&!right.summary.totals.runtimeErrors;
+const passed=complete&&!diff.regressions.length&&!diff.worsened.length&&!diff.statusChanges.length&&!left.summary.totals.runtimeErrors&&!right.summary.totals.runtimeErrors&&right.summary.totals.layoutErrors===0;
 const residual=residualErrors(pairedAfter);
 const result={version:1,residualErrors:residual,sourceSha:right.sourceSha,revision:TEMPLATE_QUALITY_REVISION,coverage:selection.coverage,planned:selection.cases.length,paired:pairedBefore.length,widths:VARIANT_WIDTHS,failed,uncovered:selection.uncovered,complete,passed,comparison:diff};
 for(const [name,data] of [['baseline',left],['candidate',right],['comparison',result]])await writeFile(resolve(out,name+'.json'),JSON.stringify(data,null,2)+'\n');

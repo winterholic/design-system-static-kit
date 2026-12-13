@@ -1,7 +1,7 @@
 // Closed, authored quality study. Not part of released Blueprint output.
 import {compileBlueprint} from '../../src/service/index.mjs';
-export const TEMPLATE_QUALITY_REVISION='quality-study-2';
-export const TEMPLATE_QUALITY_REVISIONS=Object.freeze(['quality-study-1',TEMPLATE_QUALITY_REVISION]);
+export const TEMPLATE_QUALITY_REVISION='quality-study-3';
+export const TEMPLATE_QUALITY_REVISIONS=Object.freeze(['quality-study-1','quality-study-2',TEMPLATE_QUALITY_REVISION]);
 export function qualityStudyCSS(blueprint,html,revision=TEMPLATE_QUALITY_REVISION){
  if(!TEMPLATE_QUALITY_REVISIONS.includes(revision))throw Error('Unregistered quality revision');
  const rules=[];
@@ -26,7 +26,13 @@ export function qualityStudyCSS(blueprint,html,revision=TEMPLATE_QUALITY_REVISIO
  // geometry with the full-width header, rather than enlarging the form.
  if(blueprint.pageType==='auth')rules.push('[data-page=auth] .kit-header{padding-inline:max(var(--kit-gutter),calc((100% - 496px)/2))}');
  if(blueprint.pageType==='error')rules.push('[data-page=error] .kit-main{--kit-cw:min(560px,calc(100% - 2 * var(--kit-gutter)))}[data-page=error] .kit-main>.kit-empty{width:100%}[data-page=error] .kit-header{padding-inline:calc(max(var(--kit-gutter), (100% - 560px)/2) + var(--kit-inset))}');
- if(revision==='quality-study-2'&&blueprint.pageType==='error')rules.push('@media(max-width:479px){[data-page=error] .kit-empty>p:not([class]){font-size:min(16px,var(--kit-t-lead))}}');
+ if(revision!=='quality-study-1'&&blueprint.pageType==='error')rules.push('@media(max-width:479px){[data-page=error] .kit-empty>p:not([class]){font-size:min(16px,var(--kit-t-lead))}}');
+ // At intermediate container sizes a seven-column calendar cannot fit event
+ // descriptions. Extend the existing date-marker + full agenda presentation,
+ // rather than shrinking or truncating the actual event text.
+ if(revision==='quality-study-3'&&html.includes('class="kit-calendar"'))rules.push('@container (max-width:840px){.kit-calendar table{min-width:0}.kit-calendar th,.kit-calendar td{padding:4px 0;text-align:center}.kit-calendar td{height:52px}.kit-calendar td ul{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}.kit-calendar td li{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:var(--kit-accent);overflow:hidden;font-size:0;line-height:0}.kit-calendar td li[data-tone=brand]{background:var(--kit-action)}.kit-calendar td li[data-tone=success]{background:var(--kit-success)}.kit-calendar td li[data-tone=warning]{background:var(--kit-warning)}.kit-cal-agenda{display:flex}}');
+ // Recover text measure without reducing the user's selected font size.
+ if(revision==='quality-study-3'&&html.includes('class="kit-chat'))rules.push('@media(max-width:479px){.kit-chat-log .kit-bubble{padding-inline:8px}}');
  return rules.join('\n');
 }
 export function compileQualityStudy(blueprint,revision){

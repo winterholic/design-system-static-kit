@@ -34,3 +34,9 @@ quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2
 #47 / [Actions 49007979217](https://github.com/winterholic/design-system-static-kit/actions/runs/49007979217): 85/85 alternate templates, 54/54 themes, 69/69 changed eligible layouts, 154/154 paired, 1440/1024/390px. 433→12 layout errors, 0 regressions, 0 worsened crop, 0 runtime errors, 0 failed. 호환성 감사 통과이며 12건의 잔여 오류는 개선 완료가 아니다. 기존 버전의 정식 출력 및 사람 리뷰 상태는 그대로 유지한다.
 
 후속 감사는 잔여 오류의 템플릿/테마/폭/locator/evidence와 해당 폭의 baseline/candidate PNG를 기록하고 로그에도 QUALITY_RESIDUAL로 출력한다. 기존 경고 전수 리뷰 및 12건의 수정은 별도 작업으로 남긴다. 새로운 증거 생성은 후속 CI 결과로 확인한다.
+
+## 5. 잔여 오류 12건의 실제 수정 후보
+
+#48 / [Actions 49011558649](https://github.com/winterholic/design-system-static-kit/actions/runs/49011558649): 154/154, 433→12, 회귀 0, Verify 및 변형 감사 성공. 로그에 남은 12건은 모두 BODY_NARROW_COLUMN이다. calendar-view case-029(console/soft-ops) 1024px 6건, case-030(workspace/type-geometric/bordered) 1024px 5건; team-chat case-143(insight/type-tech) 390px 1건. 달력의 이벤트 칸 59.6px, 채팅 본문 280px/27.5ch.
+
+quality-study-3은 v2 전체 수정에 이어 기존 달력 점+전체 agenda 반응형 전환을 컨테이너 840px까지 확대하고, 좁은 채팅 말풍선의 가로 padding을 8px로 줄여 텍스트 폭을 확보한다. 실제 글자 크기와 검사 기준은 유지한다. v1/v2는 별도 replay 가능. 기본 85개 및 154 변형 감사 모두 오류 0을 요구하며, 달력 1024px/채팅 390px의 전후 화면도 저장한다. 실제 0건 및 신규 회귀 없음은 CI에서 확인하기 전에는 주장하지 않는다. 정식 렌더 버전 승격과 사람 리뷰는 아직 보류.
