@@ -10,7 +10,7 @@ const tiltScript=";(()=>{const root=document.querySelector('[data-purpose=\"card
 export function assembleRegisteredMotion(request,content){
  const tabs=request.preset==='transition-panel',purpose=tabs?TAB:CARD;
  const item=tabs?{purpose,visual:'family:quiet',id:'registered-motion-tabs',content:{title:'Review sections',tabs:content.panels.map((p,i)=>({id:'panel-'+(i+1),label:p.label,content:p.body}))}}:{purpose,visual:'family:quiet',id:'registered-motion-feature',content:{icon:'shield',title:content.label,body:content.body}};
- const base=assembleComponents({...config,context:tabs?'dashboard':'landing',mode:request.mode,items:[item]});
+ const base=assembleComponents({...config,context:tabs?'dashboard':'landing',typeSystem:tabs?'type-system:tech-erp':'type-system:mkt-launch',mode:request.mode,items:[item]});
  const fragment=tabs?'<p data-nrx-extension="transition-panel">Registered tabs · optional panel transition</p>':'<div data-nrx-extension="tilt-card" data-nrx-controls><p>Registered feature card · optional pointer decoration</p><button type="button" data-nrx-toggle aria-pressed="false">Enable tilt</button></div>';
  return attachNativeStudy(base,{fragment,css:tabs?tabCss:tiltCss,script:tabs?tabScript:tiltScript,request,content:{...content,basis:'registered'},metadata:{nativeMotionStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset,registeredBasis:purpose,productionPromotion:false}}});
 }

@@ -38,13 +38,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # 일반 Web E2E는 제품 기본 호출 예산(120)으로 실행한다. 옵션 전수 행렬은
       # 한 프로세스가 120회보다 많은 REST 요청을 보내므로 아래 별도 격리 서버에서만 분리한다.
-      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다|native-study(?:-registered-bridge)?\.spec\.mjs' --output=test-results/general --reporter=list,json
+      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다|(?:native-study(?:-registered-bridge)?|native-registered-motion)\.spec\.mjs' --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
       # Native editor tests exercise public REST with the production default budget on a fresh server.
       # Keep all specs required; do not spend the shared general suite's per-client window.
       - name: Native study editor (isolated default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-study.spec.mjs e2e/native-study-registered-bridge.spec.mjs --output=test-results/native-study --reporter=list,json
+        run: npm --workspace apps/web run test:e2e -- e2e/native-study.spec.mjs e2e/native-study-registered-bridge.spec.mjs e2e/native-registered-motion.spec.mjs --output=test-results/native-study --reporter=list,json
         if: ${{ !cancelled() }}
         env:
           WEB_PORT: '4312'
