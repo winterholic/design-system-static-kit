@@ -6,6 +6,11 @@ on:
       - 'scripts/design-qa/quality-variant*.mjs'
       - 'tests/quality-variant*.test.mjs'
       - 'scripts/design-qa/template-audit-*.mjs'
+      - 'src/styles/template-quality.mjs'
+      - 'src/platform/responsive-quality.mjs'
+      - 'src/catalog/materials-field.mjs'
+      - 'src/platform/page-content.mjs'
+      - 'tests/platform-template-quality.test.mjs'
       - '.github/workflows/quality-variant-audit.yml'
 permissions:
   contents: read
@@ -23,9 +28,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: node --test tests/quality-variant-cases.test.mjs tests/quality-variant-review.test.mjs
+      - run: node --test tests/quality-variant-cases.test.mjs tests/quality-variant-review.test.mjs tests/platform-template-quality.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: node scripts/design-qa/quality-variant-audit.mjs "${{ runner.temp }}/quality-variant-evidence"
+      - run: node scripts/design-qa/quality-variant-platform.mjs "${{ runner.temp }}/quality-variant-evidence/platform"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,6 +9,7 @@
  * 이 파일은 계산만 한다(시간·난수·전역 상태 없음). 같은 입력은 같은 계획을 낸다.
  */
 import {createBlueprint, templates, pageTypes, themes, navLimits, axes} from '../catalog/index.mjs';
+import {RENDER_REVISIONS} from '../catalog/materials-field.mjs';
 import {nodeSpecAt} from '../catalog/node-extensions.mjs';
 import {resolveChartPreset} from '../render/chart-presets.mjs';
 import {PATTERNS} from '../profiles/data.mjs';
@@ -141,9 +142,9 @@ export function normalizePageRequest(request) {
     if (request[key] !== undefined && !list.includes(request[key])) diagnostics.push(diag('P_ATTR_AXIS', `$.${key}`, `${key}는 ${list.join('·')} 중 하나입니다(받은 값: ${JSON.stringify(request[key])})`, {alternatives: list}));
   }
   for (const key of ['pattern', 'styleContext', 'palette', 'subtokenSet', 'typeSystem', 'surface', 'motion', 'background', 'media']) if (request[key] !== undefined && typeof request[key] !== 'string') diagnostics.push(diag('P_REQUEST', `$.${key}`, `${key}는 문자열입니다`));
-  if (request.renderRevision !== undefined && request.renderRevision !== 'responsive-1') diagnostics.push(diag('P_REQUEST', '$.renderRevision', 'renderRevision은 responsive-1만 지원합니다'));
+  if (request.renderRevision !== undefined && !RENDER_REVISIONS.includes(request.renderRevision)) diagnostics.push(diag('P_REQUEST', '$.renderRevision', 'renderRevision은 '+RENDER_REVISIONS.join('·')+'만 지원합니다'));
   const intent = {
-    ...(request.renderRevision === 'responsive-1' ? {renderRevision: request.renderRevision} : {}),
+    ...(RENDER_REVISIONS.includes(request.renderRevision) ? {renderRevision: request.renderRevision} : {}),
     purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
     families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,

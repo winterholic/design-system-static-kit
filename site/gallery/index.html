@@ -1254,6 +1254,7 @@ __defs["catalog/materials-field.mjs"] = function (exports, __m) {
 const {obj, str, arr, num, en} = __m("catalog/nodes.mjs");
 
 const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
+const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2']);
 const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes', 'renderRevision']);
 /** 상태 화면 표지 노드의 라벨. 번호는 materials.states의 위치다. */
 const STATE_MARK = /^platform-state-(\d+)$/;
@@ -1296,7 +1297,7 @@ function materialsSchema() {
   return {
     ...obj({
       palette: MATERIAL_ID, subtokenSet: MATERIAL_ID, typeSystem: MATERIAL_ID, styleContext: MATERIAL_ID,
-      renderRevision: en('responsive-1'),
+      renderRevision: en(...RENDER_REVISIONS),
       families: {type: 'object', properties: {}, additionalProperties: MATERIAL_ID},
       surface: MATERIAL_ID, motion: MATERIAL_ID, background: MATERIAL_ID, media: MATERIAL_ID,
       purposes: arr({'x-discriminator': 'id', oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),
@@ -1308,6 +1309,7 @@ function materialsSchema() {
 }
 
 exports.MATERIAL_ID = MATERIAL_ID;
+exports.RENDER_REVISIONS = RENDER_REVISIONS;
 exports.MATERIAL_KEYS = MATERIAL_KEYS;
 exports.STATE_MARK = STATE_MARK;
 exports.PURPOSE_MARK = PURPOSE_MARK;
@@ -25721,8 +25723,11 @@ __defs["platform/responsive-quality.mjs"] = function (exports, __m) {
  * rendered elements, not globally. This changes some 2.7 output bytes:
  * generated evidence and pinned contracts must be reconciled before promotion.
  */
+const {qualityStudyCSS} = __m("styles/template-quality.mjs");
+const {RENDER_REVISIONS} = __m("catalog/materials-field.mjs");
 function responsiveQualityCSS(blueprint,html){
-  if(blueprint.materials?.renderRevision!=='responsive-1')return '';
+  const revision=blueprint.materials?.renderRevision;
+  if(!RENDER_REVISIONS.includes(revision))return '';
   const rules=[];
   if(blueprint.pageType==='landing'){
     // Web #420: 320px, 288px content / 19px lead = 27.3ch.
@@ -25748,6 +25753,10 @@ function responsiveQualityCSS(blueprint,html){
   // The generic wrapper has no semantic role; DOM order and message text stay intact.
   if(html.includes('class="kit-chat-log"')){
     rules.push('@media(max-width:359px){.kit-chat-log li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--kit-sp-near)}.kit-chat-log li[data-from=me]{grid-template-columns:minmax(0,1fr) auto}.kit-chat-log li>div{display:contents}.kit-chat-log li>.kit-avatar{grid-row:1;grid-column:1}.kit-chat-log li .kit-chat-meta{grid-row:1;grid-column:2}.kit-chat-log li[data-from=me]>.kit-avatar{grid-column:2}.kit-chat-log li[data-from=me] .kit-chat-meta{grid-column:1}.kit-chat-log li .kit-bubble{grid-row:2;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:none;padding-inline:var(--kit-sp-item);font-size:min(var(--kit-t-body),16px);margin:0!important;overflow-wrap:anywhere}}');
+  }
+  if(revision==='responsive-2'){
+    const templateCSS=qualityStudyCSS(blueprint,html,'quality-study-3');
+    if(templateCSS)rules.push(templateCSS);
   }
   return rules.length?'\n'+rules.join('\n')+'\n':'';
 }
@@ -29748,6 +29757,48 @@ const shells = {
 const shellCSS = b => navBase + shells[b.shell] + footers[b.footer];
 
 exports.shellCSS = shellCSS;
+};
+__defs["styles/template-quality.mjs"] = function (exports, __m) {
+// Closed, versioned layout corrections; shared by research and opt-in production rendering.
+const TEMPLATE_QUALITY_REVISION='quality-study-3';
+const TEMPLATE_QUALITY_REVISIONS=Object.freeze(['quality-study-1','quality-study-2',TEMPLATE_QUALITY_REVISION]);
+function qualityStudyCSS(blueprint,html,revision=TEMPLATE_QUALITY_REVISION){
+ if(!TEMPLATE_QUALITY_REVISIONS.includes(revision))throw Error('Unregistered quality revision');
+ const rules=[];
+ // Only actual heading elements: preserve the higher typography roles.
+ if(/class="kit-(?:logos|lane|tags|links)"/.test(html)||html.includes('class="kit-lane"')){
+  rules.push('.kit-logos :is(h2,h3,h4),.kit-lane :is(h2,h3,h4),.kit-tags :is(h2,h3,h4),.kit-links :is(h2,h3,h4){font-size:max(16px,var(--kit-t-small))}');
+ }
+ // The source chart plot is 360 SVG units wide; a 13-unit label at 0.8
+ // scale still reads at 10.4 CSS pixels. Test actual label overlap separately.
+ if(html.includes('class="kit-chart'))rules.push('.kit-chart :is(.ch-t,.ch-v,.ch-vh){font-size:max(13px,var(--kit-t-micro))}');
+ if(html.includes('data-product="yes"'))rules.push('.kit-card[data-product=yes]{overflow:visible}.kit-card[data-product=yes]>.kit-card-body{flex:1 0 auto;min-height:0}.kit-card[data-product=yes]>.kit-card-media{flex:none}');
+ // Keep the calendar caption visible rather than clipping it into a 1px box.
+ if(html.includes('class="kit-calendar"'))rules.push('.kit-calendar caption{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;padding-block-end:var(--kit-sp-near)}');
+ if(html.includes('class="kit-cta"'))rules.push('.kit-cta :is(h2,h3,h4){max-width:none;text-wrap:balance}');
+ // Text-heavy bento cells need more readable width; retain a feature cell
+ // spanning the full row in the two-column regime, single column at narrow widths.
+ if(html.includes('class="kit-bento"')){
+  if(revision==='quality-study-1')rules.push('@container kit (min-width:480px) and (max-width:1399px){.kit-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+  else rules.push('@container kit (min-width:1180px) and (max-width:1399px){.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media)){grid-template-columns:repeat(2,minmax(0,1fr))}.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media))>.kit-bento-cell[data-cell=feature]{grid-column:1/-1;grid-row:auto;min-height:240px}.kit-bento:has(>.kit-bento-cell[data-cell=one]>.kit-card):not(:has(>.kit-bento-cell[data-cell=feature]>.kit-media))>.kit-bento-cell[data-tail]{grid-column:1/-1}}');
+ }
+ // Form and error screens use a narrow centered content column. Share that
+ // geometry with the full-width header, rather than enlarging the form.
+ if(blueprint.pageType==='auth')rules.push('[data-page=auth] .kit-header{padding-inline:max(var(--kit-gutter),calc((100% - 496px)/2))}');
+ if(blueprint.pageType==='error')rules.push('[data-page=error] .kit-main{--kit-cw:min(560px,calc(100% - 2 * var(--kit-gutter)))}[data-page=error] .kit-main>.kit-empty{width:100%}[data-page=error] .kit-header{padding-inline:calc(max(var(--kit-gutter), (100% - 560px)/2) + var(--kit-inset))}');
+ if(revision!=='quality-study-1'&&blueprint.pageType==='error')rules.push('@media(max-width:479px){[data-page=error] .kit-empty>p:not([class]){font-size:min(16px,var(--kit-t-lead))}}');
+ // At intermediate container sizes a seven-column calendar cannot fit event
+ // descriptions. Extend the existing date-marker + full agenda presentation,
+ // rather than shrinking or truncating the actual event text.
+ if(revision==='quality-study-3'&&html.includes('class="kit-calendar"'))rules.push('@container (max-width:840px){.kit-calendar table{min-width:0}.kit-calendar th,.kit-calendar td{padding:4px 0;text-align:center}.kit-calendar td{height:52px}.kit-calendar td ul{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}.kit-calendar td li{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:var(--kit-accent);overflow:hidden;font-size:0;line-height:0}.kit-calendar td li[data-tone=brand]{background:var(--kit-action)}.kit-calendar td li[data-tone=success]{background:var(--kit-success)}.kit-calendar td li[data-tone=warning]{background:var(--kit-warning)}.kit-cal-agenda{display:flex}}');
+ // Recover text measure without reducing the user's selected font size.
+ if(revision==='quality-study-3'&&html.includes('class="kit-chat'))rules.push('@media(max-width:479px){.kit-chat-log .kit-bubble{padding-inline:8px}}');
+ return rules.join('\n');
+}
+
+exports.TEMPLATE_QUALITY_REVISION = TEMPLATE_QUALITY_REVISION;
+exports.TEMPLATE_QUALITY_REVISIONS = TEMPLATE_QUALITY_REVISIONS;
+exports.qualityStudyCSS = qualityStudyCSS;
 };
 __defs["table-design.mjs"] = function (exports, __m) {
 const {SPACE} = __m("spacing.mjs");
