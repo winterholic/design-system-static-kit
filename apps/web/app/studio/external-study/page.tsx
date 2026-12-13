@@ -16,13 +16,13 @@ export default async function ExternalStudyPage({searchParams}:Props){
  <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
  {!s?<p role="alert">잘못된 선택입니다. <Link href="/studio/external-study">초기화</Link></p>:<>
  <form action="/studio/external-study" method="get" className={styles.controls}>
- <label>검색<input name="q" type="search" maxLength={100} defaultValue={s.q} placeholder="이름, 출처, 기능"/></label>
- <label>분류<select name="group" defaultValue={s.group}><option value="">전체</option>{Object.entries(STUDY_GROUPS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
- <label>출처<select name="source" defaultValue={s.source}><option value="">전체</option>{Object.entries(STUDY_SOURCES).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
- <label>데이터 편집<select name="editable" defaultValue={s.editable}><option value="">전체</option><option value="1">편집 가능만</option></select></label>
- <label>색 모드<select name="mode" defaultValue={s.mode}><option value="light">라이트</option><option value="dark">다크</option></select></label>
- <label>미리보기 폭<select name="device" defaultValue={String(s.device)}><option value="390">390</option><option value="1280">1280</option></select></label>
- <label>재료<select name="preset" defaultValue={s.preset}><option value="">선택하지 않음</option>{STUDY_CATALOG.map(row=><option value={row.id} key={row.id}>{row.label}</option>)}<optgroup label="업무 조립 레시피">{EXTERNAL_STUDY_DOMAIN_PRESETS.map((p:{id:string;label:string})=><option key={p.id} value={p.id}>{p.label}</option>)}</optgroup><option value={EXTERNAL_STUDY_COMPOSITION_PRESET}>정적 표면 조합</option></select></label><button type="submit">선택 적용</button><Link href="/studio/external-study" prefetch={false}>초기화</Link>
+ <label>검색<input name="q" aria-label="검색" type="search" maxLength={100} defaultValue={s.q} placeholder="이름, 출처, 기능"/></label>
+ <label>분류<select name="group" aria-label="분류" defaultValue={s.group}><option value="">전체</option>{Object.entries(STUDY_GROUPS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+ <label>출처<select name="source" aria-label="출처" defaultValue={s.source}><option value="">전체</option>{Object.entries(STUDY_SOURCES).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+ <label>데이터 편집<select name="editable" aria-label="데이터 편집" defaultValue={s.editable}><option value="">전체</option><option value="1">편집 가능만</option></select></label>
+ <label>색 모드<select name="mode" aria-label="색 모드" defaultValue={s.mode}><option value="light">라이트</option><option value="dark">다크</option></select></label>
+ <label>미리보기 폭<select name="device" aria-label="미리보기 폭" defaultValue={String(s.device)}><option value="390">390</option><option value="1280">1280</option></select></label>
+ <label>재료<select name="preset" aria-label="재료" defaultValue={s.preset}><option value="">선택하지 않음</option>{STUDY_CATALOG.map(row=><option value={row.id} key={row.id}>{row.label}</option>)}<optgroup label="업무 조립 레시피">{EXTERNAL_STUDY_DOMAIN_PRESETS.map((p:{id:string;label:string})=><option key={p.id} value={p.id}>{p.label}</option>)}</optgroup><option value={EXTERNAL_STUDY_COMPOSITION_PRESET}>정적 표면 조합</option></select></label><button type="submit">선택 적용</button><Link href="/studio/external-study" prefetch={false}>초기화</Link>
  </form>
  {!s.preset?<p data-testid="external-study-empty">재료를 선택하면 해당 견본만 조립합니다. 목록에서는 실행하지 않습니다.</p>:result?.ok?<section className={styles.preview} data-testid="external-study-preview"><h2>{composition?'정적 표면 조합':domain?.label??selected?.label}</h2><p>{domain?'단일 문서 업무 조립 후보 · 합성 데이터, 독립적인 로컬 조작':'격리된 조립 후보'} · 원본 라이선스 포함</p>
  {(selected?.editable||composition)&&result.value.envelope.content?<ExternalStudyEditor key={s.preset+':'+s.mode+':'+s.device} initial={result.value} width={s.device} materialOptions={composition?EXTERNAL_STUDY_COMPOSABLE_SURFACES:undefined}/>:<>
