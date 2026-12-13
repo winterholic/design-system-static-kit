@@ -13,7 +13,7 @@ export default async function ExternalStudyPage({searchParams}:Props){
  const result=s?.preset?externalStudyFor(s.preset,s.mode):null,selected=s?.preset?studyMetadata(s.preset):undefined;
  const visible=s?filterStudies(s):[],domain=EXTERNAL_STUDY_DOMAIN_PRESETS.find((p:{id:string;label:string})=>p.id===s?.preset),composition=s?.preset===EXTERNAL_STUDY_COMPOSITION_PRESET;
  return <PageShell eyebrow="Studio · EXT" title="외부 재료 연구" lead="외부 오픈소스 기반 실제 조립 후보를 탐색합니다. 정식 재료 등록과 미감·성능 승인은 별도입니다.">
- <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/native-study" prefetch={false}>독립 재료 연구</Link><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
+ <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/native-study" prefetch={false}>독립 재료 연구</Link><Link href="/studio/study-compare" prefetch={false}>재료 비교</Link><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
  {!s?<p role="alert">잘못된 선택입니다. <Link href="/studio/external-study">초기화</Link></p>:<>
  <form action="/studio/external-study" method="get" className={styles.controls}>
  <label>검색<input name="q" aria-label="검색" type="search" maxLength={100} defaultValue={s.q} placeholder="이름, 출처, 기능"/></label>
