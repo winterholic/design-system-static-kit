@@ -13,3 +13,6 @@ test('missing or invalid evidence fails completeness, findings remain visible',(
  assert.equal(summarize(cases,rows.slice(0,1)).complete,false);
  rows[0].widths[0].screenshot=null;assert.equal(summarize(cases,rows).complete,false);
 });
+
+import {WORKSPACE_STUDY_CSS,SEAT_SHORT} from '../scripts/design-qa/workspace-output-study.mjs';
+test('readability study scopes mobile layout and keeps explicit seat state distinctions',()=>{assert.match(WORKSPACE_STUDY_CSS,/\.kit-grid:has\(\.kit-ctl-card\)/);assert.deepEqual(SEAT_SHORT,{available:'가능',reserved:'예약',unavailable:'불가'});assert.doesNotMatch(WORKSPACE_STUDY_CSS,/display:none|font-size:/);});

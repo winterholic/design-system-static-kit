@@ -22,7 +22,9 @@ jobs:
       - run: npm ci
       - run: node --test tests/workspace-output-plan.test.mjs
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/design-qa/workspace-output-audit.mjs "${{ runner.temp }}/workspace-output"
+      - run: node scripts/design-qa/workspace-output-audit.mjs "${{ runner.temp }}/workspace-output/baseline"
+      - run: node scripts/design-qa/workspace-output-audit.mjs "${{ runner.temp }}/workspace-output/candidate" workspaces-readable-1
+      - run: node scripts/design-qa/workspace-output-compare.mjs "${{ runner.temp }}/workspace-output"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

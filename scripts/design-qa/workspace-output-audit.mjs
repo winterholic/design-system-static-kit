@@ -5,6 +5,9 @@ import {createHash} from 'node:crypto';
 import {WORKSPACE_SPECIMENS,WORKSPACE_BOARDS,WORKSPACE_DOMAINS,assembleWorkspaceSpecimen,assembleWorkspaceBoard,compileBlueprint} from '../../src/service/index.mjs';
 import {checkPage} from '../layout-quality/run.mjs';
 import {auditCases,summarize} from './workspace-output-plan.mjs';
+import {WORKSPACE_STUDY,WORKSPACE_STUDY_CSS,SEAT_SHORT,studyTransform} from './workspace-output-study.mjs';
+const revision=process.argv[3]??'baseline';
+if(!['baseline',WORKSPACE_STUDY].includes(revision))throw Error('Unknown closed workspace study');
 const out=resolve(process.argv[2]??'.qa/workspace-output');
 await mkdir(out,{recursive:true});
 const cases=auditCases(WORKSPACE_SPECIMENS,WORKSPACE_BOARDS),rows=[];
@@ -36,6 +39,13 @@ async function lane(){
     await page.emulateMedia({colorScheme:c.request.mode});
     await page.setViewportSize({width,height:1000});await page.setContent(value.standalone,{waitUntil:'load',timeout:20000});
     await page.evaluate(()=>document.fonts.ready);
+    const transforms=[];
+    if(revision===WORKSPACE_STUDY){
+     for(const frame of page.frames()){
+      if(c.kind==='board'&&frame===page.mainFrame())continue;
+      transforms.push(await frame.evaluate(studyTransform,{css:WORKSPACE_STUDY_CSS,seatShort:SEAT_SHORT}));
+     }
+    }
     const [scan]=await checkPage(page,{widths:[width],height:1000,label:c.key});
     const dom=await page.evaluate(domProbe);
     let board;
@@ -56,7 +66,7 @@ async function lane(){
     await page.evaluate(()=>window.scrollTo(0,0));
     const screenshot=c.key+'--'+width+'.png';
     await page.screenshot({path:resolve(out,screenshot),animations:'disabled',timeout:20000});
-    row.widths.push({width,scan,dom,focus,board,screenshot});
+    row.widths.push({width,scan,dom,focus,board,screenshot,transforms});
    }
    row.status='rendered';
   }catch(e){row.reason=String(e.message??e);}
@@ -66,7 +76,7 @@ async function lane(){
 try{await Promise.all([lane(),lane(),lane()]);}finally{await browser.close();}
 const summary=summarize(cases,rows.filter(Boolean));
 const domains=WORKSPACE_DOMAINS.map(d=>({id:d.id,relation:d.relation,specimens:d.specimens,measured:d.specimens.filter(id=>rows.filter(r=>r.id===id&&r.kind==='specimen'&&r.status==='rendered'&&r.replay&&!r.runtimeErrors.length).length===2),legacyPath:d.legacyPath}));
-await writeFile(resolve(out,'report.json'),JSON.stringify({version:1,sourceSha:process.env.GITHUB_SHA??null,summary,domains,rows,review:'pending',scope:'synthetic specimen and isolated board output, not domain task completion'},null,2)+'\n');
+await writeFile(resolve(out,'report.json'),JSON.stringify({version:1,sourceSha:process.env.GITHUB_SHA??null,summary,domains,rows,revision,review:'pending',scope:'synthetic specimen and isolated board output, not domain task completion'},null,2)+'\n');
 const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 await writeFile(resolve(out,'index.html'),'<!doctype html><html lang="ko"><meta charset="utf-8"><title>Workspace output evidence</title><style>body{font:16px system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}img{width:100%;height:auto;border:1px solid #999}h2{font-size:16px}p{overflow-wrap:anywhere}</style><h1>Workspace output evidence</h1><p>'+escape(JSON.stringify(summary))+'</p><main>'+rows.flatMap(r=>r.widths.map(w=>'<section><h2>'+escape(r.key)+' · '+w.width+'px</h2><a href="'+w.screenshot+'"><img loading="lazy" src="'+w.screenshot+'" alt="'+escape(r.key)+'"></a><p>overflow '+w.dom.overflow+' · controls '+w.dom.controls+' · diagnostics '+w.scan.findings.length+'</p></section>')).join('')+'</main></html>');
 console.log('WORKSPACE_OUTPUT '+JSON.stringify(summary));
