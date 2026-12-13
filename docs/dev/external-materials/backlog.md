@@ -55,3 +55,9 @@ EXT-00과 EXT-01의 자료 조사·계약 설계는 독립 파일로 병렬. W5�
 개별 재료별 machine ledger를 EXT-01에서 schema로 확정한다. 각 대형 pack 완료 시 발견/권리 합격·차단/중복/도입/실제 렌더/공개 조립/verified/사람 리뷰 수를 보고한다. 테스트 통과한 작은 부분은 근거로 남기되 전체 pack 완료와 혼동하지 않는다.
 
 작업자가 다음 단계 시작할 때 기준 main과 진행 중 후보를 먼저 확인하고 파일 충돌을 피한다. 검증 환경이 없으면 미검증으로 기록하고 CI에 검증을 요청한다. 기존 CI를 줄이거나 임의의 생성 파일·고정 해시 변경으로 통과시키지 않는다. 사용자에게 매 컴포넌트 승인 요청을 하지 않는다. 별도 권리/호환/권한/미감 결정은 분리하고 다른 안전한 묶음을 계속 작업한다.
+
+## EXT-00A / EXT-01A — pinned discovery and fail-closed intake (2026-12-13)
+
+[intake.json](intake.json) tracks 10 immutable root-license observations and 122 additional unreviewed discovery leads (132 total). Three actual package metadata observations; [inventory-first.json](inventory-first.json) records 70 UI SDK named export keys (excluding the root), eight Libraries.dev README package rows and two Paper examples. These are NOT approved materials or a complete behavior count. Libraries.dev prose/table count differs; do not infer the missing package. React Bits blocked; model/Pro scope excluded. No vendor code or dependencies added; existing platform allowlist unchanged. 
+
+Read-only intake audit: `node scripts/external-materials/check.mjs`; regression `node --test tests/external-material-intake.test.mjs`. Pure function positive + seven negative assertions passed in the connector execution environment; repository Node and full CI pending. No claim of complete source review, full inventory, SPDX contract, export attribution, or pilot implementation. Next: expand pinned per-source manifests, source-file and dependency closure; design versioned export attribution before any Apache registration. Existing EXP and all completion checkboxes remain intact.

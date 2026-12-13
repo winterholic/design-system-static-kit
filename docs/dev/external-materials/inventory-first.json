@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "sourceSha": "23dba92259463e02ac57f309de423e669bbe8ecf",
+  "observations": [
+    {
+      "sourceId": "ui-sdk",
+      "commit": "123792385d262fed6243714fc47d47025ed40097",
+      "evidence": {
+        "path": "packages/core/package.json",
+        "blob": "cbe4eac829737ec9f091b0ef18551577c6c19a48"
+      },
+      "kind": "package-export-keys",
+      "completeFor": "named exports of this package; not a full behavior inventory",
+      "items": [
+        {
+          "name": "calendar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "popover",
+          "decision": "gap-review"
+        },
+        {
+          "name": "dialog",
+          "decision": "gap-review"
+        },
+        {
+          "name": "alert-dialog",
+          "decision": "gap-review"
+        },
+        {
+          "name": "drawer",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toast",
+          "decision": "gap-review"
+        },
+        {
+          "name": "overlays",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tooltip",
+          "decision": "gap-review"
+        },
+        {
+          "name": "hover-card",
+          "decision": "gap-review"
+        },
+        {
+          "name": "shortcuts",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tabs",
+          "decision": "gap-review"
+        },
+        {
+          "name": "accordion",
+          "decision": "gap-review"
+        },
+        {
+          "name": "collapsible",
+          "decision": "gap-review"
+        },
+        {
+          "name": "checkbox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "switch",
+          "decision": "gap-review"
+        },
+        {
+          "name": "radio",
+          "decision": "gap-review"
+        },
+        {
+          "name": "rating",
+          "decision": "gap-review"
+        },
+        {
+          "name": "field",
+          "decision": "gap-review"
+        },
+        {
+          "name": "label",
+          "decision": "gap-review"
+        },
+        {
+          "name": "button",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toggle",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toolbar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "menubar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "separator",
+          "decision": "gap-review"
+        },
+        {
+          "name": "select",
+          "decision": "gap-review"
+        },
+        {
+          "name": "segmented-control",
+          "decision": "gap-review"
+        },
+        {
+          "name": "combobox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "command",
+          "decision": "gap-review"
+        },
+        {
+          "name": "autocomplete",
+          "decision": "gap-review"
+        },
+        {
+          "name": "input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "slider",
+          "decision": "gap-review"
+        },
+        {
+          "name": "color-picker",
+          "decision": "gap-review"
+        },
+        {
+          "name": "image-cropper",
+          "decision": "gap-review"
+        },
+        {
+          "name": "number-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "file-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "trigger-menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "token-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "avatar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "progress",
+          "decision": "gap-review"
+        },
+        {
+          "name": "meter",
+          "decision": "gap-review"
+        },
+        {
+          "name": "otp-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "scroll-area",
+          "decision": "gap-review"
+        },
+        {
+          "name": "resizable",
+          "decision": "gap-review"
+        },
+        {
+          "name": "navigation-menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "password-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "pagination",
+          "decision": "gap-review"
+        },
+        {
+          "name": "carousel",
+          "decision": "gap-review"
+        },
+        {
+          "name": "listbox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tree",
+          "decision": "gap-review"
+        },
+        {
+          "name": "waterfall",
+          "decision": "gap-review"
+        },
+        {
+          "name": "async-options",
+          "decision": "gap-review"
+        },
+        {
+          "name": "text-match",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date",
+          "decision": "gap-review"
+        },
+        {
+          "name": "number",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "time-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "timeline",
+          "decision": "gap-review"
+        },
+        {
+          "name": "color",
+          "decision": "gap-review"
+        },
+        {
+          "name": "image",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date-picker",
+          "decision": "gap-review"
+        },
+        {
+          "name": "agent",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "observe",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "history",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "gesture",
+          "decision": "gap-review"
+        },
+        {
+          "name": "renderer",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "testing",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "internal/*",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "layer.css",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "web.css",
+          "decision": "exclude-from-pilot"
+        }
+      ]
+    },
+    {
+      "sourceId": "libraries-dev",
+      "commit": "9194b0e215390773abbc753da506b35a081ad501",
+      "evidence": {
+        "path": "README.md",
+        "blob": "000d677f18f6ec7339185aefacea841a43b1f3dc"
+      },
+      "kind": "readme-package-table",
+      "completeFor": "eight package rows actually listed; README prose claims nine, reconcile missing entry",
+      "items": [
+        {
+          "name": "border-beam",
+          "kind": "effect",
+          "path": "packages/border-beam",
+          "decision": "file-review"
+        },
+        {
+          "name": "thinking-orbs",
+          "kind": "AI-interface",
+          "path": "packages/thinking-orbs",
+          "decision": "file-review"
+        },
+        {
+          "name": "bot-avatars",
+          "kind": "AI-interface",
+          "path": "packages/bot-avatars",
+          "decision": "file-review"
+        },
+        {
+          "name": "liquid-gooey",
+          "kind": "effect",
+          "path": "packages/liquid-gooey",
+          "decision": "file-review"
+        },
+        {
+          "name": "voice-glow",
+          "kind": "AI-interface",
+          "path": "packages/voice-glow",
+          "decision": "file-review"
+        },
+        {
+          "name": "metal-fx",
+          "kind": "effect",
+          "path": "packages/metal-fx",
+          "decision": "file-review"
+        },
+        {
+          "name": "img-fx",
+          "kind": "effect",
+          "path": "packages/img-fx",
+          "decision": "file-review"
+        },
+        {
+          "name": "distortion-waves",
+          "kind": "motion",
+          "path": "packages/distortion-waves",
+          "decision": "file-review"
+        }
+      ]
+    },
+    {
+      "sourceId": "paper-shaders",
+      "commit": "0b37965274993bdc37217cdb70bbbed6360a3b40",
+      "evidence": {
+        "path": "README.md",
+        "blob": "db7aaea1d1f434a0608d39fa64688555bd2f8de2"
+      },
+      "kind": "readme-examples",
+      "completeFor": "two named examples only",
+      "items": [
+        {
+          "name": "MeshGradient",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "DotOrbit",
+          "decision": "contract-pending"
+        }
+      ]
+    }
+  ]
+}
