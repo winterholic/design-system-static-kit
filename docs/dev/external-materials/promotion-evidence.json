@@ -1,0 +1,929 @@
+{
+  "version": 1,
+  "scope": "candidate-evidence-only",
+  "asOf": "2026-12-13",
+  "observations": [
+    {
+      "sha": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "pr": 55,
+      "verifyRun": 49085105603,
+      "webRun": 49085105648,
+      "result": "success",
+      "mergeSha": "9716cbb11d793d6b78b2313080c2b754c099dce6",
+      "scope": "historical isolated candidate CI, not production promotion"
+    }
+  ],
+  "records": [
+    {
+      "id": "border-beam",
+      "sourceId": "magic-ui-border-beam",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "gesture",
+      "sourceId": "ui-sdk-gesture",
+      "license": "Apache-2.0",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence",
+        "production SPDX contract extension"
+      ]
+    },
+    {
+      "id": "aurora-text",
+      "sourceId": "magic-ui-aurora-text",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "line-shadow-text",
+      "sourceId": "magic-ui-line-shadow-text",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "dot-pattern",
+      "sourceId": "magic-ui-dot-pattern",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "grid-pattern",
+      "sourceId": "magic-ui-grid-pattern",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "striped-pattern",
+      "sourceId": "magic-ui-striped-pattern",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "ripple",
+      "sourceId": "magic-ui-ripple",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "orbiting-circles",
+      "sourceId": "magic-ui-orbiting-circles",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "blur-fade",
+      "sourceId": "magic-ui-blur-fade",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": "a747a26e16044f72f7c38f566a4e55bcf9cfba9e",
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "scroll-progress",
+      "sourceId": "magic-ui-scroll-progress",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "number-ticker",
+      "sourceId": "magic-ui-number-ticker",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "word-rotate",
+      "sourceId": "magic-ui-word-rotate",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "typing-animation",
+      "sourceId": "magic-ui-typing-animation",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "animated-circular-progress-bar",
+      "sourceId": "magic-ui-animated-circular-progress-bar",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "glare-hover",
+      "sourceId": "magic-ui-glare-hover",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "liquid-shape",
+      "sourceId": "libraries-dev-liquid-shape",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "code-comparison",
+      "sourceId": "magic-ui-code-comparison",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "terminal",
+      "sourceId": "magic-ui-terminal",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "dock",
+      "sourceId": "magic-ui-dock",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "lens",
+      "sourceId": "magic-ui-lens",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "animated-list",
+      "sourceId": "magic-ui-animated-list",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "typeahead-listbox",
+      "sourceId": "zag-typeahead-listbox",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "range-selection",
+      "sourceId": "zag-range-selection",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "grid-navigation",
+      "sourceId": "zag-grid-navigation",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "reorder-list",
+      "sourceId": "zag-reorder-list",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "hexagon-pattern",
+      "sourceId": "magic-ui-hexagon-pattern",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "retro-grid",
+      "sourceId": "magic-ui-retro-grid",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "noise-texture",
+      "sourceId": "magic-ui-noise-texture",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "progressive-blur",
+      "sourceId": "magic-ui-progressive-blur",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "light-rays",
+      "sourceId": "magic-ui-light-rays",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "meteors",
+      "sourceId": "magic-ui-meteors",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "glyph-matrix",
+      "sourceId": "magic-ui-glyph-matrix",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "animated-beam",
+      "sourceId": "magic-ui-animated-beam",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    },
+    {
+      "id": "icon-cloud",
+      "sourceId": "magic-ui-icon-cloud",
+      "license": "MIT",
+      "stage": "isolated-candidate",
+      "rightsScope": "isolated-study-only",
+      "gates": {
+        "X0": "reviewed-candidate",
+        "X1": "pinned-source-only",
+        "X2": "candidate-tests",
+        "X3": "candidate-tests",
+        "X4": "review-pending",
+        "X5": "review-pending",
+        "X6": "candidate-tests",
+        "X7": "pending",
+        "X8": "pending"
+      },
+      "observedCI": null,
+      "productionPromotion": false,
+      "blockers": [
+        "production rights/closure review",
+        "cross-task quality evidence",
+        "human review and measured performance",
+        "official registry and exact integration evidence"
+      ]
+    }
+  ]
+}

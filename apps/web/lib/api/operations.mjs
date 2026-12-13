@@ -3,7 +3,7 @@
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS, EXTERNAL_STUDY_DOMAIN_PRESETS, EXTERNAL_STUDY_COMPOSITION_PRESET,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -258,7 +258,7 @@ export const OPERATIONS = [
   {
     id: 'assembleExternalStudy', method: 'POST', path: '/api/v1/platform/external-study', summary: '외부 재료 조립 후보', cost: COST.assemble,
     description: '권리 범위를 고정한 격리 견본의 HTML, 재생 요청 및 전체 출처·라이선스. 정식 재료 등록이나 외부 서비스 실행이 아닙니다.',
-    body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Workspace and signal presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list/icon-cloud {items}, lens {label}, glyph-matrix {label,state,seed}, animated-beam {labels,state}. Bounded inert text and state; no external execution.'}}},
+    body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS,...EXTERNAL_STUDY_DOMAIN_PRESETS.map(p=>p.id),EXTERNAL_STUDY_COMPOSITION_PRESET]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Workspace and signal presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list/icon-cloud {items}, lens {label}, glyph-matrix {label,state,seed}, animated-beam {labels,state}. composition:surface {layout:grid|stack,items:1–3 distinct static surface IDs; max one of noise-texture/progressive-blur}. Bounded inert data; no external execution.'}}},
     parse: ({body}) => ({args:body}), call: args => assembleExternalStudy(args),
   },
 ];
