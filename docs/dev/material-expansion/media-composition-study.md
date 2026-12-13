@@ -8,3 +8,9 @@
 - 실제 4 템플릿 × 3모드 × 4폭 × 3대안. 1024/320 폭 추가, 각 갤러리/벤토 전체 및 개별 figure PNG. SVG 원본 viewBox, 텍스트/캡션, 표시 비율, 크롭/letterbox 비율, 그룹 높이, 가로 넘침, 기존 검사기 진단 기록.
 - 완료 조건: 모든 측정 및 캡처, 런타임 오류 없음. 후보 적격 판정은 데이터 보존, 크롭 악화/신규 진단/넘침/캡션 누락 0. 적격이어도 letterbox·불필요한 세로 길이·시각 위계는 별도 사람 리뷰. 경고 제거 자체를 승격 조건으로 삼지 않는다.
 - 로컬: `node --test tests/media-composition-study.test.mjs`, `node scripts/design-qa/media-composition-audit.mjs .qa/media-composition`. 기존 렌더 리비전 및 스냅숏 변경 없음. 실제 실행 및 사람 검토 전 완료 주장 금지.
+
+## 실측 1차 및 개선안 2 (2026-12-13)
+
+Actions 49049552131, artifact 16649285636: 36행×4폭=144 화면, 실패 0. framed 최대 크롭 0 / 최대 letterbox 61.7% / 신규 진단 0. ratio-gallery 최대 크롭 0 / letterbox 44.7%(벤토) / 신규 24(OVERFLOW_X error 12, LABEL_WRAP warn 12). 모두 기존 캡처의 실제 locator에서 확인했다. 320px agency-home·wedding-invite 각 세 모드에서 page 및 요소가 48px 넘침(12). agency-home 390/320px의 2/6번 캡션 폭 65.5/33px 및 64/32px(12). 12개 track의 gap과 count-specific selector가 반응형 span을 이겼다. 기존 두 안을 승격하지 않는다.
+
+ratio-gallery-2: 기존 실험을 유지하고 700/420px container에서 실제 track 2/1열, 479px viewport 이하 1열 보장. 동일 specificity의 count selector로 span/row reset, 6개 갤러리 마지막 행을 5/4/3으로 변경. 4개 방식 × 4 템플릿 × 3모드 × 4폭=192 화면 비교. 기존 연구·생산 코드는 그대로 유지. 신규 실측 및 미감 리뷰 대기.

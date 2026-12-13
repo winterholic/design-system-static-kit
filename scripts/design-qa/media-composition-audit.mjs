@@ -6,7 +6,7 @@ import {createBlueprint} from '../../src/catalog/index.mjs';
 import {compileQualityStudy} from './template-audit-quality-study.mjs';
 import {checkPage} from '../layout-quality/run.mjs';
 import {compareReports} from './template-audit-compare.mjs';
-import {MEDIA_CASES,MEDIA_WIDTHS,MEDIA_TREATMENTS,RATIO_GALLERY_CSS,FRAMED_CSS,mediaGeometry,sameMedia} from './media-composition-study.mjs';
+import {MEDIA_CASES,MEDIA_WIDTHS,MEDIA_TREATMENTS,RATIO_GALLERY_CSS,RATIO_GALLERY_2_CSS,FRAMED_CSS,mediaGeometry,sameMedia} from './media-composition-study.mjs';
 const out=resolve(process.argv[2]??'.qa/media-composition');
 await mkdir(out,{recursive:true});
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -32,7 +32,7 @@ try{
      await page.setViewportSize({width,height:1000});await page.setContent(source,{waitUntil:'load'});
      await page.evaluate(()=>document.fonts.ready);
      if(treatment!=='baseline'){
-      const css=treatment==='ratio-gallery'?FRAMED_CSS+'\n'+RATIO_GALLERY_CSS:FRAMED_CSS;
+      const css=FRAMED_CSS+(treatment==='ratio-gallery'?'\n'+RATIO_GALLERY_CSS:treatment==='ratio-gallery-2'?'\n'+RATIO_GALLERY_2_CSS:'');
       // Insert within the existing stylesheet (the generated page has a strict CSP).
       await page.evaluate(({css,treatment,gallery,target})=>{
        document.querySelector('head>style').textContent+='\n'+css;
