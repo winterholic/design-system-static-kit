@@ -3,7 +3,7 @@
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS, assembleNativeStudy, NATIVE_STUDY_PRESETS,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS, listNativeStudies, assembleNativeStudy, NATIVE_STUDY_PRESETS,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -262,9 +262,15 @@ export const OPERATIONS = [
     parse: ({body}) => ({args:body}), call: args => assembleExternalStudy(args),
   },
   {
-    id:'assembleNativeStudy', method:'POST', path:'/api/v1/platform/native-study', summary:'독립 재료 조립 후보', cost:COST.assemble,
-    description:'독립 구현 후보 9종 및 조합 견본. 입력은 제한된 데이터이며 정식 등록 또는 실제 서명 서비스가 아닙니다.',
-    body:{passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...NATIVE_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},content:{type:'object',description:'Preset-specific bounded inert data. Use default replay as the input shape.'}}},
+    id:'listNativeStudies',method:'GET',path:'/api/v1/platform/native-studies',summary:'독립 재료 후보 탐색',
+    description:'메타데이터만 조회합니다. 정식 재료 또는 호환성 승인이 아닙니다.',
+    parameters:[...['q','group'].map(name=>({name,in:'query',schema:{type:'string'}})),VERSION_PARAM],
+    parse:({url})=>queryToArgs(url),call:args=>listNativeStudies(args),
+  },
+  {
+    id:'assembleNativeStudy',method:'POST',path:'/api/v1/platform/native-study',summary:'독립 재료 후보 조립',cost:COST.assemble,
+    description:'고정 후보 ID와 제한된 JSON 콘텐츠로 격리 HTML을 반환합니다. 임의 코드, URL, 파일, 정식 등록은 지원하지 않습니다.',
+    body:{passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...NATIVE_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},content:{type:'object'}}},
     parse:({body})=>({args:body}),call:args=>assembleNativeStudy(args),
   },
 ];

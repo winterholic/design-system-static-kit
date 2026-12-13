@@ -6,7 +6,7 @@ import {z} from 'zod';
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, assembleNativeStudy, NATIVE_STUDY_PRESETS,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, listNativeStudies, assembleNativeStudy,
 } from '@winterholic/design-system-static-kit/service';
 import {COST, MAX_BODY_BYTES, TOOL_TIMEOUT_MS} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -153,11 +153,20 @@ export const TOOLS = [
     input:loose({version:z.number().optional(),mode:z.string().optional(),layout:z.string().optional(),items:z.array(z.string()).optional(),catalogVersion}),output:envelopeOf(anyObject),cost:3*COST.assemble,
   },
   {
+    name:'list_native_studies',title:'독립 재료 후보 탐색',run:'listNativeStudies',
+    description:'고정 후보 목록과 그룹을 조회한다. 컴파일이나 정식 등록은 하지 않는다.',
+    input:loose({q:z.string().optional(),group:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:0,
+  },
+  {
+    name:'assemble_native_study',title:'독립 재료 후보 조립',run:'assembleNativeStudy',
+    description:'list_native_studies로 확인한 후보를 제한된 JSON 콘텐츠로 조립한다. 임의 코드와 URL은 허용되지 않는다.',
+    input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),content:z.unknown().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
+  },
+  {
     name:'assemble_external_study', title:'외부 재료 조립 후보', run:'assembleExternalStudy',
     description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 및 Libraries.dev Liquid Shape, Zag 키보드·선택·재정렬 후보의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
     input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),visual:z.string().optional(),palette:z.string().optional(),subtokenSet:z.string().optional(),content:z.unknown().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
   },
-  {name:'assemble_native_study',title:'독립 재료 조립 후보',run:'assembleNativeStudy',description:'독립 브라우저 표준 후보 9종과 조합 견본: '+NATIVE_STUDY_PRESETS.join(', ')+'. 정식 재료 등록이 아니다. 기본 재생 요청으로 입력 계약을 확인한다.',input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),content:z.unknown().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble},
 ];
 
 
@@ -194,6 +203,7 @@ const RUN = {
   assembleWorkspaceSpecimen: a => assembleWorkspaceSpecimen(withoutVersion(a)),
   assembleWorkspaceBoard: a => assembleWorkspaceBoard(withoutVersion(a)),
   assembleExternalStudy: a => assembleExternalStudy(withoutVersion(a)),
+  listNativeStudies: a => listNativeStudies(withoutVersion(a)),
   assembleNativeStudy: a => assembleNativeStudy(withoutVersion(a)),
   listEditOps: () => listEditOps(),
   applyEdit: a => applyEdit(withoutVersion(a)),

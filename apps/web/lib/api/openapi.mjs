@@ -30,6 +30,7 @@ const POST_ERRORS = {
 };
 
 const VALUE_SCHEMAS = {
+  listNativeStudies:{type:'object',properties:{items:{type:'array',items:{type:'object'}},total:{type:'integer'},groups:{type:'array',items:{type:'string'}}}},
   assembleNativeStudy:{type:'object',properties:{html:{type:'string'},css:{type:'string'},script:{type:'string'},standalone:{type:'string'},envelope:{type:'object'},nativeStudy:{type:'object',properties:{status:{const:'isolated-candidate'},productionPromotion:{const:false}}}}},
   assembleExternalStudy:{type:'object',properties:{css:{type:'string'},html:{type:'string'},script:{type:'string'},standalone:{type:'string'},envelope:{type:'object'},manifest:{type:'object'},externalStudy:{type:'object',properties:{status:{const:'isolated-candidate'},noticeText:{type:'string'},provenance:{type:'array',items:{type:'object'}}}}}},
   listWorkspaceSpecimens: {type:'object',properties:{items:{type:'array',items:{type:'object'}},groups:{type:'array',items:{type:'object'}},domains:{type:'array',items:{type:'object'}},boards:{type:'array',items:{type:'object'}}}},
@@ -59,7 +60,7 @@ Object.assign(VALUE_SCHEMAS, {
 VALUE_SCHEMAS.listThemes = VALUE_SCHEMAS.getCatalog;
 VALUE_SCHEMAS.listComponents = VALUE_SCHEMAS.getCatalog;
 
-const PLATFORM_OPS = new Set(['assembleDesign', 'assembleBlueprint', 'listPlatformMaterials', 'getPlatformMaterial', 'recommendMaterials', 'checkCompatibility', 'proposeSubtokenSets', 'assembleComponents', 'listWorkspaceSpecimens', 'assembleWorkspaceSpecimen', 'assembleWorkspaceBoard', 'assembleExternalStudy','assembleNativeStudy']);
+const PLATFORM_OPS = new Set(['assembleDesign', 'assembleBlueprint', 'listPlatformMaterials', 'getPlatformMaterial', 'recommendMaterials', 'checkCompatibility', 'proposeSubtokenSets', 'assembleComponents', 'listWorkspaceSpecimens', 'assembleWorkspaceSpecimen', 'assembleWorkspaceBoard', 'assembleExternalStudy','listNativeStudies','assembleNativeStudy']);
 const tagOf = op => (op.path.startsWith('/api/v1/components') ? 'components' : op.path.startsWith('/api/v1/edit') ? 'edit' : op.path.startsWith('/api/v1/materials') ? 'materials' : PLATFORM_OPS.has(op.id) ? 'assemble' : op.method === 'GET' ? 'read' : 'blueprint');
 
 function operationObject(op) {

@@ -52,4 +52,4 @@ export {listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoar
 
 export {assembleExternalStudy, EXTERNAL_STUDY_PRESETS} from './external-study.mjs';
 
-export {assembleNativeStudy,NATIVE_STUDY_PRESETS,NATIVE_STUDY_CATALOG} from './native-study.mjs';
+export {listNativeStudies,assembleNativeStudy,NATIVE_STUDY_PRESETS,NATIVE_STUDY_CATALOG} from './native-study.mjs';

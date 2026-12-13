@@ -1,3 +1,5 @@
 import {runOperation} from '@/lib/api/rest.mjs';
 export const dynamic='force-dynamic';
-export function POST(request:Request){return runOperation('assembleNativeStudy',request,{});}
+export const maxDuration=30;
+const handler=(request:Request)=>runOperation('assembleNativeStudy',request);
+export {handler as GET,handler as POST,handler as PUT,handler as PATCH,handler as DELETE};

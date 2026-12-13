@@ -3,6 +3,7 @@
 import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
+import {attachNativeStudy} from './native-study-assembly.mjs';
 export const NATIVE_MOTION_STUDIES=Object.freeze(["text-morph","text-scramble","transition-panel","tilt-card"]);
 const presets=NATIVE_MOTION_STUDIES,defaults={"text-morph":{"labels":["Draft","Ready for review"]},"text-scramble":{"labels":["System ready","Build verified"]},"transition-panel":{"panels":[{"label":"Overview","body":"Review the current task."},{"label":"Checks","body":"Confirm the required evidence."},{"label":"Notes","body":"Record the next action."}]},"tilt-card":{"label":"Interactive surface","body":"Pointer movement changes the visual perspective."}};
 const plain=(x,keys)=>isPlain(x)&&Object.keys(x).every(k=>keys.includes(k));
@@ -29,6 +30,11 @@ function render(p,c){
  if(p==='transition-panel')return '<h2>Transition panel</h2><div role="tablist" aria-label="Review sections">'+c.panels.map((x,i)=>'<button type="button" role="tab" id="nm-tab-'+i+'" aria-controls="nm-panel-'+i+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'">'+e(x.label)+'</button>').join('')+'</div>'+c.panels.map((x,i)=>'<section role="tabpanel" id="nm-panel-'+i+'" aria-labelledby="nm-tab-'+i+'" tabindex="0" class="nm-panel"'+(i?' hidden':'')+'><p>'+e(x.body)+'</p></section>').join('');
  return '<h2>Tilt surface</h2><p>Opt in to pointer-only decoration. The content remains readable without it.</p><button type="button" aria-pressed="false">Enable tilt</button><div class="nm-tilt" data-nm-enabled="false"><h3>'+e(c.label)+'</h3><p>'+e(c.body)+'</p></div>';
 }
+// Internal bounded fragment; no independent Core compilation or duplicate runtime.
+export function motionStudyFragment(preset,input){
+ const content=normalizeNativeMotion(preset,input);if(!content)return null;
+ return {content,fragment:'<section class="nm-study" data-native-motion="'+preset+'">'+render(preset,content)+'</section>',css,script,group:'motion'};
+}
 export function assembleNativeMotionStudy(request){
  return guard(()=>{
   if(!isPlain(request))return fail([badRequest('$args','Expected native motion study request')]);
@@ -37,9 +43,7 @@ export function assembleNativeMotionStudy(request){
   const content=normalizeNativeMotion(request.preset,request.content);if(!content)return fail([badRequest('$args.content','Invalid bounded motion content')]);
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-motion-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
   if(!base.ok)return base;
-  const fragment='<section class="nm-study" data-native-motion="'+request.preset+'">'+render(request.preset,content)+'</section>',html=fragment+base.value.html,combined=base.value.script+script;
-  const standalone=base.value.standalone.replace('</style>',()=>css+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html).replace('<script>'+base.value.script+'</script>',()=>'<script>'+combined+'</script>');
-  if(!standalone.includes(fragment)||!standalone.includes('<script>'+combined+'</script>')||!standalone.includes(css))return fail([badRequest('$args','Unexpected Core standalone shape')]);
-  return ok({...base.value,html,css:base.value.css+css,script:combined,standalone,envelope:{version:1,preset:request.preset,mode:request.mode,content},nativeMotionStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}},base.warnings);
+  const {fragment}=motionStudyFragment(request.preset,content);
+  return attachNativeStudy(base,{fragment,css,script,request,content,before:true,metadata:{nativeMotionStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}}});
  });
 }
