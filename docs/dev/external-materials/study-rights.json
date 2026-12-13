@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "scope": "isolated-study-only",
+  "sources": [
+    {
+      "id": "magic-ui-border-beam",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/border-beam.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/border-beam.tsx.txt",
+          "blob": "f35bb34ccbeb836013f4b3b4b4bebe1084a8482d"
+        }
+      ],
+      "changes": "CSS-only adaptation; removes React/Motion/Tailwind and unbounded style input.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "ui-sdk-gesture",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/vercel-labs/ui",
+      "revision": "123792385d262fed6243714fc47d47025ed40097",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/LICENSE",
+        "blob": "c757d46c6f6f0813abdeedae2f936371605777ea"
+      },
+      "noticeFiles": [],
+      "noticeReview": "Root NOTICE/NOTICE.md, package core LICENSE/NOTICE variants, motion LICENSE/NOTICE probes returned 404; broader repository/ancestor review remains pending for production promotion.",
+      "files": [
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/rubber-band.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/rubber-band.ts.txt",
+          "blob": "87b665de57c73e13b2aa7624a1998aff4b33db58"
+        },
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/sector.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/sector.ts.txt",
+          "blob": "53a53d80fa477ff385e79bef2eba4f9ed6f0f4d4"
+        },
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/spring.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/spring.ts.txt",
+          "blob": "9780f009558a5af1fb76c117115c52f3b36e8e2c"
+        }
+      ],
+      "changes": "Type annotations removed; bounded numeric wrapper and sampled spring positions; no runtime package, DOM or network.",
+      "runtimeDependencies": [],
+      "assets": []
+    }
+  ]
+}
