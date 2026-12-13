@@ -116,7 +116,13 @@ export function makeRenderer(b, design = null) {
   };
   R.bento = (n, d) => {
     const plan = bentoPlan(n.children, {pair: rev2});
-    const cells = plan.map(p => `<div class="kit-bento-cell" data-cell="${p.cell}"${p.tail ? ' data-tail' : ''}>${render(n.children[p.index], d)}</div>`).join('');
+    const cells = plan.map(p => {
+      const child=n.children[p.index], rendered=render(child,d);
+      const html=b.materials?.renderRevision==='responsive-3'&&child.type==='media'
+        ? rendered.replace('preserveAspectRatio="xMidYMid slice"','preserveAspectRatio="xMidYMid meet"')
+        : rendered;
+      return `<div class="kit-bento-cell" data-cell="${p.cell}"${p.tail ? ' data-tail' : ''}>${html}</div>`;
+    }).join('');
     return `<div class="kit-bento" data-count="${n.children.length}" data-feature="${plan[0].cell === 'feature' ? 'yes' : 'no'}">${cells}</div>`;
   };
   R.tabs = (n, d, id) => {
