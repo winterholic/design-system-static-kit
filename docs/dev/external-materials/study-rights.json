@@ -501,6 +501,119 @@
       "changes": "Bounded event list with finite explicit replay and visible final content; no automatic polling or Motion dependency.",
       "runtimeDependencies": [],
       "assets": []
+    },
+    {
+      "id": "zag-typeahead-listbox",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/typeahead.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/typeahead.ts.txt",
+          "blob": "fb34eead879747026ff921d4f61f633ffdf9d740"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/searchable.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/searchable.ts.txt",
+          "blob": "cccaf87aa8d7cda0cefe6dfee96be89a3ec8dfbc"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/query.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/query.ts.txt",
+          "blob": "e38aa38798e58f4f892efde7be3cf09aa5965b6b"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/shared.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/shared.ts.txt",
+          "blob": "c98506a51e985b757eed58e47bbc3af510527c53"
+        },
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt cyclic prefix lookup, repeated-key cycling and disabled skipping; explicitly fixed locale and event-time timeout without timer.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-range-selection",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt ordered inclusive value range excluding disabled items; explicit anchor, native toggle and shift selection.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-grid-navigation",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        },
+        {
+          "upstreamPath": "packages/utilities/collection/src/grid-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/grid-collection.ts.txt",
+          "blob": "7e5948816e1124679c563e9e3cf1c87f0347608d"
+        }
+      ],
+      "changes": "Adapt row/column navigation and skipping disabled cells with bounded rows, no external machine runtime.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-reorder-list",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt immutable move operation for single-item up/down and bounded drag/drop; no network or external drag framework.",
+      "runtimeDependencies": [],
+      "assets": []
     }
   ]
 }

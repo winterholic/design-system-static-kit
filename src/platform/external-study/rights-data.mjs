@@ -342,5 +342,85 @@ export const STUDY_RIGHTS = [
     "changes": "Bounded event list with finite explicit replay and visible final content; no automatic polling or Motion dependency.",
     "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "noticeTexts": []
+  },
+  {
+    "id": "zag-typeahead-listbox",
+    "license": "MIT",
+    "repository": "https://github.com/chakra-ui/zag",
+    "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+    "files": [
+      {
+        "path": "packages/utilities/dom-query/src/typeahead.ts",
+        "blob": "fb34eead879747026ff921d4f61f633ffdf9d740"
+      },
+      {
+        "path": "packages/utilities/dom-query/src/searchable.ts",
+        "blob": "cccaf87aa8d7cda0cefe6dfee96be89a3ec8dfbc"
+      },
+      {
+        "path": "packages/utilities/dom-query/src/query.ts",
+        "blob": "e38aa38798e58f4f892efde7be3cf09aa5965b6b"
+      },
+      {
+        "path": "packages/utilities/dom-query/src/shared.ts",
+        "blob": "c98506a51e985b757eed58e47bbc3af510527c53"
+      },
+      {
+        "path": "packages/utilities/collection/src/list-collection.ts",
+        "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+      }
+    ],
+    "changes": "Adapt cyclic prefix lookup, repeated-key cycling and disabled skipping; explicitly fixed locale and event-time timeout without timer.",
+    "licenseText": "MIT License\n\nCopyright (c) 2021 Chakra UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "zag-range-selection",
+    "license": "MIT",
+    "repository": "https://github.com/chakra-ui/zag",
+    "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+    "files": [
+      {
+        "path": "packages/utilities/collection/src/list-collection.ts",
+        "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+      }
+    ],
+    "changes": "Adapt ordered inclusive value range excluding disabled items; explicit anchor, native toggle and shift selection.",
+    "licenseText": "MIT License\n\nCopyright (c) 2021 Chakra UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "zag-grid-navigation",
+    "license": "MIT",
+    "repository": "https://github.com/chakra-ui/zag",
+    "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+    "files": [
+      {
+        "path": "packages/utilities/collection/src/list-collection.ts",
+        "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+      },
+      {
+        "path": "packages/utilities/collection/src/grid-collection.ts",
+        "blob": "7e5948816e1124679c563e9e3cf1c87f0347608d"
+      }
+    ],
+    "changes": "Adapt row/column navigation and skipping disabled cells with bounded rows, no external machine runtime.",
+    "licenseText": "MIT License\n\nCopyright (c) 2021 Chakra UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "zag-reorder-list",
+    "license": "MIT",
+    "repository": "https://github.com/chakra-ui/zag",
+    "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+    "files": [
+      {
+        "path": "packages/utilities/collection/src/list-collection.ts",
+        "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+      }
+    ],
+    "changes": "Adapt immutable move operation for single-item up/down and bounded drag/drop; no network or external drag framework.",
+    "licenseText": "MIT License\n\nCopyright (c) 2021 Chakra UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
   }
 ];
