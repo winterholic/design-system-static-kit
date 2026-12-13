@@ -2,6 +2,7 @@ import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {externalStudyAttribution} from '../platform/external-study/attribution.mjs';
 import {gestureStudy} from '../platform/external-study/gesture.mjs';
+import {gestureInteraction} from '../platform/external-study/gesture-interaction.mjs';
 export const EXTERNAL_STUDY_PRESETS=Object.freeze(['border-beam','gesture']);
 const keys=['version','preset','mode','visual','palette','subtokenSet'];
 const commonCSS='.ext-study-notices,.ext-study-controls{margin:16px auto;max-width:64rem;padding:16px;color:var(--kit-text)}.ext-study-notices pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.ext-study-controls input:focus-visible,.ext-study-notices summary:focus-visible{outline:2px solid var(--kit-focus);outline-offset:3px}.ext-gesture-svg{width:100%;max-width:480px;height:auto;color:var(--kit-text)}';
@@ -15,11 +16,12 @@ export function assembleExternalStudy(request){
   if(request.version!==1||!EXTERNAL_STUDY_PRESETS.includes(request.preset)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
   for(const k of ['visual','palette','subtokenSet'])if(request[k]!==undefined&&typeof request[k]!=='string')return fail([badRequest('$args.'+k,'Expected registered material ID')]);
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:request.palette??'palette:static-kit',subtokenSet:request.subtokenSet??'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:request.visual??'family:quiet',id:'external-study-card'}]});if(!base.ok)return base;
-  const beam=request.preset==='border-beam',at=externalStudyAttribution([beam?'magic-ui-border-beam':'ui-sdk-gesture']),extra=commonCSS+(beam?beamCSS:''),samples=beam?null:gestureStudy();
-  const before=beam?'<div class="ext-study-controls"><input type="checkbox" id="ext-study-toggle"><label for="ext-study-toggle"> Preview border motion (three cycles)</label><div class="ext-study-frame">':'<div class="ext-study-controls"><h2>Gesture behavior study</h2>'+plot(samples)+'</div>';
+  const beam=request.preset==='border-beam',at=externalStudyAttribution([beam?'magic-ui-border-beam':'ui-sdk-gesture']),interaction=beam?null:gestureInteraction(),extra=commonCSS+(beam?beamCSS:interaction.css),samples=beam?null:gestureStudy();
+  const before=beam?'<div class="ext-study-controls"><input type="checkbox" id="ext-study-toggle"><label for="ext-study-toggle"> Preview border motion (three cycles)</label><div class="ext-study-frame">':'<div class="ext-study-controls"><h2>Gesture behavior study</h2>'+plot(samples)+interaction.html+'</div>';
   const html=before+base.value.html+(beam?'<span class="ext-study-beam" aria-hidden="true"></span></div></div>':'')+at.html;
-  const standalone=base.value.standalone.replace('</style>',()=>extra+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html);
+  const script=base.value.script+(interaction?.script??'');
+  const standalone=base.value.standalone.replace('</style>',()=>extra+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html).replace('<script>'+base.value.script+'</script>',()=>'<script>'+script+'</script>');
   if(!standalone.includes(at.html))return fail([badRequest('$args','Unexpected Core standalone shape')]);
-  return ok({...base.value,css:base.value.css+extra,html,standalone,envelope:{...request},externalStudy:{version:1,status:'isolated-candidate',preset:request.preset,provenance:at.provenance,noticeText:at.text,samples}},base.warnings);
+  return ok({...base.value,css:base.value.css+extra,html,script,standalone,envelope:{version:1,preset:request.preset,mode:request.mode,...(request.visual!==undefined?{visual:request.visual}:{}),...(request.palette!==undefined?{palette:request.palette}:{}),...(request.subtokenSet!==undefined?{subtokenSet:request.subtokenSet}:{})},externalStudy:{version:1,status:'isolated-candidate',preset:request.preset,provenance:at.provenance,noticeText:at.text,samples}},base.warnings);
  });
 }
