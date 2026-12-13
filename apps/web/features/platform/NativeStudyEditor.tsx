@@ -1,0 +1,16 @@
+'use client';
+import {useState,useRef,useEffect} from 'react';
+import type {Envelope} from './types';
+import styles from './visual-study.module.css';
+type Value={standalone:string;envelope:{version:number;preset:string;mode:string;content:unknown};nativeStudy:{status:string;productionPromotion:boolean}};
+export function NativeStudyEditor({initial}:{initial:Value}){
+ const [applied,setApplied]=useState(initial),[draft,setDraft]=useState(JSON.stringify(initial.envelope.content,null,2)),[pending,setPending]=useState(false),[error,setError]=useState(''),active=useRef<AbortController|null>(null);
+ const dirty=draft!==JSON.stringify(applied.envelope.content,null,2);
+ useEffect(()=>()=>active.current?.abort(),[]);
+ async function apply(){if(active.current)return;let content:unknown;try{if(draft.length>48000)throw Error('입력이 너무 큽니다.');content=JSON.parse(draft);}catch(e){setError(e instanceof Error?e.message:'잘못된 JSON');return;}
+  const controller=new AbortController();active.current=controller;setPending(true);setError('');
+  try{const r=await fetch('/api/v1/platform/native-study',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...initial.envelope,content}),signal:controller.signal,cache:'no-store'}),v=await r.json() as Envelope<Value>;if(!v.ok)throw Error(v.errors.map(e=>e.path+': '+e.message).join(' · '));if(!r.ok||!v.value?.envelope)throw Error('잘못된 응답');if(!controller.signal.aborted){setApplied(v.value);setDraft(JSON.stringify(v.value.envelope.content,null,2));}}catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'조립 실패');}finally{if(active.current===controller){active.current=null;if(!controller.signal.aborted)setPending(false);}}
+ }
+ function save(part:'html'|'json'){const url=URL.createObjectURL(new Blob([part==='html'?applied.standalone:JSON.stringify(applied.envelope,null,2)+'\n'],{type:part==='html'?'text/html':'application/json'}));const a=document.createElement('a');a.href=url;a.download=initial.envelope.preset+'.'+part;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ return <section className={styles.preview} data-testid="native-study-preview"><h2>{initial.envelope.preset}</h2><p>격리 후보 · 로컬 조작 전용 · 조작 상태는 자동 저장되지 않습니다.</p><label>재료 데이터 JSON<textarea aria-label="재료 데이터 JSON" rows={10} maxLength={48000} style={{display:'block',width:'100%',boxSizing:'border-box'}} value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}/></label><div className={styles.links}><button type="button" onClick={()=>void apply()} disabled={pending}>데이터 적용</button><button type="button" onClick={()=>{setDraft(JSON.stringify(initial.envelope.content,null,2));setError('');}} disabled={pending}>기본값 복원</button><button type="button" disabled={pending||dirty} onClick={()=>save('html')}>HTML 다운로드</button><button type="button" disabled={pending||dirty} onClick={()=>save('json')}>재생 JSON 다운로드</button></div>{error&&<p role="alert">{error}</p>}<p role="status">{pending?'조립 중':dirty?'변경된 입력을 적용하세요.':'적용된 Core 결과'}</p><iframe title="독립 재료 미리보기" sandbox="allow-scripts allow-downloads" srcDoc={applied.standalone} loading="lazy" style={{display:'block',width:'100%',height:900,border:0}}/></section>;
+}

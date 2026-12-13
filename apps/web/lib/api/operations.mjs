@@ -3,7 +3,7 @@
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS, assembleNativeStudy, NATIVE_STUDY_PRESETS,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -260,6 +260,12 @@ export const OPERATIONS = [
     description: '권리 범위를 고정한 격리 견본의 HTML, 재생 요청 및 전체 출처·라이선스. 정식 재료 등록이나 외부 서비스 실행이 아닙니다.',
     body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Only workspace presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list {items}, lens {label}. Bounded inert text.'}}},
     parse: ({body}) => ({args:body}), call: args => assembleExternalStudy(args),
+  },
+  {
+    id:'assembleNativeStudy', method:'POST', path:'/api/v1/platform/native-study', summary:'독립 재료 조립 후보', cost:COST.assemble,
+    description:'독립 구현 후보 9종 및 조합 견본. 입력은 제한된 데이터이며 정식 등록 또는 실제 서명 서비스가 아닙니다.',
+    body:{passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...NATIVE_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},content:{type:'object',description:'Preset-specific bounded inert data. Use default replay as the input shape.'}}},
+    parse:({body})=>({args:body}),call:args=>assembleNativeStudy(args),
   },
 ];
 
