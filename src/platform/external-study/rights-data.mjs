@@ -422,5 +422,140 @@ export const STUDY_RIGHTS = [
     "changes": "Adapt immutable move operation for single-item up/down and bounded drag/drop; no network or external drag framework.",
     "licenseText": "MIT License\n\nCopyright (c) 2021 Chakra UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-hexagon-pattern",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/hexagon-pattern.tsx",
+        "blob": "dd8826ac7ed70030e252529ca11ff0e7dd38a710"
+      }
+    ],
+    "changes": "Fixed-size repeated SVG hexagonal tile, rounded geometry coordinates, no arbitrary highlight paths, React useId or user SVG props.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-retro-grid",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/retro-grid.tsx",
+        "blob": "aee04bbe47fd688550c2f535b03a15ea0f3da498"
+      }
+    ],
+    "changes": "Static SVG perspective grid approximation; no original WebGL fragment shader, canvas, resize observers or animation loop.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-noise-texture",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/noise-texture.tsx",
+        "blob": "08f55053045177962ffc417c147bda1aa7c405a3"
+      }
+    ],
+    "changes": "Static seeded SVG turbulence, three octaves and limited area; no arbitrary filters or runtime canvas.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-progressive-blur",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/progressive-blur.tsx",
+        "blob": "0d74b36881bb6e4d8c68cfb6c12694c09d6ae64c"
+      }
+    ],
+    "changes": "Three bounded SVG blur bands clipped over synthetic art, no backdrop blur over real controls, no eight-layer stacking.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-light-rays",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/light-rays.tsx",
+        "blob": "575afc579a0f31606b62ff5abf51c7bb4cb6ee15"
+      }
+    ],
+    "changes": "Three fixed decorative radial and tapered light-ray gradients, no random values or perpetual motion.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-meteors",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/meteors.tsx",
+        "blob": "31fc147f7717692e592c92733ee133a6365bb466"
+      }
+    ],
+    "changes": "Six deterministic head/tail streaks, one optional group animation with finite duration; no random placement or perpetual meteor loops.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-glyph-matrix",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/glyph-matrix.tsx",
+        "blob": "cfbdada56a187ac8ef35a95a83f190c2e2d16155"
+      }
+    ],
+    "changes": "Adapt glyph grid, row fading and cell variation as fixed seeded SVG/text artwork with state-labeled controls and explicit bounded static frame changes. No canvas, RAF, Math.random or external font.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-animated-beam",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/animated-beam.tsx",
+        "blob": "3b2e9cb5363398f63a529ae5c2d8a2c1ecf4a55f"
+      }
+    ],
+    "changes": "Adapt quadratic curve geometry with fixed synthetic nodes, bounded state inputs and explicit finite dash travel; semantic path list and no DOM measurements or animation runtime.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-icon-cloud",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/icon-cloud.tsx",
+        "blob": "ada6311dc09a8d021f80c06073e3a6f8d3176a8d"
+      }
+    ],
+    "changes": "Adapt Fibonacci sphere positions and two-axis rotation as fixed projections of synthetic labels; use bounded native controls and SVG circles instead of images/icons, canvas, pointer loops or network.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
   }
 ];

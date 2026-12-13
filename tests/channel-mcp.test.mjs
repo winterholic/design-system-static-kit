@@ -16,7 +16,7 @@ const bp = () => createBlueprint('dashboard-overview');
 const call = (client, name, args) => client.callTool({name, arguments: args});
 
 for (const era of ['modern', 'legacy']) {
-  test(`[${era}] 연결하고 도구 열여덟 개(핵심 여섯 + 조립·재료·색·시연 열둘)를 입력·출력 스키마와 함께 낸다`, async () => {
+  test(`[${era}] 연결하고 도구 24개(핵심 6개 + 플랫폼 18개)를 입력·출력 스키마와 함께 낸다`, async () => {
     const client = await mcpConnect(era);
     try {
       assert.equal(client.getServerVersion().name, 'static-kit');

@@ -29,3 +29,21 @@ test('library search, preview, board selection, replay and truthful domain gaps'
  await page.goto('/studio/library?domain=D10');await expect(page.getByTestId('workspace-library-list').locator('li')).toHaveCount(0);
  expect((await request.get('/platform/workspace-board?item=unknown&item=timeline:project')).status()).toBe(400);
 });
+
+test('readable workspace version is explicit in navigation, cache, exports and replay',async({page,request})=>{
+ await page.goto('/studio/library?preview=timeline:project&item=timeline:project&item=trade:ledger');
+ await page.getByRole('link',{name:'가독성 개선 견본',exact:true}).click();
+ await expect(page).toHaveURL(url=>url.searchParams.get('version')==='2');
+ const preview=page.getByTestId('workspace-library-preview');
+ const e=preview.getByRole('link',{name:'재생 JSON',exact:true});
+ await expect.poll(async()=>new URL(await e.getAttribute('href'),page.url()).searchParams.get('version')).toBe('2');
+ const q=await (await request.get(await e.getAttribute('href'))).json();
+ expect(q.version).toBe(2);
+ const r=assembleWorkspaceSpecimen(q);expect(r.ok).toBe(true);
+ expect(await (await request.get(await preview.getByRole('link',{name:'HTML',exact:true}).getAttribute('href'))).text()).toBe(r.value.standalone);
+ const board=await (await request.get(await page.getByRole('link',{name:'보드 재생 JSON'}).getAttribute('href'))).json();expect(board.version).toBe(2);
+ const assembled=assembleWorkspaceBoard(board);expect(assembled.ok).toBe(true);
+ expect(await (await request.get(await page.getByRole('link',{name:'보드 HTML',exact:true}).getAttribute('href'))).text()).toBe(assembled.value.standalone);
+ const bad=await request.get('/platform/workspace-specimen?id=timeline:project&version=3');expect(bad.status()).toBe(400);
+ await page.getByRole('link',{name:'기존 견본',exact:true}).click();await expect(page).toHaveURL(url=>!url.searchParams.has('version'));
+});

@@ -145,16 +145,16 @@ export const TOOLS = [
   {
     name:'assemble_workspace_specimen', title:'전문 견본 조립', run:'assembleWorkspaceSpecimen',
     description:'list_workspace_specimens에서 고른 ID의 실제 HTML과 재생 요청, 기반 Blueprint를 받는다. 합성 견본이며 외부 동작은 실행하지 않는다.',
-    input:loose({version:z.number().optional(),id:z.string().optional(),mode:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
+    input:loose({version:z.union([z.literal(1),z.literal(2)]).optional(),id:z.string().optional(),mode:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
   },
   {
     name:'assemble_workspace_board', title:'전문 문서 조립 보드', run:'assembleWorkspaceBoard',
     description:'고정 견본 ID 2~3개를 순서대로 독립 sandbox 문서에 조립한다. HTML 및 재생 JSON을 받으며 통합 상태나 실제 실행은 없다.',
-    input:loose({version:z.number().optional(),mode:z.string().optional(),layout:z.string().optional(),items:z.array(z.string()).optional(),catalogVersion}),output:envelopeOf(anyObject),cost:3*COST.assemble,
+    input:loose({version:z.union([z.literal(1),z.literal(2)]).optional(),mode:z.string().optional(),layout:z.string().optional(),items:z.array(z.string()).optional(),catalogVersion}),output:envelopeOf(anyObject),cost:3*COST.assemble,
   },
   {
     name:'list_native_studies',title:'독립 재료 후보 탐색',run:'listNativeStudies',
-    description:'고정 후보 목록과 그룹을 조회한다. 컴파일이나 정식 등록은 하지 않는다.',
+    description:'독립 구현의 고정 후보 목록과 표현 그룹을 검색하고 필터링한다. 컴파일이나 정식 재료 등록, 호환성 승인은 수행하지 않는다.',
     input:loose({q:z.string().optional(),group:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:0,
   },
   {
@@ -164,7 +164,7 @@ export const TOOLS = [
   },
   {
     name:'assemble_external_study', title:'외부 재료 조립 후보', run:'assembleExternalStudy',
-    description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 및 Libraries.dev Liquid Shape, Zag 키보드·선택·재정렬 후보의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
+    description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 및 Libraries.dev Liquid Shape, Zag 키보드·선택·재정렬, 정적 배경·표면 및 AI 상태·공간 표현 후보, domain: 접두의 고정 업무 조립 레시피 및 composition:surface 정적 표면 조합의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
     input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),visual:z.string().optional(),palette:z.string().optional(),subtokenSet:z.string().optional(),content:z.unknown().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
   },
 ];
