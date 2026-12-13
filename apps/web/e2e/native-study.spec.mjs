@@ -29,3 +29,21 @@ test('native creative structured fields keep crop and sample stroke data in one 
  await page.goto('/studio/native-study?preset=creative-review');const editor=page.getByTestId('native-study-editor'),fields=editor.getByTestId('native-study-fields');await fields.getByLabel('너비 (px)').fill('160');await fields.getByRole('button',{name:'합성 획 예시 적용'}).click();const q=JSON.parse(await editor.getByLabel('견본 JSON').inputValue());expect(q.crop.width).toBe(160);expect(q.strokes).toHaveLength(2);
  await fields.getByRole('button',{name:'획 비우기'}).click();expect(JSON.parse(await editor.getByLabel('견본 JSON').inputValue()).strokes).toEqual([]);
 });
+
+test('cascade structure editing preserves IDs and clears invalid selections until Core Apply',async({page})=>{
+ await page.goto('/studio/native-study?preset=cascade-select');const editor=page.getByTestId('native-study-editor'),fields=editor.getByTestId('native-study-fields'),raw=editor.getByLabel('견본 JSON'),preview=editor.locator('iframe'),download=editor.getByRole('button',{name:'HTML 다운로드'});const initial=await preview.getAttribute('srcdoc');
+ const read=async()=>JSON.parse(await raw.inputValue());await fields.getByText('그룹 구성 편집',{exact:true}).click();const build=fields.getByTestId('cascade-group-build'),lint=build.getByTestId('cascade-option-lint');
+ await build.getByLabel('그룹 이름',{exact:true}).fill('빌드 검토');await lint.getByLabel('옵션 이름',{exact:true}).fill('정적 검사');expect((await read()).groups[0].id).toBe('build');expect((await read()).option).toBe('lint');
+ await lint.getByRole('button',{name:'옵션 비활성화'}).click();await expect(fields.getByLabel('초기 옵션',{exact:true})).toHaveValue('');expect((await read()).groups[0].options[0].disabled).toBe(true);await expect(fields.getByLabel('초기 옵션',{exact:true}).locator('option[value="lint"]')).toHaveJSProperty('disabled',true);
+ await fields.getByRole('button',{name:'그룹 추가'}).click();const group=fields.getByTestId('cascade-group-group-1');await group.getByLabel('그룹 이름',{exact:true}).fill('검수');await group.getByRole('button',{name:'옵션 추가'}).click();const option=group.getByTestId('cascade-option-option-1');await option.getByLabel('옵션 이름',{exact:true}).fill('승인 대기');
+ await fields.getByLabel('초기 그룹',{exact:true}).selectOption('group-1');await fields.getByLabel('초기 옵션',{exact:true}).selectOption('option-1');expect((await read()).option).toBe('option-1');
+ await expect(download).toBeDisabled();await expect(preview).toHaveAttribute('srcdoc',initial);await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(download).toBeEnabled();await expect(preview).toHaveAttribute('srcdoc',/승인 대기/);
+ await group.getByRole('button',{name:'그룹 제거'}).click();expect((await read()).group).toBe('');expect((await read()).option).toBe('');await expect(download).toBeDisabled();
+});
+test('cascade structure controls honor Core count bounds without generating requests',async({page})=>{
+ await page.goto('/studio/native-study?preset=cascade-select');const editor=page.getByTestId('native-study-editor'),fields=editor.getByTestId('native-study-fields'),raw=editor.getByLabel('견본 JSON');let calls=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/platform/native-study'))calls++;});
+ await raw.fill(JSON.stringify({groups:[{id:'only',label:'Only',options:Array.from({length:12},(_,i)=>({id:'o-'+i,label:'Option '+i,disabled:false}))}],group:'only',option:'o-0'}));
+ await fields.getByText('그룹 구성 편집',{exact:true}).click();const only=fields.getByTestId('cascade-group-only');await expect(only.getByRole('button',{name:'그룹 제거'})).toBeDisabled();await expect(only.getByRole('button',{name:'옵션 추가'})).toBeDisabled();
+ await only.getByTestId('cascade-option-o-0').getByRole('button',{name:'옵션 제거'}).click();expect(JSON.parse(await raw.inputValue()).option).toBe('');await expect(only.getByRole('button',{name:'옵션 추가'})).toBeEnabled();
+ const add=fields.getByRole('button',{name:'그룹 추가'});for(let i=0;i<7;i++)await add.click();await expect(add).toBeDisabled();expect(JSON.parse(await raw.inputValue()).groups).toHaveLength(8);expect(calls).toBe(0);await expect(editor.getByRole('button',{name:'HTML 다운로드'})).toBeDisabled();
+});

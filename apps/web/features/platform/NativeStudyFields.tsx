@@ -23,7 +23,24 @@ export function NativeStudyFields({preset,raw,pending,onChange}:{preset:string;r
   fields=<>{panels.map((p,i)=><div key={i} className={styles.fieldGroup}>{text('패널 '+(i+1)+' 제목',p.label,32,v=>set({panels:panels.map((old,j)=>j===i?{...old,label:v}:old)}))}{text('패널 '+(i+1)+' 내용',p.body,200,v=>set({panels:panels.map((old,j)=>j===i?{...old,body:v}:old)}))}<button type="button" disabled={panels.length<=2} onClick={()=>set({panels:panels.filter((_,j)=>j!==i)})}>패널 {i+1} 제거</button></div>)}<button type="button" disabled={panels.length>=4} onClick={()=>{let n=1;while(panels.some(p=>p.label==='Panel '+n))n++;set({panels:[...panels,{label:'Panel '+n,body:'Review the next item.'}]});}}>패널 추가</button></>;
  }else if(preset==='cascade-select'&&Array.isArray(value.groups)&&textValue(value.group)&&textValue(value.option)&&value.groups.every(g=>record(g)&&textValue(g.id)&&textValue(g.label)&&Array.isArray(g.options)&&g.options.every(o=>record(o)&&textValue(o.id)&&textValue(o.label)))){
   const groups=value.groups as {id:string;label:string;options:{id:string;label:string;disabled?:boolean}[]}[],options=groups.find(g=>g.id===value.group)?.options??[];
-  fields=<><label>초기 그룹<select value={value.group} onChange={e=>set({group:e.target.value,option:''})}><option value="">선택하지 않음</option>{groups.map((g,i)=><option key={i} value={g.id}>{g.label}</option>)}</select></label><label>초기 옵션<select value={value.option} disabled={!options.some(o=>!o.disabled)} onChange={e=>set({option:e.target.value})}><option value="">선택하지 않음</option>{options.map((o,i)=><option key={i} value={o.id} disabled={o.disabled}>{o.label}</option>)}</select></label><small>그룹과 옵션 구성 자체는 아래 JSON에서 변경할 수 있습니다.</small></>;
+  const nextId=(prefix:string,used:readonly {id:string}[])=>{let n=1;while(used.some(x=>x.id===prefix+'-'+n))n++;return prefix+'-'+n;};
+  const changeGroups=(next:typeof groups)=>{const group=next.find(g=>g.id===value.group),option=group?.options.find(o=>o.id===value.option&&!o.disabled);set({groups:next,group:group?.id??'',option:option?.id??''});};
+  const changeOptions=(gi:number,next:typeof options)=>changeGroups(groups.map((g,j)=>gi===j?{...g,options:next}:g));
+  const manageable=groups.length>=1&&groups.length<=8&&new Set(groups.map(g=>g.id)).size===groups.length&&groups.every(g=>/^[a-z][a-z0-9-]{0,31}$/.test(g.id)&&g.options.length<=12&&new Set(g.options.map(o=>o.id)).size===g.options.length&&g.options.every(o=>/^[a-z][a-z0-9-]{0,31}$/.test(o.id)&&(o.disabled===undefined||typeof o.disabled==='boolean')));
+  fields=<><label>초기 그룹<select aria-label="초기 그룹" value={value.group} onChange={e=>set({group:e.target.value,option:''})}><option value="">선택하지 않음</option>{groups.map((g,i)=><option key={i} value={g.id}>{g.label}</option>)}</select></label><label>초기 옵션<select aria-label="초기 옵션" value={value.option} disabled={!options.some(o=>!o.disabled)} onChange={e=>set({option:e.target.value})}><option value="">선택하지 않음</option>{options.map((o,i)=><option key={i} value={o.id} disabled={o.disabled}>{o.label}</option>)}</select></label>
+  {manageable?<details><summary>그룹 구성 편집</summary><p>그룹 {groups.length}/8 · 그룹당 옵션 최대 12개. 선택한 옵션을 제거하거나 비활성화하면 초기 선택을 해제합니다.</p>
+  {groups.map((g,gi)=><fieldset key={g.id} data-testid={'cascade-group-'+g.id} className={styles.fields}><legend>그룹 {gi+1} · {g.id}</legend>
+  {text('그룹 이름',g.label,80,v=>changeGroups(groups.map((old,j)=>gi===j?{...old,label:v}:old)))}
+  <button type="button" disabled={groups.length<=1} onClick={()=>changeGroups(groups.filter((_,j)=>j!==gi))}>그룹 제거</button>
+  {g.options.map((o,oi)=><div key={o.id} data-testid={'cascade-option-'+o.id} className={styles.fieldGroup}><small>{o.id} · {o.disabled?'비활성':'활성'}</small>
+  {text('옵션 이름',o.label,80,v=>changeOptions(gi,g.options.map((old,j)=>oi===j?{...old,label:v}:old)))}
+  <button type="button" onClick={()=>changeOptions(gi,g.options.map((old,j)=>oi===j?{...old,disabled:!old.disabled}:old))}>{o.disabled?'옵션 활성화':'옵션 비활성화'}</button>
+  <button type="button" onClick={()=>changeOptions(gi,g.options.filter((_,j)=>j!==oi))}>옵션 제거</button></div>)}
+  <button type="button" disabled={g.options.length>=12} onClick={()=>{const id=nextId('option',g.options);changeOptions(gi,[...g.options,{id,label:'새 옵션 '+id.slice(7),disabled:false}]);}}>옵션 추가</button></fieldset>)}
+  <button type="button" disabled={groups.length>=8} onClick={()=>{const id=nextId('group',groups);changeGroups([...groups,{id,label:'새 그룹 '+id.slice(6),options:[]}]);}}>그룹 추가</button>
+  </details>:<p>그룹 ID, 개수 또는 옵션 구성이 올바르지 않습니다. 아래 JSON에서 수정하세요.</p>}
+  <small>ID는 안정적으로 유지됩니다. ID 변경이나 고급 데이터 수정은 아래 JSON을 사용하세요. 실제 유효성은 Core가 검사합니다.</small></>;
+
  }else if(['image-crop','signature-pad','creative-review'].includes(preset)){
   const crop=value.crop,strokes=value.strokes,hasCrop=preset!=='signature-pad',hasStrokes=preset!=='image-crop';
   if(hasCrop&&(!record(crop)||!['x','y','width','height'].every(k=>numberValue(crop[k]))))return null;
