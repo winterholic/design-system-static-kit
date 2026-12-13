@@ -232,6 +232,165 @@
       "changes": "Opt-in finite blur/translation of a decorative sample; no motion runtime, visibility observer or hidden essential content.",
       "runtimeDependencies": [],
       "assets": []
+    },
+    {
+      "id": "magic-ui-scroll-progress",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/scroll-progress.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/scroll-progress.tsx.txt",
+          "blob": "f4828f601b79b73998f0420d79b941084dcc0835"
+        }
+      ],
+      "changes": "Local scroll region with native scroll event and accessible progress element; no global scroll hooks.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-number-ticker",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/number-ticker.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/number-ticker.tsx.txt",
+          "blob": "99ef26e27af2989b1951248cd942a488e5de0feb"
+        }
+      ],
+      "changes": "Explicit finite numeric replay with fixed target; final semantic value retained; no Motion runtime.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-word-rotate",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/word-rotate.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/word-rotate.tsx.txt",
+          "blob": "dac091ceffabccfcc929ccbbda703073eca7b1a5"
+        }
+      ],
+      "changes": "Three finite text states with static semantic label and reduced-motion fallback.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-typing-animation",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/typing-animation.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/typing-animation.tsx.txt",
+          "blob": "bc3ef8b45ceca32ddfa18396ca6710d5ceb1e997"
+        }
+      ],
+      "changes": "Fixed text reveal on explicit request; no loop, arbitrary motion props or hidden essential content.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-animated-circular-progress-bar",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/animated-circular-progress-bar.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/animated-circular-progress-bar.tsx.txt",
+          "blob": "88a5e9cb422588a9cccffd99e09ce374de0cc9b8"
+        }
+      ],
+      "changes": "Bounded native range controls a circular SVG gauge and semantic numeric output.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-glare-hover",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/glare-hover.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/glare-hover.tsx.txt",
+          "blob": "a9e553a22e174ab850f3ba0b5675f06eb0dda62a"
+        }
+      ],
+      "changes": "Decorative gradient sweep on explicit activation, no hover-only action or arbitrary CSS.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "libraries-dev-liquid-shape",
+      "license": "MIT",
+      "repository": "https://github.com/Jakubantalik/Libraries.dev",
+      "revision": "9194b0e215390773abbc753da506b35a081ad501",
+      "licenseFile": {
+        "upstreamPath": "packages/liquid-gooey/LICENSE",
+        "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/LICENSE",
+        "blob": "705877123af19ac8b1f408d3efb7b6b4f6f52c1b"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/liquid-gooey/src/geometry.ts",
+          "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/geometry.ts.txt",
+          "blob": "5d74601872f7c38f7241cecb046245dde16b708a"
+        },
+        {
+          "upstreamPath": "packages/liquid-gooey/src/spring.ts",
+          "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/spring.ts.txt",
+          "blob": "2703ae18f11283ad1653a22da4844fd1839d5c3c"
+        }
+      ],
+      "changes": "Adapt only CSS-style corner overlap normalization and bounded spring simulation from public MIT geometry.ts and spring.ts. Static SVG silhouette with optional finite CSS transition, independently assembled semantic content. No full gooey renderer, React, image melt, model, Pro preset or third-party shader.",
+      "runtimeDependencies": [],
+      "assets": []
     }
   ]
 }

@@ -158,5 +158,114 @@ export const STUDY_RIGHTS = [
     "changes": "Opt-in finite blur/translation of a decorative sample; no motion runtime, visibility observer or hidden essential content.",
     "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-scroll-progress",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/scroll-progress.tsx",
+        "blob": "f4828f601b79b73998f0420d79b941084dcc0835"
+      }
+    ],
+    "changes": "Local scroll region with native scroll event and accessible progress element; no global scroll hooks.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-number-ticker",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/number-ticker.tsx",
+        "blob": "99ef26e27af2989b1951248cd942a488e5de0feb"
+      }
+    ],
+    "changes": "Explicit finite numeric replay with fixed target; final semantic value retained; no Motion runtime.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-word-rotate",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/word-rotate.tsx",
+        "blob": "dac091ceffabccfcc929ccbbda703073eca7b1a5"
+      }
+    ],
+    "changes": "Three finite text states with static semantic label and reduced-motion fallback.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-typing-animation",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/typing-animation.tsx",
+        "blob": "bc3ef8b45ceca32ddfa18396ca6710d5ceb1e997"
+      }
+    ],
+    "changes": "Fixed text reveal on explicit request; no loop, arbitrary motion props or hidden essential content.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-animated-circular-progress-bar",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/animated-circular-progress-bar.tsx",
+        "blob": "88a5e9cb422588a9cccffd99e09ce374de0cc9b8"
+      }
+    ],
+    "changes": "Bounded native range controls a circular SVG gauge and semantic numeric output.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-glare-hover",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/glare-hover.tsx",
+        "blob": "a9e553a22e174ab850f3ba0b5675f06eb0dda62a"
+      }
+    ],
+    "changes": "Decorative gradient sweep on explicit activation, no hover-only action or arbitrary CSS.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "libraries-dev-liquid-shape",
+    "license": "MIT",
+    "repository": "https://github.com/Jakubantalik/Libraries.dev",
+    "revision": "9194b0e215390773abbc753da506b35a081ad501",
+    "files": [
+      {
+        "path": "packages/liquid-gooey/src/geometry.ts",
+        "blob": "5d74601872f7c38f7241cecb046245dde16b708a"
+      },
+      {
+        "path": "packages/liquid-gooey/src/spring.ts",
+        "blob": "2703ae18f11283ad1653a22da4844fd1839d5c3c"
+      }
+    ],
+    "changes": "Adapt only CSS-style corner overlap normalization and bounded spring simulation from public MIT geometry.ts and spring.ts. Static SVG silhouette with optional finite CSS transition, independently assembled semantic content. No full gooey renderer, React, image melt, model, Pro preset or third-party shader.",
+    "licenseText": "MIT License\n\nCopyright (c) 2026 Jakub\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
   }
 ];

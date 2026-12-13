@@ -154,7 +154,7 @@ export const TOOLS = [
   },
   {
     name:'assemble_external_study', title:'외부 재료 조립 후보', run:'assembleExternalStudy',
-    description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 후보의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
+    description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 및 Libraries.dev Liquid Shape 후보의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
     input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),visual:z.string().optional(),palette:z.string().optional(),subtokenSet:z.string().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
   },
 ];

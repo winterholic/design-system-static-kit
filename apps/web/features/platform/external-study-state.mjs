@@ -1,5 +1,5 @@
 import {EXTERNAL_STUDY_PRESETS} from '@winterholic/design-system-static-kit/service';
-export const STUDY_LABELS=Object.freeze({'border-beam':'Border Beam · MIT','gesture':'Gesture & Spring · Apache-2.0',"aurora-text":"Aurora Text · MIT","line-shadow-text":"Line Shadow Text · MIT","dot-pattern":"Dot Pattern · MIT","grid-pattern":"Grid Pattern · MIT","striped-pattern":"Striped Pattern · MIT","ripple":"Ripple · MIT","orbiting-circles":"Orbiting Circles · MIT","blur-fade":"Blur Fade · MIT"});
+export const STUDY_LABELS=Object.freeze({'border-beam':'Border Beam · MIT','gesture':'Gesture & Spring · Apache-2.0',"scroll-progress":"Scroll Progress · MIT","number-ticker":"Number Ticker · MIT","word-rotate":"Word Rotate · MIT","typing-animation":"Typing Animation · MIT","animated-circular-progress-bar":"Circular Progress · MIT","glare-hover":"Glare Hover · MIT",'liquid-shape':'Liquid Shape · MIT',"aurora-text":"Aurora Text · MIT","line-shadow-text":"Line Shadow Text · MIT","dot-pattern":"Dot Pattern · MIT","grid-pattern":"Grid Pattern · MIT","striped-pattern":"Striped Pattern · MIT","ripple":"Ripple · MIT","orbiting-circles":"Orbiting Circles · MIT","blur-fade":"Blur Fade · MIT"});
 /** @param {URLSearchParams} q @param {boolean} [output] */
 export function readExternalStudy(q,output=false){
  const keys=['preset','mode','device',...(output?['part','download']:[])];
