@@ -50,4 +50,4 @@ export {assembleVisualStudy, VISUAL_STUDY_PRESETS} from './visual-study.mjs';
 
 export {listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, WORKSPACE_SPECIMENS, WORKSPACE_DOMAINS, WORKSPACE_BOARDS} from './workspace-catalog.mjs';
 
-export {assembleExternalStudy, EXTERNAL_STUDY_PRESETS} from './external-study.mjs';
+export {assembleExternalStudy, EXTERNAL_STUDY_PRESETS, EXTERNAL_STUDY_DOMAIN_PRESETS} from './external-study.mjs';

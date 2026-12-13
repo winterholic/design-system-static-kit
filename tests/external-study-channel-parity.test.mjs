@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {assembleExternalStudy,EXTERNAL_STUDY_PRESETS} from '../src/service/index.mjs';
+import {assembleExternalStudy,EXTERNAL_STUDY_PRESETS,EXTERNAL_STUDY_DOMAIN_PRESETS} from '../src/service/index.mjs';
 import {runPlatformCommand} from '../scripts/platform-cli.mjs';
 import {mcpConnect,rest} from './channel-support.mjs';
 import {buildOpenApi} from '../apps/web/lib/api/openapi.mjs';
@@ -19,5 +19,5 @@ test('external studies preserve source and identical Core/REST/MCP/CLI results',
  }
  }finally{await client.close();}
  const op=buildOpenApi().paths['/api/v1/platform/external-study'].post;
- assert.deepEqual(op.requestBody.content['application/json'].schema.properties.preset.enum,[...EXTERNAL_STUDY_PRESETS]);
+ assert.deepEqual(op.requestBody.content['application/json'].schema.properties.preset.enum,[...EXTERNAL_STUDY_PRESETS,...EXTERNAL_STUDY_DOMAIN_PRESETS.map(p=>p.id)]);
 });
