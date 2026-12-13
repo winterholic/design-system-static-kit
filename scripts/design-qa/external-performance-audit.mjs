@@ -7,16 +7,19 @@ import {execFileSync} from 'node:child_process';
 import {platform,arch,cpus,totalmem} from 'node:os';
 import {assembleComponents} from '../../src/service/platform-components.mjs';
 import {EXTERNAL_STUDY_PRESETS,assembleExternalStudy} from '../../src/service/external-study.mjs';
+import {NATIVE_STUDY_CATALOG,assembleNativeStudy} from '../../src/service/native-study.mjs';
+import {performanceTarget,performanceBaseRequest} from './performance-target.mjs';
 import {performanceCases,percentile,summarizePerformance,repeatedSchedule,aggregateRepeated} from './external-performance-plan.mjs';
 
-const out=resolve(process.argv[2]??'.qa/external-performance');
-const cases=performanceCases(EXTERNAL_STUDY_PRESETS),repeats=3,schedule=repeatedSchedule(cases,repeats),samples=[];
+const target=performanceTarget(process.argv[3]??'external',EXTERNAL_STUDY_PRESETS,NATIVE_STUDY_CATALOG);
+const out=resolve(process.argv[2]??'.qa/'+target.name+'-performance');
+const cases=performanceCases(target.presets),repeats=3,schedule=repeatedSchedule(cases,repeats),samples=[];
 await mkdir(out,{recursive:true});
 const sourceSha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const dirty=execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim()!=='';
 const browser=await chromium.launch();
 const environment={node:process.version,chromium:browser.version(),platform:platform(),arch:arch(),cpuCount:cpus().length,memoryBytes:totalmem(),sourceSha,dirty};
-const base=mode=>assembleComponents({context:'dashboard',mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'external-study-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
+const base=mode=>assembleComponents(performanceBaseRequest(mode,target));
 const round=n=>Math.round(n*1000)/1000;
 async function probe(page){
  const values=await page.evaluate(async()=>{
@@ -38,7 +41,7 @@ async function probe(page){
  if(times.length!==12)throw Error('Incomplete frame sample');
  return {...rest,frameSamplesMs:times,frameP95Ms:round(percentile(times,.95))};
 }
-const buildFor=c=>c.preset===null?base(c.mode):assembleExternalStudy({version:1,preset:c.preset,mode:c.mode});
+const buildFor=c=>c.preset===null?base(c.mode):(target.native?assembleNativeStudy:assembleExternalStudy)({version:1,preset:c.preset,mode:c.mode});
 try{
  // Warm each distinct mode/preset once, outside timed samples, and warm Chromium with a separate context.
  for(const c of cases.filter(c=>c.width===390&&c.motion==='reduce')){const w=buildFor(c);if(!w.ok)throw Error('Warm-up refused: '+c.key);}
@@ -69,7 +72,7 @@ try{
 const repeated=aggregateRepeated(cases,samples,repeats),rows=repeated.rows;
 const summary={...summarizePerformance(cases,rows),repeatCoverage:{complete:repeated.complete,errors:repeated.errors,expectedSamples:repeated.expectedSamples,measuredSamples:repeated.measuredSamples},medianPairedDeltas:repeated.paired};
 summary.complete=summary.complete&&repeated.complete;
-const report={version:2,scope:'warm repeated standalone default-state diagnostic; not interaction, leak, device, or aesthetic certification',environment,method:{repeats,warmup:'one per mode/preset and a separate browser context',heap:'CDP post-GC, page target; not peak or retained object proof',order:'matched condition, rotated/reversed by round'},summary,rows,samples,review:'pending'};
+const report={version:2,target:target.name,baselineId:target.baseId,scope:'warm repeated standalone default-state diagnostic; not interaction, leak, device, or aesthetic certification',environment,method:{repeats,warmup:'one per mode/preset and a separate browser context',heap:'CDP post-GC, page target; not peak or retained object proof',order:'matched condition, rotated/reversed by round'},summary,rows,samples,review:'pending'};
 await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');
-console.log('EXTERNAL_PERFORMANCE '+JSON.stringify({complete:summary.complete,expected:summary.expected,measured:summary.measured,findings:summary.findings.length,expectedSamples:repeated.expectedSamples,measuredSamples:repeated.measuredSamples}));
+console.log((target.native?'NATIVE_PERFORMANCE ':'EXTERNAL_PERFORMANCE ')+JSON.stringify({complete:summary.complete,expected:summary.expected,measured:summary.measured,findings:summary.findings.length,expectedSamples:repeated.expectedSamples,measuredSamples:repeated.measuredSamples}));
 if(!summary.complete)process.exitCode=1;
