@@ -1,0 +1,38 @@
+name: Native material performance evidence
+on:
+  pull_request:
+    paths:
+      - 'scripts/design-qa/performance-target.mjs'
+      - 'scripts/design-qa/external-performance-*.mjs'
+      - 'tests/native-performance-target.test.mjs'
+      - '.github/workflows/native-performance-evidence.yml'
+      - 'src/service/native-*.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [native-control, native-motion, native-creative]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/native-performance-target.test.mjs tests/external-performance-plan.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/external-performance-audit.mjs "${{ runner.temp }}/${{ matrix.target }}" "${{ matrix.target }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}-performance-evidence
+          path: ${{ runner.temp }}/${{ matrix.target }}/
+          retention-days: 14
