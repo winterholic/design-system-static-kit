@@ -56,6 +56,182 @@
       "changes": "Type annotations removed; bounded numeric wrapper and sampled spring positions; no runtime package, DOM or network.",
       "runtimeDependencies": [],
       "assets": []
+    },
+    {
+      "id": "magic-ui-aurora-text",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/aurora-text.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/aurora-text.tsx.txt",
+          "blob": "85857c1ab1bd5a2cac7bb41c5aee6fb3bdabe7f3"
+        }
+      ],
+      "changes": "Gradient-clipped text with static readable text fallback; token colors, finite optional animation.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-line-shadow-text",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/line-shadow-text.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/line-shadow-text.tsx.txt",
+          "blob": "099c55d66698ebc370b40d4f7594136d186f1edf"
+        }
+      ],
+      "changes": "Diagonal offset hatch shadow on decorative duplicate text; static readable foreground, no motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-dot-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/dot-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/dot-pattern.tsx.txt",
+          "blob": "0e2d51dbb9a97d86d60638692a5500fef8398f18"
+        }
+      ],
+      "changes": "Static radial-gradient repeated dots replacing per-dot DOM, randomness and observers; glow excluded.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-grid-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/grid-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/grid-pattern.tsx.txt",
+          "blob": "a6d18398e88ec670d0722af6c121b4d0d745667f"
+        }
+      ],
+      "changes": "Static repeated orthogonal CSS grid replacing SVG pattern; arbitrary SVG props and square overrides excluded.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-striped-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/striped-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/striped-pattern.tsx.txt",
+          "blob": "2112977418be922abf03ce87eb53dae92b257db0"
+        }
+      ],
+      "changes": "Static diagonal repeating gradient replacing SVG line pattern; no arbitrary SVG props.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-ripple",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/ripple.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/ripple.tsx.txt",
+          "blob": "23671fbeadc6c61f2b4bce3041ee5155d3217abe"
+        }
+      ],
+      "changes": "Four bounded concentric rings with optional finite animation instead of unbounded animated list.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-orbiting-circles",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/orbiting-circles.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/orbiting-circles.tsx.txt",
+          "blob": "3334cd68d4e2c7430edddc03a0fbee3812ffce5a"
+        }
+      ],
+      "changes": "Three orbit markers with static placement and bounded CSS rotation; no arbitrary children or media.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-blur-fade",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/blur-fade.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/blur-fade.tsx.txt",
+          "blob": "fe7ca1e575afd280907cca70b55186870c368f13"
+        }
+      ],
+      "changes": "Opt-in finite blur/translation of a decorative sample; no motion runtime, visibility observer or hidden essential content.",
+      "runtimeDependencies": [],
+      "assets": []
     }
   ]
 }
