@@ -267,5 +267,80 @@ export const STUDY_RIGHTS = [
     "changes": "Adapt only CSS-style corner overlap normalization and bounded spring simulation from public MIT geometry.ts and spring.ts. Static SVG silhouette with optional finite CSS transition, independently assembled semantic content. No full gooey renderer, React, image melt, model, Pro preset or third-party shader.",
     "licenseText": "MIT License\n\nCopyright (c) 2026 Jakub\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-code-comparison",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/code-comparison.tsx",
+        "blob": "846eba5cc4fb1aee52c08f21adc75a969cca69d7"
+      }
+    ],
+    "changes": "Escaped plain-text paired code panels with bounded input and aligned line numbers; no Shiki, HTML injection or syntax-highlighting assets.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-terminal",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/terminal.tsx",
+        "blob": "0131d2e4ccc6ef01986e8cd59be6a58b1e41649d"
+      }
+    ],
+    "changes": "Finite explicit replay of supplied inert log lines; no shell execution, no Motion dependency.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-dock",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/dock.tsx",
+        "blob": "c62a97b100ff63abe9ac1c7013c886b94a89c990"
+      }
+    ],
+    "changes": "Native selection buttons and bounded CSS magnification, no icon assets, pointer tracking or arbitrary children.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-lens",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/lens.tsx",
+        "blob": "7f8cdbc2e15ee2e506d4ab6d602ec6a0e60a2ef4"
+      }
+    ],
+    "changes": "Native horizontal and vertical controls move a fixed magnifier over synthetic vector artwork; no user images, arbitrary children or remote resources.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
+  },
+  {
+    "id": "magic-ui-animated-list",
+    "license": "MIT",
+    "repository": "https://github.com/magicuidesign/magicui",
+    "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "files": [
+      {
+        "path": "apps/www/registry/magicui/animated-list.tsx",
+        "blob": "56028f0446caa9d320e63b5b4c7ed0ceea5a1093"
+      }
+    ],
+    "changes": "Bounded event list with finite explicit replay and visible final content; no automatic polling or Motion dependency.",
+    "licenseText": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "noticeTexts": []
   }
 ];

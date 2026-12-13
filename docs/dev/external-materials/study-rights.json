@@ -391,6 +391,116 @@
       "changes": "Adapt only CSS-style corner overlap normalization and bounded spring simulation from public MIT geometry.ts and spring.ts. Static SVG silhouette with optional finite CSS transition, independently assembled semantic content. No full gooey renderer, React, image melt, model, Pro preset or third-party shader.",
       "runtimeDependencies": [],
       "assets": []
+    },
+    {
+      "id": "magic-ui-code-comparison",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/code-comparison.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/code-comparison.tsx.txt",
+          "blob": "846eba5cc4fb1aee52c08f21adc75a969cca69d7"
+        }
+      ],
+      "changes": "Escaped plain-text paired code panels with bounded input and aligned line numbers; no Shiki, HTML injection or syntax-highlighting assets.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-terminal",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/terminal.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/terminal.tsx.txt",
+          "blob": "0131d2e4ccc6ef01986e8cd59be6a58b1e41649d"
+        }
+      ],
+      "changes": "Finite explicit replay of supplied inert log lines; no shell execution, no Motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-dock",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/dock.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/dock.tsx.txt",
+          "blob": "c62a97b100ff63abe9ac1c7013c886b94a89c990"
+        }
+      ],
+      "changes": "Native selection buttons and bounded CSS magnification, no icon assets, pointer tracking or arbitrary children.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-lens",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/lens.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/lens.tsx.txt",
+          "blob": "7f8cdbc2e15ee2e506d4ab6d602ec6a0e60a2ef4"
+        }
+      ],
+      "changes": "Native horizontal and vertical controls move a fixed magnifier over synthetic vector artwork; no user images, arbitrary children or remote resources.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-animated-list",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/animated-list.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/animated-list.tsx.txt",
+          "blob": "56028f0446caa9d320e63b5b4c7ed0ceea5a1093"
+        }
+      ],
+      "changes": "Bounded event list with finite explicit replay and visible final content; no automatic polling or Motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
     }
   ]
 }
