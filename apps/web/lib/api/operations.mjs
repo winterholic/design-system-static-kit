@@ -3,6 +3,7 @@
 import {
   CATALOG_KINDS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -235,6 +236,24 @@ export const OPERATIONS = [
     body: {passthrough: true, required: ['blueprint', 'steps'], properties: {blueprint: {type: 'object'}, steps: {type: 'array', items: {type: 'object'}, description: '[{op, args?}] 최대 50개'}}},
     parse: ({body}) => ({args: body}),
     call: args => applyEdit(args),
+  },
+  {
+    id: 'listWorkspaceSpecimens', method: 'GET', path: '/api/v1/platform/workspaces', summary: '전문 견본과 도메인 과업 탐색',
+    description: '고정 합성 견본만 조회하며 컴파일하지 않습니다. 도메인 관계는 완료율이 아닙니다.',
+    parameters: [...['q','group','domain'].map(name=>({name,in:'query',schema:{type:'string'}})), VERSION_PARAM],
+    parse: ({url}) => queryToArgs(url), call: args => listWorkspaceSpecimens(args),
+  },
+  {
+    id: 'assembleWorkspaceSpecimen', method: 'POST', path: '/api/v1/platform/workspace-specimen', summary: '전문 견본의 실제 Core 출력', cost: COST.assemble,
+    description: '고정 견본 ID를 선택해 HTML, 재생 요청 및 기존 기반 Blueprint를 돌려줍니다. 실제 업무를 실행하지 않습니다.',
+    body: {passthrough:true,required:['version','id','mode'],properties:{version:{type:'integer',const:1},id:{type:'string'},mode:{type:'string',enum:['light','dark']}}},
+    parse: ({body}) => ({args:body}), call: args => assembleWorkspaceSpecimen(args),
+  },
+  {
+    id: 'assembleWorkspaceBoard', method: 'POST', path: '/api/v1/platform/workspace-board', summary: '독립 전문 문서 보드 조립', cost: 3*COST.assemble,
+    description: '등록 견본 2~3개를 격리 문서로 조합합니다. 패널끼리 상태·데이터를 공유하지 않으며 통합 Blueprint가 아닙니다.',
+    body: {passthrough:true,required:['version','mode','layout','items'],properties:{version:{type:'integer',const:1},mode:{type:'string',enum:['light','dark']},layout:{type:'string',enum:['columns','stack']},items:{type:'array',minItems:2,maxItems:3,uniqueItems:true,items:{type:'string'}}}},
+    parse: ({body}) => ({args:body}), call: args => assembleWorkspaceBoard(args),
   },
 ];
 

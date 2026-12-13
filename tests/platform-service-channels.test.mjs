@@ -322,7 +322,7 @@ test('D3: every operation of the table has a route file and an OpenAPI entry, an
   }
   for (const id of ['assembleDesign', 'assembleBlueprint', 'listMaterials', 'getMaterial', 'listPlatformMaterials', 'getPlatformMaterial', 'recommendMaterials', 'checkCompatibility', 'listEditOps', 'applyEdit']) assert.ok(OPERATIONS.some(o => o.id === id), id);
   assert.equal(doc.paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema.required[0], 'purpose');
-  assert.deepEqual(TOOLS.map(t => t.name).slice(6), ['assemble_design', 'assemble_blueprint', 'list_materials', 'get_material', 'list_platform_materials', 'get_platform_material', 'propose_subtoken_sets', 'assemble_components', 'recommend_materials', 'check_compatibility', 'list_edit_ops', 'apply_edit']);
+  assert.deepEqual(TOOLS.map(t => t.name).slice(6), ['assemble_design', 'assemble_blueprint', 'list_materials', 'get_material', 'list_platform_materials', 'get_platform_material', 'propose_subtoken_sets', 'assemble_components', 'recommend_materials', 'check_compatibility', 'list_edit_ops', 'apply_edit', 'list_workspace_specimens', 'assemble_workspace_specimen', 'assemble_workspace_board']);
   for (const t of TOOLS) assert.ok(t.description.length > 40 && t.output && t.input, t.name);
 });
 
