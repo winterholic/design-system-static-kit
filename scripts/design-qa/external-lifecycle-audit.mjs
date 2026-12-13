@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {assembleExternalStudy} from '../../src/service/external-study.mjs';
 import {lifecycleMatrix,MOUNT_CYCLES,summarizeLifecycle} from './external-lifecycle-plan.mjs';
+import {retentionSummary} from './external-lifecycle-retention.mjs';
 const out=resolve(process.argv[2]??'.qa/external-lifecycle');
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch(),cases=lifecycleMatrix(),rows=[];
@@ -32,7 +33,7 @@ async function eventually(fn,accept,ms=2500){
 async function mount(page,html){
  await page.evaluate(html=>{const f=document.createElement('iframe');f.id='preview';f.title='Isolated candidate';f.setAttribute('sandbox','allow-scripts');f.style.cssText='width:100%;height:820px;border:0';f.srcdoc=html;document.body.append(f);},html);
  const el=await page.locator('#preview').elementHandle();
- const frame=await el.contentFrame();
+ let frame;try{frame=await el.contentFrame();}finally{await el.dispose();}
  if(!frame)throw Error('Missing preview frame');
  await frame.waitForLoadState('load');
  await frame.waitForFunction(()=>typeof window.__extLifecycleProbe==='function'&&document.readyState==='complete',null,{timeout:5000});
@@ -54,6 +55,39 @@ async function counters(cdp){
  const dom=await cdp.send('Memory.getDOMCounters');
  const heap=await cdp.send('Runtime.getHeapUsage');
  return {...dom,usedSize:heap.usedSize,totalSize:heap.totalSize};
+}
+const CHECKPOINTS=[0,1,5,20,40];
+async function retentionLane(c,html,kind,row){
+ const lane={kind,warmup:3,cycles:0,samples:[]};
+ const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme:c.mode,reducedMotion:'no-preference',serviceWorkers:'block'});
+ try{
+  await context.addInitScript(installProbe);
+  await context.route('**/*',async route=>{row.requests.push(route.request().url().slice(0,500));await route.abort();});
+  const page=await context.newPage();page.on('pageerror',e=>row.runtimeErrors.push(String(e.message??e).slice(0,500)));
+  await page.setContent('<!doctype html><html><body></body></html>');
+  const cdp=await context.newCDPSession(page);
+  try{
+   const input=kind==='empty'?'<!doctype html><html><body><button type="button">Control</button></body></html>':html;
+   async function cycle(){
+    const frame=await mount(page,input);
+    if(kind==='active'){const baseline=await state(frame);await activate(frame,c);await eventually(()=>state(frame),s=>active(s,baseline,c));}
+    else if(kind==='empty')await frame.getByRole('button',{name:'Control'}).click();
+    else await state(frame);
+    await detach(page,frame);
+   }
+   // Warm each lane identically; exclude first-use overhead from its own zero point.
+   for(let i=0;i<lane.warmup;i++)await cycle();
+   async function snapshot(cycle){
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await cdp.send('HeapProfiler.collectGarbage');
+    await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,50)));
+    lane.samples.push({cycle,counters:await counters(cdp)});
+   }
+   await snapshot(0);
+   for(let i=1;i<=CHECKPOINTS.at(-1);i++){await cycle();lane.cycles=i;if(CHECKPOINTS.includes(i))await snapshot(i);}
+  }finally{await cdp.detach();}
+  return lane;
+ }finally{await context.close();}
 }
 try{
  for(const c of cases){
@@ -88,12 +122,18 @@ try{
    }
    row.countersAfter=await counters(cdp);
    row.counterDelta=Object.fromEntries(Object.keys(row.countersBefore).map(k=>[k,row.countersAfter[k]-row.countersBefore[k]]));
+   await context.close();context=null;
+   row.retentionLanes=[];
+   for(const kind of (c.mode==='dark'?['active','inactive','empty']:['empty','inactive','active']))row.retentionLanes.push(await retentionLane(c,html,kind,row));
+   row.retention=retentionSummary(row.retentionLanes);if(!row.retention.complete)throw Error(row.retention.errors.join('; '));
    row.status='measured';
   }catch(e){row.reason=String(e.message??e);}
   finally{if(context)await context.close();rows.push(row);console.log(c.key,row.status,row.cycles.length);}
  }
 }finally{await browser.close();}
 const summary=summarizeLifecycle(cases,rows);
-await writeFile(resolve(out,'report.json'),JSON.stringify({version:1,scope:'representative active sandbox lifecycle; not general memory-leak proof',environment,summary,rows,review:'pending'},null,2)+'\n');
+summary.retention={expectedLanes:cases.length*3,completedLanes:rows.reduce((n,r)=>n+(r.retentionLanes??[]).filter(l=>l.cycles===40&&l.samples.length===5).length,0),expectedMeasuredCycles:cases.length*3*40,measuredCycles:rows.reduce((n,r)=>n+(r.retentionLanes??[]).reduce((m,l)=>m+l.cycles,0),0),complete:rows.length===cases.length&&rows.every(r=>r.retention?.complete===true)};
+summary.ok=summary.ok&&summary.retention.complete;
+await writeFile(resolve(out,'report.json'),JSON.stringify({version:2,scope:'representative active sandbox lifecycle and matched retention trajectories; not general memory-leak proof',environment,summary,rows,review:'pending'},null,2)+'\n');
 console.log('EXTERNAL_LIFECYCLE '+JSON.stringify(summary));
 if(!summary.ok)process.exitCode=1;
