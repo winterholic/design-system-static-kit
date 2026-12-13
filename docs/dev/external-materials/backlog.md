@@ -1,0 +1,57 @@
+# EXT 실행 백로그 · 대형 수직 작업 단위
+
+상위 [로드맵](README.md), [출처 조사 큐](sources.md). 기존 EXP/ WBS의 소유권과 게이트 유지. 각 작업의 완료는 코드·정식 조립·증거로 확인한다. 아래 체크는 모두 미착수 또는 조사 계획이며 문서 작성만으로 완료 처리하지 않는다.
+
+| ID | 우선순위 / 선행 | 작업 묶음 | 완료 증거 |
+|---|---|---|---|
+| EXT-00 | P0 / 없음 | 기준 SHA 재현·기존 EXP와 갭 대조. 후보 100개 이상 조사 큐 확장, 소스별 공개 컴포넌트/behavior/effect 인벤토리 전수 열거. 라이선스 1차 분류와 기술 적합성 점수 | 기존 ID 대조 ledger, upstream SHA/path가 있는 후보 분모, 중복/보류/제외 수; 조사 누락 명시 |
+| EXT-01 | P0 / 00 일부 | 공급망·권리 계약: SPDX allowlist ADR, source/material manifest schema, 파일/의존성/자산 기록, notice/attribution export, SBOM, 검사/격리/업데이트 설계 | 기존 internal/MIT 보존; Apache 등 실제 허용 범위 W5 결정, 변경/무권리/혼합 라이선스/누락 NOTICE/금지 경로 실패 fixture; ZIP·단일 HTML 등 검증 |
+| EXT-02 | P0 / 00,01 | 공통 adapter/runtime·비용 기준선·첫 수직 PoC: MIT 모션 1개 + Apache 행동 또는 셰이더 1개(승인 후), 기존 UI 재사용 | Core+Studio+REST/MCP/CLI+export/replay, license notice, cleanup/SSR boundary/fallback, 전후 성능. 실패시 확장 중지·원인 해결 |
+| EXT-03 | P0 / 02 | Behavior Pack: UI SDK/Zag/Radix 후보의 상태 머신·focus/selection/typeahead/roving focus/dialog/overlay·drag/resize·virtual scroll | 행동별 조립 계약, 접근성·키보드/cleanup, 기존 미검증 메뉴/테이블/레이아웃 및 실제 페이지 개선. 행동이 UI 스타일에 종속되지 않음 |
+| EXT-04 | P1 / 02 | Form & Control Pack: 날짜·시간·색 선택, combobox, tag/chip, multi-select, file UI, command, range, 복합 입력 | 기존 207 요구와 겹치면 개선, 새로운 것만 등록. 오류/빈/disabled/긴 한국어/접근성 및 2개 과업 |
+| EXT-05 | P1 / 02,03 | Layout & Workspace Pack: 패널/스플리터/도킹, 트리/캔버스/노드/다중 선택, 가상 목록·고급 테이블, 일정/간트 | 기존 전문 견본과 실제 범용 조립 연결. 가상화/키보드/큰 데이터/반례/스크롤 및 export |
+| EXT-06 | P1 / 02 | Motion Pack: 상태 전환·모달·메뉴·텍스트/숫자 전환·모핑·스프링·순차 등장, 미세 상호작용 | Motion Primitives 등 권리 통과 재료, duration/easing/params/모션 중단·focus·reduced-motion |
+| EXT-07 | P1 / 02,06 | Creative UI Pack: Fancy/Magic UI/Libraries.dev 등의 검증된 타이포·카드·버튼·커서·스크롤 효과 및 히어로/미디어 | 동일 내용의 실제 디자인 비교, 단순 색 변형 배제, 장식 없는 fallback, 기존 스타일 가족과 호환 |
+| EXT-08 | P1 / 02 | Shader & Surface Pack: Paper Shaders/허용적 효과 소스, mesh/noise/dither/liquid/metal/gradient/pattern | Vanilla/WebGL 고정 모듈, 입력 범위, 프레임/메모리/Context lost/가시성/offscreen/정적 대체; 공개 API에 임의 GLSL 없음 |
+| EXT-09 | P1 / 03,06,07 | AI Interface Pack: thinking/loading, stream 상태, tool/approval/trace, voice visualization(합성 데이터), avatar/생성 상태 | 기존 EXP-03 연계, 실제 모델/음성 데이터/비용 호출 없음. 별도 라이선스 모델·키트 금지. 오류·취소·무동작·정적 폴백 |
+| EXT-10 | P1 / 02,03 | Data & Spatial Pack: 허용적 시각화/그래프/캔버스 후보, 분포·흐름·범위·피벗·공간 배치 | 입력 데이터→SVG/Canvas/표 접근성 정합, 합성 데이터, 실제 페이지·정확 replay; 외부 지도/네트워크 금지 |
+| EXT-11 | P1 / 각 pack 병행 | Discovery Pack: 실제 Library 분류, 출처 필터, 목적/시각/행동·효과 검색, 비교 트레이, 토큰·비용·상태·라이선스 표시, Studio 전달 | 선택한 견본만 실행; 목록 대량 render 금지. 정식 조립과 reference-only 명확 구분. 사용자 export와 고지 동등 |
+| EXT-12 | P1 / 첫 pack 이후 연속 | Domain integration: 기존 EXP 40개 과업의 실제 격차 우선, 전문 45 견본의 재사용 가능한 구조로 전환 | 기존 ID/페이지와 증거 연결, 정상/반례, 기존 31개 검증 gap 감소; EXP 완료 게이트 별도 |
+| EXT-13 | P2 / 03~12 | Quality sweep & promotion: 미감/권리/성능/안전/채널 전수 상태 정리, 생성물 재현, 정확한 SHA CI, 운영 smoke | 고유 재료별 X0~X8 및 G0~G8 상태, 누락·거부·사람 리뷰 대기 공개, 이전 출력 유지 |
+| EXT-14 | P2 / 01,13 | 지속 관리: 신규 출처 발굴·upstream 변경/취약점·license drift 검사(읽기 전용 report), 선택 도입/폐기 절차 | 변경 알림에서 자동 승인/배포하지 않음; pinned 업데이트와 rollback 시나리오 |
+
+## 실행 순서 및 병렬화
+
+EXT-00과 EXT-01의 자료 조사·계약 설계는 독립 파일로 병렬. W5의 라이선스/내보내기 계약과 EXT-02 통합 후보가 선행해야 대량 코드 도입. 이후 Behavior/Form/Workspace, Motion/Creative/AI, Shader, Data/Spatial의 4개 스트림을 가능한 한 독립 구현한다. 공용 index/service allowlist/Studio route/정식 생성물은 통합 담당만 변경. EXT-11/12는 각 pack에 붙여 수직 완결. 기존 EXP에서 구현한 코드를 새로 복제하지 않는다. 같은 문제가 여러 소스에서 발견되면 하나의 원형을 만들고 비교 후보/변형으로 연결한다.
+
+첫 조사에서 유형별 실질 차이와 비용을 평가: 기존 기능과 격차 0~3, 실제 사용 범위 0~3, 독창성 0~3, 통합 난이도 0~3(차감), 예상 유지 비용 0~3(차감). 권리·보안은 점수로 상쇄 불가. 수량 목표로 차단 소스를 승격하지 않는다. 유사 후보도 권리와 기능이 더 좋은 대안을 선택할 수 있도록 기록한다.
+
+## 체크리스트
+
+- [ ] EXT-00 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-01 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-02 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-03 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-04 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-05 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-06 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-07 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-08 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-09 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-10 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-11 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-12 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-13 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] EXT-14 — 위 인수 조건과 exact SHA 증거 충족
+- [ ] 사람의 대표 시각/접근성 리뷰 및 미해결 결정 분리
+- [ ] 정식 레지스트리·Manifest·실제 배포 상태 대조 (출시 요청은 별도)
+
+## 실행 ledger
+
+| 단위 | 소스 SHA/권리 | 기존 갭·신규 고유 ID | X0–X8 / G0–G8 | 테스트·성능·사람 리뷰 | PR/merge SHA/배포 | 다음 |
+|---|---|---|---|---|---|---|
+| EXT-PLAN | 출처 후보 공개 문서의 예비 관측만 | 기준 main 기록, 신규 ID 없음 | 계획 | 실행 없음 | 계획 커밋 | EXT-00/01 |
+
+개별 재료별 machine ledger를 EXT-01에서 schema로 확정한다. 각 대형 pack 완료 시 발견/권리 합격·차단/중복/도입/실제 렌더/공개 조립/verified/사람 리뷰 수를 보고한다. 테스트 통과한 작은 부분은 근거로 남기되 전체 pack 완료와 혼동하지 않는다.
+
+작업자가 다음 단계 시작할 때 기준 main과 진행 중 후보를 먼저 확인하고 파일 충돌을 피한다. 검증 환경이 없으면 미검증으로 기록하고 CI에 검증을 요청한다. 기존 CI를 줄이거나 임의의 생성 파일·고정 해시 변경으로 통과시키지 않는다. 사용자에게 매 컴포넌트 승인 요청을 하지 않는다. 별도 권리/호환/권한/미감 결정은 분리하고 다른 안전한 묶음을 계속 작업한다.
