@@ -10,3 +10,9 @@ node scripts/design-qa/external-lifecycle-audit.mjs .qa/external-lifecycle
 ```
 
 Exact-head browser CI and runtime measurements pending. Any failed activation, cleanup check, detachment, or boundary observation is retained as a failed case in the report. No production code, schema, dependencies or registry modifications.
+
+## Version 2 — matched retention trajectories
+
+Historical run 49117094199 passed 12/12 active cases and 240/240 active detachments. Its after-GC heap growth (~1.4–2.9 MB) is not sufficient to establish a leak: first-use and automation overhead were not controlled.
+
+Version 2 preserves those tests and adds three fresh-context lanes per case: empty sandbox, identical candidate without activation, identical candidate with verified activation. Each lane warms up three mount/detach cycles, then observes 0/1/5/20/40 checkpoints after settling and GC. 36 lanes, 1,440 measured mount/detach cycles plus 108 warm-up cycles; original 240 active cycles are separate. Light/dark reverse lane order. Dispose temporary iframe element handles. Retain raw CDP page-target counters, delta from each lane's own zero, inactive-minus-empty and active-minus-inactive trajectories. Missing/invalid samples fail completeness. No thresholds or automatic leak classification. Browser automation and renderer-process sharing can still influence counters; this does not prove GPU, worker, listener or retained-object reclamation. Exact browser CI pending; pure summary smoke checked with synthetic data. No production changes.
