@@ -1,6 +1,6 @@
 import {expect, test} from '@playwright/test';
 import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/client';
-import {getComponentSpec,proposeSubtokenSets,recommendMaterials,checkCompatibility,assembleDesign} from '@winterholic/design-system-static-kit/service';
+import {getComponentSpec,proposeSubtokenSets,recommendMaterials,checkCompatibility,assembleDesign,RENDER_REVISIONS} from '@winterholic/design-system-static-kit/service';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -159,7 +159,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     ['recommend','/api/v1/recommend','recommend_materials',recommend,recommendMaterials(recommend)],
     ['compatibility','/api/v1/compatibility','check_compatibility',compatibility,checkCompatibility(compatibility)],
     ['assemble','/api/v1/assemble','assemble_design',{...assembly,include},assembleDesign(assembly,{include})],
-    ['assemble','/api/v1/assemble','assemble_design',{...revisedAssembly,include},assembleDesign(revisedAssembly,{include})],
+    ...RENDER_REVISIONS.map(renderRevision=>{const input={...revisedAssembly,renderRevision};return ['assemble','/api/v1/assemble','assemble_design',{...input,include},assembleDesign(input,{include})];}),
     ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',{palette:'palette:not-registered'},proposeSubtokenSets({palette:'palette:not-registered'})],
   ];
   try{
@@ -170,9 +170,9 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     const api=await (await request.get('/api/v1/openapi.json')).json();
     const schema=api.paths['/api/v1/platform/propose-subtoken-sets'].post.requestBody.content['application/json'].schema;
     expect(schema.oneOf).toEqual([{required:['palette']},{required:['seeds']}]);
-    expect(api.paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema.properties.renderRevision.enum).toEqual(['responsive-1']);
-    expect((await client.listTools()).tools.find(tool=>tool.name==='assemble_design').inputSchema.properties).toHaveProperty('renderRevision');
-    let candidate;
+    expect(api.paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema.properties.renderRevision.enum).toEqual([...RENDER_REVISIONS]);
+    expect((await client.listTools()).tools.find(tool=>tool.name==='assemble_design').inputSchema.properties.renderRevision.enum).toEqual([...RENDER_REVISIONS]);
+    const candidates=[];
     for(const [i,[command,path,name,args,expected]] of cases.entries()){
       expect(expected.ok,command+' fixture').toBe(i!==cases.length-1);
       const file=join(directory,'request-'+i+'.json');
@@ -187,10 +187,11 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
       const result=await client.callTool({name,arguments:args});
       expect(result.isError).toBe(!expected.ok);
       expect(result.structuredContent).toEqual(expected);
-      if(command==='assemble')candidate=expected.value.candidates[0].value;
+      if(command==='assemble')candidates.push({revision:args.renderRevision,value:expected.value.candidates[0].value});
     }
-    expect(candidate).toBeDefined();
-    expect(candidate.blueprint.materials.renderRevision).toBe('responsive-1');
+    expect(candidates.map(c=>c.revision)).toEqual([undefined,...RENDER_REVISIONS]);
+    for(const {revision,value:candidate} of candidates){
+    expect(candidate.blueprint.materials.renderRevision).toBe(revision);
     const args={blueprint:candidate.blueprint,include:['html','css'],html:'full'};
     const response=await request.post('/api/v1/compile',{data:args});
     expect(response.ok()).toBe(true);
@@ -199,5 +200,6 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     expect(compiled.value.css).toBe(candidate.css);
     const result=await client.callTool({name:'compile_design',arguments:args});
     expect(result.structuredContent).toEqual(compiled);
+    }
   }finally{await client.close();await rm(directory,{recursive:true,force:true});}
 });
