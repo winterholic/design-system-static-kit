@@ -101,3 +101,7 @@ Four isolated reusable-behavior candidates: cyclic typeahead listbox, shift rang
 ## EXT-03B / EXT-04B — native overlay reuse instead of duplicates
 
 [Native overlay reuse audit](native-overlay-reuse.md): nine existing target requirements already map to real Core families (eight EHI and Input Group). Added two combined assembly fixtures with cross-component focus/dismissal/scroll-lock/input preservation checks; 4 Core mode fixtures and 8 browser scenarios. Existing registry/legacy outputs untouched, no new vendor code, external candidate count remains 26. Existing #55 Verify completed successfully; Web integration pending at observation. New exact-head CI needed; no promotion claimed. Stacked candidate PR isolates validation from #55.
+
+## EXT-08A — bounded surface pack, Paper shader intake gate
+
+[Surface and shader review](shader-surface-pack.md): six new MIT surface presets (Hexagon Pattern, Retro Grid, Noise Texture, Progressive Blur, Light Rays, Meteors); 32 isolated presets total. Static SVG or CSS, finite optional meteor group, no WebGL or new runtime dependency. Paper Shaders root license/NOTICE and four shader entry blobs reviewed; no Apache shader code copied, production license allowlist unchanged. 12 Core mode checks and 6 two-mode browser scenarios added. Exact-head CI pending; no visual/performance/promotion claim. Third candidate branch built on #56 head to avoid invalidating its running checks; reconcile before integration.
