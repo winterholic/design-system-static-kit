@@ -8,6 +8,8 @@ import {assembleCivicLearningWorkspace,CIVIC_LEARNING_PRESETS} from './civic-lea
 import {assembleExpressionWorkspace,EXPRESSION_PRESETS} from './expression-workspace.mjs';
 import {guard,ok,fail,isPlain,badRequest} from './envelope.mjs';
 import {escapeHTML} from '../escape-html.mjs';
+import {readableWorkspaceHTML} from '../platform/families/workspace-readable.mjs';
+export const WORKSPACE_VERSIONS=Object.freeze([1,2]);
 const groups=[
  ['agent-runs','AI 실행',AGENT_RUN_PRESETS,assembleAgentRun],
  ['topology','서비스 관계',TOPOLOGY_PRESETS,assembleServiceTopology],
@@ -540,23 +542,23 @@ export function listWorkspaceSpecimens(request={}){
 }
 export function assembleWorkspaceSpecimen(request){
  return guard(()=>{
-  if(!exact(request,['version','id','mode'])||request.version!==1||!validMode(request.mode)||typeof request.id!=='string')return reject('$args','Expected {version:1,id,mode}');
+  if(!exact(request,['version','id','mode'])||!WORKSPACE_VERSIONS.includes(request.version)||!validMode(request.mode)||typeof request.id!=='string')return reject('$args','Expected {version:1|2,id,mode}');
   const record=records.get(request.id);if(!record)return reject('$args.id','Unknown workspace specimen');
   const r=record.assemble({preset:record.meta.preset,mode:request.mode});if(!r.ok)return r;
-  return ok({meta:record.meta,request:{version:1,id:request.id,mode:request.mode},...r.value});
+  return ok({meta:record.meta,request:{version:request.version,id:request.id,mode:request.mode},...r.value,...(request.version===2?{standalone:readableWorkspaceHTML(r.value.standalone)}:{})});
  });
 }
 const attr=escapeHTML;
 export function assembleWorkspaceBoard(request){
  return guard(()=>{
-  if(!exact(request,['version','mode','layout','items'])||request.version!==1||!validMode(request.mode)||!['columns','stack'].includes(request.layout)||!Array.isArray(request.items)||request.items.length<2||request.items.length>3||request.items.some(id=>typeof id!=='string'||!records.has(id))||new Set(request.items).size!==request.items.length)return reject('$args','Expected 2–3 distinct registered specimen ids, mode and layout');
+  if(!exact(request,['version','mode','layout','items'])||!WORKSPACE_VERSIONS.includes(request.version)||!validMode(request.mode)||!['columns','stack'].includes(request.layout)||!Array.isArray(request.items)||request.items.length<2||request.items.length>3||request.items.some(id=>typeof id!=='string'||!records.has(id))||new Set(request.items).size!==request.items.length)return reject('$args','Expected 2–3 distinct registered specimen ids, mode and layout');
   const panels=[];
-  for(const id of request.items){const r=assembleWorkspaceSpecimen({version:1,id,mode:request.mode});if(!r.ok)return r;panels.push(r.value);}
-  const envelope={version:1,mode:request.mode,layout:request.layout,items:[...request.items]};
+  for(const id of request.items){const r=assembleWorkspaceSpecimen({version:request.version,id,mode:request.mode});if(!r.ok)return r;panels.push(r.value);}
+  const envelope={version:request.version,mode:request.mode,layout:request.layout,items:[...request.items]};
   // Each canonical Core document keeps its own IDs, styles and local runtime.
   // The opaque iframe deliberately disallows same-origin, forms, navigation and storage.
   const content=panels.map(p=>'<section><h2>'+escapeHTML(p.meta.label)+'</h2><p>'+escapeHTML(p.meta.description)+'</p><iframe sandbox="allow-scripts" title="'+attr(p.meta.label)+'" srcdoc="'+attr(p.standalone)+'"></iframe></section>').join('');
   const standalone='<!doctype html><html lang="ko" data-theme="'+request.mode+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="'+request.mode+'"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; frame-src \'self\' about:; img-src data:; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>전문 작업 공간 보드</title><style>html{color-scheme:'+request.mode+'}*{box-sizing:border-box}body{margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText}main{display:grid;grid-template-columns:'+ (request.layout==='columns'?'repeat(auto-fit,minmax(min(100%,480px),1fr))':'minmax(0,1fr)')+';gap:20px}section{min-width:0;border:1px solid GrayText;padding:16px}h1,h2,p{margin:0 0 12px;overflow-wrap:anywhere}iframe{display:block;width:100%;height:840px;border:1px solid GrayText;background:Canvas}@media(max-width:640px){body{padding:12px}section{padding:8px}}</style></head><body><header><h1>전문 작업 공간 보드</h1><p>독립 합성 견본 '+panels.length+'개 · 패널 간 데이터와 로컬 초안은 연동되지 않습니다.</p></header><main>'+content+'</main></body></html>';
-  return ok({envelope,standalone,panels:panels.map(p=>({id:p.meta.id,label:p.meta.label,envelope:p.envelope,baseBlueprint:p.baseBlueprint})),boundary:'isolated-documents'});
+  return ok({envelope,standalone,panels:panels.map(p=>({id:p.meta.id,label:p.meta.label,envelope:p.envelope,baseBlueprint:p.baseBlueprint,...(request.version===2?{request:p.request}:{})})),boundary:'isolated-documents'});
  });
 }
