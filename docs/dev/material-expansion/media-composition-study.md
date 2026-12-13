@@ -14,3 +14,9 @@
 Actions 49049552131, artifact 16649285636: 36행×4폭=144 화면, 실패 0. framed 최대 크롭 0 / 최대 letterbox 61.7% / 신규 진단 0. ratio-gallery 최대 크롭 0 / letterbox 44.7%(벤토) / 신규 24(OVERFLOW_X error 12, LABEL_WRAP warn 12). 모두 기존 캡처의 실제 locator에서 확인했다. 320px agency-home·wedding-invite 각 세 모드에서 page 및 요소가 48px 넘침(12). agency-home 390/320px의 2/6번 캡션 폭 65.5/33px 및 64/32px(12). 12개 track의 gap과 count-specific selector가 반응형 span을 이겼다. 기존 두 안을 승격하지 않는다.
 
 ratio-gallery-2: 기존 실험을 유지하고 700/420px container에서 실제 track 2/1열, 479px viewport 이하 1열 보장. 동일 specificity의 count selector로 span/row reset, 6개 갤러리 마지막 행을 5/4/3으로 변경. 4개 방식 × 4 템플릿 × 3모드 × 4폭=192 화면 비교. 기존 연구·생산 코드는 그대로 유지. 신규 실측 및 미감 리뷰 대기.
+
+## 2차 실측 및 실제 캡처 리뷰 / 3차 후보
+
+Actions 49051377724 (c0a37c9), artifact 16649632906: 48행×4폭=192 화면, 전수 완료. ratio-gallery-2 크롭 0, 신규 진단 0, layout error 0, 최대 letterbox 44.7%(product-landing). framed 최대 letterbox 61.7%, ratio-gallery 최초 안 신규 24 유지. 실제 1440px 그룹 PNG 교차 검토: stay-detail은 이미지 내용과 캡션 보존이 좋아졌으나 wedding-invite의 좁은 중앙 컨테이너는 두 열 이미지 높이가 불균형해 큰 행 공백. agency-home 390px 그룹 높이 1771→2393.9px(+35%), stay-detail 877.5→1268.9(+45%), wedding 1170→1531.9(+31%). 1440px product feature의 이미지 내부 여백 44.7%로 구도 보존형이 지나치게 작아짐. 자동 적격과 실제 미감은 구분한다.
+
+ratio-gallery-3: 421~700px container에서 원본 비율에 맞춘 8:4/4:8 행, 내부 track gap 대신 item padding; 380~479px viewport에서 실제 2열로 모바일 밀도를 개선하고 320px 단일 열 유지. 1180px 이상 미디어 feature 벤토에서 2+2 트랙 비율 0.7/1.3으로 배분하여 그림 셀 폭을 줄인다. 기존 안/계약 그대로, 5개 방식×4 템플릿×3모드×4폭=240 화면. 목표는 v2 신규 진단 0/크롭 0 유지, 모바일 높이 및 1440 벤토 letterbox 감소. 실제 결과와 새 화면 리뷰 전 승격하지 않는다.

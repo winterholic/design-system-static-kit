@@ -1,7 +1,7 @@
 // Review-only media composition experiments. No production CSS or compiler mutation.
 export const MEDIA_CASES=Object.freeze(['agency-home','stay-detail','wedding-invite','product-landing']);
 export const MEDIA_WIDTHS=Object.freeze([1440,1024,390,320]);
-export const MEDIA_TREATMENTS=Object.freeze(['baseline','framed','ratio-gallery','ratio-gallery-2']);
+export const MEDIA_TREATMENTS=Object.freeze(['baseline','framed','ratio-gallery','ratio-gallery-2','ratio-gallery-3']);
 const gallery='.kit-gallery[data-layout=masonry]:is([data-count="3"],[data-count="4"],[data-count="6"])';
 const item=gallery+'>ul>li';
 const span=(selector,n)=>selector+'{grid-column:span '+n+';grid-row:auto}';
@@ -35,6 +35,26 @@ export const RATIO_GALLERY_2_CSS=[
  '@container media-review (max-width:700px){'+gridAt(2)+'}',
  '@container media-review (max-width:420px){'+gridAt(1)+'}',
  '@media(max-width:479px){'+gridAt(1)+'}'
+].join('\n');
+// Third study balances row height using actual aspect ratios. For the
+// four-image gallery: 4:3 + 3:4 -> 8:4; 1:1 + 16:9 -> 4:8.
+// Re-use 12 tracks without track gaps (item padding supplies the gutters).
+const rowGrid=gallery+'>ul';
+const narrowPair=gallery+'[data-count]>ul>li:nth-child(n)';
+const bento='.kit-bento:has(>.kit-bento-cell[data-cell=feature]>.kit-media)';
+export const RATIO_GALLERY_3_CSS=[
+ RATIO_GALLERY_2_CSS,
+ '@container media-review (min-width:701px){'+rowGrid+'{column-gap:0}'+item+'{padding-inline:calc(var(--kit-gap) / 2);box-sizing:border-box}}',
+ // Match portrait/wide rows at intermediate content widths, without
+ // changing visual reading order or making captions part of the artwork.
+ '@container media-review (min-width:421px) and (max-width:700px){'+rowGrid+'{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:0}'+narrowPair+'{padding-inline:calc(var(--kit-gap) / 2);box-sizing:border-box;grid-column:span 6}'+gallery+'[data-count]>ul>li:nth-child(4n+1),'+gallery+'[data-count]>ul>li:nth-child(4n+4){grid-column:span 8}'+gallery+'[data-count]>ul>li:nth-child(4n+2),'+gallery+'[data-count]>ul>li:nth-child(4n+3){grid-column:span 4}'+gallery+'[data-count="3"]>ul>li:last-child{grid-column:1/-1}}',
+ // Keep a readable two-column compact gallery only where there is room.
+ // At 320px retain the single-column fallback from v2.
+ '@media(min-width:380px) and (max-width:479px){'+rowGrid+'{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--kit-gap)}'+narrowPair+'{grid-column:auto;padding-inline:0}'+gallery+'[data-count="3"]>ul>li:first-child{grid-column:1/-1}}',
+ // The feature is a picture, not a dashboard card. Match the two tracks
+ // occupied by it more closely to the source ratio while preserving the
+ // 2x2 composition, existing content and short-card row allocation.
+ '@container kit (min-width:1180px){'+bento+'{grid-template-columns:repeat(2,minmax(0,.7fr)) repeat(2,minmax(0,1.3fr))}}'
 ].join('\n');
 export const FRAMED_CSS='.kit-gallery[data-layout=masonry] .kit-art-box,.kit-bento-cell>.kit-media>.kit-art-box{background:var(--kit-surface)}';
 // The actual geometry of the SVG viewport and source determines crop/letterbox;
