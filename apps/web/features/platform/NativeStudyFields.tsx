@@ -6,7 +6,7 @@ const numberValue=(v:unknown):v is number|null=>v===null||typeof v==='number';
 const textValue=(v:unknown):v is string=>typeof v==='string';
 const SAMPLE_STROKES=[[[40,95],[60,70],[85,100],[110,68],[130,95]],[[150,100],[175,75],[200,100],[230,65],[260,95]]];
 function read(raw:string):RecordValue|null{try{const v:unknown=JSON.parse(raw);return record(v)?v:null;}catch{return null;}}
-export function NativeStudyFields({preset,raw,pending,onChange}:{preset:string;raw:string;pending:boolean;onChange:(next:RecordValue)=>void}){
+export function NativeStudyFields({preset,raw,pending,onChange,allowRegisteredBasis=false}:{preset:string;raw:string;pending:boolean;onChange:(next:RecordValue)=>void;allowRegisteredBasis?:boolean}){
  const value=read(raw);if(!value)return null;
  const set=(patch:RecordValue)=>onChange({...value,...patch});
  const text=(label:string,v:string,maxLength:number,change:(v:string)=>void)=><label>{label}<input type="text" value={v} maxLength={maxLength} onChange={e=>change(e.target.value)}/></label>;
@@ -49,5 +49,5 @@ export function NativeStudyFields({preset,raw,pending,onChange}:{preset:string;r
   fields=<>{hasCrop&&<><div className={styles.fieldGroup}>{(['x','y','width','height'] as const).map((k,i)=><div key={k}>{number(['왼쪽 (px)','위쪽 (px)','너비 (px)','높이 (px)'][i],v[k] as number|null,i<2?0:16,[304,164,320,180][i],n=>set({crop:{...v,[k]:n}}))}</div>)}</div><small>320 × 180 합성 이미지 내부의 사각형을 입력합니다. 실제 경계 검증은 Core가 수행합니다.</small></>}{hasStrokes&&<div className={styles.fieldGroup}><p>샘플 획 {Array.isArray(strokes)?strokes.length:0}개</p><button type="button" onClick={()=>set({strokes:SAMPLE_STROKES})}>합성 획 예시 적용</button><button type="button" onClick={()=>set({strokes:[]})}>획 비우기</button><small>실제 서명이나 개인정보를 입력하지 마세요. 미리보기 안의 드로잉은 로컬 상태이며 자동 저장되지 않습니다.</small></div>}</>;
  }
  else return null;
- return <fieldset data-testid="native-study-fields" className={styles.fields} disabled={pending}><legend>견본 데이터 편집</legend>{fields}</fieldset>;
+ return <fieldset data-testid="native-study-fields" className={styles.fields} disabled={pending}><legend>견본 데이터 편집</legend>{allowRegisteredBasis&&['transition-panel','tilt-card'].includes(preset)&&<label>조립 기반<select aria-label="조립 기반" value={value.basis==='registered'?'registered':'isolated'} onChange={e=>{const next={...value};if(e.target.value==='registered')next.basis='registered';else delete next.basis;onChange(next);}}><option value="isolated">기존 독립 견본</option><option value="registered">등록 재료 기반 확장</option></select></label>}{fields}</fieldset>;
 }

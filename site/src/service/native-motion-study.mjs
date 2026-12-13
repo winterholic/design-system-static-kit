@@ -4,6 +4,7 @@ import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
 import {attachNativeStudy} from './native-study-assembly.mjs';
+import {assembleRegisteredMotion} from './native-registered-motion.mjs';
 export const NATIVE_MOTION_STUDIES=Object.freeze(["text-morph","text-scramble","transition-panel","tilt-card"]);
 const presets=NATIVE_MOTION_STUDIES,defaults={"text-morph":{"labels":["Draft","Ready for review"]},"text-scramble":{"labels":["System ready","Build verified"]},"transition-panel":{"panels":[{"label":"Overview","body":"Review the current task."},{"label":"Checks","body":"Confirm the required evidence."},{"label":"Notes","body":"Record the next action."}]},"tilt-card":{"label":"Interactive surface","body":"Pointer movement changes the visual perspective."}};
 const plain=(x,keys)=>isPlain(x)&&Object.keys(x).every(k=>keys.includes(k));
@@ -40,6 +41,12 @@ export function assembleNativeMotionStudy(request){
   if(!isPlain(request))return fail([badRequest('$args','Expected native motion study request')]);
   const unknown=checkKeys(request,['version','preset','mode','content'],'$args');if(unknown)return fail([unknown]);
   if(request.version!==1||!presets.includes(request.preset)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
+  if(isPlain(request.content)&&Object.hasOwn(request.content,'basis')){
+   const {basis,...input}=request.content;
+   if(basis!=='registered'||!['transition-panel','tilt-card'].includes(request.preset))return fail([badRequest('$args.content.basis','Registered basis is supported only by standalone transition-panel and tilt-card')]);
+   const content=normalizeNativeMotion(request.preset,input);if(!content)return fail([badRequest('$args.content','Invalid bounded motion content')]);
+   return assembleRegisteredMotion(request,content);
+  }
   const content=normalizeNativeMotion(request.preset,request.content);if(!content)return fail([badRequest('$args.content','Invalid bounded motion content')]);
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-motion-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
   if(!base.ok)return base;
