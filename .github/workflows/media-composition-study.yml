@@ -1,0 +1,31 @@
+name: Media composition study
+on:
+  workflow_dispatch:
+  push:
+    branches: ['candidate/media-composition-*']
+    paths:
+      - 'scripts/design-qa/media-composition-*.mjs'
+      - 'tests/media-composition-study.test.mjs'
+      - '.github/workflows/media-composition-study.yml'
+permissions:
+  contents: read
+jobs:
+  media-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/media-composition-study.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/media-composition-audit.mjs "${{ runner.temp }}/media-composition"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: media-composition-evidence
+          path: ${{ runner.temp }}/media-composition/
+          retention-days: 14
