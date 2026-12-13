@@ -1,7 +1,7 @@
 // REST v1 의 작업 표. 각 작업은 src/service 함수 하나를 부르는 얇은 어댑터이고, 같은 표에서 OpenAPI 문서를 만든다.
 // 비즈니스 규칙(허용 필터, 필드 이름, 범위, 오류 문구)은 서비스가 판정한다. 여기서는 URL·JSON 을 서비스 인자로 옮기기만 한다.
 import {
-  CATALOG_KINDS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
+  CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
@@ -140,7 +140,7 @@ export const OPERATIONS = [
     description: '목적(purpose)과 콘텐츠로 페이지를 조립해 후보를 최대 8개까지 돌려줍니다. 후보마다 호환 검사, 품질 검사, 추천 이유(decisions[].reasons), value(html·css·tokens·manifest·blueprint)가 있고, 막힌 재료와 조합은 blocked에 이유와 함께 나옵니다. value.blueprint는 Blueprint 2.7.0이라 POST /api/v1/compile로 같은 출력을 다시 만들 수 있습니다. AI가 HTML·CSS를 만들지 않습니다: 모든 출력은 등록된 재료의 구현에서 나옵니다.',
     body: {passthrough: true, required: ['purpose'], properties: {
       purpose: {type: 'string', enum: ['saas-landing', 'work-dashboard', 'editorial-docs', 'commerce'], description: '페이지 목적'},
-      renderRevision: {type: 'string', enum: ['responsive-1'], description: '명시적으로 반응형 개정 렌더링을 선택합니다. 생략하면 기존 출력이 유지됩니다.'},
+      renderRevision: {type: 'string', enum: [...RENDER_REVISIONS], description: '명시적으로 반응형 개정판(1) 또는 템플릿 품질 개선판(2)을 선택합니다. 생략하면 기존 출력이 유지됩니다.'},
       context: {type: 'string', description: '제품 도메인 맥락(erp, saas-landing, docs, commerce, finance 등)'},
       domainContext: {type: 'string', description: '제품 도메인 맥락(erp, saas-landing, docs, commerce, finance 등)'},
       pattern: {type: 'string', description: '레이아웃 패턴(목적이 허용하는 것). 없으면 콘텐츠 양이 고른다'},

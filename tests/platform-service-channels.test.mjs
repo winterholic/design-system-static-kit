@@ -13,6 +13,8 @@ import {mcpConnect, rest, root, OPERATIONS, sha256} from './channel-support.mjs'
 import {buildOpenApi} from '../apps/web/lib/api/openapi.mjs';
 import {TOOLS} from '../apps/web/lib/api/mcp.mjs';
 import {PURPOSE_FAMILY_IDS} from '../src/platform/families/index.mjs';
+import {RENDER_REVISIONS} from '../src/service/index.mjs';
+import {runPlatformCommand} from '../scripts/platform-cli.mjs';
 
 let client;
 before(async () => { client = await mcpConnect('modern'); });
@@ -334,4 +336,30 @@ test('rate cost, input size and method rules apply to the new paths like the old
   const noBody = await rest('POST', '/api/v1/assemble', {raw: '{'});
   assert.equal(noBody.status, 400);
   assert.equal((await rest('POST', '/api/v1/recommend', {body: {kind: 'palette', nope: 1}})).json.errors[0].path, '$args.nope');
+});
+
+
+test('renderer revision contract and exact replay agree across Core, REST, MCP and CLI', async () => {
+ const schema=buildOpenApi().paths['/api/v1/assemble'].post.requestBody.content['application/json'].schema;
+ assert.deepEqual(schema.properties.renderRevision.enum,[...RENDER_REVISIONS]);
+ const tool=TOOLS.find(t=>t.name==='assemble_design');
+ for(const revision of [undefined,...RENDER_REVISIONS]){
+  const request={...REQUESTS[1],...(revision?{renderRevision:revision}:{})},include=['blueprint','standalone','css','manifest'];
+  const body={...request,include};
+  assert.equal(tool.input.safeParse(body).success,true);
+  const core=assembleDesign(request,{include});assert.equal(core.ok,true,json(core.errors));
+  const viaRest=await rest('POST','/api/v1/assemble',{body});
+  assert.equal(viaRest.status,200);assert.equal(viaRest.text,json(core));
+  assert.equal(json(await mcp('assemble_design',body)),json(core));
+  assert.equal(json(runPlatformCommand('assemble',body)),json(core));
+  const v=core.value.candidates[0].value;
+  assert.equal(v.blueprint.materials.renderRevision,revision);
+  const replay=compileBlueprint(v.blueprint,{include:['html','css']});
+  assert.equal(replay.ok,true,json(replay.errors));
+  assert.equal(replay.value.html,v.standalone);assert.equal(replay.value.css,v.css);
+ }
+ const invalid={...REQUESTS[1],renderRevision:'unregistered',include:['blueprint']};
+ assert.equal(tool.input.safeParse(invalid).success,false);
+ assert.equal((await rest('POST','/api/v1/assemble',{body:invalid})).json.ok,false);
+ assert.equal(runPlatformCommand('assemble',invalid).ok,false);
 });
