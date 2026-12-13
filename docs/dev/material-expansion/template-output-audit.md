@@ -28,3 +28,9 @@ quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2
 승격 전 독립 호환성 감사: 각 템플릿의 기본과 다른 실제 유효 테마 1개, 추천 단일 레이아웃 변화가 있는 각 템플릿의 실제 변화 1개, 누락 테마 보충. 테마 변형·팔레트도 실제 등록 ID를 고른다. 후보가 거부되면 사유 기록 후 다음 후보를 검사하며 no-op 레이아웃은 불인정. 1440/1024/390 실제 실측·정확 replay, 비교 JSON과 회귀 화면 저장. 기존 오류는 숨기지 않되 새 진단과 크롭 악화, 실행 오류, 누락을 게이트로 삼는다. 전체 카테시안 조합을 검사한다고 주장하지 않는다.
 
 거버넌스의 기존 바이트 고정 규칙 때문에 현재 default 2.4.0, 2.6.0 및 opt-in 2.7.0 출력은 바꾸지 않는다. 다음 정식 렌더 리비전은 감사 결과 확인 후 별도의 명시적 버전 계약(validator, schema, compile, manifest, CLI, web, replay, 이전 해시 검증)으로 통합한다. 버전 번호/기본 전환은 아직 확정하지 않는다.
+
+## 4. 변형 조합 실측 및 잔여 결함 추적
+
+#47 / [Actions 49007979217](https://github.com/winterholic/design-system-static-kit/actions/runs/49007979217): 85/85 alternate templates, 54/54 themes, 69/69 changed eligible layouts, 154/154 paired, 1440/1024/390px. 433→12 layout errors, 0 regressions, 0 worsened crop, 0 runtime errors, 0 failed. 호환성 감사 통과이며 12건의 잔여 오류는 개선 완료가 아니다. 기존 버전의 정식 출력 및 사람 리뷰 상태는 그대로 유지한다.
+
+후속 감사는 잔여 오류의 템플릿/테마/폭/locator/evidence와 해당 폭의 baseline/candidate PNG를 기록하고 로그에도 QUALITY_RESIDUAL로 출력한다. 기존 경고 전수 리뷰 및 12건의 수정은 별도 작업으로 남긴다. 새로운 증거 생성은 후속 CI 결과로 확인한다.
