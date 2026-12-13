@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "magic-ui-border-beam-pilot",
+  "status": "isolated-candidate",
+  "source": {
+    "id": "magic-ui",
+    "url": "https://github.com/magicuidesign/magicui",
+    "commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+    "license": "MIT",
+    "licensePath": "LICENSE.md",
+    "licenseBlob": "30efc351ba9c469535dc012930ba6ee30c23f957",
+    "sourcePath": "apps/www/registry/magicui/border-beam.tsx",
+    "sourceBlob": "f35bb34ccbeb836013f4b3b4b4bebe1084a8482d",
+    "registryPath": "apps/www/registry.json",
+    "registryBlob": "5b203438abf2118380e5a8010f6b437bde81bb7f"
+  },
+  "local": {
+    "license": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+    "source": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/border-beam.tsx.txt"
+  },
+  "adaptation": {
+    "mode": "adapt",
+    "description": "Port masked gradient beam and path-distance animation to bounded CSS and a static HTML specimen. Remove React, Motion, cn/Tailwind, arbitrary class/style/transition inputs; no upstream dependencies or media are bundled.",
+    "runtimeDependencies": [],
+    "assets": [],
+    "externalRequests": [],
+    "scope": "isolated CLI HTML specimen, not platform registration"
+  }
+}
