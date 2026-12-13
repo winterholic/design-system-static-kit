@@ -1,0 +1,1244 @@
+{
+  "version": 1,
+  "sourceSha": "23dba92259463e02ac57f309de423e669bbe8ecf",
+  "observations": [
+    {
+      "sourceId": "ui-sdk",
+      "commit": "123792385d262fed6243714fc47d47025ed40097",
+      "evidence": {
+        "path": "packages/core/package.json",
+        "blob": "cbe4eac829737ec9f091b0ef18551577c6c19a48"
+      },
+      "kind": "package-export-keys",
+      "completeFor": "named exports of this package; not a full behavior inventory",
+      "items": [
+        {
+          "name": "calendar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "popover",
+          "decision": "gap-review"
+        },
+        {
+          "name": "dialog",
+          "decision": "gap-review"
+        },
+        {
+          "name": "alert-dialog",
+          "decision": "gap-review"
+        },
+        {
+          "name": "drawer",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toast",
+          "decision": "gap-review"
+        },
+        {
+          "name": "overlays",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tooltip",
+          "decision": "gap-review"
+        },
+        {
+          "name": "hover-card",
+          "decision": "gap-review"
+        },
+        {
+          "name": "shortcuts",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tabs",
+          "decision": "gap-review"
+        },
+        {
+          "name": "accordion",
+          "decision": "gap-review"
+        },
+        {
+          "name": "collapsible",
+          "decision": "gap-review"
+        },
+        {
+          "name": "checkbox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "switch",
+          "decision": "gap-review"
+        },
+        {
+          "name": "radio",
+          "decision": "gap-review"
+        },
+        {
+          "name": "rating",
+          "decision": "gap-review"
+        },
+        {
+          "name": "field",
+          "decision": "gap-review"
+        },
+        {
+          "name": "label",
+          "decision": "gap-review"
+        },
+        {
+          "name": "button",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toggle",
+          "decision": "gap-review"
+        },
+        {
+          "name": "toolbar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "menubar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "separator",
+          "decision": "gap-review"
+        },
+        {
+          "name": "select",
+          "decision": "gap-review"
+        },
+        {
+          "name": "segmented-control",
+          "decision": "gap-review"
+        },
+        {
+          "name": "combobox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "command",
+          "decision": "gap-review"
+        },
+        {
+          "name": "autocomplete",
+          "decision": "gap-review"
+        },
+        {
+          "name": "input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "slider",
+          "decision": "gap-review"
+        },
+        {
+          "name": "color-picker",
+          "decision": "gap-review"
+        },
+        {
+          "name": "image-cropper",
+          "decision": "gap-review"
+        },
+        {
+          "name": "number-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "file-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "trigger-menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "token-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "avatar",
+          "decision": "gap-review"
+        },
+        {
+          "name": "progress",
+          "decision": "gap-review"
+        },
+        {
+          "name": "meter",
+          "decision": "gap-review"
+        },
+        {
+          "name": "otp-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "scroll-area",
+          "decision": "gap-review"
+        },
+        {
+          "name": "resizable",
+          "decision": "gap-review"
+        },
+        {
+          "name": "navigation-menu",
+          "decision": "gap-review"
+        },
+        {
+          "name": "password-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "pagination",
+          "decision": "gap-review"
+        },
+        {
+          "name": "carousel",
+          "decision": "gap-review"
+        },
+        {
+          "name": "listbox",
+          "decision": "gap-review"
+        },
+        {
+          "name": "tree",
+          "decision": "gap-review"
+        },
+        {
+          "name": "waterfall",
+          "decision": "gap-review"
+        },
+        {
+          "name": "async-options",
+          "decision": "gap-review"
+        },
+        {
+          "name": "text-match",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date",
+          "decision": "gap-review"
+        },
+        {
+          "name": "number",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "time-input",
+          "decision": "gap-review"
+        },
+        {
+          "name": "timeline",
+          "decision": "gap-review"
+        },
+        {
+          "name": "color",
+          "decision": "gap-review"
+        },
+        {
+          "name": "image",
+          "decision": "gap-review"
+        },
+        {
+          "name": "date-picker",
+          "decision": "gap-review"
+        },
+        {
+          "name": "agent",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "observe",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "history",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "gesture",
+          "decision": "gap-review"
+        },
+        {
+          "name": "renderer",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "testing",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "internal/*",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "layer.css",
+          "decision": "exclude-from-pilot"
+        },
+        {
+          "name": "web.css",
+          "decision": "exclude-from-pilot"
+        }
+      ]
+    },
+    {
+      "sourceId": "libraries-dev",
+      "commit": "9194b0e215390773abbc753da506b35a081ad501",
+      "evidence": {
+        "path": "README.md",
+        "blob": "000d677f18f6ec7339185aefacea841a43b1f3dc"
+      },
+      "kind": "readme-package-table",
+      "completeFor": "eight package rows actually listed; README prose claims nine, reconcile missing entry",
+      "items": [
+        {
+          "name": "border-beam",
+          "kind": "effect",
+          "path": "packages/border-beam",
+          "decision": "file-review"
+        },
+        {
+          "name": "thinking-orbs",
+          "kind": "AI-interface",
+          "path": "packages/thinking-orbs",
+          "decision": "file-review"
+        },
+        {
+          "name": "bot-avatars",
+          "kind": "AI-interface",
+          "path": "packages/bot-avatars",
+          "decision": "file-review"
+        },
+        {
+          "name": "liquid-gooey",
+          "kind": "effect",
+          "path": "packages/liquid-gooey",
+          "decision": "file-review"
+        },
+        {
+          "name": "voice-glow",
+          "kind": "AI-interface",
+          "path": "packages/voice-glow",
+          "decision": "file-review"
+        },
+        {
+          "name": "metal-fx",
+          "kind": "effect",
+          "path": "packages/metal-fx",
+          "decision": "file-review"
+        },
+        {
+          "name": "img-fx",
+          "kind": "effect",
+          "path": "packages/img-fx",
+          "decision": "file-review"
+        },
+        {
+          "name": "distortion-waves",
+          "kind": "motion",
+          "path": "packages/distortion-waves",
+          "decision": "file-review"
+        }
+      ]
+    },
+    {
+      "sourceId": "paper-shaders",
+      "commit": "0b37965274993bdc37217cdb70bbbed6360a3b40",
+      "evidence": {
+        "path": "packages/shaders/src/index.ts",
+        "blob": "904e32d6e480266e61aa41da0951799e5c3ab890"
+      },
+      "kind": "shader-entrypoint-exports",
+      "completeFor": "distinct shader modules re-exported from pinned index; not file-level rights review",
+      "items": [
+        {
+          "name": "mesh-gradient",
+          "path": "packages/shaders/src/shaders/mesh-gradient.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "smoke-ring",
+          "path": "packages/shaders/src/shaders/smoke-ring.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "neuro-noise",
+          "path": "packages/shaders/src/shaders/neuro-noise.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "dot-orbit",
+          "path": "packages/shaders/src/shaders/dot-orbit.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "dot-grid",
+          "path": "packages/shaders/src/shaders/dot-grid.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "simplex-noise",
+          "path": "packages/shaders/src/shaders/simplex-noise.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "metaballs",
+          "path": "packages/shaders/src/shaders/metaballs.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "perlin-noise",
+          "path": "packages/shaders/src/shaders/perlin-noise.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "voronoi",
+          "path": "packages/shaders/src/shaders/voronoi.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "waves",
+          "path": "packages/shaders/src/shaders/waves.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "warp",
+          "path": "packages/shaders/src/shaders/warp.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "god-rays",
+          "path": "packages/shaders/src/shaders/god-rays.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "spiral",
+          "path": "packages/shaders/src/shaders/spiral.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "swirl",
+          "path": "packages/shaders/src/shaders/swirl.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "dithering",
+          "path": "packages/shaders/src/shaders/dithering.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "grain-gradient",
+          "path": "packages/shaders/src/shaders/grain-gradient.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "pulsing-border",
+          "path": "packages/shaders/src/shaders/pulsing-border.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "color-panels",
+          "path": "packages/shaders/src/shaders/color-panels.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "static-mesh-gradient",
+          "path": "packages/shaders/src/shaders/static-mesh-gradient.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "static-radial-gradient",
+          "path": "packages/shaders/src/shaders/static-radial-gradient.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "paper-texture",
+          "path": "packages/shaders/src/shaders/paper-texture.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "water",
+          "path": "packages/shaders/src/shaders/water.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "fluted-glass",
+          "path": "packages/shaders/src/shaders/fluted-glass.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "image-dithering",
+          "path": "packages/shaders/src/shaders/image-dithering.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "lens-distortion",
+          "path": "packages/shaders/src/shaders/lens-distortion.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "heatmap",
+          "path": "packages/shaders/src/shaders/heatmap.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "liquid-metal",
+          "path": "packages/shaders/src/shaders/liquid-metal.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "halftone-dots",
+          "path": "packages/shaders/src/shaders/halftone-dots.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "halftone-cmyk",
+          "path": "packages/shaders/src/shaders/halftone-cmyk.ts",
+          "decision": "contract-pending"
+        },
+        {
+          "name": "gem-smoke",
+          "path": "packages/shaders/src/shaders/gem-smoke.ts",
+          "decision": "contract-pending"
+        }
+      ]
+    },
+    {
+      "sourceId": "magic-ui",
+      "commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "evidence": {
+        "path": "apps/www/registry.json",
+        "blob": "5b203438abf2118380e5a8010f6b437bde81bb7f"
+      },
+      "kind": "registry-ui-records",
+      "completeFor": "records with type registry:ui in pinned public registry; includes possible duplicates/variants; no import approval",
+      "items": [
+        {
+          "name": "magic-card",
+          "paths": [
+            "registry/magicui/magic-card.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "android",
+          "paths": [
+            "registry/magicui/android.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "warp-background",
+          "paths": [
+            "registry/magicui/warp-background.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "line-shadow-text",
+          "paths": [
+            "registry/magicui/line-shadow-text.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "aurora-text",
+          "paths": [
+            "registry/magicui/aurora-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "morphing-text",
+          "paths": [
+            "registry/magicui/morphing-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "scroll-progress",
+          "paths": [
+            "registry/magicui/scroll-progress.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "lens",
+          "paths": [
+            "registry/magicui/lens.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "pointer",
+          "paths": [
+            "registry/magicui/pointer.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "smooth-cursor",
+          "paths": [
+            "registry/magicui/smooth-cursor.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "progressive-blur",
+          "paths": [
+            "registry/magicui/progressive-blur.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "neon-gradient-card",
+          "paths": [
+            "registry/magicui/neon-gradient-card.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "noise-texture",
+          "paths": [
+            "registry/magicui/noise-texture.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "meteors",
+          "paths": [
+            "registry/magicui/meteors.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "grid-pattern",
+          "paths": [
+            "registry/magicui/grid-pattern.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "hexagon-pattern",
+          "paths": [
+            "registry/magicui/hexagon-pattern.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "striped-pattern",
+          "paths": [
+            "registry/magicui/striped-pattern.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "interactive-grid-pattern",
+          "paths": [
+            "registry/magicui/interactive-grid-pattern.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "dot-pattern",
+          "paths": [
+            "registry/magicui/dot-pattern.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "flickering-grid",
+          "paths": [
+            "registry/magicui/flickering-grid.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "hero-video-dialog",
+          "paths": [
+            "registry/magicui/hero-video-dialog.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "code-comparison",
+          "paths": [
+            "registry/magicui/code-comparison.tsx"
+          ],
+          "declaredDependencies": [
+            "shiki",
+            "@shikijs/transformers"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "marquee",
+          "paths": [
+            "registry/magicui/marquee.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "globe",
+          "paths": [
+            "registry/magicui/globe.tsx"
+          ],
+          "declaredDependencies": [
+            "cobe@^0.6.4",
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "glyph-matrix",
+          "paths": [
+            "registry/magicui/glyph-matrix.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "glare-hover",
+          "paths": [
+            "registry/magicui/glare-hover.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "shimmer-button",
+          "paths": [
+            "registry/magicui/shimmer-button.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "tweet-card",
+          "paths": [
+            "registry/magicui/tweet-card.tsx"
+          ],
+          "declaredDependencies": [
+            "react-tweet"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "client-tweet-card",
+          "paths": [
+            "registry/magicui/client-tweet-card.tsx"
+          ],
+          "declaredDependencies": [
+            "react-tweet"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "bento-grid",
+          "paths": [
+            "registry/magicui/bento-grid.tsx"
+          ],
+          "declaredDependencies": [
+            "@radix-ui/react-icons"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "particles",
+          "paths": [
+            "registry/magicui/particles.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "number-ticker",
+          "paths": [
+            "registry/magicui/number-ticker.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "ripple",
+          "paths": [
+            "registry/magicui/ripple.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "retro-grid",
+          "paths": [
+            "registry/magicui/retro-grid.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-list",
+          "paths": [
+            "registry/magicui/animated-list.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-shiny-text",
+          "paths": [
+            "registry/magicui/animated-shiny-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-grid-pattern",
+          "paths": [
+            "registry/magicui/animated-grid-pattern.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "border-beam",
+          "paths": [
+            "registry/magicui/border-beam.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-beam",
+          "paths": [
+            "registry/magicui/animated-beam.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "text-reveal",
+          "paths": [
+            "registry/magicui/text-reveal.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "dia-text-reveal",
+          "paths": [
+            "registry/magicui/dia-text-reveal.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "hyper-text",
+          "paths": [
+            "registry/magicui/hyper-text.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-gradient-text",
+          "paths": [
+            "registry/magicui/animated-gradient-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "orbiting-circles",
+          "paths": [
+            "registry/magicui/orbiting-circles.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "dock",
+          "paths": [
+            "registry/magicui/dock.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "word-rotate",
+          "paths": [
+            "registry/magicui/word-rotate.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "avatar-circles",
+          "paths": [
+            "registry/magicui/avatar-circles.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "typing-animation",
+          "paths": [
+            "registry/magicui/typing-animation.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "sparkles-text",
+          "paths": [
+            "registry/magicui/sparkles-text.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "spinning-text",
+          "paths": [
+            "registry/magicui/spinning-text.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "comic-text",
+          "paths": [
+            "registry/magicui/comic-text.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "icon-cloud",
+          "paths": [
+            "registry/magicui/icon-cloud.tsx"
+          ],
+          "declaredDependencies": [
+            "lucide-react"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "text-animate",
+          "paths": [
+            "registry/magicui/text-animate.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "scroll-based-velocity",
+          "paths": [
+            "registry/magicui/scroll-based-velocity.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "shiny-button",
+          "paths": [
+            "registry/magicui/shiny-button.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "shine-border",
+          "paths": [
+            "registry/magicui/shine-border.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-circular-progress-bar",
+          "paths": [
+            "registry/magicui/animated-circular-progress-bar.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "confetti",
+          "paths": [
+            "registry/magicui/confetti.tsx"
+          ],
+          "declaredDependencies": [
+            "canvas-confetti",
+            "@types/canvas-confetti"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "cool-mode",
+          "paths": [
+            "registry/magicui/cool-mode.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "pulsating-button",
+          "paths": [
+            "registry/magicui/pulsating-button.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "ripple-button",
+          "paths": [
+            "registry/magicui/ripple-button.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "file-tree",
+          "paths": [
+            "registry/magicui/file-tree.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "blur-fade",
+          "paths": [
+            "registry/magicui/blur-fade.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "safari",
+          "paths": [
+            "registry/magicui/safari.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "iphone",
+          "paths": [
+            "registry/magicui/iphone.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "rainbow-button",
+          "paths": [
+            "registry/magicui/rainbow-button.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "interactive-hover-button",
+          "paths": [
+            "registry/magicui/interactive-hover-button.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "terminal",
+          "paths": [
+            "registry/magicui/terminal.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "video-text",
+          "paths": [
+            "registry/magicui/video-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "pixel-image",
+          "paths": [
+            "registry/magicui/pixel-image.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "highlighter",
+          "paths": [
+            "registry/magicui/highlighter.tsx"
+          ],
+          "declaredDependencies": [
+            "motion",
+            "rough-notation"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "animated-theme-toggler",
+          "paths": [
+            "registry/magicui/animated-theme-toggler.tsx"
+          ],
+          "declaredDependencies": [
+            "lucide-react"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "light-rays",
+          "paths": [
+            "registry/magicui/light-rays.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "dotted-map",
+          "paths": [
+            "registry/magicui/dotted-map.tsx"
+          ],
+          "declaredDependencies": [
+            "svg-dotted-map"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "backlight",
+          "paths": [
+            "registry/magicui/backlight.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "kinetic-text",
+          "paths": [
+            "registry/magicui/kinetic-text.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "text-3d-flip",
+          "paths": [
+            "registry/magicui/text-3d-flip.tsx"
+          ],
+          "declaredDependencies": [
+            "motion"
+          ],
+          "decision": "file-review"
+        },
+        {
+          "name": "floating-3d-particles",
+          "paths": [
+            "registry/magicui/floating-3d-particles.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        },
+        {
+          "name": "dither",
+          "paths": [
+            "registry/magicui/dither.tsx"
+          ],
+          "declaredDependencies": [],
+          "decision": "file-review"
+        }
+      ]
+    }
+  ]
+}

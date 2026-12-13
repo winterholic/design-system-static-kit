@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assembleExternalStudy,EXTERNAL_STUDY_PRESETS} from '../src/service/index.mjs';
+import {runPlatformCommand} from '../scripts/platform-cli.mjs';
+import {mcpConnect,rest} from './channel-support.mjs';
+import {buildOpenApi} from '../apps/web/lib/api/openapi.mjs';
+test('external studies preserve source and identical Core/REST/MCP/CLI results',async()=>{
+ const client=await mcpConnect('modern');try{
+ const cases=[{version:1,preset:'border-beam',mode:'light'},{version:1,preset:'gesture',mode:'dark'},{version:1,preset:'unknown',mode:'light'},{version:1,preset:'gesture',mode:'dark',css:'bad'}];
+ for(const [i,q] of cases.entries()){
+ const core=assembleExternalStudy(q);assert.equal(core.ok,i<2,JSON.stringify(core.errors));
+ const viaRest=await rest('POST','/api/v1/platform/external-study',{body:q});
+ const viaMcp=await client.callTool({name:'assemble_external_study',arguments:q});
+ assert.equal(viaRest.status,core.ok?200:400);
+ assert.deepEqual(viaRest.json,JSON.parse(JSON.stringify(core)));
+ assert.deepEqual(viaMcp.structuredContent,JSON.parse(JSON.stringify(core)));
+ assert.deepEqual(runPlatformCommand('external-study',q),core);
+ if(core.ok){assert.ok(core.value.externalStudy.noticeText.includes(i===0?'MIT License':'Apache License'));assert.ok(core.value.standalone.includes('Third-party source and licenses'));assert.deepEqual(assembleExternalStudy(core.value.envelope),core);}
+ }
+ }finally{await client.close();}
+ const op=buildOpenApi().paths['/api/v1/platform/external-study'].post;
+ assert.deepEqual(op.requestBody.content['application/json'].schema.properties.preset.enum,[...EXTERNAL_STUDY_PRESETS]);
+});
