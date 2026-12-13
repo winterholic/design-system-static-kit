@@ -1,0 +1,1052 @@
+{
+  "version": 1,
+  "baseline": "23dba92259463e02ac57f309de423e669bbe8ecf",
+  "observedAt": "2026-12-13",
+  "sources": [
+    {
+      "id": "ui-sdk",
+      "url": "https://github.com/vercel-labs/ui",
+      "commit": "123792385d262fed6243714fc47d47025ed40097",
+      "license": "Apache-2.0",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "c757d46c6f6f0813abdeedae2f936371605777ea"
+      },
+      "decision": "contract-pending",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "libraries-dev",
+      "url": "https://github.com/Jakubantalik/Libraries.dev",
+      "commit": "9194b0e215390773abbc753da506b35a081ad501",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "0e9405a2ee75ce720c665c04568fedda3c07906a"
+      },
+      "decision": "mixed-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "paper-shaders",
+      "url": "https://github.com/paper-design/shaders",
+      "commit": "0b37965274993bdc37217cdb70bbbed6360a3b40",
+      "license": "Apache-2.0",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+      },
+      "decision": "contract-pending",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "fancy",
+      "url": "https://github.com/danielpetho/fancy",
+      "commit": "adde0decb77b0e7e12886f9bbdab9eee1660fae5",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "d3a1af8f1161db6d2b51a5bde57895baed86a655"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "motion-primitives",
+      "url": "https://github.com/ibelick/motion-primitives",
+      "commit": "120f64f6ca60348e251f929e9c81f11ccbe45eda",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENCE.md",
+        "blob": "1a911b3bb726a0ceb00a6270853fdab52dff598d"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "magic-ui",
+      "url": "https://github.com/magicuidesign/magicui",
+      "commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "react-bits",
+      "url": "https://github.com/DavidHDev/react-bits",
+      "commit": "c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3",
+      "license": "LicenseRef-MIT-Commons-Clause",
+      "licenseEvidence": {
+        "path": "LICENSE.md",
+        "blob": "4069ce9d0ef1a712c93d6ce48ade5d5667e0f5ee"
+      },
+      "decision": "blocked",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "shadcn",
+      "url": "https://github.com/shadcn-ui/ui",
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE.md",
+        "blob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "radix",
+      "url": "https://github.com/radix-ui/primitives",
+      "commit": "a45c1dfac45c50e0ccfb0a1f6c3b7dae16e82ef1",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "a18858fb7b014098cba85703e66609be66a26ef5"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    },
+    {
+      "id": "zag",
+      "url": "https://github.com/chakra-ui/zag",
+      "commit": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "decision": "file-review",
+      "observedAt": "2026-12-13",
+      "approved": false
+    }
+  ],
+  "queue": [
+    {
+      "id": "kesai",
+      "url": "https://kesai.dev/",
+      "category": "discovery",
+      "decision": "reference-only",
+      "approved": false
+    },
+    {
+      "id": "21st",
+      "url": "https://21st.dev/community/libraries",
+      "category": "discovery",
+      "decision": "reference-only",
+      "approved": false
+    },
+    {
+      "id": "dev-libraries",
+      "url": "https://devlibraries.com/",
+      "category": "discovery",
+      "decision": "reference-only",
+      "approved": false
+    },
+    {
+      "id": "ark-ui",
+      "url": "https://ark-ui.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "base-ui",
+      "url": "https://base-ui.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-aria",
+      "url": "https://react-spectrum.adobe.com/react-aria/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "floating-ui",
+      "url": "https://floating-ui.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "ariakit",
+      "url": "https://ariakit.org/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "headless-ui",
+      "url": "https://headlessui.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "xstate",
+      "url": "https://stately.ai/docs",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "dnd-kit",
+      "url": "https://dndkit.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "sortablejs",
+      "url": "https://sortablejs.github.io/Sortable/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "interactjs",
+      "url": "https://interactjs.io/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "focus-trap",
+      "url": "https://github.com/focus-trap/focus-trap",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tabbable",
+      "url": "https://github.com/focus-trap/tabbable",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "downshift",
+      "url": "https://www.downshift-js.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-hook-form",
+      "url": "https://react-hook-form.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "final-form",
+      "url": "https://final-form.org/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "popper",
+      "url": "https://popper.js.org/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "auto-animate",
+      "url": "https://auto-animate.formkit.com/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "use-gesture",
+      "url": "https://use-gesture.netlify.app/",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-virtualized",
+      "url": "https://github.com/bvaughn/react-virtualized",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-window",
+      "url": "https://github.com/bvaughn/react-window",
+      "category": "behavior",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "kibo-ui",
+      "url": "https://www.kibo-ui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "origin-ui",
+      "url": "https://originui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "cult-ui",
+      "url": "https://cultui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "park-ui",
+      "url": "https://park-ui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "mantine",
+      "url": "https://mantine.dev/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "chakra-ui",
+      "url": "https://chakra-ui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "shoelace",
+      "url": "https://shoelace.style/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "web-awesome",
+      "url": "https://webawesome.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "vaul",
+      "url": "https://github.com/emilkowalski/vaul",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "cmdk",
+      "url": "https://cmdk.paco.me/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "embla",
+      "url": "https://www.embla-carousel.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "swiper",
+      "url": "https://swiperjs.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-day-picker",
+      "url": "https://daypicker.dev/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "flatpickr",
+      "url": "https://flatpickr.js.org/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "litepicker",
+      "url": "https://github.com/wakirin/Litepicker",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "nouislider",
+      "url": "https://refreshless.com/nouislider/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "choices",
+      "url": "https://github.com/Choices-js/Choices",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tom-select",
+      "url": "https://tom-select.js.org/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tagify",
+      "url": "https://github.com/yairEO/tagify",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "uppy",
+      "url": "https://uppy.io/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "filepond",
+      "url": "https://pqina.nl/filepond/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tiptap",
+      "url": "https://tiptap.dev/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "lexical",
+      "url": "https://lexical.dev/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "quill",
+      "url": "https://quilljs.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "prosemirror",
+      "url": "https://prosemirror.net/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "slate",
+      "url": "https://docs.slatejs.org/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "spectrum-web-components",
+      "url": "https://opensource.adobe.com/spectrum-web-components/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "carbon",
+      "url": "https://carbondesignsystem.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "fluent",
+      "url": "https://fluent2.microsoft.design/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "material-web",
+      "url": "https://github.com/material-components/material-web",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "uswds",
+      "url": "https://designsystem.digital.gov/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "primer",
+      "url": "https://primer.style/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "pico",
+      "url": "https://picocss.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "lit",
+      "url": "https://lit.dev/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "melt-ui",
+      "url": "https://melt-ui.com/",
+      "category": "component",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "animate-ui",
+      "url": "https://animate-ui.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "skiper-ui",
+      "url": "https://www.skiper-ui.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "rare-ui",
+      "url": "https://www.rareui.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "aceternity",
+      "url": "https://ui.aceternity.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "motion",
+      "url": "https://motion.dev/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "animejs",
+      "url": "https://animejs.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "lottie-web",
+      "url": "https://github.com/airbnb/lottie-web",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "theatre",
+      "url": "https://www.theatrejs.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tsparticles",
+      "url": "https://particles.js.org/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "vanta",
+      "url": "https://www.vantajs.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "three",
+      "url": "https://threejs.org/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "pixijs",
+      "url": "https://pixijs.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "gsap",
+      "url": "https://gsap.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "mojs",
+      "url": "https://mojs.github.io/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "popmotion",
+      "url": "https://popmotion.io/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-spring",
+      "url": "https://www.react-spring.dev/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "roughjs",
+      "url": "https://roughjs.com/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "p5",
+      "url": "https://p5js.org/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "ogl",
+      "url": "https://github.com/oframe/ogl",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "regl",
+      "url": "https://regl-project.github.io/regl/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "glsl-canvas",
+      "url": "https://github.com/patriciogonzalezvivo/glslCanvas",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "granim",
+      "url": "https://sarcadass.github.io/granim.js/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "matter-js",
+      "url": "https://brm.io/matter-js/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "canvas-confetti",
+      "url": "https://github.com/catdad/canvas-confetti",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "splitting",
+      "url": "https://splitting.js.org/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "typed-js",
+      "url": "https://mattboldt.com/demos/typed-js/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "vivus",
+      "url": "https://maxwellito.github.io/vivus/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "scrollreveal",
+      "url": "https://scrollrevealjs.org/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "lenis",
+      "url": "https://lenis.darkroom.engineering/",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "lax",
+      "url": "https://github.com/alexfoxy/lax.js",
+      "category": "creative",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "d3",
+      "url": "https://d3js.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "echarts",
+      "url": "https://echarts.apache.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "vega",
+      "url": "https://vega.github.io/vega/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "observable-plot",
+      "url": "https://observablehq.com/plot/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "chartjs",
+      "url": "https://www.chartjs.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "uplot",
+      "url": "https://github.com/leeoniya/uPlot",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tanstack-table",
+      "url": "https://tanstack.com/table/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tanstack-virtual",
+      "url": "https://tanstack.com/virtual/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "react-flow",
+      "url": "https://reactflow.dev/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "cytoscape",
+      "url": "https://js.cytoscape.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "elk",
+      "url": "https://eclipse.dev/elk/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "gridstack",
+      "url": "https://gridstackjs.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "codemirror",
+      "url": "https://codemirror.net/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "monaco",
+      "url": "https://microsoft.github.io/monaco-editor/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "ag-grid",
+      "url": "https://www.ag-grid.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tabulator",
+      "url": "https://tabulator.info/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "handsontable",
+      "url": "https://handsontable.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "fullcalendar",
+      "url": "https://fullcalendar.io/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "vis-timeline",
+      "url": "https://visjs.github.io/vis-timeline/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "frappe-gantt",
+      "url": "https://github.com/frappe/gantt",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "wavesurfer",
+      "url": "https://wavesurfer.xyz/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tone",
+      "url": "https://tonejs.github.io/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "konva",
+      "url": "https://konvajs.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "fabric",
+      "url": "https://fabricjs.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "tldraw",
+      "url": "https://tldraw.dev/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "excalidraw",
+      "url": "https://excalidraw.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "leaflet",
+      "url": "https://leafletjs.com/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "maplibre",
+      "url": "https://maplibre.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "deck-gl",
+      "url": "https://deck.gl/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "visx",
+      "url": "https://airbnb.io/visx/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "recharts",
+      "url": "https://recharts.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "nivo",
+      "url": "https://nivo.rocks/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "mermaid",
+      "url": "https://mermaid.js.org/",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    },
+    {
+      "id": "dagre",
+      "url": "https://github.com/dagrejs/dagre",
+      "category": "data",
+      "decision": "unreviewed",
+      "approved": false
+    }
+  ],
+  "packages": [
+    {
+      "sourceId": "ui-sdk",
+      "name": "@ui-sdk/core",
+      "version": "0.1.0-beta.25",
+      "path": "packages/core/package.json",
+      "blob": "cbe4eac829737ec9f091b0ef18551577c6c19a48",
+      "license": "Apache-2.0",
+      "approved": false
+    },
+    {
+      "sourceId": "libraries-dev",
+      "name": "border-beam",
+      "version": "1.6.0",
+      "path": "packages/border-beam/package.json",
+      "blob": "c5ab4fd7ab96476043bfcba95cd7c778be2a7fb9",
+      "license": "MIT",
+      "approved": false
+    },
+    {
+      "sourceId": "paper-shaders",
+      "name": "@paper-design/shaders",
+      "version": "0.0.84",
+      "path": "packages/shaders/package.json",
+      "blob": "d64e2294830b48f665e8b043d8c2295305e6722b",
+      "license": "Apache-2.0",
+      "approved": false
+    }
+  ],
+  "extraEvidence": [
+    {
+      "sourceId": "libraries-dev",
+      "path": "LICENSE-MODEL.md",
+      "blob": "ba9f0007276c56f8c31e4d6fc8f688fabae913e3",
+      "decision": "blocked",
+      "scope": "MagnetKit, VoicePositionKit, Mood recognition kits and model files; derivative copies/ports excluded"
+    },
+    {
+      "sourceId": "libraries-dev",
+      "path": "packages/border-beam/LICENSE",
+      "blob": "0e9405a2ee75ce720c665c04568fedda3c07906a",
+      "decision": "file-review",
+      "scope": "Package MIT; peer React/ReactDOM; Pro plugin, presets and model integrations excluded"
+    },
+    {
+      "sourceId": "libraries-dev",
+      "path": "packages/border-beam/README.md",
+      "blob": "58d81b110ff7d94733e83d06e108fa628d820128",
+      "decision": "file-review",
+      "scope": "Public glow/dither, travel/pulse; no Pro success effects"
+    },
+    {
+      "sourceId": "paper-shaders",
+      "path": "NOTICE",
+      "blob": "6bb1b73ec7aef447ad4777c70d9e6609bace6f6c",
+      "decision": "contract-pending",
+      "scope": "Preserve NOTICE in redistributed code and exports"
+    }
+  ]
+}

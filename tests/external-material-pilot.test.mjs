@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {verifyBorderBeamEvidence,readBorderBeamEvidence} from '../scripts/external-materials/pilot-rights.mjs';
+import {renderBorderBeamPilot} from '../scripts/external-materials/border-beam-pilot.mjs';
+const manifest=JSON.parse(readFileSync(new URL('../docs/dev/external-materials/pilot-border-beam.json',import.meta.url),'utf8'));
+const read=path=>readFileSync(new URL('../'+path,import.meta.url));
+test('pinned source and license exact Git blob bytes',()=>{assert.match(readBorderBeamEvidence().license,/MIT License/);assert.match(readBorderBeamEvidence().license,/Copyright \(c\) Magic UI/);});
+for(const [name,mutate] of [['license substitution',m=>m.source.license='Apache-2.0'],['source revision',m=>m.source.commit='main'],['path traversal',m=>m.local.source='../source'],['undeclared dependency',m=>m.adaptation.runtimeDependencies.push('motion')],['asset',m=>m.adaptation.assets.push('unknown.svg')],['promotion',m=>m.status='approved']])test('rejects '+name,()=>{const m=structuredClone(manifest);mutate(m);assert.throws(()=>verifyBorderBeamEvidence(m,read),/EXT_PILOT_RIGHTS/);});
+test('rejects altered license and source bytes',()=>{for(const path of [manifest.local.license,manifest.local.source])assert.throws(()=>verifyBorderBeamEvidence(manifest,p=>p===path?Buffer.from('altered'):read(p)),/byte drift/);});
+test('deterministic standalone and escaped label, notice present',()=>{const p={mode:'dark',duration:7,size:64,reverse:true,label:'<img src=x onerror=alert(1)>'};const html=renderBorderBeamPilot(p);assert.equal(html,renderBorderBeamPilot(p));assert.match(html,/Copyright \(c\) Magic UI/);assert.match(html,/Permission is hereby granted/);assert.match(html,/&lt;img src=x onerror=alert\(1\)&gt;/);assert.doesNotMatch(html,/<img|<script|<iframe|url\(/i);assert.match(html,/--ext-beam-direction:reverse/);assert.match(html,/prefers-reduced-motion/);assert.notEqual(html,renderBorderBeamPilot({...p,mode:'light'}));});
+for(const p of [{size:0},{duration:Infinity},{reverse:'true'},{mode:'other'},{label:''},{style:'evil'},{label:'x'.repeat(101)},null])test('rejects invalid input '+JSON.stringify(p),()=>assert.throws(()=>renderBorderBeamPilot(p),/EXT_PILOT_INPUT/));

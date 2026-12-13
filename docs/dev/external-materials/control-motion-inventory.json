@@ -1,0 +1,1317 @@
+{
+  "version": 1,
+  "scope": "metadata-only-no-import",
+  "baseline": "7047378b119bd72f8cbc2ee16c5ac5b3a0cc5d08",
+  "observedAt": "2026-12-13",
+  "groups": [
+    {
+      "sourceId": "motion-primitives",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "commit": "120f64f6ca60348e251f929e9c81f11ccbe45eda",
+      "license": "MIT",
+      "scope": "^components\\/core\\/([^/]+)\\.tsx$",
+      "completeFor": "All matching blob paths in untruncated Git tree; not a full rights or behavior inventory",
+      "items": [
+        {
+          "name": "accordion",
+          "path": "components/core/accordion.tsx",
+          "blob": "d9bbb9dcc9edfbcb393d8ede6b26d99553fabee3",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.accordion"
+          ],
+          "reason": "Existing requirement Accordion (verified); compare behavior before copying."
+        },
+        {
+          "name": "animated-background",
+          "path": "components/core/animated-background.tsx",
+          "blob": "ae0a1ffc5b375ee59744089c83527cdbe6acec8b",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "animated-group",
+          "path": "components/core/animated-group.tsx",
+          "blob": "ba1cc085c32228e73508917bfc2df1cd6f97a8ec",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "animated-number",
+          "path": "components/core/animated-number.tsx",
+          "blob": "d962410dea49542e6668928469c62af4bebfd890",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "number-ticker",
+          "reason": "Compare existing isolated preset number-ticker, not a new material."
+        },
+        {
+          "name": "border-trail",
+          "path": "components/core/border-trail.tsx",
+          "blob": "634b3dcd5867a00250dec7a824bf0891e6c00299",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "border-beam",
+          "reason": "Compare existing isolated preset border-beam, not a new material."
+        },
+        {
+          "name": "carousel",
+          "path": "components/core/carousel.tsx",
+          "blob": "1e4210acee427eb07fa2760d5ffdd336684ba706",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:media.carousel"
+          ],
+          "reason": "Existing requirement Carousel (verified); compare behavior before copying."
+        },
+        {
+          "name": "cursor",
+          "path": "components/core/cursor.tsx",
+          "blob": "38f627b0165e2fada3c65506d115b9d8b36af148",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "dialog",
+          "path": "components/core/dialog.tsx",
+          "blob": "670a3167204547978f982de72fb59b5790d5895d",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:modal-dialog"
+          ],
+          "reason": "Existing requirement Modal (verified); compare behavior before copying."
+        },
+        {
+          "name": "disclosure",
+          "path": "components/core/disclosure.tsx",
+          "blob": "b6edec9fb2ce15539f42ce5bd9124689b7fdf671",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.collapsible"
+          ],
+          "reason": "Existing requirement Collapsible (verified); compare behavior before copying."
+        },
+        {
+          "name": "dock",
+          "path": "components/core/dock.tsx",
+          "blob": "eb024ec7648e14fffff5bdb40e657d46c7766312",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "dock",
+          "reason": "Compare existing isolated preset dock, not a new material."
+        },
+        {
+          "name": "glow-effect",
+          "path": "components/core/glow-effect.tsx",
+          "blob": "815e4dd95c960a5034f89fce5da73d8db2228247",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "image-comparison",
+          "path": "components/core/image-comparison.tsx",
+          "blob": "fb62a9e7df6e70381f9a9b63651ac4fa5fe0a6d8",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "in-view",
+          "path": "components/core/in-view.tsx",
+          "blob": "dd8911453cac4457672b5b9781eee2e8843dcd1f",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "infinite-slider",
+          "path": "components/core/infinite-slider.tsx",
+          "blob": "2c43ec4256764109ef5ef9a8d61ebb63523a6a44",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "magnetic",
+          "path": "components/core/magnetic.tsx",
+          "blob": "f9a04c694fa5a2ecfd65a018ac52c648b040f8dd",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "morphing-dialog",
+          "path": "components/core/morphing-dialog.tsx",
+          "blob": "02b8e24fc774d30beacb9650ddfe46c6843ae849",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "morphing-popover",
+          "path": "components/core/morphing-popover.tsx",
+          "blob": "ad38c5dbd3a408e9b13bae077ee75657bac93f14",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "progressive-blur",
+          "path": "components/core/progressive-blur.tsx",
+          "blob": "760c001ffcf20d90480fa4a2a0d736cb046b6a88",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "progressive-blur",
+          "reason": "Compare existing isolated preset progressive-blur, not a new material."
+        },
+        {
+          "name": "scroll-progress",
+          "path": "components/core/scroll-progress.tsx",
+          "blob": "a0f79c1912e5cf862e79825894df2b9257c5ef91",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "scroll-progress",
+          "reason": "Compare existing isolated preset scroll-progress, not a new material."
+        },
+        {
+          "name": "sliding-number",
+          "path": "components/core/sliding-number.tsx",
+          "blob": "e6dd5208d1d4ada5f6daf393e8b47f338352a3a8",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "number-ticker",
+          "reason": "Compare existing isolated preset number-ticker, not a new material."
+        },
+        {
+          "name": "spinning-text",
+          "path": "components/core/spinning-text.tsx",
+          "blob": "4728d7c531a7bf4c9c452ef619b65fab6a3610e1",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "spotlight",
+          "path": "components/core/spotlight.tsx",
+          "blob": "59012f27dd56cee2f718fb4e93b9c77d048547a9",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "text-effect",
+          "path": "components/core/text-effect.tsx",
+          "blob": "d19f6d0ef3437aefde35d93c6aa2801c9773acc6",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "blur-fade",
+          "reason": "Compare existing isolated preset blur-fade, not a new material."
+        },
+        {
+          "name": "text-loop",
+          "path": "components/core/text-loop.tsx",
+          "blob": "0f3c7e0c48d4b5a8c773163145ac2806654f9dd0",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "word-rotate",
+          "reason": "Compare existing isolated preset word-rotate, not a new material."
+        },
+        {
+          "name": "text-morph",
+          "path": "components/core/text-morph.tsx",
+          "blob": "f8ea5f7f9b5b65f66ec3e8373553b1923a910e2f",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "text-roll",
+          "path": "components/core/text-roll.tsx",
+          "blob": "b4718536d6c2f6fd1545e11478fd7ca0e01dd7f7",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "text-scramble",
+          "path": "components/core/text-scramble.tsx",
+          "blob": "93104ead82aa9cb7961bc52dc1a13d092d1ec965",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "text-shimmer-wave",
+          "path": "components/core/text-shimmer-wave.tsx",
+          "blob": "5a6ec1a3ed0fa1817d5f008e99de2997bf0ff62e",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "text-shimmer",
+          "path": "components/core/text-shimmer.tsx",
+          "blob": "8a91eae1d73ecbc48a264214475e05db61db796e",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "tilt",
+          "path": "components/core/tilt.tsx",
+          "blob": "565a79a9184979bcee99cf13eed3d4310b00c579",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "toolbar-dynamic",
+          "path": "components/core/toolbar-dynamic.tsx",
+          "blob": "9f9a96b1c96d28b8cfb0120c46105a011a247fb2",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "toolbar-expandable",
+          "path": "components/core/toolbar-expandable.tsx",
+          "blob": "d659dd60dabe3d2aa3c1852b4c287aa9b7ef5ff3",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "transition-panel",
+          "path": "components/core/transition-panel.tsx",
+          "blob": "15091cc22fb4ceab8ced13a5e155dd02abe30523",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        }
+      ]
+    },
+    {
+      "sourceId": "radix",
+      "repository": "https://github.com/radix-ui/primitives",
+      "commit": "a45c1dfac45c50e0ccfb0a1f6c3b7dae16e82ef1",
+      "license": "MIT",
+      "scope": "^packages\\/react\\/([^/]+)\\/package\\.json$",
+      "completeFor": "All matching blob paths in untruncated Git tree; not a full rights or behavior inventory",
+      "items": [
+        {
+          "name": "accessible-icon",
+          "path": "packages/react/accessible-icon/package.json",
+          "blob": "181ac35cc0fc4f2ec7772bda5c2e807fea52cf5a",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "accordion",
+          "path": "packages/react/accordion/package.json",
+          "blob": "3d8f1ad56433796ea669815424d0953378d8a468",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.accordion"
+          ],
+          "reason": "Existing requirement Accordion (verified); compare behavior before copying."
+        },
+        {
+          "name": "alert-dialog",
+          "path": "packages/react/alert-dialog/package.json",
+          "blob": "823ce5882f13404f15843a5a8c7b2543d7a7a3ee",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:modal-dialog"
+          ],
+          "reason": "Existing requirement Alert Dialog (verified); compare behavior before copying."
+        },
+        {
+          "name": "announce",
+          "path": "packages/react/announce/package.json",
+          "blob": "6f38b3cf31dad1b8fcf89f4c5fa1ad10f95099ae",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "arrow",
+          "path": "packages/react/arrow/package.json",
+          "blob": "defbb59eb08df4d55e8e3964109464778b816826",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "aspect-ratio",
+          "path": "packages/react/aspect-ratio/package.json",
+          "blob": "ea2c4c542da4642dd87b3d5383fb71b0b7217a0b",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "avatar",
+          "path": "packages/react/avatar/package.json",
+          "blob": "494fc008d20c3eef19f80e932ad7bcbbed052f9c",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.avatar"
+          ],
+          "reason": "Existing requirement Avatar (verified); compare behavior before copying."
+        },
+        {
+          "name": "checkbox",
+          "path": "packages/react/checkbox/package.json",
+          "blob": "9303f822d80d2cd183de472f96c2bfd139b2797d",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.checkbox"
+          ],
+          "reason": "Existing requirement Checkbox (verified); compare behavior before copying."
+        },
+        {
+          "name": "collapsible",
+          "path": "packages/react/collapsible/package.json",
+          "blob": "b231959db4766e56b46ef2a640ecb0e516cc69a9",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.collapsible"
+          ],
+          "reason": "Existing requirement Collapsible (verified); compare behavior before copying."
+        },
+        {
+          "name": "collection",
+          "path": "packages/react/collection/package.json",
+          "blob": "80332e8ca860932c126d1c9b0e009638204b5013",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "compose-refs",
+          "path": "packages/react/compose-refs/package.json",
+          "blob": "42e35c7646a0c22b2705854fb58756ea708519b3",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "context-menu",
+          "path": "packages/react/context-menu/package.json",
+          "blob": "047a8554f255ad6b6dba743e2b1b87f1f8a69db2",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:navigation.context-menu"
+          ],
+          "reason": "Existing requirement Context Menu (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "context",
+          "path": "packages/react/context/package.json",
+          "blob": "1925a818f52419d2a7532bc6f42b2219c46c7fa4",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "dialog",
+          "path": "packages/react/dialog/package.json",
+          "blob": "0e27e576db8c318a4a2afdcc067e07d5de292be7",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:modal-dialog"
+          ],
+          "reason": "Existing requirement Modal (verified); compare behavior before copying."
+        },
+        {
+          "name": "direction",
+          "path": "packages/react/direction/package.json",
+          "blob": "95000fd1d9ed36581922ff223be5b1d05ae06c02",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "dismissable-layer",
+          "path": "packages/react/dismissable-layer/package.json",
+          "blob": "232a7b305f1587b611a9615057d30723b93a4ced",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "dropdown-menu",
+          "path": "packages/react/dropdown-menu/package.json",
+          "blob": "da4c56e183fdcd975366e0c8be8b40189f79abcd",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:overlay.dropdown-menu"
+          ],
+          "reason": "Existing requirement Dropdown Menu (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "focus-guards",
+          "path": "packages/react/focus-guards/package.json",
+          "blob": "55778659e9811a1f8eeec7a74ad66068cea3e9db",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "focus-scope",
+          "path": "packages/react/focus-scope/package.json",
+          "blob": "97411811a1b09fc220a48a813e0497222ae146f9",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "form",
+          "path": "packages/react/form/package.json",
+          "blob": "517c2bcea8283be21b7e41fae693f84f18f24f1f",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:work.settings-form"
+          ],
+          "reason": "Existing requirement Settings Form (verified); compare behavior before copying."
+        },
+        {
+          "name": "hover-card",
+          "path": "packages/react/hover-card/package.json",
+          "blob": "112320d5b690d577e3589ed49d9f531732120532",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "id",
+          "path": "packages/react/id/package.json",
+          "blob": "718bf8790e1626621f7dcfdaeb065ddb700bb624",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "label",
+          "path": "packages/react/label/package.json",
+          "blob": "30d1eacebc64fd45beef2f10345f22da92498544",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:input-control"
+          ],
+          "reason": "Existing requirement Text Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "menu",
+          "path": "packages/react/menu/package.json",
+          "blob": "73d93a4349b6c8639a851a29d89b72e45e57e516",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.menu"
+          ],
+          "reason": "Existing requirement Menu Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "menubar",
+          "path": "packages/react/menubar/package.json",
+          "blob": "7c2ab39b160325b7095f492dc9f1f5aeaf92240b",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "navigation-menu",
+          "path": "packages/react/navigation-menu/package.json",
+          "blob": "f61362e8f66a14a8c792304a7b522022f1a55738",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.menu"
+          ],
+          "reason": "Existing requirement Menu Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "one-time-password-field",
+          "path": "packages/react/one-time-password-field/package.json",
+          "blob": "ccbd286313c7e85a910c85e96073293f0384b97c",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.otp"
+          ],
+          "reason": "Existing requirement OTP Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "password-toggle-field",
+          "path": "packages/react/password-toggle-field/package.json",
+          "blob": "9581f16add1507bcd45b8009e21d64a08ea8c83b",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:input-control"
+          ],
+          "reason": "Existing requirement Password Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "popover",
+          "path": "packages/react/popover/package.json",
+          "blob": "826d9c3ebe657490707409d93f3d1e44ec151dd7",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:overlay.popover"
+          ],
+          "reason": "Existing requirement Popover (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "popper",
+          "path": "packages/react/popper/package.json",
+          "blob": "db0b87bad0aaea401146c0b379f5a48a48680506",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "portal",
+          "path": "packages/react/portal/package.json",
+          "blob": "5c24be8bb1f8cf8abdfe5b95a31f038864ae1908",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "presence",
+          "path": "packages/react/presence/package.json",
+          "blob": "3a75d410459b438c0a1a5fdc78c31a603c1969b1",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "primitive",
+          "path": "packages/react/primitive/package.json",
+          "blob": "2abcd52a228fe6d692cbb98fde638ab9cc217109",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "progress",
+          "path": "packages/react/progress/package.json",
+          "blob": "01ea059ec2249d15b84aecc279677f1c214c324a",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:feedback.progress",
+            "component:progress"
+          ],
+          "reason": "Existing requirement Linear Progress (verified); compare behavior before copying."
+        },
+        {
+          "name": "radio-group",
+          "path": "packages/react/radio-group/package.json",
+          "blob": "19c07be60be188d35ba33b670afc129d83127b01",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.radio-group"
+          ],
+          "reason": "Existing requirement Radio Group (verified); compare behavior before copying."
+        },
+        {
+          "name": "radix-ui",
+          "path": "packages/react/radix-ui/package.json",
+          "blob": "b312b8feee23e73782c78688b812729be9219cef",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "roving-focus",
+          "path": "packages/react/roving-focus/package.json",
+          "blob": "7208eb20329a77e69b66895d7dd92dea55f32d48",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "scroll-area",
+          "path": "packages/react/scroll-area/package.json",
+          "blob": "db1e923115bb840f7be0cba3cafa7bb78adf983e",
+          "decision": "reuse-review",
+          "existingIds": [
+            "layout:master-detail"
+          ],
+          "reason": "Existing requirement Scroll Area (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "select",
+          "path": "packages/react/select/package.json",
+          "blob": "dcd833a4f5daf6547a7df567e6ed1818cce3e4fd",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:select-control"
+          ],
+          "reason": "Existing requirement Select (verified); compare behavior before copying."
+        },
+        {
+          "name": "separator",
+          "path": "packages/react/separator/package.json",
+          "blob": "9bed3ed12710d28c3eef97ce125eb1e838f8a2df",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "slider",
+          "path": "packages/react/slider/package.json",
+          "blob": "bd41f111e4d462b7262f9eea5dc72928d63e247f",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.slider"
+          ],
+          "reason": "Existing requirement Slider (verified); compare behavior before copying."
+        },
+        {
+          "name": "slot",
+          "path": "packages/react/slot/package.json",
+          "blob": "8ca4377120e973fde7680c7ad207dd737eacc871",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "switch",
+          "path": "packages/react/switch/package.json",
+          "blob": "ed05cc05e4a1e066cca3d02d0d944c2527952717",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.switch"
+          ],
+          "reason": "Existing requirement Switch (verified); compare behavior before copying."
+        },
+        {
+          "name": "tabs",
+          "path": "packages/react/tabs/package.json",
+          "blob": "0907c733f82df9f9b16070c604401993238366fc",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:tabs-control"
+          ],
+          "reason": "Existing requirement Tabs (verified); compare behavior before copying."
+        },
+        {
+          "name": "toast",
+          "path": "packages/react/toast/package.json",
+          "blob": "fa6c07245cf6a9e5d7f3cdd1e65949b4d8f60a50",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:feedback-message"
+          ],
+          "reason": "Existing requirement Toast (verified); compare behavior before copying."
+        },
+        {
+          "name": "toggle-group",
+          "path": "packages/react/toggle-group/package.json",
+          "blob": "1b36dc73d52ba62c60fbb8f24e20faba2dd73130",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "toggle",
+          "path": "packages/react/toggle/package.json",
+          "blob": "b795471692e6ce2ef72caa867e0d925cd409e845",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.toggle"
+          ],
+          "reason": "Existing requirement Toggle Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "toolbar",
+          "path": "packages/react/toolbar/package.json",
+          "blob": "c2f2321065858a29be4e48fe2862b1ae764a439e",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "tooltip",
+          "path": "packages/react/tooltip/package.json",
+          "blob": "55d2ea0c73cdc960de237f653fa988edfc9b4f6d",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:tooltip"
+          ],
+          "reason": "Existing requirement Tooltip (verified); compare behavior before copying."
+        },
+        {
+          "name": "use-callback-ref",
+          "path": "packages/react/use-callback-ref/package.json",
+          "blob": "20cd41755faacafb53b563668798fd1f9bc13dca",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-controllable-state",
+          "path": "packages/react/use-controllable-state/package.json",
+          "blob": "9eda370cf9152c9e91788f64240f027bac858aa9",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-effect-event",
+          "path": "packages/react/use-effect-event/package.json",
+          "blob": "695bc0ee913035b2163695f04c14b4a82c515977",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-escape-keydown",
+          "path": "packages/react/use-escape-keydown/package.json",
+          "blob": "aa93bbd5eaccb680b6376d4a659f5ef92e1d248e",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-is-hydrated",
+          "path": "packages/react/use-is-hydrated/package.json",
+          "blob": "4ae30db07181f75db3d4fc97f652a001481f8b13",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-layout-effect",
+          "path": "packages/react/use-layout-effect/package.json",
+          "blob": "e479b50075ff74c0f876eaa045fcc11b3ff6077b",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-previous",
+          "path": "packages/react/use-previous/package.json",
+          "blob": "1fb06546e92dd551c6394c0b6086bb11df26a9e7",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-rect",
+          "path": "packages/react/use-rect/package.json",
+          "blob": "c912e62ccaf43dc519c5f2a42e32c3c2423cb9a8",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "use-size",
+          "path": "packages/react/use-size/package.json",
+          "blob": "d8992c0dee25e09e9fe62446359332968e3db3ca",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "visually-hidden",
+          "path": "packages/react/visually-hidden/package.json",
+          "blob": "2fd7dbb4a1753ac53b9d504c58d1c6ed229009fd",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        }
+      ]
+    },
+    {
+      "sourceId": "zag",
+      "repository": "https://github.com/chakra-ui/zag",
+      "commit": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "license": "MIT",
+      "scope": "^packages\\/machines\\/([^/]+)\\/package\\.json$",
+      "completeFor": "All matching blob paths in untruncated Git tree; not a full rights or behavior inventory",
+      "items": [
+        {
+          "name": "accordion",
+          "path": "packages/machines/accordion/package.json",
+          "blob": "e834252a07ebabcd0d10ab6cbcf3d01fe23b2722",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.accordion"
+          ],
+          "reason": "Existing requirement Accordion (verified); compare behavior before copying."
+        },
+        {
+          "name": "angle-slider",
+          "path": "packages/machines/angle-slider/package.json",
+          "blob": "9fe8bc32648166fa850f4ee54d29f74cea20de37",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "async-list",
+          "path": "packages/machines/async-list/package.json",
+          "blob": "fd7fec0229f85bddafec5f3f042661f33dfeada2",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "avatar",
+          "path": "packages/machines/avatar/package.json",
+          "blob": "1de78bff36f15d9e28969628cb961ed708a86521",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.avatar"
+          ],
+          "reason": "Existing requirement Avatar (verified); compare behavior before copying."
+        },
+        {
+          "name": "carousel",
+          "path": "packages/machines/carousel/package.json",
+          "blob": "4b16f185d12e10e0934e8e9cb27b243fb29a1231",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:media.carousel"
+          ],
+          "reason": "Existing requirement Carousel (verified); compare behavior before copying."
+        },
+        {
+          "name": "cascade-select",
+          "path": "packages/machines/cascade-select/package.json",
+          "blob": "cc11341183615e4eba9669281ec439e7f7b02b33",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "checkbox",
+          "path": "packages/machines/checkbox/package.json",
+          "blob": "272e1920c476ec88e46f0c5468548705cc91b1de",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.checkbox"
+          ],
+          "reason": "Existing requirement Checkbox (verified); compare behavior before copying."
+        },
+        {
+          "name": "clipboard",
+          "path": "packages/machines/clipboard/package.json",
+          "blob": "fce3f4466056abdb382c1cdd2fe5fc2ee54b759b",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "collapsible",
+          "path": "packages/machines/collapsible/package.json",
+          "blob": "57e8fea845d6c30da16d6558693240aeea454e80",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:info.collapsible"
+          ],
+          "reason": "Existing requirement Collapsible (verified); compare behavior before copying."
+        },
+        {
+          "name": "color-picker",
+          "path": "packages/machines/color-picker/package.json",
+          "blob": "05420aecc981482a3fca5419c52b99ef340ec6c3",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.color"
+          ],
+          "reason": "Existing requirement Color Picker (verified); compare behavior before copying."
+        },
+        {
+          "name": "combobox",
+          "path": "packages/machines/combobox/package.json",
+          "blob": "c456696bd9c0c3e2d927192565a84d4953bd5dff",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:select-control"
+          ],
+          "reason": "Existing requirement Combobox (verified); compare behavior before copying."
+        },
+        {
+          "name": "date-input",
+          "path": "packages/machines/date-input/package.json",
+          "blob": "042b551565a254554fb343cbc850256f59b0b3fa",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.date"
+          ],
+          "reason": "Existing requirement Date Picker (verified); compare behavior before copying."
+        },
+        {
+          "name": "date-picker",
+          "path": "packages/machines/date-picker/package.json",
+          "blob": "5461cf6ae89586f19051592aa491e65bdea91c64",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.date"
+          ],
+          "reason": "Existing requirement Date Picker (verified); compare behavior before copying."
+        },
+        {
+          "name": "dialog",
+          "path": "packages/machines/dialog/package.json",
+          "blob": "cb83a587fb60f78ca7060faede50f4ce164973ec",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:modal-dialog"
+          ],
+          "reason": "Existing requirement Modal (verified); compare behavior before copying."
+        },
+        {
+          "name": "drawer",
+          "path": "packages/machines/drawer/package.json",
+          "blob": "8b7e3f61c8d9398c647b54b362ed77ecd3c94501",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:overlay.drawer"
+          ],
+          "reason": "Existing requirement Drawer (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "editable",
+          "path": "packages/machines/editable/package.json",
+          "blob": "11d2ee73e38eadf072db446f02feaa95757cd9ea",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "file-upload",
+          "path": "packages/machines/file-upload/package.json",
+          "blob": "3ef932e966092303719efc2f3ca97d570ad68f39",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.upload"
+          ],
+          "reason": "Existing requirement Drag-and-drop Upload (verified); compare behavior before copying."
+        },
+        {
+          "name": "floating-panel",
+          "path": "packages/machines/floating-panel/package.json",
+          "blob": "a2c975e21c7f7e3c1a9eee007b4a539db9926c14",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "hover-card",
+          "path": "packages/machines/hover-card/package.json",
+          "blob": "6c70f82208c3eef4b16689ac431c9469d896b427",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "image-cropper",
+          "path": "packages/machines/image-cropper/package.json",
+          "blob": "e2d5a5bb397371e71b1e6a06bfb09cb414f5e234",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "listbox",
+          "path": "packages/machines/listbox/package.json",
+          "blob": "d1c4c6181fc7f246ab956bae10519beb6989a7c8",
+          "decision": "candidate-overlap",
+          "existingIds": [],
+          "overlapPreset": "typeahead-listbox",
+          "reason": "Compare existing isolated preset typeahead-listbox, not a new material."
+        },
+        {
+          "name": "marquee",
+          "path": "packages/machines/marquee/package.json",
+          "blob": "83b43af8add92378e0a2449368db8eeaf046be01",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "menu",
+          "path": "packages/machines/menu/package.json",
+          "blob": "89e96e26197f56a2ee0755913ad931bfae6625b5",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.menu"
+          ],
+          "reason": "Existing requirement Menu Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "navigation-menu",
+          "path": "packages/machines/navigation-menu/package.json",
+          "blob": "38d405d42da004352000983c41bf32a06b89c106",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.menu"
+          ],
+          "reason": "Existing requirement Menu Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "number-input",
+          "path": "packages/machines/number-input/package.json",
+          "blob": "09084e725b4eb53934b5689517b6b241fe0bf783",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:input-control"
+          ],
+          "reason": "Existing requirement Number Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "pagination",
+          "path": "packages/machines/pagination/package.json",
+          "blob": "6ff89d1c805f93adee9b603dce60420ec1ce9911",
+          "decision": "reuse-review",
+          "existingIds": [
+            "component:pagination"
+          ],
+          "reason": "Existing requirement Pagination (verified); compare behavior before copying."
+        },
+        {
+          "name": "password-input",
+          "path": "packages/machines/password-input/package.json",
+          "blob": "d5afd7d8bb335b809ba262dc69bb7d6cf4aed10d",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:input-control"
+          ],
+          "reason": "Existing requirement Password Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "pin-input",
+          "path": "packages/machines/pin-input/package.json",
+          "blob": "299d9fd5924422c6a5b1c8cc9b8521b5acd99d4a",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.otp"
+          ],
+          "reason": "Existing requirement OTP Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "popover",
+          "path": "packages/machines/popover/package.json",
+          "blob": "153a4db3975905534f8cc8da06eee75c3a0647c3",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:overlay.popover"
+          ],
+          "reason": "Existing requirement Popover (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "presence",
+          "path": "packages/machines/presence/package.json",
+          "blob": "97ce16211cf24fb3a4debd5e301e9c09d50a7a0c",
+          "decision": "helper-only",
+          "existingIds": [],
+          "reason": "Infrastructure helper, not standalone material."
+        },
+        {
+          "name": "progress",
+          "path": "packages/machines/progress/package.json",
+          "blob": "0be20cf4b4291bffff2ad0d0b2e2a80407f07b1d",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:feedback.progress",
+            "component:progress"
+          ],
+          "reason": "Existing requirement Linear Progress (verified); compare behavior before copying."
+        },
+        {
+          "name": "qr-code",
+          "path": "packages/machines/qr-code/package.json",
+          "blob": "711a7a6b8a0d0145eb66cd38ac2ce8e0b645c700",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "radio-group",
+          "path": "packages/machines/radio-group/package.json",
+          "blob": "ffbf58a7007afae3226bdd5f9c74e8cf2e62a665",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.radio-group"
+          ],
+          "reason": "Existing requirement Radio Group (verified); compare behavior before copying."
+        },
+        {
+          "name": "rating-group",
+          "path": "packages/machines/rating-group/package.json",
+          "blob": "de90139084390d3d02fa22587696c6ce7b311913",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.rating"
+          ],
+          "reason": "Existing requirement Rating (verified); compare behavior before copying."
+        },
+        {
+          "name": "scroll-area",
+          "path": "packages/machines/scroll-area/package.json",
+          "blob": "cac578720b3757dc1e18d19c7e2f74254d2ed6d2",
+          "decision": "reuse-review",
+          "existingIds": [
+            "layout:master-detail"
+          ],
+          "reason": "Existing requirement Scroll Area (catalog-visible); compare behavior before copying."
+        },
+        {
+          "name": "select",
+          "path": "packages/machines/select/package.json",
+          "blob": "a7e74ce5e55d66ad75a76df47937a6635ef98655",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:select-control"
+          ],
+          "reason": "Existing requirement Select (verified); compare behavior before copying."
+        },
+        {
+          "name": "signature-pad",
+          "path": "packages/machines/signature-pad/package.json",
+          "blob": "b6835aeed5b2abea8b418e71162676618b72b53c",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "slider",
+          "path": "packages/machines/slider/package.json",
+          "blob": "b0366909f30dbe0381e61f9b448f3bdfabe639f1",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.slider"
+          ],
+          "reason": "Existing requirement Slider (verified); compare behavior before copying."
+        },
+        {
+          "name": "splitter",
+          "path": "packages/machines/splitter/package.json",
+          "blob": "59237992af4295c6abdf64a3f41c310090077c93",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "steps",
+          "path": "packages/machines/steps/package.json",
+          "blob": "2888989e57fd02caaa2a96c654954ffdbcb2a7fd",
+          "decision": "reuse-review",
+          "existingIds": [
+            "component:stepper"
+          ],
+          "reason": "Existing requirement Stepper (verified); compare behavior before copying."
+        },
+        {
+          "name": "switch",
+          "path": "packages/machines/switch/package.json",
+          "blob": "ea1c8ca85b97e32cc2bf864f171035f765075cc2",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.switch"
+          ],
+          "reason": "Existing requirement Switch (verified); compare behavior before copying."
+        },
+        {
+          "name": "tabs",
+          "path": "packages/machines/tabs/package.json",
+          "blob": "dd7806d10d6c0be36db2fdfea897814d4d3f04ce",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:tabs-control"
+          ],
+          "reason": "Existing requirement Tabs (verified); compare behavior before copying."
+        },
+        {
+          "name": "tags-input",
+          "path": "packages/machines/tags-input/package.json",
+          "blob": "57000f72ca2f79da3f631b8daa6ff16d226cc140",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:form.tags"
+          ],
+          "reason": "Existing requirement Tag Input (verified); compare behavior before copying."
+        },
+        {
+          "name": "timer",
+          "path": "packages/machines/timer/package.json",
+          "blob": "f11e7cd4822b5460ce7a41f16f45b2333ac2d69e",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "toast",
+          "path": "packages/machines/toast/package.json",
+          "blob": "3348f47d6c69abf0b1d1a1b85308f961b912621a",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:feedback-message"
+          ],
+          "reason": "Existing requirement Toast (verified); compare behavior before copying."
+        },
+        {
+          "name": "toc",
+          "path": "packages/machines/toc/package.json",
+          "blob": "67ea90e6026b35f0679caee9a04a6e7f08ed764e",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "toggle-group",
+          "path": "packages/machines/toggle-group/package.json",
+          "blob": "34b930cbc0c35841d0e72f083d3d46ab568e3205",
+          "decision": "review",
+          "existingIds": [],
+          "reason": "Inspect behavior and file/dependency closure."
+        },
+        {
+          "name": "toggle",
+          "path": "packages/machines/toggle/package.json",
+          "blob": "272127e839521e208c2f294e386c23476140b10a",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:button.toggle"
+          ],
+          "reason": "Existing requirement Toggle Button (verified); compare behavior before copying."
+        },
+        {
+          "name": "tooltip",
+          "path": "packages/machines/tooltip/package.json",
+          "blob": "b88cc253f5780599917dfbf5ee8c09addb9fb4de",
+          "decision": "reuse-review",
+          "existingIds": [
+            "base-component:tooltip"
+          ],
+          "reason": "Existing requirement Tooltip (verified); compare behavior before copying."
+        },
+        {
+          "name": "tour",
+          "path": "packages/machines/tour/package.json",
+          "blob": "6eab4e9a9a4f567ec648e9651c8112e7607a07ce",
+          "decision": "gap-review",
+          "existingIds": [],
+          "reason": "Potential distinct capability; compare actual native coverage and rights before adoption."
+        },
+        {
+          "name": "tree-view",
+          "path": "packages/machines/tree-view/package.json",
+          "blob": "bd6c853e41b82d2530815f4587fd4a84929b00f5",
+          "decision": "reuse-review",
+          "existingIds": [
+            "purpose:table.tree"
+          ],
+          "reason": "Existing requirement Tree View (verified); compare behavior before copying."
+        }
+      ]
+    }
+  ]
+}

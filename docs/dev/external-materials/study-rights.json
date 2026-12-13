@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "scope": "isolated-study-only",
+  "sources": [
+    {
+      "id": "magic-ui-border-beam",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/border-beam.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/border-beam.tsx.txt",
+          "blob": "f35bb34ccbeb836013f4b3b4b4bebe1084a8482d"
+        }
+      ],
+      "changes": "CSS-only adaptation; removes React/Motion/Tailwind and unbounded style input.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "ui-sdk-gesture",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/vercel-labs/ui",
+      "revision": "123792385d262fed6243714fc47d47025ed40097",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/LICENSE",
+        "blob": "c757d46c6f6f0813abdeedae2f936371605777ea"
+      },
+      "noticeFiles": [],
+      "noticeReview": "Root NOTICE/NOTICE.md, package core LICENSE/NOTICE variants, motion LICENSE/NOTICE probes returned 404; broader repository/ancestor review remains pending for production promotion.",
+      "files": [
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/rubber-band.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/rubber-band.ts.txt",
+          "blob": "87b665de57c73e13b2aa7624a1998aff4b33db58"
+        },
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/sector.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/sector.ts.txt",
+          "blob": "53a53d80fa477ff385e79bef2eba4f9ed6f0f4d4"
+        },
+        {
+          "upstreamPath": "packages/core/src/foundation/motion/spring.ts",
+          "localPath": "third_party/ui-sdk/123792385d262fed6243714fc47d47025ed40097/spring.ts.txt",
+          "blob": "9780f009558a5af1fb76c117115c52f3b36e8e2c"
+        }
+      ],
+      "changes": "Type annotations removed; bounded numeric wrapper and sampled spring positions; no runtime package, DOM or network.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-aurora-text",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/aurora-text.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/aurora-text.tsx.txt",
+          "blob": "85857c1ab1bd5a2cac7bb41c5aee6fb3bdabe7f3"
+        }
+      ],
+      "changes": "Gradient-clipped text with static readable text fallback; token colors, finite optional animation.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-line-shadow-text",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/line-shadow-text.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/line-shadow-text.tsx.txt",
+          "blob": "099c55d66698ebc370b40d4f7594136d186f1edf"
+        }
+      ],
+      "changes": "Diagonal offset hatch shadow on decorative duplicate text; static readable foreground, no motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-dot-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/dot-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/dot-pattern.tsx.txt",
+          "blob": "0e2d51dbb9a97d86d60638692a5500fef8398f18"
+        }
+      ],
+      "changes": "Static radial-gradient repeated dots replacing per-dot DOM, randomness and observers; glow excluded.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-grid-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/grid-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/grid-pattern.tsx.txt",
+          "blob": "a6d18398e88ec670d0722af6c121b4d0d745667f"
+        }
+      ],
+      "changes": "Static repeated orthogonal CSS grid replacing SVG pattern; arbitrary SVG props and square overrides excluded.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-striped-pattern",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/striped-pattern.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/striped-pattern.tsx.txt",
+          "blob": "2112977418be922abf03ce87eb53dae92b257db0"
+        }
+      ],
+      "changes": "Static diagonal repeating gradient replacing SVG line pattern; no arbitrary SVG props.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-ripple",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/ripple.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/ripple.tsx.txt",
+          "blob": "23671fbeadc6c61f2b4bce3041ee5155d3217abe"
+        }
+      ],
+      "changes": "Four bounded concentric rings with optional finite animation instead of unbounded animated list.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-orbiting-circles",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/orbiting-circles.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/orbiting-circles.tsx.txt",
+          "blob": "3334cd68d4e2c7430edddc03a0fbee3812ffce5a"
+        }
+      ],
+      "changes": "Three orbit markers with static placement and bounded CSS rotation; no arbitrary children or media.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-blur-fade",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/blur-fade.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/blur-fade.tsx.txt",
+          "blob": "fe7ca1e575afd280907cca70b55186870c368f13"
+        }
+      ],
+      "changes": "Opt-in finite blur/translation of a decorative sample; no motion runtime, visibility observer or hidden essential content.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-scroll-progress",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/scroll-progress.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/scroll-progress.tsx.txt",
+          "blob": "f4828f601b79b73998f0420d79b941084dcc0835"
+        }
+      ],
+      "changes": "Local scroll region with native scroll event and accessible progress element; no global scroll hooks.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-number-ticker",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/number-ticker.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/number-ticker.tsx.txt",
+          "blob": "99ef26e27af2989b1951248cd942a488e5de0feb"
+        }
+      ],
+      "changes": "Explicit finite numeric replay with fixed target; final semantic value retained; no Motion runtime.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-word-rotate",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/word-rotate.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/word-rotate.tsx.txt",
+          "blob": "dac091ceffabccfcc929ccbbda703073eca7b1a5"
+        }
+      ],
+      "changes": "Three finite text states with static semantic label and reduced-motion fallback.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-typing-animation",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/typing-animation.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/typing-animation.tsx.txt",
+          "blob": "bc3ef8b45ceca32ddfa18396ca6710d5ceb1e997"
+        }
+      ],
+      "changes": "Fixed text reveal on explicit request; no loop, arbitrary motion props or hidden essential content.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-animated-circular-progress-bar",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/animated-circular-progress-bar.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/animated-circular-progress-bar.tsx.txt",
+          "blob": "88a5e9cb422588a9cccffd99e09ce374de0cc9b8"
+        }
+      ],
+      "changes": "Bounded native range controls a circular SVG gauge and semantic numeric output.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-glare-hover",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/glare-hover.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/glare-hover.tsx.txt",
+          "blob": "a9e553a22e174ab850f3ba0b5675f06eb0dda62a"
+        }
+      ],
+      "changes": "Decorative gradient sweep on explicit activation, no hover-only action or arbitrary CSS.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "libraries-dev-liquid-shape",
+      "license": "MIT",
+      "repository": "https://github.com/Jakubantalik/Libraries.dev",
+      "revision": "9194b0e215390773abbc753da506b35a081ad501",
+      "licenseFile": {
+        "upstreamPath": "packages/liquid-gooey/LICENSE",
+        "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/LICENSE",
+        "blob": "705877123af19ac8b1f408d3efb7b6b4f6f52c1b"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/liquid-gooey/src/geometry.ts",
+          "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/geometry.ts.txt",
+          "blob": "5d74601872f7c38f7241cecb046245dde16b708a"
+        },
+        {
+          "upstreamPath": "packages/liquid-gooey/src/spring.ts",
+          "localPath": "third_party/libraries-dev/9194b0e215390773abbc753da506b35a081ad501/liquid-gooey/spring.ts.txt",
+          "blob": "2703ae18f11283ad1653a22da4844fd1839d5c3c"
+        }
+      ],
+      "changes": "Adapt only CSS-style corner overlap normalization and bounded spring simulation from public MIT geometry.ts and spring.ts. Static SVG silhouette with optional finite CSS transition, independently assembled semantic content. No full gooey renderer, React, image melt, model, Pro preset or third-party shader.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-code-comparison",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/code-comparison.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/code-comparison.tsx.txt",
+          "blob": "846eba5cc4fb1aee52c08f21adc75a969cca69d7"
+        }
+      ],
+      "changes": "Escaped plain-text paired code panels with bounded input and aligned line numbers; no Shiki, HTML injection or syntax-highlighting assets.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-terminal",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/terminal.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/terminal.tsx.txt",
+          "blob": "0131d2e4ccc6ef01986e8cd59be6a58b1e41649d"
+        }
+      ],
+      "changes": "Finite explicit replay of supplied inert log lines; no shell execution, no Motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-dock",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/dock.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/dock.tsx.txt",
+          "blob": "c62a97b100ff63abe9ac1c7013c886b94a89c990"
+        }
+      ],
+      "changes": "Native selection buttons and bounded CSS magnification, no icon assets, pointer tracking or arbitrary children.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-lens",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/lens.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/lens.tsx.txt",
+          "blob": "7f8cdbc2e15ee2e506d4ab6d602ec6a0e60a2ef4"
+        }
+      ],
+      "changes": "Native horizontal and vertical controls move a fixed magnifier over synthetic vector artwork; no user images, arbitrary children or remote resources.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "magic-ui-animated-list",
+      "license": "MIT",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "revision": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "licenseFile": {
+        "upstreamPath": "LICENSE.md",
+        "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/LICENSE.md",
+        "blob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "apps/www/registry/magicui/animated-list.tsx",
+          "localPath": "third_party/magic-ui/56da040f33c58a697d7c39bff9ea1d5eb50646d3/animated-list.tsx.txt",
+          "blob": "56028f0446caa9d320e63b5b4c7ed0ceea5a1093"
+        }
+      ],
+      "changes": "Bounded event list with finite explicit replay and visible final content; no automatic polling or Motion dependency.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-typeahead-listbox",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/typeahead.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/typeahead.ts.txt",
+          "blob": "fb34eead879747026ff921d4f61f633ffdf9d740"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/searchable.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/searchable.ts.txt",
+          "blob": "cccaf87aa8d7cda0cefe6dfee96be89a3ec8dfbc"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/query.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/query.ts.txt",
+          "blob": "e38aa38798e58f4f892efde7be3cf09aa5965b6b"
+        },
+        {
+          "upstreamPath": "packages/utilities/dom-query/src/shared.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/shared.ts.txt",
+          "blob": "c98506a51e985b757eed58e47bbc3af510527c53"
+        },
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt cyclic prefix lookup, repeated-key cycling and disabled skipping; explicitly fixed locale and event-time timeout without timer.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-range-selection",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt ordered inclusive value range excluding disabled items; explicit anchor, native toggle and shift selection.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-grid-navigation",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        },
+        {
+          "upstreamPath": "packages/utilities/collection/src/grid-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/grid-collection.ts.txt",
+          "blob": "7e5948816e1124679c563e9e3cf1c87f0347608d"
+        }
+      ],
+      "changes": "Adapt row/column navigation and skipping disabled cells with bounded rows, no external machine runtime.",
+      "runtimeDependencies": [],
+      "assets": []
+    },
+    {
+      "id": "zag-reorder-list",
+      "license": "MIT",
+      "repository": "https://github.com/chakra-ui/zag",
+      "revision": "cb6943c3a85bd9148fadc80b589ae78d33bd8065",
+      "licenseFile": {
+        "upstreamPath": "LICENSE",
+        "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/LICENSE",
+        "blob": "0180a1ab48795d8dd11fbe39625003a939e8a73c"
+      },
+      "noticeFiles": [],
+      "files": [
+        {
+          "upstreamPath": "packages/utilities/collection/src/list-collection.ts",
+          "localPath": "third_party/zag/cb6943c3a85bd9148fadc80b589ae78d33bd8065/list-collection.ts.txt",
+          "blob": "60bcca776c77c575421676cb5bc00da77de55604"
+        }
+      ],
+      "changes": "Adapt immutable move operation for single-item up/down and bounded drag/drop; no network or external drag framework.",
+      "runtimeDependencies": [],
+      "assets": []
+    }
+  ]
+}

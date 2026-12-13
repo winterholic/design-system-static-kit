@@ -6,7 +6,7 @@ import {z} from 'zod';
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy,
 } from '@winterholic/design-system-static-kit/service';
 import {COST, MAX_BODY_BYTES, TOOL_TIMEOUT_MS} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -152,6 +152,11 @@ export const TOOLS = [
     description:'고정 견본 ID 2~3개를 순서대로 독립 sandbox 문서에 조립한다. HTML 및 재생 JSON을 받으며 통합 상태나 실제 실행은 없다.',
     input:loose({version:z.union([z.literal(1),z.literal(2)]).optional(),mode:z.string().optional(),layout:z.string().optional(),items:z.array(z.string()).optional(),catalogVersion}),output:envelopeOf(anyObject),cost:3*COST.assemble,
   },
+  {
+    name:'assemble_external_study', title:'외부 재료 조립 후보', run:'assembleExternalStudy',
+    description:'border-beam, gesture 및 Magic UI 텍스트·패턴·모션 및 Libraries.dev Liquid Shape, Zag 키보드·선택·재정렬 후보의 격리된 실제 Core 견본과 전체 라이선스 고지 및 재생 요청을 받는다. 정식 재료 등록은 아니다.',
+    input:loose({version:z.number().optional(),preset:z.string().optional(),mode:z.string().optional(),visual:z.string().optional(),palette:z.string().optional(),subtokenSet:z.string().optional(),content:z.unknown().optional(),catalogVersion}),output:envelopeOf(anyObject),cost:COST.assemble,
+  },
 ];
 
 
@@ -187,6 +192,7 @@ const RUN = {
   listWorkspaceSpecimens: a => listWorkspaceSpecimens(withoutVersion(a)),
   assembleWorkspaceSpecimen: a => assembleWorkspaceSpecimen(withoutVersion(a)),
   assembleWorkspaceBoard: a => assembleWorkspaceBoard(withoutVersion(a)),
+  assembleExternalStudy: a => assembleExternalStudy(withoutVersion(a)),
   listEditOps: () => listEditOps(),
   applyEdit: a => applyEdit(withoutVersion(a)),
   explain: ({catalogVersion: _v, blueprint, manifest, ...opts}) => {
