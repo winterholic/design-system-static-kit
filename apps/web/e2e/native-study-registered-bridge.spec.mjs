@@ -1,2 +1,21 @@
 import {test,expect} from '@playwright/test';
 test('native board structured selection and registered purpose preview',async({page})=>{await page.goto('/studio/native-study?preset=native-board');const editor=page.getByTestId('native-study-editor');await expect(editor.getByRole('combobox',{name:'후보 1',exact:true})).toHaveValue('cascade-select');await editor.getByRole('combobox',{name:'후보 1',exact:true}).selectOption('angle-slider');await editor.getByRole('combobox',{name:'등록 재료 1',exact:true}).selectOption('purpose:media.image-comparison');await editor.getByRole('combobox',{name:'보드 배치',exact:true}).selectOption('stack');await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(editor.getByRole('button',{name:'HTML 다운로드'})).toBeEnabled();await expect(editor.locator('iframe')).toHaveAttribute('srcdoc',/data-purpose="media.image-comparison"/);await editor.locator('iframe').scrollIntoViewIfNeeded();const f=editor.frameLocator('iframe');await expect(f.locator('.native-study-board')).toHaveAttribute('data-layout','stack');await expect(f.locator('[data-native-control=angle-slider]')).toBeVisible();await expect(f.locator('[data-comp-slider]')).toBeAttached();await f.locator('[data-nc-range]').press('End');await expect(f.locator('[data-nc-number]')).toHaveValue('359');await expect(f.locator('[data-comp-slider]')).toHaveValue('50');});
+
+test('native board edits nested candidate content and order as one explicit Core draft',async({page})=>{
+ await page.goto('/studio/native-study?preset=native-board');const editor=page.getByTestId('native-study-editor'),raw=editor.getByLabel('견본 JSON'),exportButton=editor.getByRole('button',{name:'HTML 다운로드'}),preview=editor.locator('iframe');
+ const original=await preview.getAttribute('srcdoc');
+ const panel=editor.getByTestId('native-board-item-1'),crop=editor.getByTestId('native-board-item-2');
+ await panel.getByLabel('패널 1 제목',{exact:true}).fill('검토 항목');await crop.getByLabel('너비 (px)',{exact:true}).fill('160');
+ const draft=JSON.parse(await raw.inputValue());expect(draft.items[1].content.panels[0].label).toBe('검토 항목');expect(draft.items[2].content.crop.width).toBe(160);
+ await crop.getByRole('button',{name:'위로 이동'}).click();const moved=JSON.parse(await raw.inputValue());expect(moved.items.map(i=>i.preset)).toEqual(['cascade-select','image-crop','transition-panel']);expect(moved.items[1].content.crop.width).toBe(160);expect(moved.items[2].content.panels[0].label).toBe('검토 항목');
+ await expect(exportButton).toBeDisabled();await expect(preview).toHaveAttribute('srcdoc',original);
+ await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(exportButton).toBeEnabled();await expect(preview).toHaveAttribute('srcdoc',/검토 항목/);
+ await editor.getByTestId('native-board-item-1').getByRole('button',{name:'이 재료 기본값 복원'}).click();expect(JSON.parse(await raw.inputValue()).items[1]).toEqual({preset:'image-crop'});await expect(exportButton).toBeDisabled();
+ await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(exportButton).toBeEnabled();expect(JSON.parse(await raw.inputValue()).items[1].content.crop.width).toBe(240);expect(JSON.parse(await raw.inputValue()).items[2].content.panels[0].label).toBe('검토 항목');
+});
+test('new board selection obtains authoritative defaults only on explicit Apply',async({page})=>{
+ await page.goto('/studio/native-study?preset=native-board');const editor=page.getByTestId('native-study-editor'),raw=editor.getByLabel('견본 JSON'),preview=editor.locator('iframe'),download=editor.getByRole('button',{name:'HTML 다운로드'});
+ const initial=await preview.getAttribute('srcdoc');await editor.getByRole('combobox',{name:'후보 1',exact:true}).selectOption('angle-slider');expect(JSON.parse(await raw.inputValue()).items[0]).toEqual({preset:'angle-slider'});
+ await expect(editor.getByTestId('native-board-item-0').getByText('기본 내용을 사용합니다.',{exact:false})).toBeVisible();await expect(preview).toHaveAttribute('srcdoc',initial);await expect(download).toBeDisabled();
+ await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(download).toBeEnabled();const angle=editor.getByTestId('native-board-item-0').getByLabel('초기 각도 (도)',{exact:true});await expect(angle).toHaveValue('45');await angle.fill('90');expect(JSON.parse(await raw.inputValue()).items[0].content.value).toBe(90);await expect(download).toBeDisabled();
+});
