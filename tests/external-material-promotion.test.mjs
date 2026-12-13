@@ -11,6 +11,8 @@ test('candidate evidence reconciles with every real Core preset and pinned sourc
  assert.equal(r.counts.candidates,EXTERNAL_STUDY_PRESETS.length);
  assert.equal(r.counts.MIT+r.counts['Apache-2.0'],r.counts.candidates);
  assert.equal(r.counts.productionPromoted,0);
+ assert.equal(r.counts.historicalCI,r.counts.candidates);
+ assert.equal(r.counts.withoutHistoricalCI,0);
 });
 for(const [label,mutate] of [
  ['missing record',l=>l.records.pop()],
@@ -18,6 +20,12 @@ for(const [label,mutate] of [
  ['false promotion',l=>l.records[0].productionPromotion=true],
  ['overstated gate',l=>l.records[0].gates.X8='verified'],
  ['unknown CI reference',l=>l.records[0].observedCI='0'.repeat(40)],
+ ['out-of-scope CI reference',l=>{const old=l.observations.find(o=>o.evidenceKind==='historical-candidate');l.records.find(r=>!old.presetIds.includes(r.id)).observedCI=old.sha;}],
+ ['missing coverage',l=>delete l.observations[0].presetIds],
+ ['duplicate covered preset',l=>l.observations[0].presetIds.push(l.observations[0].presetIds[0])],
+ ['unknown covered preset',l=>l.observations[0].presetIds.push('not-a-preset')],
+ ['wrong replay count',l=>l.observations.find(o=>o.evidenceKind==='per-preset-replay').replayPassCount--],
+ ['missing core job',l=>delete l.observations.find(o=>o.evidenceKind==='per-preset-replay').coreJob],
  ['unscoped source',l=>l.records[0].sourceId='unknown'],
  ['missing blocker',l=>l.records[0].blockers=[]],
  ['missing gate',l=>delete l.records[0].gates.X4],
