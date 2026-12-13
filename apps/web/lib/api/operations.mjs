@@ -258,7 +258,7 @@ export const OPERATIONS = [
   {
     id: 'assembleExternalStudy', method: 'POST', path: '/api/v1/platform/external-study', summary: '외부 재료 조립 후보', cost: COST.assemble,
     description: '권리 범위를 고정한 격리 견본의 HTML, 재생 요청 및 전체 출처·라이선스. 정식 재료 등록이나 외부 서비스 실행이 아닙니다.',
-    body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Only workspace presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list {items}, lens {label}. Bounded inert text.'}}},
+    body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Workspace and signal presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list/icon-cloud {items}, lens {label}, glyph-matrix {label,state,seed}, animated-beam {labels,state}. Bounded inert text and state; no external execution.'}}},
     parse: ({body}) => ({args:body}), call: args => assembleExternalStudy(args),
   },
 ];
