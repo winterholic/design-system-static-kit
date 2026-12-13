@@ -16,3 +16,6 @@ test('missing or invalid evidence fails completeness, findings remain visible',(
 
 import {WORKSPACE_STUDY_CSS,SEAT_SHORT} from '../scripts/design-qa/workspace-output-study.mjs';
 test('readability study scopes mobile layout and keeps explicit seat state distinctions',()=>{assert.match(WORKSPACE_STUDY_CSS,/\.kit-grid:has\(\.kit-ctl-card\)/);assert.deepEqual(SEAT_SHORT,{available:'가능',reserved:'예약',unavailable:'불가'});assert.doesNotMatch(WORKSPACE_STUDY_CSS,/display:none|font-size:/);});
+
+import {WORKSPACE_STUDY_2_CSS} from '../scripts/design-qa/workspace-output-study.mjs';
+test('numbered timeline key and structured ledger notes retain prior study rules',()=>{assert.ok(WORKSPACE_STUDY_2_CSS.startsWith(WORKSPACE_STUDY_CSS));assert.match(WORKSPACE_STUDY_2_CSS,/timeline-study-key/);assert.match(WORKSPACE_STUDY_2_CSS,/ledger-study-note/);assert.doesNotMatch(WORKSPACE_STUDY_2_CSS,/display:none/);});

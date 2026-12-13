@@ -11,3 +11,9 @@
 Actions 49052056389 / 6f94230 / artifact 16649936309: 114/114 render, 318/318 width measurements, replay/runtime/overflow/unnamed/board isolation/empty scan 0. 기존 발견 222 errors: BODY_NARROW_COLUMN 76 (390), CONTROL_WRAP 74 (390:72,1024:2), CLIP_TEXT 72 (1440:36,1024:36). agent 48, topology 6, timeline 58, spatial 52, trade 32, civic 26, expression 0. 실제 390px agent approval PNG에서는 KPI와 별개로 대화·근거 카드가 2열, 본문 123px/16.1ch. timeline 절대 배치 막대 124×52에서 80px 잘림; spatial 좌석 48×48에서 상태 라벨 6.8px 잘림.
 
 workspaces-readable-1: 모바일의 긴 control-card 포함 격자만 1열, KPI 격자 유지. 시간축 막대의 실제 좌표/폭/기간 유지, 자식 grid min-width 교정과 전체 aria-label/title/원본 inspector. 좌석 48px 및 좌표 유지, 상태 단축(가능/예약/불가)과 전체 리스트/aria-label/title 유지. 연구 DOM에서만 적용하며 생산 byte와 검사 규칙은 그대로. 318×2 동일 환경 전수 비교, 실제 신규 진단/기존 진단 및 board 내부 경계, 재현 캡처를 기록. 오류 감소 여부/접근성 및 실제 조작 검증 전 승격 금지. #53과 독립.
+
+## 1차 실측 / 2차 잔여 오류 개선
+
+Actions 49052681584 / 082339c / artifact 16650480568: 636/636 측정, 222→32 layout errors, resolved 244(경고 포함), 신규/worsened/overflow/runtime/replay/board 경계 실패 0. 기존 모바일 본문/컨트롤 및 좌석 clip 해결. 실제 후보 report에서 남은 28건: project/reservation 시간축 1440/1024의 34.4~137.8px 막대에 전체 날짜/상태가 잘림. ledger 4건: 1024/390의 대사 기록 내 은행만 있음/원장 기록 없음/은행 5,000원 한 문장.
+
+workspaces-readable-2: desktop 실제 clip이 존재하는 timeline-view에만 번호 막대 및 전체 구간 key(번호·제목·트랙·상태/시간). 기존 button, 좌표/폭/높이, aria-label/pressed 및 클릭 이벤트 유지; mobile 원래 전체 텍스트 유지. ledger 대사 정보의 상태·원장·은행 값을 독립 줄로 표현, 원래 접근 이름 및 금액/누락 정보 보존. 기존 v1 코드/증거 유지. 원래 출력과 v2 636화면 재비교, timeline/ledger 영역 캡처 별도 보강. DOM 실험이므로 이후 runtime rerender/실제 조작/정식 revision 계약 검증이 별도 필요하다. 0 오류를 미감 승인으로 대체하지 않는다.

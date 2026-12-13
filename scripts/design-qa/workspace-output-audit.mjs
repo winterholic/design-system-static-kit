@@ -5,9 +5,9 @@ import {createHash} from 'node:crypto';
 import {WORKSPACE_SPECIMENS,WORKSPACE_BOARDS,WORKSPACE_DOMAINS,assembleWorkspaceSpecimen,assembleWorkspaceBoard,compileBlueprint} from '../../src/service/index.mjs';
 import {checkPage} from '../layout-quality/run.mjs';
 import {auditCases,summarize} from './workspace-output-plan.mjs';
-import {WORKSPACE_STUDY,WORKSPACE_STUDY_CSS,SEAT_SHORT,studyTransform} from './workspace-output-study.mjs';
+import {WORKSPACE_STUDY,WORKSPACE_STUDY_CSS,WORKSPACE_STUDY_2,WORKSPACE_STUDY_2_CSS,SEAT_SHORT,studyTransform} from './workspace-output-study.mjs';
 const revision=process.argv[3]??'baseline';
-if(!['baseline',WORKSPACE_STUDY].includes(revision))throw Error('Unknown closed workspace study');
+if(!['baseline',WORKSPACE_STUDY,WORKSPACE_STUDY_2].includes(revision))throw Error('Unknown closed workspace study');
 const out=resolve(process.argv[2]??'.qa/workspace-output');
 await mkdir(out,{recursive:true});
 const cases=auditCases(WORKSPACE_SPECIMENS,WORKSPACE_BOARDS),rows=[];
@@ -40,10 +40,10 @@ async function lane(){
     await page.setViewportSize({width,height:1000});await page.setContent(value.standalone,{waitUntil:'load',timeout:20000});
     await page.evaluate(()=>document.fonts.ready);
     const transforms=[];
-    if(revision===WORKSPACE_STUDY){
+    if(revision!=='baseline'){
      for(const frame of page.frames()){
       if(c.kind==='board'&&frame===page.mainFrame())continue;
-      transforms.push(await frame.evaluate(studyTransform,{css:WORKSPACE_STUDY_CSS,seatShort:SEAT_SHORT}));
+      transforms.push(await frame.evaluate(studyTransform,{revision,css:revision===WORKSPACE_STUDY_2?WORKSPACE_STUDY_2_CSS:WORKSPACE_STUDY_CSS,seatShort:SEAT_SHORT}));
      }
     }
     const [scan]=await checkPage(page,{widths:[width],height:1000,label:c.key});
@@ -66,7 +66,16 @@ async function lane(){
     await page.evaluate(()=>window.scrollTo(0,0));
     const screenshot=c.key+'--'+width+'.png';
     await page.screenshot({path:resolve(out,screenshot),animations:'disabled',timeout:20000});
-    row.widths.push({width,scan,dom,focus,board,screenshot,transforms});
+    const details=[];
+    if(c.kind==='specimen'&&(c.id.startsWith('timeline:')||c.id==='trade:ledger')){
+     const target=page.locator(c.id.startsWith('timeline:')?'.timeline-view':'.ledger-view');
+     for(let j=0;j<await target.count();j++){
+      const file=c.key+'--'+width+'--detail-'+j+'.png';
+      await target.nth(j).screenshot({path:resolve(out,file),animations:'disabled',timeout:20000});
+      details.push(file);
+     }
+    }
+    row.widths.push({width,scan,dom,focus,board,screenshot,transforms,details});
    }
    row.status='rendered';
   }catch(e){row.reason=String(e.message??e);}
