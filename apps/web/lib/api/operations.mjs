@@ -246,13 +246,13 @@ export const OPERATIONS = [
   {
     id: 'assembleWorkspaceSpecimen', method: 'POST', path: '/api/v1/platform/workspace-specimen', summary: '전문 견본의 실제 Core 출력', cost: COST.assemble,
     description: '고정 견본 ID를 선택해 HTML, 재생 요청 및 기존 기반 Blueprint를 돌려줍니다. 실제 업무를 실행하지 않습니다.',
-    body: {passthrough:true,required:['version','id','mode'],properties:{version:{type:'integer',const:1},id:{type:'string'},mode:{type:'string',enum:['light','dark']}}},
+    body: {passthrough:true,required:['version','id','mode'],properties:{version:{type:'integer',enum:[1,2]},id:{type:'string'},mode:{type:'string',enum:['light','dark']}}},
     parse: ({body}) => ({args:body}), call: args => assembleWorkspaceSpecimen(args),
   },
   {
     id: 'assembleWorkspaceBoard', method: 'POST', path: '/api/v1/platform/workspace-board', summary: '독립 전문 문서 보드 조립', cost: 3*COST.assemble,
     description: '등록 견본 2~3개를 격리 문서로 조합합니다. 패널끼리 상태·데이터를 공유하지 않으며 통합 Blueprint가 아닙니다.',
-    body: {passthrough:true,required:['version','mode','layout','items'],properties:{version:{type:'integer',const:1},mode:{type:'string',enum:['light','dark']},layout:{type:'string',enum:['columns','stack']},items:{type:'array',minItems:2,maxItems:3,uniqueItems:true,items:{type:'string'}}}},
+    body: {passthrough:true,required:['version','mode','layout','items'],properties:{version:{type:'integer',enum:[1,2]},mode:{type:'string',enum:['light','dark']},layout:{type:'string',enum:['columns','stack']},items:{type:'array',minItems:2,maxItems:3,uniqueItems:true,items:{type:'string'}}}},
     parse: ({body}) => ({args:body}), call: args => assembleWorkspaceBoard(args),
   },
 ];

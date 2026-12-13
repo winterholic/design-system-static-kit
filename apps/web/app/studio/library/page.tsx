@@ -15,20 +15,21 @@ export default async function WorkspaceLibrary({searchParams}:Props){
  const data=listWorkspaceSpecimens({q:s.q,group:s.group,domain:s.domain});
  if(!data.ok)return <PageShell eyebrow="Studio" title="전문 디자인 백과사전"><p role="alert">검색을 처리하지 못했습니다.</p></PageShell>;
  const domain=WORKSPACE_DOMAINS.find(d=>d.id===s.domain),selected=WORKSPACE_SPECIMENS.find(p=>p.id===s.preview);
- const preview=selected?specimenFor(selected.id,s.mode):null;
- const board=s.items.length>=2?boardFor(s.mode,s.layout,s.items):null;
+ const preview=selected?specimenFor(selected.id,s.mode,s.version):null;
+ const board=s.items.length>=2?boardFor(s.mode,s.layout,s.items,s.version):null;
  return <PageShell eyebrow="Library · Studio" title="전문 디자인 백과사전" lead="도메인의 실제 과업에서 출발해 기존 견본을 탐색하고 선택한 전문 작업 공간을 하나의 보드로 검토합니다. 합성 후보이며 전체 도메인 구현을 뜻하지 않습니다.">
   <nav aria-label="디자인 탐색 흐름" className={styles.links}><Link href="/explore" prefetch={false}>완성 디자인 전시</Link><Link href="/materials" prefetch={false}>등록 재료</Link><Link href="/studio/visual-study" prefetch={false}>시각 언어 비교</Link><Link href="/studio/assemble" prefetch={false}>범용 페이지 조립</Link></nav>
   <form method="get" action="/studio/library" role="search" aria-label="전문 견본 탐색" className={styles.controls}>
    <div className={styles.field}><label htmlFor="workspace-filter-q">검색</label><input id="workspace-filter-q" type="search" name="q" defaultValue={s.q} maxLength={80} placeholder="과업 또는 견본"/></div>
    <div className={styles.field}><label htmlFor="workspace-filter-group">표현군</label><select id="workspace-filter-group" name="group" defaultValue={s.group}><option value="">전체</option>{data.value.groups.map((g:{id:string;label:string})=><option value={g.id} key={g.id}>{g.label}</option>)}</select></div>
    <div className={styles.field}><label htmlFor="workspace-filter-domain">도메인</label><select id="workspace-filter-domain" name="domain" defaultValue={s.domain}><option value="">전체</option>{WORKSPACE_DOMAINS.map(d=><option value={d.id} key={d.id}>{d.id} · {d.label}</option>)}</select></div>
-   <input type="hidden" name="mode" value={s.mode}/><input type="hidden" name="layout" value={s.layout}/>{s.items.map(id=><input type="hidden" name="item" value={id} key={id}/>)}
+   {s.version===2&&<input type="hidden" name="version" value="2"/>}<input type="hidden" name="mode" value={s.mode}/><input type="hidden" name="layout" value={s.layout}/>{s.items.map(id=><input type="hidden" name="item" value={id} key={id}/>)}
    <button type="submit">검색 적용</button><Link href={workspaceLibraryHref({...s,q:'',group:'',domain:'',preview:''})}>필터 초기화</Link>
   </form>
+  <nav aria-label="전문 견본 렌더링 버전" className={styles.links}><Link href={workspaceLibraryHref({...s,version:1})} prefetch={false} aria-current={s.version!==2?'true':undefined}>기존 견본</Link><Link href={workspaceLibraryHref({...s,version:2})} prefetch={false} aria-current={s.version===2?'true':undefined}>가독성 개선 견본</Link></nav>
   {domain&&<section className={styles.evidence}><h2>{domain.id} · {domain.label}</h2><p>{relationLabel[domain.relation]} · {domain.task}</p><p>필요 재료: {domain.materials}</p><p>반례: {domain.edge}</p>{domain.legacyPath&&<Link href={domain.legacyPath} prefetch={false}>기존 작업 공간 경로</Link>}</section>}
   {selected&&<section className={styles.preview} aria-label="선택한 전문 견본" data-testid="workspace-library-preview"><header><h2>{selected.label}</h2><p>{selected.description}</p><Link href={workspaceLibraryHref({...s,preview:''})} prefetch={false}>미리보기 닫기</Link></header>
-   {preview?.ok?<><Thumb src={specimenHref(selected.id,s.mode)} title={selected.label+' 실제 미리보기'} width={1280} height={900} interactive retainOnScroll/><div className={styles.links}><a href={specimenHref(selected.id,s.mode,'standalone',true)}>HTML</a><a href={specimenHref(selected.id,s.mode,'envelope',true)}>재생 JSON</a><a href={specimenHref(selected.id,s.mode,'manifest',true)}>기반 Blueprint 및 기록</a></div></>:<p role="alert">Core 조립 실패: {preview&&!preview.ok?preview.errors.map(e=>e.code).join(', '):'확인 필요'}</p>}
+   {preview?.ok?<><Thumb src={specimenHref(selected.id,s.mode,'standalone',false,s.version)} title={selected.label+' 실제 미리보기'} width={1280} height={900} interactive retainOnScroll/><div className={styles.links}><a href={specimenHref(selected.id,s.mode,'standalone',true,s.version)}>HTML</a><a href={specimenHref(selected.id,s.mode,'envelope',true,s.version)}>재생 JSON</a><a href={specimenHref(selected.id,s.mode,'manifest',true,s.version)}>기반 Blueprint 및 기록</a></div></>:<p role="alert">Core 조립 실패: {preview&&!preview.ok?preview.errors.map(e=>e.code).join(', '):'확인 필요'}</p>}
   </section>}
   <div className={styles.workspace}>
    <section aria-label="전문 견본 목록"><h2>전문 견본 <span className={styles.muted}>{data.value.items.length} / {WORKSPACE_SPECIMENS.length}</span></h2><p className={styles.muted}>목록은 메타데이터만 읽습니다. 미리보기는 선택한 견본만 조립합니다.</p>
