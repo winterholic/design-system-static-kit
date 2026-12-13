@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {EXTERNAL_STUDY_PRESETS} from '../../src/service/external-study.mjs';
+import {NATIVE_STUDY_CATALOG} from '../../src/service/native-study.mjs';
+import {platformEnv} from '../../src/platform/compile.mjs';
+import {getPurposeFamily} from '../../src/platform/families/index.mjs';
+import {auditCandidateRoutes} from './candidate-routing.mjs';
+const data=JSON.parse(readFileSync(new URL('../../docs/dev/external-materials/candidate-routing.json',import.meta.url),'utf8'));
+const expected=[...EXTERNAL_STUDY_PRESETS.map(id=>({key:'external:'+id,composition:false})),...NATIVE_STUDY_CATALOG.map(x=>({key:'native:'+x.id,composition:x.kind==='composition'}))];
+const env=platformEnv();
+const report=auditCandidateRoutes(data,expected,id=>id.startsWith('purpose:')?!!getPurposeFamily(id):env.registry.has(id));
+console.log(JSON.stringify(report,null,2));
+if(!report.ok)process.exitCode=1;

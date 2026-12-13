@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {EXTERNAL_STUDY_PRESETS} from '../src/service/external-study.mjs';
+import {NATIVE_STUDY_CATALOG} from '../src/service/native-study.mjs';
+import {platformEnv} from '../src/platform/compile.mjs';
+import {getPurposeFamily} from '../src/platform/families/index.mjs';
+import {auditCandidateRoutes} from '../scripts/external-materials/candidate-routing.mjs';
+const read=()=>JSON.parse(readFileSync(new URL('../docs/dev/external-materials/candidate-routing.json',import.meta.url),'utf8'));
+const expected=[...EXTERNAL_STUDY_PRESETS.map(id=>({key:'external:'+id,composition:false})),...NATIVE_STUDY_CATALOG.map(x=>({key:'native:'+x.id,composition:x.kind==='composition'}))];
+const env=platformEnv(),exists=id=>id.startsWith('purpose:')?!!getPurposeFamily(id):env.registry.has(id),check=data=>auditCandidateRoutes(data,expected,exists);
+test('all existing isolated candidate IDs have review-only routes to real registered materials',()=>{const r=check(read());assert.equal(r.ok,true,r.errors.join('; '));assert.equal(r.productionPromotion,false);assert.equal(Object.values(r.counts).reduce((a,b)=>a+b,0),expected.length);assert.equal(r.counts['composition-only'],2);});
+test('candidate routes fail closed on unknown targets, missing rows or fake promotion',()=>{for(const mutate of [r=>r.productionPromotion=true,r=>r.rows.pop(),r=>r.rows.push(r.rows[0]),r=>r.rows[0].existingIds=['purpose:unknown.x'],r=>r.rows[0].existingIds=[],r=>r.rows[0].productionPromotion=true,r=>r.rows[0].relatedCandidates=['external:unknown'],r=>r.rows.find(x=>x.key==='native:native-board').route='new-review',r=>r.rows.find(x=>x.route==='candidate-overlap').relatedCandidates=[]]){const r=read();mutate(r);assert.equal(check(r).ok,false);}});
+test('related candidate references do not turn isolated presets into registered IDs',()=>{for(const r of read().rows)assert.equal(env.registry.has(r.key),false);});

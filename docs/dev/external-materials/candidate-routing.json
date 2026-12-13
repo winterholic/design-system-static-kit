@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "scope": "candidate-routing-review",
+  "baseline": "7d32debb3b35136f0d9086bb878ffda6eb7a5105",
+  "productionPromotion": false,
+  "rows": [
+    {
+      "key": "external:border-beam",
+      "route": "extend",
+      "existingIds": [
+        "surface:glow-glass",
+        "motion:expressive"
+      ],
+      "relatedCandidates": [],
+      "reason": "Bounded moving border; existing surface and motion roles are the integration anchors, not equivalent animation.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:gesture",
+      "route": "extend",
+      "existingIds": [
+        "motion:expressive"
+      ],
+      "relatedCandidates": [],
+      "reason": "Spring and resistance on direct manipulation need an explicit behavior contract; do not register a second generic motion theme.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:aurora-text",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Text-only gradient clipping; background aurora is not a text renderer.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:line-shadow-text",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Text shadow expression distinct from a background or card surface.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:dot-pattern",
+      "route": "reuse-first",
+      "existingIds": [
+        "background:brand-tint-dots"
+      ],
+      "relatedCandidates": [],
+      "reason": "Existing dot ornament; compare placement and contrast before adding a preset.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:grid-pattern",
+      "route": "reuse-first",
+      "existingIds": [
+        "background:blueprint-grid-lines"
+      ],
+      "relatedCandidates": [],
+      "reason": "Existing grid background; use the established contrast stops.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:striped-pattern",
+      "route": "extend",
+      "existingIds": [
+        "background:blueprint-grid-lines"
+      ],
+      "relatedCandidates": [],
+      "reason": "Diagonal line direction is a potential ornament variant, not another component.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:ripple",
+      "route": "extend",
+      "existingIds": [
+        "motion:expressive"
+      ],
+      "relatedCandidates": [],
+      "reason": "Decorative pulse requires bounded opt-in effect, not a duplicate theme.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:orbiting-circles",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Orbital arrangement and motion; preserve static fallback.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:blur-fade",
+      "route": "extend",
+      "existingIds": [
+        "motion:calm"
+      ],
+      "relatedCandidates": [],
+      "reason": "Enter/exit opacity is present; blur needs a bounded optional transition.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:scroll-progress",
+      "route": "extend",
+      "existingIds": [
+        "purpose:feedback.progress"
+      ],
+      "relatedCandidates": [],
+      "reason": "Progress semantics already exist; scroll observation is the distinct behavior.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:number-ticker",
+      "route": "extend",
+      "existingIds": [
+        "purpose:info.counter"
+      ],
+      "relatedCandidates": [],
+      "reason": "Static value display exists; add optional transition only after accessible final-value checks.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:word-rotate",
+      "route": "candidate-overlap",
+      "existingIds": [],
+      "relatedCandidates": [
+        "native:text-morph"
+      ],
+      "reason": "Compare with independent text morph before choosing a canonical text transition.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:typing-animation",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Decorative reveal of a known string, not an AI stream or live typing indicator.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:animated-circular-progress-bar",
+      "route": "reuse-first",
+      "existingIds": [
+        "purpose:feedback.circular-progress"
+      ],
+      "relatedCandidates": [],
+      "reason": "Registered progress semantics and determinate/indeterminate states; specimen slider is a demonstration control.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:glare-hover",
+      "route": "extend",
+      "existingIds": [
+        "surface:glow-glass"
+      ],
+      "relatedCandidates": [],
+      "reason": "Pointer-dependent highlight can be an opt-in surface effect.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:liquid-shape",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Bounded procedural silhouette; not evidence of a WebGL shader contract.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:code-comparison",
+      "route": "extend",
+      "existingIds": [
+        "purpose:table.diff"
+      ],
+      "relatedCandidates": [],
+      "reason": "Diff semantics overlap; paired code layout and copy behavior require review.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:terminal",
+      "route": "extend",
+      "existingIds": [
+        "purpose:table.log-viewer"
+      ],
+      "relatedCandidates": [],
+      "reason": "Sequential synthetic logs; do not introduce a second log viewer or command execution.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:dock",
+      "route": "extend",
+      "existingIds": [
+        "purpose:navigation.bottom"
+      ],
+      "relatedCandidates": [],
+      "reason": "Dock focus and optional magnification differ from fixed bottom navigation.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:lens",
+      "route": "new-review",
+      "existingIds": [
+        "purpose:media.responsive-image"
+      ],
+      "relatedCandidates": [],
+      "reason": "Magnification behavior is distinct from an image display; related target only.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:animated-list",
+      "route": "extend",
+      "existingIds": [
+        "purpose:card.activity",
+        "purpose:work.task-list"
+      ],
+      "relatedCandidates": [],
+      "reason": "Sequence is an optional presentation behavior over existing activity/list structure.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:typeahead-listbox",
+      "route": "reuse-first",
+      "existingIds": [
+        "base-component:select-control"
+      ],
+      "relatedCandidates": [],
+      "reason": "Existing select has keyboard/search behavior; compare typeahead before porting another listbox.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:range-selection",
+      "route": "extend",
+      "existingIds": [
+        "purpose:work.task-list"
+      ],
+      "relatedCandidates": [],
+      "reason": "Contiguous item selection is not a numerical range slider; retain task-list structure.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:grid-navigation",
+      "route": "extend",
+      "existingIds": [
+        "purpose:table.dense"
+      ],
+      "relatedCandidates": [],
+      "reason": "Roving grid focus needs a reusable behavior contract, not a duplicate table.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:reorder-list",
+      "route": "extend",
+      "existingIds": [
+        "purpose:work.task-list"
+      ],
+      "relatedCandidates": [],
+      "reason": "Keyboard reordering is an optional list behavior, with explicit state ownership.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:hexagon-pattern",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Hexagonal ornament is a candidate background expression; no approved registration.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:retro-grid",
+      "route": "extend",
+      "existingIds": [
+        "background:blueprint-grid-lines"
+      ],
+      "relatedCandidates": [],
+      "reason": "Perspective is an optional grid expression; preserve readable text and contrast.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:noise-texture",
+      "route": "reuse-first",
+      "existingIds": [
+        "background:noise-grain"
+      ],
+      "relatedCandidates": [],
+      "reason": "Existing low-contrast texture covers the basic purpose; compare actual visible output.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:progressive-blur",
+      "route": "extend",
+      "existingIds": [
+        "background:frosted-pane"
+      ],
+      "relatedCandidates": [],
+      "reason": "Edge-varying blur differs from an existing frosted surface; budget and fallback review required.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:light-rays",
+      "route": "extend",
+      "existingIds": [
+        "background:aurora-glow-geometric"
+      ],
+      "relatedCandidates": [],
+      "reason": "Decorative directional light belongs in existing background/ornament architecture.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:meteors",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Bounded moving streaks need opt-in lifecycle and static fallback.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:glyph-matrix",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Synthetic state visualization needs equivalent accessible text and real task mapping.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:animated-beam",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Flow connections need graph semantics; decorative beam is not a complete graph renderer.",
+      "productionPromotion": false
+    },
+    {
+      "key": "external:icon-cloud",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Spatial icon layout needs static/list equivalent and unique semantics.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:cascade-select",
+      "route": "extend",
+      "existingIds": [
+        "purpose:form.grouped-select"
+      ],
+      "relatedCandidates": [],
+      "reason": "Dependent parent/child selection differs from a grouped single select; reuse selection primitives.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:inline-edit",
+      "route": "extend",
+      "existingIds": [
+        "purpose:form.settings"
+      ],
+      "relatedCandidates": [],
+      "reason": "Local edit/commit/cancel can extend existing form patterns; persistence is not implied.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:angle-slider",
+      "route": "extend",
+      "existingIds": [
+        "purpose:form.slider"
+      ],
+      "relatedCandidates": [],
+      "reason": "Numeric range is existing; circular pointer interaction is the extra capability.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:text-morph",
+      "route": "candidate-overlap",
+      "existingIds": [],
+      "relatedCandidates": [
+        "external:word-rotate"
+      ],
+      "reason": "Compare two-label morph with existing external rotation; preserve semantic final text.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:text-scramble",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Decorative character reveal; no separate semantic content or random compiler output.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:transition-panel",
+      "route": "extend",
+      "existingIds": [
+        "purpose:navigation.tabs"
+      ],
+      "relatedCandidates": [],
+      "reason": "Existing tab semantics should be reused; only panel transition is new.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:tilt-card",
+      "route": "extend",
+      "existingIds": [
+        "purpose:card.feature",
+        "surface:soft-layered"
+      ],
+      "relatedCandidates": [],
+      "reason": "Optional pointer tilt over existing card and surface roles.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:image-crop",
+      "route": "new-review",
+      "existingIds": [
+        "purpose:media.responsive-image"
+      ],
+      "relatedCandidates": [],
+      "reason": "Bounded crop is a distinct interaction; image display is a related anchor only.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:signature-pad",
+      "route": "new-review",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Synthetic local drawing only, not legal signing or identity verification.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:creative-review",
+      "route": "composition-only",
+      "existingIds": [
+        "purpose:media.image-comparison"
+      ],
+      "relatedCandidates": [
+        "native:image-crop",
+        "native:signature-pad"
+      ],
+      "reason": "Existing composition combines comparison, crop and sample drawing; never count it as a new primitive.",
+      "productionPromotion": false
+    },
+    {
+      "key": "native:native-board",
+      "route": "composition-only",
+      "existingIds": [],
+      "relatedCandidates": [],
+      "reason": "Existing bounded board combines registered examples and independent candidates; not a new material.",
+      "productionPromotion": false
+    }
+  ]
+}
