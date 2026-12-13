@@ -11,9 +11,20 @@ test('library search, preview, board selection, replay and truthful domain gaps'
  const e=await request.get(await preview.getByRole('link',{name:'재생 JSON'}).getAttribute('href'));const h=await request.get(await preview.getByRole('link',{name:'HTML',exact:true}).getAttribute('href'));const r=assembleWorkspaceSpecimen(await e.json());expect(r.ok).toBe(true);expect(await h.text()).toBe(r.value.standalone);
  await page.getByRole('link',{name:'연구 결과 검토',exact:true}).click();await expect(page.getByTestId('workspace-board-items').locator('li')).toHaveCount(3);
  const b=await request.get(await page.getByRole('link',{name:'보드 재생 JSON'}).getAttribute('href'));const html=await request.get(await page.getByRole('link',{name:'보드 HTML',exact:true}).getAttribute('href'));const built=assembleWorkspaceBoard(await b.json());expect(built.ok).toBe(true);expect(await html.text()).toBe(built.value.standalone);
- await page.getByTestId('workspace-board-items').locator('li').last().getByRole('link',{name:'위로',exact:true}).click();
- const reordered=await request.get(await page.getByRole('link',{name:'보드 재생 JSON'}).getAttribute('href'));
- expect((await reordered.json()).items).toEqual([built.value.envelope.items[0],built.value.envelope.items[2],built.value.envelope.items[1]]);
+ const order=[built.value.envelope.items[0],built.value.envelope.items[2],built.value.envelope.items[1]];
+ const move=page.getByTestId('workspace-board-items').locator('li').last().getByRole('link',{name:'위로',exact:true});
+ await move.click();
+ // Next Link navigation is asynchronous. Wait for both the URL and the new
+ // server-rendered export link before requesting the independently replayable document.
+ await expect(page).toHaveURL(url=>JSON.stringify(url.searchParams.getAll('item'))===JSON.stringify(order));
+ const exportLink=page.getByRole('link',{name:'보드 재생 JSON'});
+ await expect.poll(async()=>new URL(await exportLink.getAttribute('href'),page.url()).searchParams.getAll('item')).toEqual(order);
+ const reordered=await request.get(await exportLink.getAttribute('href'));
+ expect(reordered.ok()).toBe(true);
+ expect((await reordered.json()).items).toEqual(order);
+ const reorderedHtml=await request.get(await page.getByRole('link',{name:'보드 HTML',exact:true}).getAttribute('href'));
+ const reorderedBuild=assembleWorkspaceBoard({ ...built.value.envelope,items:order });
+ expect(reorderedBuild.ok).toBe(true);expect(await reorderedHtml.text()).toBe(reorderedBuild.value.standalone);
  await page.goto('/studio/library');await page.getByLabel('검색',{exact:true}).fill('파형');await page.getByRole('button',{name:'검색 적용'}).click();await expect(page.getByTestId('workspace-library-list').locator('li')).toHaveCount(2);
  await page.goto('/studio/library?domain=D10');await expect(page.getByTestId('workspace-library-list').locator('li')).toHaveCount(0);
  expect((await request.get('/platform/workspace-board?item=unknown&item=timeline:project')).status()).toBe(400);
