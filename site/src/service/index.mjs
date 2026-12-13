@@ -51,3 +51,5 @@ export {assembleVisualStudy, VISUAL_STUDY_PRESETS} from './visual-study.mjs';
 export {listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, WORKSPACE_SPECIMENS, WORKSPACE_DOMAINS, WORKSPACE_BOARDS} from './workspace-catalog.mjs';
 
 export {assembleExternalStudy, EXTERNAL_STUDY_PRESETS} from './external-study.mjs';
+
+export {listNativeStudies,assembleNativeStudy,NATIVE_STUDY_PRESETS,NATIVE_STUDY_CATALOG} from './native-study.mjs';

@@ -3,6 +3,7 @@
 import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
+import {attachNativeStudy} from './native-study-assembly.mjs';
 export const NATIVE_MOTION_STUDIES=Object.freeze(["text-morph","text-scramble","transition-panel","tilt-card"]);
 const presets=NATIVE_MOTION_STUDIES,defaults={"text-morph":{"labels":["Draft","Ready for review"]},"text-scramble":{"labels":["System ready","Build verified"]},"transition-panel":{"panels":[{"label":"Overview","body":"Review the current task."},{"label":"Checks","body":"Confirm the required evidence."},{"label":"Notes","body":"Record the next action."}]},"tilt-card":{"label":"Interactive surface","body":"Pointer movement changes the visual perspective."}};
 const plain=(x,keys)=>isPlain(x)&&Object.keys(x).every(k=>keys.includes(k));
@@ -37,9 +38,7 @@ export function assembleNativeMotionStudy(request){
   const content=normalizeNativeMotion(request.preset,request.content);if(!content)return fail([badRequest('$args.content','Invalid bounded motion content')]);
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-motion-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
   if(!base.ok)return base;
-  const fragment='<section class="nm-study" data-native-motion="'+request.preset+'">'+render(request.preset,content)+'</section>',html=fragment+base.value.html,combined=base.value.script+script;
-  const standalone=base.value.standalone.replace('</style>',()=>css+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html).replace('<script>'+base.value.script+'</script>',()=>'<script>'+combined+'</script>');
-  if(!standalone.includes(fragment)||!standalone.includes('<script>'+combined+'</script>')||!standalone.includes(css))return fail([badRequest('$args','Unexpected Core standalone shape')]);
-  return ok({...base.value,html,css:base.value.css+css,script:combined,standalone,envelope:{version:1,preset:request.preset,mode:request.mode,content},nativeMotionStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}},base.warnings);
+  const fragment='<section class="nm-study" data-native-motion="'+request.preset+'">'+render(request.preset,content)+'</section>';
+  return attachNativeStudy(base,{fragment,css,script,request,content,before:true,metadata:{nativeMotionStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}}});
  });
 }

@@ -3,6 +3,7 @@
 import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
+import {attachNativeStudy} from './native-study-assembly.mjs';
 export const NATIVE_CONTROL_STUDIES=Object.freeze(["cascade-select","inline-edit","angle-slider"]);
 const defaults={"cascade-select":{"groups":[{"id":"build","label":"Build","options":[{"id":"lint","label":"Lint"},{"id":"test","label":"Test"}]},{"id":"release","label":"Release","options":[{"id":"preview","label":"Preview"},{"id":"publish","label":"Publish","disabled":true}]},{"id":"archive","label":"Archive","options":[]}],"group":"build","option":"lint"},"inline-edit":{"value":"Release checklist"},"angle-slider":{"value":45}};
 const plain=(v,keys)=>isPlain(v)&&Object.keys(v).every(k=>keys.includes(k));
@@ -51,9 +52,6 @@ export function assembleNativeControlStudy(request){
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-control-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
   if(!base.ok)return base;
   const fragment='<section class="nc-study" data-native-control="'+request.preset+'">'+render(request.preset,content)+'</section>';
-  const html=fragment+base.value.html,combined=base.value.script+script;
-  const standalone=base.value.standalone.replace('</style>',()=>css+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html).replace('<script>'+base.value.script+'</script>',()=>'<script>'+combined+'</script>');
-  if(!standalone.includes(fragment)||!standalone.includes('<script>'+combined+'</script>')||!standalone.includes(css))return fail([badRequest('$args','Unexpected Core standalone shape')]);
-  return ok({...base.value,html,css:base.value.css+css,script:combined,standalone,envelope:{version:1,preset:request.preset,mode:request.mode,content},nativeControlStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}},base.warnings);
+  return attachNativeStudy(base,{fragment,css,script,request,content,before:true,metadata:{nativeControlStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset}}});
  });
 }

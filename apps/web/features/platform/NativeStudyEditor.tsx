@@ -1,0 +1,17 @@
+'use client';
+import {useState,useRef,useEffect} from 'react';
+import type {Envelope} from './types';
+import styles from './native-study.module.css';
+type Value={standalone:string;envelope:{version:number;preset:string;mode:string;content:unknown};nativeStudy:{label:string;kind:string;status:string}};
+export function NativeStudyEditor({initial}:{initial:Value}){
+ const [applied,setApplied]=useState(initial),[draft,setDraft]=useState(()=>JSON.stringify(initial.envelope.content,null,2)),[pending,setPending]=useState(false),[error,setError]=useState('');
+ const active=useRef<AbortController|null>(null),urls=useRef(new Set<string>());
+ useEffect(()=>()=>{active.current?.abort();for(const url of urls.current)URL.revokeObjectURL(url);urls.current.clear();},[]);
+ const dirty=draft!==JSON.stringify(applied.envelope.content,null,2);
+ async function apply(){if(active.current)return;setError('');let content:unknown;try{if(draft.length>24000)throw new Error('JSON이 너무 큽니다.');content=JSON.parse(draft);}catch(e){setError(e instanceof Error?e.message:'잘못된 JSON');return;}
+ const controller=new AbortController();active.current=controller;setPending(true);
+ try{const res=await fetch('/api/v1/platform/native-study',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...initial.envelope,content}),signal:controller.signal,cache:'no-store'});const r=await res.json() as Envelope<Value>;if(!r.ok)throw new Error(r.errors.map(e=>e.path+': '+e.message).join(' · '));if(!res.ok||!r.value?.standalone||r.value.envelope.preset!==initial.envelope.preset||r.value.envelope.mode!==initial.envelope.mode)throw new Error('조립 응답 불일치');if(!controller.signal.aborted){setApplied(r.value);setDraft(JSON.stringify(r.value.envelope.content,null,2));}}
+ catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'조립 실패');}finally{if(active.current===controller){active.current=null;if(!controller.signal.aborted)setPending(false);}}}
+ function download(html:boolean){const url=URL.createObjectURL(new Blob([html?applied.standalone:JSON.stringify(applied.envelope,null,2)+'\n'],{type:html?'text/html;charset=utf-8':'application/json;charset=utf-8'}));urls.current.add(url);const a=document.createElement('a');a.href=url;a.download=applied.envelope.preset+(html?'.html':'-replay.json');a.click();window.setTimeout(()=>{URL.revokeObjectURL(url);urls.current.delete(url);},1000);}
+ return <section data-testid="native-study-editor" className={styles.editor}><h2>{initial.nativeStudy.label}</h2><p>합성 데이터만 사용하세요. 후보별 JSON 콘텐츠를 편집할 수 있습니다.</p><form onSubmit={e=>{e.preventDefault();void apply();}}><label>견본 JSON<textarea rows={8} maxLength={24000} value={draft} disabled={pending} onChange={e=>setDraft(e.target.value)}/></label><div className={styles.actions}><button disabled={pending} type="submit">데이터 적용</button><button type="button" disabled={pending} onClick={()=>{setDraft(JSON.stringify(initial.envelope.content,null,2));setError('');}}>기본값 복원</button></div></form>{error&&<p role="alert">{error}</p>}<p role="status">{pending?'조립 중':dirty?'미적용 변경 사항':'현재 Core 결과'}</p><iframe key={applied.standalone} title="독립 재료 미리보기" srcDoc={applied.standalone} sandbox="allow-scripts allow-downloads" loading="lazy" className={styles.frame}/><div className={styles.actions}><button type="button" disabled={pending||dirty} onClick={()=>download(true)}>HTML 다운로드</button><button type="button" disabled={pending||dirty} onClick={()=>download(false)}>재생 JSON 다운로드</button></div></section>;
+}

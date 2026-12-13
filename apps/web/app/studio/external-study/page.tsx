@@ -11,7 +11,7 @@ export default async function ExternalStudyPage({searchParams}:Props){
  const sp=await searchParams,q=new URLSearchParams(Object.entries(sp).flatMap(([k,v])=>Array.isArray(v)?v.map(x=>[k,x]):v===undefined?[]:[[k,v]]) as [string,string][]),s=readExternalStudy(q);
  const result=s?.preset?externalStudyFor(s.preset,s.mode):null;
  return <PageShell eyebrow="Studio · EXT" title="외부 재료 연구" lead="오픈소스에서 도입한 실제 조립 후보입니다. 정식 재료 등록과 미감·성능 승인은 별도입니다.">
- <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
+ <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/native-study" prefetch={false}>독립 재료 연구</Link><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
  {!s?<p role="alert">잘못된 선택입니다. <Link href="/studio/external-study">초기화</Link></p>:<>
  <form action="/studio/external-study" method="get" className={styles.controls}>
  <label>재료<select name="preset" defaultValue={s.preset}><option value="">선택하지 않음</option>{EXTERNAL_STUDY_PRESETS.map(id=><option value={id} key={id}>{STUDY_LABELS[id as keyof typeof STUDY_LABELS]}</option>)}</select></label>

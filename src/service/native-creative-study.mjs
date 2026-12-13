@@ -3,6 +3,7 @@ import {assembleComponents} from './platform-components.mjs';
 import {getPurposeFamily} from '../platform/families/index.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
+import {attachNativeStudy} from './native-study-assembly.mjs';
 export const NATIVE_CREATIVE_STUDIES=Object.freeze(["image-crop","signature-pad","creative-review"]);
 const presets=NATIVE_CREATIVE_STUDIES,defaults={"image-crop":{"crop":{"x":40,"y":24,"width":240,"height":144}},"signature-pad":{"strokes":[]},"creative-review":{"crop":{"x":40,"y":24,"width":240,"height":144},"strokes":[]}};
 const plain=(x,keys)=>isPlain(x)&&Object.keys(x).every(k=>keys.includes(k));
@@ -30,9 +31,7 @@ export function assembleNativeCreativeStudy(request){
   const comparison='purpose:media.image-comparison',review=request.preset==='creative-review';
   const items=review?[{purpose:comparison,visual:'family:quiet',...getPurposeFamily(comparison).example,id:'creative-comparison'}]:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-creative-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}];
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items});if(!base.ok)return base;
-  const fragment='<section class="ncr-study" data-native-creative="'+request.preset+'">'+(content.crop?cropView(content.crop):'')+(content.strokes?signView(content.strokes):'')+'</section>',html=base.value.html+fragment,combined=base.value.script+script;
-  const standalone=base.value.standalone.replace('</style>',()=>css+'</style>').replace('<body>'+base.value.html,()=>'<body>'+html).replace('<script>'+base.value.script+'</script>',()=>'<script>'+combined+'</script>');
-  if(!standalone.includes(fragment)||!standalone.includes('<script>'+combined+'</script>')||!standalone.includes(css))return fail([badRequest('$args','Unexpected Core standalone shape')]);
-  return ok({...base.value,html,css:base.value.css+css,script:combined,standalone,envelope:{version:1,preset:request.preset,mode:request.mode,content},nativeCreativeStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset,reusedPurpose:review?comparison:null}},base.warnings);
+  const fragment='<section class="ncr-study" data-native-creative="'+request.preset+'">'+(content.crop?cropView(content.crop):'')+(content.strokes?signView(content.strokes):'')+'</section>';
+  return attachNativeStudy(base,{fragment,css,script,request,content,before:false,metadata:{nativeCreativeStudy:{status:'isolated-candidate',implementation:'independent-browser-standard',preset:request.preset,reusedPurpose:review?comparison:null}}});
  });
 }

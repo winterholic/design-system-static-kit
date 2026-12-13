@@ -3,7 +3,7 @@
 import {
   CATALOG_KINDS, RENDER_REVISIONS, compileBlueprint, explainDecisions, getComponentSpec, getSchema, listCatalog, validateBlueprint, assembleBlueprint, assembleDesign, listMaterials, getMaterial,
   listPlatformMaterials, getPlatformMaterial, recommendMaterials, checkCompatibility, proposeSubtokenSets, assembleComponents, listEditOps, applyEdit,
-  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS,
+  listWorkspaceSpecimens, assembleWorkspaceSpecimen, assembleWorkspaceBoard, assembleExternalStudy, EXTERNAL_STUDY_PRESETS, listNativeStudies, assembleNativeStudy, NATIVE_STUDY_PRESETS,
 } from '@winterholic/design-system-static-kit/service';
 import {COST} from './limits.mjs';
 import {channelError} from './diagnostics.mjs';
@@ -260,6 +260,18 @@ export const OPERATIONS = [
     description: '권리 범위를 고정한 격리 견본의 HTML, 재생 요청 및 전체 출처·라이선스. 정식 재료 등록이나 외부 서비스 실행이 아닙니다.',
     body: {passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...EXTERNAL_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},visual:{type:'string'},palette:{type:'string'},subtokenSet:{type:'string'},content:{type:'object',description:'Only workspace presets: code-comparison {filename,before,after}, terminal {lines}, dock/animated-list {items}, lens {label}. Bounded inert text.'}}},
     parse: ({body}) => ({args:body}), call: args => assembleExternalStudy(args),
+  },
+  {
+    id:'listNativeStudies',method:'GET',path:'/api/v1/platform/native-studies',summary:'독립 재료 후보 탐색',
+    description:'메타데이터만 조회합니다. 정식 재료 또는 호환성 승인이 아닙니다.',
+    parameters:[...['q','group'].map(name=>({name,in:'query',schema:{type:'string'}})),VERSION_PARAM],
+    parse:({url})=>queryToArgs(url),call:args=>listNativeStudies(args),
+  },
+  {
+    id:'assembleNativeStudy',method:'POST',path:'/api/v1/platform/native-study',summary:'독립 재료 후보 조립',cost:COST.assemble,
+    description:'고정 후보 ID와 제한된 JSON 콘텐츠로 격리 HTML을 반환합니다. 임의 코드, URL, 파일, 정식 등록은 지원하지 않습니다.',
+    body:{passthrough:true,required:['version','preset','mode'],properties:{version:{type:'integer',const:1},preset:{type:'string',enum:[...NATIVE_STUDY_PRESETS]},mode:{type:'string',enum:['light','dark']},content:{type:'object'}}},
+    parse:({body})=>({args:body}),call:args=>assembleNativeStudy(args),
   },
 ];
 
