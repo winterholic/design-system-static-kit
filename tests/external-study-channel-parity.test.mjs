@@ -21,3 +21,13 @@ test('external studies preserve source and identical Core/REST/MCP/CLI results',
  const op=buildOpenApi().paths['/api/v1/platform/external-study'].post;
  assert.deepEqual(op.requestBody.content['application/json'].schema.properties.preset.enum,[...EXTERNAL_STUDY_PRESETS,...EXTERNAL_STUDY_DOMAIN_PRESETS.map(p=>p.id)]);
 });
+
+test('domain recipe Core, REST, MCP and CLI exact parity',async()=>{
+ const client=await mcpConnect('modern');try{
+ for(const q of [...EXTERNAL_STUDY_DOMAIN_PRESETS.map(p=>({version:1,preset:p.id,mode:'dark'})),{version:1,preset:'domain:developer-review',mode:'light',content:{html:'bad'}}]){
+ const core=assembleExternalStudy(q);assert.equal(core.ok,!Object.hasOwn(q,'content'),JSON.stringify(core.errors));
+ const viaRest=await rest('POST','/api/v1/platform/external-study',{body:q}),viaMcp=await client.callTool({name:'assemble_external_study',arguments:q});
+ assert.equal(viaRest.status,core.ok?200:400);assert.deepEqual(viaRest.json,JSON.parse(JSON.stringify(core)));assert.deepEqual(viaMcp.structuredContent,JSON.parse(JSON.stringify(core)));assert.deepEqual(runPlatformCommand('external-study',q),core);
+ }
+ }finally{await client.close();}
+});

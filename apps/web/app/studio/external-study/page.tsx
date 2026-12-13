@@ -11,7 +11,7 @@ type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ExternalStudyPage({searchParams}:Props){
  const sp=await searchParams,q=new URLSearchParams(Object.entries(sp).flatMap(([k,v])=>Array.isArray(v)?v.map(x=>[k,x]):v===undefined?[]:[[k,v]]) as [string,string][]),s=readExternalStudy(q);
  const result=s?.preset?externalStudyFor(s.preset,s.mode):null,selected=s?.preset?studyMetadata(s.preset):undefined;
- const visible=s?filterStudies(s):[],domain=EXTERNAL_STUDY_DOMAIN_PRESETS.find(p=>p.id===s?.preset);
+ const visible=s?filterStudies(s):[],domain=EXTERNAL_STUDY_DOMAIN_PRESETS.find((p:{id:string;label:string})=>p.id===s?.preset);
  return <PageShell eyebrow="Studio · EXT" title="외부 재료 연구" lead="외부 오픈소스 기반 실제 조립 후보를 탐색합니다. 정식 재료 등록과 미감·성능 승인은 별도입니다.">
  <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
  {!s?<p role="alert">잘못된 선택입니다. <Link href="/studio/external-study">초기화</Link></p>:<>
