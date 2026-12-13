@@ -14,3 +14,11 @@ node scripts/design-qa/external-performance-audit.mjs .qa/external-performance
 ```
 
 Synthetic matrix and completeness helper checked in connector; actual Core compilation, Chromium measurement, and repository tests pending exact candidate CI. Next: inspect actual report, fix material-specific findings, establish budgets from repeated baseline measurements, and add explicit activation, visibility and 20-cycle resource recovery probes. Human review remains pending.
+
+## Version 2 measurement correction (2026-12-13 KST)
+
+Historical run 49116518810 remains version 1 evidence: 288/288 default-state cases, zero runtime-boundary/overflow/reduced-motion findings. It must not be compared as a directly equivalent timing or heap benchmark. Its exposed performance.memory readings were all 10,000,000 bytes, and the first baseline compile included cold-start work.
+
+The new report uses three measured rounds (864 samples for the current 288-case matrix), a separate compiler/browser warm-up, and matched per-round baselines with rotating/reversing case order. Each sample still has a fresh context. CDP Runtime.getHeapUsage and Memory.getDOMCounters run after timed observations and explicit GC; all raw samples and median paired deltas are retained. Aggregate timing/heap values are medians; overflow, canvas/iframe and active-animation counts use maxima, and request/error observations are retained across repeats. Missing samples, output drift and invalid CDP metrics fail completeness. Report version 2 is explicit; old artifacts are unchanged.
+
+This is a warmed default-state diagnostic, not cold start, a peak heap measure, a memory-leak proof, a physical-device benchmark or a performance budget. Browser/automation overhead remains. Exact new CI pending; synthetic helper validation covers paired deltas, missing samples and repeat output drift. No production render changes.
