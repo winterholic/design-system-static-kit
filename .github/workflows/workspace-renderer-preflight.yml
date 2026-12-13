@@ -1,0 +1,40 @@
+name: Workspace renderer preflight
+on:
+  push:
+    branches: ['candidate/workspace-renderer-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/workspace-readable.test.mjs tests/workspace-catalog.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/workspace-readable.spec.mjs
+      - run: node scripts/design-qa/workspace-renderer-audit.mjs "${{ runner.temp }}/workspace-renderer/baseline"
+      - run: node scripts/design-qa/workspace-renderer-audit.mjs "${{ runner.temp }}/workspace-renderer/candidate" workspace-2
+      - run: node scripts/design-qa/workspace-renderer-compare.mjs "${{ runner.temp }}/workspace-renderer"
+      - run: npm run audit
+      - run: npm run docs
+      - run: npm run build
+      - run: node scripts/check-generated.mjs
+      - name: Export actual generated drift
+        if: always()
+        run: |
+          mkdir -p "${{ runner.temp }}/workspace-renderer"
+          git diff --binary -- site docs > "${{ runner.temp }}/workspace-renderer/generated.patch"
+          git diff --name-only -- site docs > "${{ runner.temp }}/workspace-renderer/changed.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-renderer-evidence
+          path: ${{ runner.temp }}/workspace-renderer/
+          retention-days: 14

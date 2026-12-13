@@ -1,0 +1,36 @@
+name: Media renderer preflight
+on:
+  push:
+    branches: ['candidate/media-renderer-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/platform-media-composition.test.mjs tests/platform-template-quality.test.mjs
+      - run: npm run audit
+      - run: npm run docs
+      - run: npm run build
+      - run: node scripts/check-generated.mjs
+      - name: Export actual generated drift
+        if: always()
+        run: |
+          mkdir -p "${{ runner.temp }}/media-renderer"
+          git diff --binary -- site docs > "${{ runner.temp }}/media-renderer/generated.patch"
+          git diff --name-only -- site docs > "${{ runner.temp }}/media-renderer/changed.txt"
+          git status --short -- site docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: media-renderer-preflight
+          path: ${{ runner.temp }}/media-renderer/
+          retention-days: 14
