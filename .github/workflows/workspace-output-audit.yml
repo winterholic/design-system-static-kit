@@ -1,0 +1,31 @@
+name: Workspace output audit
+on:
+  workflow_dispatch:
+  push:
+    branches: ['candidate/workspace-output-*']
+    paths:
+      - 'scripts/design-qa/workspace-output-*.mjs'
+      - 'tests/workspace-output-plan.test.mjs'
+      - '.github/workflows/workspace-output-audit.yml'
+permissions:
+  contents: read
+jobs:
+  workspace-output:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/workspace-output-plan.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/workspace-output-audit.mjs "${{ runner.temp }}/workspace-output"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-output-evidence
+          path: ${{ runner.temp }}/workspace-output/
+          retention-days: 14
