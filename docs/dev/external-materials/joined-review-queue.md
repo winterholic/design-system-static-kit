@@ -1,0 +1,7 @@
+# EXT-13B — joined material review queue (2026-12-14 KST)
+
+Run `node scripts/external-materials/check-review-queue.mjs` to derive a review-only JSON queue from live routing, scoped rights, historical performance observations, external domain recipes and native synthetic task boards. The script validates routing against live Core IDs; it fails closed on missing/duplicate/foreign evidence, fake promotion and invalid task placement. No duplicate editable ledger is created.
+
+At the baseline aa81bb8e: 46 catalog entries = 44 material candidates + 2 compositions; 35 external candidates have historical performance observations, all nine native materials still lack comparable recorded measurements. Ten materials have at least two distinct synthetic task fixtures (nine native and external code comparison); 24 external materials have no listed domain recipe. These counts do not imply X5 completion: synthetic isolated recipes are not production pages. Surface composition is not a domain task and is excluded. The queue preserves route and registered anchors; it exposes blockers rather than granting approval. No vendor changes, public registration, generated assets, release or license contract changes.
+
+Next vertical pack: close the native measurement gap with the same paired baseline methodology, and use existing registered targets for the reuse-first candidates before adding primitives. Production rights, human review and exact integration evidence remain pending. Full exact-head Verify is required; connector smoke checks do not replace repository tests.
