@@ -35,3 +35,13 @@ CI ad5300df: the migrated chat passed all four viewports and axe/spacing/focus c
 Promote only the measured base team-chat specimen to the current Exhibition card and representative image. The card links to the actual revised detail, exact static SVG serialization of revised HTML, actual registered palette seeds, and the same share payload as the revised detail. The legacy URL, original Blueprint, compiler bytes, existing pre-generated previews and other legacy theme variants remain untouched. This is a public presentation choice, not a default compiler migration.
 
 The active composite quality gate still requires zero layout/spacing/accessibility/geometry/focus failures for every current case, including revised chat. The archived team-chat audit still runs identical widths/checkers, reports both known 320px findings as errors in its evidence, validates exact original bytes, and fails on any additional or changed finding. Its expected historical defect signature is exactly BODY_NARROW_COLUMN on messages 3 and 5, and is deliberately not counted as a clean design. This supersedes the earlier provisional decision to gate on an unchangeable legacy specimen. It does not change the detector or exemptions. Actual browser verification of the promoted route and Studio import/export is pending; no claim of an AI domain or of quality for every legacy theme variant.
+
+## responsive-2 채널 통합 후보 (2026-12-13)
+
+Core의 RENDER_REVISIONS를 서비스에서 읽기 전용으로 공개하고 REST/OpenAPI, MCP enum, Studio의 선택지에서 재사용한다. Studio에서 기존/반응형 개정판/템플릿 품질 개선판을 명시 선택하며, URL 공유·콘텐츠 편집·내보내기·새로고침·기존 버전 복귀를 두 opt-in 버전 모두 브라우저 테스트한다. CLI는 기존 runPlatformCommand를 그대로 쓰며 Core/REST/MCP/CLI의 같은 요청·봉투 및 replay 바이트를 대조한다. 알 수 없는 값 거부를 유지한다. 기본 선택과 2.4.0~2.7.0 기존 출력은 변경하지 않는다. #49의 두 실제 품질 감사 통과(571→0 및 433→0)는 실험 렌더의 증거이며 responsive-2 플랫폼/채널 및 사람 미감 검토는 별도 검증 대기.
+
+## 통합 및 생성물 정합화 (2026-12-13)
+
+#44/#45/#49가 main `4a40517`에 병합되었다. #50/#51의 Core는 통과했으나 generated job 150871057291/150872138512에서 site 소스 미러 및 단일 HTML 갤러리의 생성물 drift로 실패했다. 최신 main 위에 두 후보를 통합하고, 기존 main 변경을 보존한 채 소스 미러 및 CI가 실제 출력한 6개 gallery diff hunk를 원본과 일치 확인하여 반영했다. 새 CSS 모듈도 미러에 추가. 기존 #50/#51 SHA의 성공 증거를 신규 통합 SHA의 검증으로 대체하지 않는다. 새 Verify/Web 및 품질 감사 전 병합/승격 금지.
+
+#53 generated job 150878677997 통과: 실제 생성물 drift 해결 확인. #51 Web job 150872138752에서 기존 agent workflow의 OpenAPI enum 고정값 `['responsive-1']` 때문에 단일 E2E 실패(492 pass/1 skip). 기존 단일 리비전 확인을 삭제하지 않고 Core enum 전체와 OpenAPI/MCP 광고, CLI/REST/MCP 실행 및 각 Blueprint 재컴파일을 검증하도록 확대. 새로운 SHA 전체 CI 필요.

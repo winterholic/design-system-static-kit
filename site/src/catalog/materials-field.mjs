@@ -12,6 +12,7 @@
 import {obj, str, arr, num, en} from './nodes.mjs';
 
 export const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
+export const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2']);
 export const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes', 'renderRevision']);
 /** 상태 화면 표지 노드의 라벨. 번호는 materials.states의 위치다. */
 export const STATE_MARK = /^platform-state-(\d+)$/;
@@ -54,7 +55,7 @@ export function materialsSchema() {
   return {
     ...obj({
       palette: MATERIAL_ID, subtokenSet: MATERIAL_ID, typeSystem: MATERIAL_ID, styleContext: MATERIAL_ID,
-      renderRevision: en('responsive-1'),
+      renderRevision: en(...RENDER_REVISIONS),
       families: {type: 'object', properties: {}, additionalProperties: MATERIAL_ID},
       surface: MATERIAL_ID, motion: MATERIAL_ID, background: MATERIAL_ID, media: MATERIAL_ID,
       purposes: arr({'x-discriminator': 'id', oneOf: [purposeItem('purpose:form.settings', SETTINGS_CONTENT), purposeItem('purpose:form.filter', FILTER_CONTENT), GENERIC_PURPOSE]}, 0, 40),

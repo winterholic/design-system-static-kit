@@ -40,3 +40,7 @@ quality-study-2는 v1을 유지하면서 이미지 feature가 있는 벤토를 2
 #48 / [Actions 49011558649](https://github.com/winterholic/design-system-static-kit/actions/runs/49011558649): 154/154, 433→12, 회귀 0, Verify 및 변형 감사 성공. 로그에 남은 12건은 모두 BODY_NARROW_COLUMN이다. calendar-view case-029(console/soft-ops) 1024px 6건, case-030(workspace/type-geometric/bordered) 1024px 5건; team-chat case-143(insight/type-tech) 390px 1건. 달력의 이벤트 칸 59.6px, 채팅 본문 280px/27.5ch.
 
 quality-study-3은 v2 전체 수정에 이어 기존 달력 점+전체 agenda 반응형 전환을 컨테이너 840px까지 확대하고, 좁은 채팅 말풍선의 가로 padding을 8px로 줄여 텍스트 폭을 확보한다. 실제 글자 크기와 검사 기준은 유지한다. v1/v2는 별도 replay 가능. 기본 85개 및 154 변형 감사 모두 오류 0을 요구하며, 달력 1024px/채팅 390px의 전후 화면도 저장한다. 실제 0건 및 신규 회귀 없음은 CI에서 확인하기 전에는 주장하지 않는다. 정식 렌더 버전 승격과 사람 리뷰는 아직 보류.
+
+## 6. 플랫폼 렌더 경로 통합 후보
+
+#49 변형 감사 [49047953082](https://github.com/winterholic/design-system-static-kit/actions/runs/49047953082) 154/154, 433→0 오류, 신규 회귀/크롭 악화/실행 오류 0. 기본 전체 감사 및 Verify는 별도 확인. 실제 2.7 플랫폼은 기존 renderRevision 계약을 재사용한다. responsive-2는 responsive-1 위에 공용 quality-study-3 CSS를 추가하는 명시적 opt-in으로, 생략/기존 responsive-1/2.1~2.6 바이트는 유지한다. 동일 CSS 모듈을 연구와 플랫폼이 읽고, 조립 요청·materials schema·컴파일·manifest·파일 해시의 일관성을 테스트한다. 4개 대표 목적 × 2모드 × 4폭 실제 플랫폼 브라우저 감사를 추가하며, 이전 진단은 유지하고 신규 회귀를 차단한다. 기존 85 템플릿의 기본 2.4.0 출력에 적용하거나 Studio 기본값/공개 채널의 별도 스키마를 승격하는 것은 이 후보의 범위가 아니다. 전체 검증·사람 리뷰 전 출시 완료로 기록하지 않는다.

@@ -415,17 +415,17 @@ test('multi-chart URL rejects malformed, oversized, mixed and over-capacity inpu
 });
 
 
-test('renderer revision is explicit through Studio share, material edits, purpose changes and Core replay', () => {
+for (const revision of ['responsive-1','responsive-2']) test('renderer revision '+revision+' is explicit through Studio share, material edits, purpose changes and Core replay', () => {
   const base = stateFrom('purpose=saas-landing&step=swap');
   assert.equal(Object.hasOwn(requestOf(base), 'renderRevision'), false);
-  const revised = stateFrom('purpose=saas-landing&step=swap&renderRevision=responsive-1');
+  const revised = stateFrom('purpose=saas-landing&step=swap&renderRevision='+revision);
   const restored = stateFrom(new URL(writeState({...revised, step: 'export'}), 'https://example.test').search);
   assert.deepEqual(requestOf(restored), requestOf(revised));
-  assert.equal(requestOf(withQueryChoice(restored, 'mode', 'dark')).renderRevision, 'responsive-1');
+  assert.equal(requestOf(withQueryChoice(restored, 'mode', 'dark')).renderRevision, revision);
   const result = assembleDesign(requestOf(restored), {include: ['blueprint','standalone','css']});
   assert.equal(result.ok, true, JSON.stringify(result.errors));
   const v = result.value.candidates[0].value;
-  assert.equal(v.blueprint.materials.renderRevision, 'responsive-1');
+  assert.equal(v.blueprint.materials.renderRevision, revision);
   assert.equal(service.compileBlueprint(v.blueprint,{include:['html']}).value.html, v.standalone);
   for (const raw of ['unregistered','']) {
     const invalid = stateFrom('purpose=saas-landing&renderRevision='+raw);

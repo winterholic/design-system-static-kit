@@ -1,25 +1,25 @@
 import {test,expect} from '@playwright/test';
 import {assembleDesign,compileBlueprint} from '@winterholic/design-system-static-kit/service';
 
-test('Studio explicitly selects and replays the renderer revision without changing legacy defaults',async({page,request})=>{
+for(const [revision,label] of [['responsive-1','반응형 개정판'],['responsive-2','템플릿 품질 개선판']]) test('Studio explicitly selects and replays '+revision+' without changing legacy defaults',async({page,request})=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/studio/assemble?purpose=saas-landing&step=swap');
   const read=async id=>JSON.parse(await page.getByTestId(id).getAttribute('data-request'));
   const initial=await read('swap-preview');
   expect(initial).not.toHaveProperty('renderRevision');
-  await page.getByRole('link',{name:'반응형 개정판',exact:true}).click();
-  await expect(page).toHaveURL(/renderRevision=responsive-1/);
-  await expect.poll(()=>read('swap-preview')).toEqual({...initial,renderRevision:'responsive-1'});
+  await page.getByRole('link',{name:label,exact:true}).click();
+  await expect(page).toHaveURL(url=>url.searchParams.get('renderRevision')===revision);
+  await expect.poll(()=>read('swap-preview')).toEqual({...initial,renderRevision:revision});
   await page.getByRole('link',{name:'5. 콘텐츠'}).click();
   await expect(page.getByTestId('content-preview')).toBeVisible();
-  expect(await read('content-preview')).toEqual({...initial,renderRevision:'responsive-1'});
+  expect(await read('content-preview')).toEqual({...initial,renderRevision:revision});
   await page.getByLabel('제목',{exact:true}).fill('개정판 재현 검증');
   await page.getByRole('button',{name:'콘텐츠 적용'}).click();
   await expect.poll(async()=> (await read('content-preview')).content?.title).toBe('개정판 재현 검증');
   await page.getByRole('link',{name:'6. 내보내기'}).click();
   await expect(page.getByTestId('export-preview')).toBeVisible();
   const selected=await read('export-preview');
-  expect(selected.renderRevision).toBe('responsive-1');
+  expect(selected.renderRevision).toBe(revision);
   const expected=assembleDesign(selected,{include:['blueprint','standalone','css']});
   expect(expected.ok,JSON.stringify(expected.errors)).toBe(true);
   const candidate=expected.value.candidates[0].value;
@@ -28,7 +28,7 @@ test('Studio explicitly selects and replays the renderer revision without changi
   expect(reply.ok()).toBe(true);
   const blueprint=await reply.json();
   expect(blueprint).toEqual(candidate.blueprint);
-  expect(blueprint.materials.renderRevision).toBe('responsive-1');
+  expect(blueprint.materials.renderRevision).toBe(revision);
   expect(compileBlueprint(blueprint,{include:['html','css']}).value.html).toBe(candidate.standalone);
   await page.reload();
   expect(await read('export-preview')).toEqual(selected);
