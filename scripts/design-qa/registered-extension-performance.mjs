@@ -18,7 +18,10 @@ export function extensionRequests(target,mode){
 export function renderExtensionPair(target,mode){
  const q=extensionRequests(target,mode),assemble=target.group.startsWith('native-')?assembleNativeStudy:assembleExternalStudy;
  const render=request=>{const r=assemble(request);if(!r.ok)throw Error('Core refused '+target.key+': '+JSON.stringify(r.errors));const v=r.value,replay=assemble(v.envelope);if(!replay.ok||v.standalone!==replay.value.standalone)throw Error('Envelope replay differs: '+target.key);return v;};
- const original=render(q.original),registered=render(q.registered);
+ const original=render(q.original);
+ // Native registered basis requires the actual normalized data, not an empty object after removing basis.
+ const registeredRequest=target.group.startsWith('native-')?{...q.registered,content:{...original.envelope.content,basis:'registered'}}:q.registered;
+ const registered=render(registeredRequest);
  const meta=target.group.startsWith('native-')?(registered.nativeControlStudy??registered.nativeMotionStudy):registered.externalStudy;
  if(!meta?.registeredBasis||meta.productionPromotion!==false||original.standalone===registered.standalone)throw Error('Not an isolated registered extension: '+target.key);
  return {original,registered,basis:meta.registeredBasis};

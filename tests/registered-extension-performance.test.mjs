@@ -11,5 +11,5 @@ test('paired measurement covers all 23 extend routes, no other routes',()=>{
 });
 for(const target of targets)for(const mode of ['light','dark'])test('registered extension pair '+target.key+' '+mode,()=>{
  const r=renderExtensionPair(target,mode);assert.notEqual(r.original.standalone,r.registered.standalone);assert.deepEqual(renderExtensionPair(target,mode),r);
- assert.equal(r.registered.envelope.content.basis,'registered');assert.ok(r.original.envelope.content?.basis===undefined);
+ assert.equal(r.registered.envelope.content.basis,'registered');if(target.group.startsWith('native-')){const {basis,...normalized}=r.registered.envelope.content;assert.deepEqual(normalized,r.original.envelope.content);}assert.ok(r.original.envelope.content?.basis===undefined);
 });
