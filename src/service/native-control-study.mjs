@@ -4,6 +4,7 @@ import {assembleComponents} from './platform-components.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
 import {attachNativeStudy} from './native-study-assembly.mjs';
+import {assembleRegisteredControl} from './native-registered-control.mjs';
 export const NATIVE_CONTROL_STUDIES=Object.freeze(["cascade-select","inline-edit","angle-slider"]);
 const defaults={"cascade-select":{"groups":[{"id":"build","label":"Build","options":[{"id":"lint","label":"Lint"},{"id":"test","label":"Test"}]},{"id":"release","label":"Release","options":[{"id":"preview","label":"Preview"},{"id":"publish","label":"Publish","disabled":true}]},{"id":"archive","label":"Archive","options":[]}],"group":"build","option":"lint"},"inline-edit":{"value":"Release checklist"},"angle-slider":{"value":45}};
 const plain=(v,keys)=>isPlain(v)&&Object.keys(v).every(k=>keys.includes(k));
@@ -53,6 +54,11 @@ export function assembleNativeControlStudy(request){
   if(!isPlain(request))return fail([badRequest('$args','Expected native control study request')]);
   const unknown=checkKeys(request,['version','preset','mode','content'],'$args');if(unknown)return fail([unknown]);
   if(request.version!==1||!NATIVE_CONTROL_STUDIES.includes(request.preset)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
+  if(isPlain(request.content)&&Object.hasOwn(request.content,'basis')){
+   const {basis,...input}=request.content;if(basis!=='registered')return fail([badRequest('$args.content.basis','Unknown standalone control basis')]);
+   const content=normalizeNativeControl(request.preset,input);if(!content)return fail([badRequest('$args.content','Invalid bounded control content')]);
+   return assembleRegisteredControl(request,content);
+  }
   const content=normalizeNativeControl(request.preset,request.content);if(!content)return fail([badRequest('$args.content','Invalid bounded control content')]);
   const base=assembleComponents({context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-control-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}]});
   if(!base.ok)return base;
