@@ -1,0 +1,4 @@
+import {test,expect} from '@playwright/test';
+for(const preset of ['striped-pattern','retro-grid','light-rays','progressive-blur','border-beam','glare-hover'])test('registered surface selection and replay '+preset,async({page,request})=>{
+ await page.goto('/studio/external-study?preset='+preset);const preview=page.getByTestId('external-study-preview');await preview.getByRole('link',{name:'등록 재료 기반 확장'}).click();await expect(page).toHaveURL(/basis=registered/);await expect(preview).toBeVisible();const href=await preview.getByRole('link',{name:'재생 JSON'}).getAttribute('href');expect(href).toContain('basis=registered');const res=await request.get(href);expect(res.status()).toBe(200);expect(await res.json()).toEqual({version:1,preset,mode:'light',content:{basis:'registered'}});await preview.getByRole('link',{name:'기존 견본'}).click();await expect(page).not.toHaveURL(/basis=registered/);
+});

@@ -1,0 +1,11 @@
+import {test,expect} from '@playwright/test';
+import {assembleExternalStudy} from '../src/service/index.mjs';
+import {REGISTERED_SURFACE_EXTENSIONS} from '../src/service/external-registered-surface.mjs';
+for(const preset of REGISTERED_SURFACE_EXTENSIONS)for(const mode of ['light','dark'])for(const width of [390,1280])test('registered surface extension '+preset+' '+mode+' '+width,async({page})=>{
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce',colorScheme:mode});
+ const r=assembleExternalStudy({version:1,preset,mode,content:{basis:'registered'}});expect(r.ok,JSON.stringify(r.errors)).toBe(true);const faults=[];page.on('pageerror',e=>faults.push(e.message));await page.setContent(r.value.standalone);
+ const shell=page.locator('[data-ext-registered="'+preset+'"]'),layer=shell.locator('.ext-reg-layer');await expect(shell).toBeVisible();await expect(layer).toHaveAttribute('aria-hidden','true');expect(await layer.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');await expect(page.getByText('Third-party source and licenses')).toBeVisible();
+ for(const [kind,id] of Object.entries(r.value.externalStudy.registeredBasis.materials))await expect(shell).toHaveAttribute(kind==='background'?'data-bg':'data-'+kind,id.split(':')[1]);
+ if(['border-beam','glare-hover'].includes(preset)){const toggle=page.getByRole('checkbox',{name:'Enable decorative effect'});await expect(toggle).not.toBeChecked();await toggle.check();const card=shell.locator('.kit-ctl-card').first();await expect(card).toBeVisible();expect(await card.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');await page.emulateMedia({reducedMotion:'no-preference'});await toggle.check();if(preset==='glare-hover')await card.hover();else await card.scrollIntoViewIfNeeded();await expect.poll(()=>card.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe(preset==='glare-hover'?'ext-reg-glare':'ext-reg-beam');await toggle.uncheck();expect(await card.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');}
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);expect(faults).toEqual([]);
+});
