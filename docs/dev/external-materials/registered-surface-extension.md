@@ -1,0 +1,5 @@
+# EXT-13 — registered background and surface extension pilot
+
+Six existing MIT isolated candidates offer registered basis via Core study content {basis:"registered"} and Studio URL. Existing default specimens and catalog counts remain unchanged. Actual registered page is assembled and replayed before fixed decoration is attached; full source/license notice retained.
+
+Stripe and retro grid reuse blueprint-grid-lines; light rays reuse aurora-glow-geometric; progressive blur uses frosted-pane with one bounded 4px filter and gradient fallback; border beam uses glow-glass + expressive for a finite border sweep, not full perimeter equivalence; glare hover uses glow-glass for one short opt-in reflection. Reduced-motion and hidden-page suppression. No user CSS, new registry ID, extra vendor import or production promotion. Fixed page content; no custom style overrides. Base Blueprint reproduces only registered page; study envelope reproduces decorated output. Studio URL, cache and export carry basis. 12 Core mode, 24 Chromium width/mode, six Studio selection/export cases added. Exact CI and human visual/performance review pending.
