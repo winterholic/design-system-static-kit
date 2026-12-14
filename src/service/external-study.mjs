@@ -1,6 +1,7 @@
 import {assembleComponents} from './platform-components.mjs';
 import {assembleRegisteredSurfaceStudy,REGISTERED_SURFACE_EXTENSIONS} from './external-registered-surface.mjs';
 import {assembleRegisteredStateStudy,REGISTERED_STATE_EXTENSIONS} from './external-registered-state.mjs';
+import {assembleRegisteredWorkspaceStudy,REGISTERED_WORKSPACE_EXTENSIONS} from './external-registered-workspace.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {externalStudyAttribution} from '../platform/external-study/attribution.mjs';
 import {gestureStudy} from '../platform/external-study/gesture.mjs';
@@ -27,9 +28,10 @@ export function assembleExternalStudy(request){
   const bad=checkKeys(request,keys,'$args');if(bad)return fail([bad]);
   if(request.version!==1||!(EXTERNAL_STUDY_PRESETS.includes(request.preset)||EXTERNAL_STUDY_DOMAIN_PRESETS.some(p=>p.id===request.preset)||request.preset===EXTERNAL_STUDY_COMPOSITION_PRESET)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
   for(const k of ['visual','palette','subtokenSet'])if(request[k]!==undefined&&typeof request[k]!=='string')return fail([badRequest('$args.'+k,'Expected registered material ID')]);
-  if((REGISTERED_SURFACE_EXTENSIONS.includes(request.preset)||REGISTERED_STATE_EXTENSIONS.includes(request.preset))&&request.content!==undefined){
-   if(!isPlain(request.content)||Object.keys(request.content).length!==1||request.content.basis!=='registered')return fail([badRequest('$args.content','Expected only basis: registered')]);
-   return REGISTERED_SURFACE_EXTENSIONS.includes(request.preset)?assembleRegisteredSurfaceStudy(request):assembleRegisteredStateStudy(request);
+  if((REGISTERED_SURFACE_EXTENSIONS.includes(request.preset)||REGISTERED_STATE_EXTENSIONS.includes(request.preset)||REGISTERED_WORKSPACE_EXTENSIONS.includes(request.preset))&&request.content!==undefined){
+   if(!isPlain(request.content)||Object.keys(request.content).length!==1||request.content.basis!=='registered'){if(!REGISTERED_WORKSPACE_EXTENSIONS.includes(request.preset)||Object.hasOwn(request.content??{},'basis'))return fail([badRequest('$args.content','Expected only basis: registered')]);}
+   else
+   return REGISTERED_SURFACE_EXTENSIONS.includes(request.preset)?assembleRegisteredSurfaceStudy(request):REGISTERED_STATE_EXTENSIONS.includes(request.preset)?assembleRegisteredStateStudy(request):assembleRegisteredWorkspaceStudy(request);
   }
   if(request.preset===EXTERNAL_STUDY_COMPOSITION_PRESET)return assembleExternalSurfaceComposition(request);
   if(EXTERNAL_STUDY_DOMAIN_PRESETS.some(p=>p.id===request.preset))return assembleExternalDomain(request);
