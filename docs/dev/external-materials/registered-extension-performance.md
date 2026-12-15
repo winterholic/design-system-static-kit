@@ -1,0 +1,9 @@
+# EXT-13 — extension paired evidence
+
+Exact integration #85 passed Verify 49408647309 and Web 49408646991 at ae4e144d0fdea4137ba93d942149c32f89b02c39; merged 5a7446a14f4fa18eeb1410734722f74a87888fe8. Five native extensions already merged (#81/#82). The 23 extend routes are now covered by a dedicated same-preset original/registered comparison, not by reusing the older isolated-study vs KPI data.
+
+Five independent CI lanes: external surface (6), state (5), workspace (7), native control (3), motion (2). Each candidate has 8 mode/width/motion conditions with its own 8 matching original conditions, three repeats: 368 conditions / 1,104 samples. Replays both envelopes, records requested/actual basis including light-mode fallback, static bytes/gzip, document load/frame p95, CDP post-GC heap/listeners, overflow/network/runtime errors and reduced-motion behavior. Fresh Chromium context per sample. Reports preserve failures and findings; incomplete measurement fails the job. Build timing includes both outputs/replay, not a side-specific difference; compile delta removed. No interaction latency, peak memory, device or human visual certification. No automatic promotion.
+
+Run `node scripts/design-qa/registered-extension-paired-audit.mjs .qa/paired external-state`. Artifacts are per candidate and exact head SHA; compare measured results before changing gate status. New workflow and Core test CI pending. No registry or license contract changes.
+
+CI correction: first #87 run failed only for native basis-only requests (10 mode/preset tests; all five lanes halted at shared preflight). Use original Core-normalized envelope content when requesting the native registered variant, and assert matched content. No validator or coverage relaxation. #86 verified at d9fa11051f06f03d89cb69f0fd59083d0583e63a (Verify 49414949539), merged 47fb7f148834b8eb785ac39d3dc1dde8c274796b.

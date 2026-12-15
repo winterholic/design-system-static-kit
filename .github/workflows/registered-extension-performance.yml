@@ -1,0 +1,38 @@
+name: Registered extension paired performance
+on:
+  pull_request:
+    paths:
+      - 'scripts/design-qa/registered-extension-*.mjs'
+      - 'tests/registered-extension-performance.test.mjs'
+      - '.github/workflows/registered-extension-performance.yml'
+      - 'src/service/external-registered-*.mjs'
+      - 'src/service/native-registered-*.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [external-surface, external-state, external-workspace, native-control, native-motion]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/registered-extension-performance.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design-qa/registered-extension-paired-audit.mjs "${{ runner.temp }}/paired" "${{ matrix.group }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registered-extension-${{ matrix.group }}
+          path: ${{ runner.temp }}/paired/
+          retention-days: 14
