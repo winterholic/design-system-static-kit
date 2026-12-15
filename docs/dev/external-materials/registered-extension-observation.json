@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "scope": "extension-paired-default-state-observation",
+  "sourceSha": "4ecf3fff0fb870976a09f7c969ee8e6f545056f3",
+  "mergeSha": "4a20eec8f238bddd4a21dbd47d4f58725911f41b",
+  "verifyRun": 49420016485,
+  "performanceRun": 49420016424,
+  "productionPromotion": false,
+  "review": "pending",
+  "groups": [
+    {
+      "group": "native-motion",
+      "artifact": 16824980813,
+      "rows": [
+        {
+          "key": "native:transition-panel",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "native:tilt-card",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "group": "native-control",
+      "artifact": 16822577308,
+      "rows": [
+        {
+          "key": "native:cascade-select",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "native:inline-edit",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "native:angle-slider",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "group": "external-workspace",
+      "artifact": 16824121269,
+      "rows": [
+        {
+          "key": "external:code-comparison",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:terminal",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:dock",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:animated-list",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:range-selection",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:grid-navigation",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:reorder-list",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "group": "external-surface",
+      "artifact": 16824091185,
+      "rows": [
+        {
+          "key": "external:striped-pattern",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:retro-grid",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:light-rays",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:progressive-blur",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:border-beam",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:glare-hover",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "group": "external-state",
+      "artifact": 16824995957,
+      "rows": [
+        {
+          "key": "external:gesture",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:ripple",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:blur-fade",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:scroll-progress",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        },
+        {
+          "key": "external:number-ticker",
+          "expected": 48,
+          "measured": 48,
+          "complete": true,
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Workflow log summaries verified; detailed JSON deltas not ingested.",
+    "No interaction latency, peak memory, leak or aesthetic certification."
+  ]
+}
