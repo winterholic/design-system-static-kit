@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+import {assembleComponents} from '../src/service/index.mjs';
+const config={context:'dashboard',density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp'};
+const item=(id,value,disabled=false)=>({purpose:'purpose:form.slider',id,visual:'family:quiet',content:{label:id,name:id,min:0,max:359,step:1,value,disabled,angle:true}});
+for(const mode of ['light','dark'])test('angle control isolates values and remounts '+mode,async({page})=>{
+ const r=assembleComponents({...config,mode,items:[item('rotation',90),item('heading',180),item('locked',45,true)]});
+ expect(r.ok,JSON.stringify(r.errors)).toBe(true);
+ await page.setViewportSize({width:390,height:900});
+ await page.setContent(r.value.standalone);
+ const roots=page.locator('[data-kit-angle-slider]');await expect(roots).toHaveCount(3);
+ const first=roots.nth(0),second=roots.nth(1),locked=roots.nth(2),range=first.getByRole('slider'),dial=first.locator('[data-kit-angle-dial]');
+ await range.focus();await range.press('End');await expect(range).toHaveValue('359');await expect(first.locator('output')).toHaveText('359°');
+ await expect(second.getByRole('slider')).toHaveValue('180');
+ const box=await dial.boundingBox();expect(box).not.toBeNull();
+ await page.mouse.click(box.x+box.width*.9,box.y+box.height*.5);
+ await expect(range).toHaveValue('90');await expect(range).toHaveAttribute('aria-valuetext','90°');
+ await expect(first.locator('line')).toHaveAttribute('transform','rotate(90 50 50)');
+ await expect(locked.getByRole('slider')).toBeDisabled();await locked.locator('[data-kit-angle-dial]').click();await expect(locked.getByRole('slider')).toHaveValue('45');
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('pageshow'));});
+ await range.press('ArrowRight');await expect(first.locator('output')).toHaveText('91°');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
