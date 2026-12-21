@@ -69,6 +69,14 @@ export function layoutProbe(options) {
     }
     return parts.join(' > ');
   };
+  // Audit-only exact selector; preserve the compact diagnostic locator contract.
+  const captureLocator = el => {
+    const parts = [];
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      parts.unshift(':nth-child(' + ([...a.parentElement.children].indexOf(a) + 1) + ')');
+    }
+    return ':root > ' + parts.join(' > ');
+  };
   const textOf = el => el.textContent.replace(/\s+/g, ' ').trim();
   const clip = (s, n = 36) => s.length > n ? s.slice(0, n) + '…' : s;
   const flag = (code, severity, el, role, evidence) => {
@@ -78,7 +86,7 @@ export function layoutProbe(options) {
     const ex = el.closest('[data-layout-exempt]')?.getAttribute('data-layout-exempt') ?? '';
     const m = ex.match(/^([A-Z_,\s]+):\s*(\S.*)$/);
     const exempt = m && m[1].split(',').map(s => s.trim()).includes(code) ? m[2] : null;
-    findings.push({code, severity, role, locator: locator(el), text: clip(textOf(el)), evidence, suggestion: SUGGEST[code] ?? '', ...(exempt ? {exempt} : {})});
+    findings.push({code, severity, role, locator: locator(el), text: clip(textOf(el)), evidence, suggestion: SUGGEST[code] ?? '', ...(options.captureCropLocators && code === 'SVG_SLICE_CROP' ? {captureLocator: captureLocator(el)} : {}), ...(exempt ? {exempt} : {})});
   };
 
   // ---------- 가시성·역할 ----------
