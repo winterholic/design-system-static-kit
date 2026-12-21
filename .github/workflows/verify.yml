@@ -81,6 +81,18 @@ jobs:
       - run: npm run build
       - run: node scripts/check-generated.mjs
       - run: git diff --exit-code -- site docs
+      - name: Preserve generated drift for reconciliation
+        if: failure()
+        run: |
+          mkdir -p "${{ runner.temp }}/generated-drift"
+          git diff --binary -- site docs > "${{ runner.temp }}/generated-drift/generated.patch"
+          git status --short -- site docs > "${{ runner.temp }}/generated-drift/changed.txt"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: generated-drift-${{ github.sha }}
+          path: ${{ runner.temp }}/generated-drift/
+          retention-days: 14
   static-browser:
     name: static-browser (${{ matrix.suite }})
     runs-on: ubuntu-24.04

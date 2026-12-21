@@ -5325,6 +5325,33 @@ exports.validateFills = validateFills;
 exports.compileLayout = compileLayout;
 exports.validateLayoutSpec = validateLayoutSpec;
 };
+__defs["materials/angle-slider.mjs"] = function (exports, __m) {
+// A range input owns the value, keyboard interaction and form submission.
+// The pointer dial is a second, non-focusable presentation of that input.
+const ANGLE_SLIDER_CSS='[data-kit-angle-slider] svg[data-kit-angle-dial]{display:block;width:min(100%,144px);height:auto;margin-inline:auto;touch-action:none;color:var(--kit-control-fg);cursor:crosshair}[data-kit-angle-slider]:has(input:disabled) svg[data-kit-angle-dial]{cursor:default}[data-kit-angle-slider] output{display:block;text-align:center;color:var(--kit-text);font-variant-numeric:tabular-nums}';
+const ANGLE_SLIDER_RUNTIME=`;(function(){
+ document.querySelectorAll('[data-kit-angle-slider]').forEach(function(root){
+  if(root.dataset.angleMounted==='true')return;
+  const input=root.querySelector('input[type=range]'),dial=root.querySelector('[data-kit-angle-dial]'),needle=dial?.querySelector('line'),out=root.querySelector('output');
+  if(!input||!dial||!needle||!out)return;root.dataset.angleMounted='true';
+  let active=null,changed=false,controller=null;
+  const sync=()=>{const v=input.valueAsNumber;if(!Number.isFinite(v))return;needle.setAttribute('transform','rotate('+v+' 50 50)');out.textContent=v+'°';input.setAttribute('aria-valuetext',v+'°');};
+  const point=ev=>{if(input.disabled)return;const r=dial.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;if(Math.hypot(x,y)<3)return;const v=(Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360;if(v===input.valueAsNumber)return;input.value=String(v);changed=true;input.dispatchEvent(new Event('input',{bubbles:true}));};
+  const release=(commit=false)=>{const id=active;active=null;if(id!==null&&dial.hasPointerCapture(id))dial.releasePointerCapture(id);if(commit&&changed)input.dispatchEvent(new Event('change',{bubbles:true}));changed=false;};
+  const unmount=()=>{controller?.abort();controller=null;release();sync();};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};input.addEventListener('input',sync,opts);input.addEventListener('change',sync,opts);input.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
+   dial.addEventListener('pointerdown',ev=>{if(input.disabled||active!==null||ev.button!==0)return;try{dial.setPointerCapture(ev.pointerId);}catch{return;}active=ev.pointerId;input.focus({preventScroll:true});point(ev);},opts);
+   dial.addEventListener('pointermove',ev=>{if(ev.pointerId===active)point(ev);},opts);
+   for(const name of ['pointerup','pointercancel','lostpointercapture'])dial.addEventListener(name,ev=>{if(ev.pointerId===active)release(true);},opts);sync();};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+const angleSliderParts=html=>html.includes('data-kit-angle-slider="true"')?{css:ANGLE_SLIDER_CSS,script:ANGLE_SLIDER_RUNTIME}:{css:'',script:''};
+
+exports.ANGLE_SLIDER_CSS = ANGLE_SLIDER_CSS;
+exports.ANGLE_SLIDER_RUNTIME = ANGLE_SLIDER_RUNTIME;
+exports.angleSliderParts = angleSliderParts;
+};
 __defs["materials/button.mjs"] = function (exports, __m) {
 const {defineContract, resolveProps, violations, sizeCSS, baseStyles, focusRing, hover, active, componentMaterial, e, SIZES, SHAPES, SAFE_ID} = __m("materials/control-kit.mjs");
 const {icon} = __m("render/icon.mjs");
@@ -21248,7 +21275,7 @@ const checkbox = optionControls('checkbox', 'checkbox');
 const checkboxGroup = optionControls('checkbox-group', 'checkbox');
 const switchControl = optionControls('switch', 'checkbox');
 
-const slider = makeFamily({key: 'slider', label: '슬라이더', name: '값', purpose: '수치 범위에서 단일 값을 조절한다.', kind: 'range', content: content({min: {type: 'number'}, max: {type: 'number'}, step: {type: 'number'}, value: {type: 'number'}}), example: {min: 0, max: 100, step: 1, value: 50}, role: '레이블이 연결된 단일 range 입력', keyboard: 'Tab으로 이동, Arrow 키로 step만큼 조정, Home/End로 최소·최대', render(ctx) { const c = ctx.content; if (typeof c.min !== 'number' || typeof c.max !== 'number' || c.min >= c.max || (c.value !== undefined && (c.value < c.min || c.value > c.max))) throw new RangeError('슬라이더는 min < max이고 값은 범위 안이어야 합니다'); return `<div class="pf-native-field pf-native-range">${simple(ctx, 'range', c, 'range', {min: c.min, max: c.max, step: c.step ?? 1})}</div>`; }});
+const slider = makeFamily({key: 'slider', label: '슬라이더', name: '값', purpose: '수치 범위에서 단일 값을 조절한다.', kind: 'range', content: content({min: {type: 'number'}, max: {type: 'number'}, step: {type: 'number'}, value: {type: 'number'}, angle: {type: 'boolean'}}), example: {min: 0, max: 100, step: 1, value: 50}, role: '레이블이 연결된 단일 range 입력', keyboard: 'Tab으로 이동, Arrow 키로 step만큼 조정, Home/End로 최소·최대', render(ctx) { const c = ctx.content; if (typeof c.min !== 'number' || typeof c.max !== 'number' || c.min >= c.max || (c.value !== undefined && (c.value < c.min || c.value > c.max))) throw new RangeError('슬라이더는 min < max이고 값은 범위 안이어야 합니다'); if (c.angle !== undefined && typeof c.angle !== 'boolean') throw new TypeError('angle은 boolean입니다'); if (c.angle) { const value=c.value??0; if (c.min!==0 || c.max!==359 || (c.step??1)!==1 || !Number.isInteger(value) || value<0 || value>359 || c.readOnly || ctx.props.state==='readonly' || c.state==='readonly') throw new RangeError('각도 입력은 0–359 정수 범위, step 1이며 readonly는 지원하지 않습니다'); return `<div class="pf-native-field pf-native-range" data-kit-angle-slider="true">${simple(ctx, 'range', {...c,value}, 'range', {min:0,max:359,step:1})}<svg data-kit-angle-dial viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="10" stroke="currentColor" stroke-width="3" stroke-linecap="round" transform="rotate(${value} 50 50)"/><circle cx="50" cy="50" r="3" fill="currentColor"/></svg><output aria-hidden="true">${value}°</output></div>`; } return `<div class="pf-native-field pf-native-range">${simple(ctx, 'range', c, 'range', {min: c.min, max: c.max, step: c.step ?? 1})}</div>`; }});
 const rangeSlider = makeFamily({key: 'range-slider', label: '범위 슬라이더', name: '값 범위', purpose: '같은 숫자 구간의 시작값과 끝값을 두 개의 키보드 조작 가능한 range 입력으로 정한다.', content: content({min: {type: 'number'}, max: {type: 'number'}, low: {required: true, type: 'number'}, high: {required: true, type: 'number'}, step: {type: 'number'}}), example: {min: 0, max: 100, low: 20, high: 80, step: 1}, role: '그룹 이름 아래 최소값과 최대값을 조절하는 두 range 입력', keyboard: '각 range에 Tab으로 진입하고 Arrow/Home/End로 해당 끝값을 조절한다', render(ctx) { const c = ctx.content; if (typeof c.min !== 'number' || typeof c.max !== 'number' || c.min >= c.max || c.low < c.min || c.high > c.max || c.low > c.high) throw new RangeError('범위 슬라이더는 min ≤ low ≤ high ≤ max여야 합니다'); return `<fieldset class="pf-native-field pf-native-range"><legend>${e(c.label)}</legend><div class="pf-native-range-pair" data-range-slider>${simple(ctx, 'range-start', {label: `${c.label} 시작`, name: c.name ? `${c.name}-start` : undefined, value: c.low, min: c.min, max: c.max, step: c.step ?? 1, rangeEdge: 'low'}, 'range')}${simple(ctx, 'range-end', {label: `${c.label} 끝`, name: c.name ? `${c.name}-end` : undefined, value: c.high, min: c.min, max: c.max, step: c.step ?? 1, rangeEdge: 'high'}, 'range')}</div></fieldset>`; }});
 const rating = makeFamily({key: 'rating', label: '평점', name: '평점', purpose: '네이티브 라디오 그룹으로 별점 하나를 선택한다.', content: content({value: {type: 'integer 1–5'}}), example: {value: 4, name: 'rating'}, role: 'legend이 연결된 1~5점 단일 선택 라디오 그룹', keyboard: 'Tab으로 그룹에 진입하고 방향키로 별점을 고르며 Space로 확정한다', render(ctx) { const c = ctx.content, value = c.value ?? 0; if (!Number.isInteger(value) || value < 0 || value > 5) throw new RangeError('평점은 0~5 정수입니다'); return `<fieldset class="pf-native-field"><legend>${e(c.label)}</legend><div class="pf-native-rating">${[1,2,3,4,5].map(n => `<div class="pf-native-option">${fieldMarkup(ctx, `rating-${n}`, {label: `${n}점`, kind: 'radio', name: c.name ?? ctx.id, value: n, checked: n === value, required: c.required, disabled: c.disabled ?? (ctx.props.state === 'disabled'), state: c.state ?? ctx.props.state})}</div>`).join('')}</div></fieldset>`; }});
 const color = makeFamily({key: 'color', label: '색상 선택기', name: '색상', purpose: '네이티브 색상 선택기로 색상 값을 입력한다.', kind: 'color', content: content({value: {type: '#RRGGBB color'}, hint: {type: 'string'}}), example: {value: '#3b82f6', name: 'brand-color'}, render(ctx) { const c = ctx.content, value = c.value ?? '#3b82f6'; if (!/^#[0-9a-f]{6}$/i.test(value)) throw new TypeError('색상 값은 #RRGGBB 형식이어야 합니다'); return simple(ctx, 'color', {...c, value}, 'color'); }});
@@ -25372,6 +25399,7 @@ const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
+const {angleSliderParts} = __m("materials/angle-slider.mjs");
 const {inventoryRuntimeFor} = __m("platform/families/inventory-adjustment.mjs");
 const {renderState} = __m("platform/data/states.mjs");
 const {typeErrorCode} = __m("platform/pipeline.mjs");
@@ -25642,12 +25670,13 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html);
+  const angle = angleSliderParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));

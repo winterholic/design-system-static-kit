@@ -773,7 +773,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.slider": {
     "id": "purpose:form.slider",
     "materialVersion": "1.0.0",
-    "signature": "7866f16f6b22bb946baad41b3baeac10",
+    "signature": "f3f03b879c6db34f29b64b6d30bf33ea",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
