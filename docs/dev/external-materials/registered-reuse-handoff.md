@@ -1,0 +1,3 @@
+# Reuse-first handoff into existing production editors
+
+Five audited reuse-first routes now have direct destinations: three exact registered backgrounds open general Studio export with explicit purpose, pattern, mode and viewport; circular progress opens its existing purpose playground; typeahead opens the existing base-component catalogue filtered to select-control (mode/device are not a catalogue contract). Existing registered IDs, not promotion or claim of equivalent external behavior. General Studio uses its own default content rather than original audit fixtures. No new public ID, Core contract or license change. Closed mapping; no arbitrary URLs. Core-selection unit tests and browser navigation cases added. CI pending.
