@@ -1,0 +1,9 @@
+# EXT-13 — text transition overlap and paired observation
+
+The remaining overlapping pair is external word-rotate and independently implemented native text-morph. Use the native two-state transition as the preferred candidate for meaningful user-triggered state changes: the final text is immediately available to assistive technology, decorative motion is optional, and keyboard activation retains focus. Word-rotate remains an independently attributed decorative three-label rotation candidate, not a synonym for a state transition or AI stream. Preserve both existing IDs and output contracts. Do not count them as two new base primitives. A three-state native contract would need a separate explicit design decision and evidence.
+
+Two matched synthetic task pages × two modes, paired Core replay and 8 browser comparisons at 390/1280px. Same base Blueprint, labels (native uses endpoints only), motion reduction, accessible status and external attribution. The preferred candidate is a technical recommendation, not human visual approval or official registry promotion. Verify pending.
+
+## Measured extension observation
+
+#87 exact head 4ecf3fff0fb870976a09f7c969ee8e6f545056f3 passed Verify 49420016485 and performance run 49420016424 (all five jobs). Merged 4a20eec8f238bddd4a21dbd47d4f58725911f41b. All 23 job-log per-material summaries reported 48/48 samples and zero automated runtime/overflow/reduced-motion findings, totaling 1,104/1,104. See registered-extension-observation.json, which stores artifact IDs and exact source provenance. Detailed per-metric JSON values were not extracted; no claim of speed or heap improvement, budget compliance, interaction/leak coverage, or production approval. #86 verified and merged previously. New registration still requires X0–X8/G0–G8, rights closure and human review.
