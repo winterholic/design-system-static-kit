@@ -209,7 +209,7 @@ export const HANDOFF_BASELINE = {
   "purpose:card.feature": {
     "id": "purpose:card.feature",
     "materialVersion": "1.0.0",
-    "signature": "aa8eef22b627335f26c06451ab0d793a",
+    "signature": "2ed213955b2d851d51638b74ff03540c",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
@@ -760,7 +760,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.settings": {
     "id": "purpose:form.settings",
     "materialVersion": "1.0.0",
-    "signature": "36810ef8f610c82b4a54c8a266580aae",
+    "signature": "7ea784d13bda439d77557f6a8875f634",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",
@@ -1191,7 +1191,7 @@ export const HANDOFF_BASELINE = {
   "purpose:navigation.tabs": {
     "id": "purpose:navigation.tabs",
     "materialVersion": "1.0.0",
-    "signature": "b3e63d954a3a819f51ef674f6710e553",
+    "signature": "de7fd5c620db702fd16727d436dea8fc",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
