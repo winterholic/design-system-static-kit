@@ -4,6 +4,7 @@ import {getPurposeFamily} from '../platform/families/index.mjs';
 import {guard,ok,fail,isPlain,badRequest,checkKeys} from './envelope.mjs';
 import {escapeHTML as e} from '../escape-html.mjs';
 import {attachNativeStudy} from './native-study-assembly.mjs';
+import {assembleRegisteredCrop} from './native-registered-crop.mjs';
 export const NATIVE_CREATIVE_STUDIES=Object.freeze(["image-crop","signature-pad","creative-review"]);
 const presets=NATIVE_CREATIVE_STUDIES,defaults={"image-crop":{"crop":{"x":40,"y":24,"width":240,"height":144}},"signature-pad":{"strokes":[]},"creative-review":{"crop":{"x":40,"y":24,"width":240,"height":144},"strokes":[]}};
 const plain=(x,keys)=>isPlain(x)&&Object.keys(x).every(k=>keys.includes(k));
@@ -32,6 +33,12 @@ export function assembleNativeCreativeStudy(request){
   if(!isPlain(request))return fail([badRequest('$args','Expected native creative study request')]);
   const bad=checkKeys(request,['version','preset','mode','content'],'$args');if(bad)return fail([bad]);
   if(request.version!==1||!presets.includes(request.preset)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
+  if(isPlain(request.content)&&Object.hasOwn(request.content,'basis')){
+   const {basis,...input}=request.content;
+   if(basis!=='registered'||request.preset!=='image-crop')return fail([badRequest('$args.content.basis','Registered basis is supported only by standalone image-crop')]);
+   const study=creativeStudyFragment(request.preset,input);if(!study)return fail([badRequest('$args.content','Invalid bounded creative content')]);
+   return assembleRegisteredCrop(request,study.content,study);
+  }
   const content=normalizeCreative(request.preset,request.content);if(!content)return fail([badRequest('$args.content','Invalid bounded creative content')]);
   const comparison='purpose:media.image-comparison',review=request.preset==='creative-review';
   const items=review?[{purpose:comparison,visual:'family:quiet',...getPurposeFamily(comparison).example,id:'creative-comparison'}]:[{purpose:'purpose:card.kpi',visual:'family:quiet',id:'native-creative-card',content:{label:'Review progress',value:'82%',caption:'Completed checks'}}];
