@@ -4,7 +4,7 @@ import {assembleComponents,assembleDesign,compileBlueprint} from '../src/service
 import {interactionExtensionParts} from '../src/materials/interaction-extensions.mjs';
 const config={density:'comfortable',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard'};
 const cases=[
- {id:'form.settings',flag:'inlineEdit',marker:'data-kit-inline-edit',context:'dashboard',purpose:'work-dashboard',pattern:'admin-settings',slot:'panels',content:{title:'Profile',sections:[{title:'Profile',fields:[{type:'input',label:'Name',value:'Alice',required:true}]}]}},
+ {id:'form.settings',flag:'inlineEdit',marker:'data-kit-inline-edit',context:'dashboard',purpose:'work-dashboard',pattern:'dashboard-grid',slot:'insights',content:{title:'Profile',sections:[{title:'Profile',fields:[{type:'input',label:'Name',value:'Alice',required:true}]}]}},
  {id:'navigation.tabs',flag:'transition',marker:'data-kit-panel-transition',context:'dashboard',purpose:'work-dashboard',pattern:'admin-settings',slot:'panels',content:{title:'Review',tabs:[{id:'one',label:'One',content:'First panel'},{id:'two',label:'Two',content:'Second panel'}]}},
  {id:'card.feature',flag:'tilt',marker:'data-kit-tilt',context:'landing',purpose:'saas-landing',pattern:'marketing-landing',slot:'sections',content:{icon:'shield',title:'Secure workspace',body:'Local review'}}
 ];
