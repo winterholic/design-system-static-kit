@@ -19,7 +19,7 @@ for(const c of cases)test(c.id+' opt-in preserves ordinary output and compiles r
  assert.equal(assemble(c,{[c.flag]:true}).value.standalone,on.value.standalone);
  assert.equal(assemble(c,{[c.flag]:'true'}).ok,false);
  for(const mode of ['light','dark']){
-  const r=assembleDesign({purpose:c.purpose,pattern:c.pattern,mode,candidates:1,components:[{purpose:'purpose:'+c.id,family:'family:quiet',id:'example',slot:c.slot,content:{...c.content,[c.flag]:true}}]},{include:['blueprint','standalone','manifest']});
+  const r=assembleDesign({purpose:c.purpose,pattern:c.pattern,mode,candidates:1,components:[{purpose:'purpose:'+c.id,family:c.context==='landing'?'family:soft':'family:quiet',id:'example',slot:c.slot,content:{...c.content,[c.flag]:true}}]},{include:['blueprint','standalone','manifest']});
   assert.ok(r.ok,JSON.stringify(r.errors));const v=r.value.candidates[0].value;
   assert.ok(v.standalone.includes(c.marker+'="true"'));
   const replay=compileBlueprint(JSON.parse(JSON.stringify(v.blueprint)),{include:['html','files']});
