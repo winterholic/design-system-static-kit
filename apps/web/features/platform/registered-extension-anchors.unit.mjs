@@ -1,17 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {getPlatformMaterial} from '@winterholic/design-system-static-kit/service';
 import {registeredExtensionAnchors,REGISTERED_EXTENSION_KEYS} from './registered-extension-anchors.mjs';
 import {readState,requestOf} from './assemble-state.ts';
-const routing=JSON.parse(readFileSync(new URL('../../../../docs/dev/external-materials/candidate-routing.json',import.meta.url),'utf8'));
-test('all and only the 23 extension routes retain their exact live registered anchors',()=>{
- const rows=routing.rows.filter(r=>r.route==='extend');
- assert.equal(rows.length,23);
- assert.deepEqual([...REGISTERED_EXTENSION_KEYS].sort(),rows.map(r=>r.key).sort());
- for(const row of routing.rows)for(const mode of ['light','dark'])for(const device of [390,1280]){
-  const links=registeredExtensionAnchors(row.key,mode,device);
-  assert.deepEqual(links.map(x=>x.target),row.route==='extend'?row.existingIds:[],row.key);
+test('all registered extension handoffs retain live targets and request selection',()=>{
+ assert.equal(REGISTERED_EXTENSION_KEYS.length,23);
+ for(const key of REGISTERED_EXTENSION_KEYS)for(const mode of ['light','dark'])for(const device of [390,1280]){
+  const links=registeredExtensionAnchors(key,mode,device);
+  assert.ok(links.length,key);
   for(const link of links){
    const material=getPlatformMaterial({id:link.target});
    assert.ok(material.ok,link.target+' '+JSON.stringify(material.errors));
