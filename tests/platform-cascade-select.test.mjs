@@ -30,7 +30,7 @@ test('cascade rejects malformed state, inconsistent initial values and ambiguous
 });
 test('general page compiler retains explicit cascade content and replay',()=>{
  for(const mode of ['light','dark']){
-  const request={purpose:'saas-landing',pattern:'marketing-landing',mode,candidates:1,components:[{purpose:'purpose:form.grouped-select',family:'family:quiet',id:'city',slot:'sections',content:{...content,cascade:true,groupLabel:'Region'}}]};
+  const request={purpose:'saas-landing',pattern:'marketing-landing',mode,candidates:1,components:[{purpose:'purpose:form.grouped-select',family:'family:soft',id:'city',slot:'sections',content:{...content,cascade:true,groupLabel:'Region'}}]};
   const r=assembleDesign(request,{include:['blueprint','standalone','manifest']});
   assert.ok(r.ok,JSON.stringify(r.errors));const v=r.value.candidates[0].value;
   assert.ok(v.blueprint.materials.purposes.some(p=>p.id==='purpose:form.grouped-select'&&p.content.cascade===true));
