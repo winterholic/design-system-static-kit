@@ -2,9 +2,9 @@
 const need=(ok,message)=>{if(!ok)throw Error('VERIFIED_EVIDENCE: '+message);};
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const positive=x=>Number.isSafeInteger(x)&&x>0;
-const ids=['native-board','native-performance','reuse-first','new-review','extension-performance','candidate-overlap','rights-export'];
+const ids=['native-board','native-performance','reuse-first','new-review','extension-performance','candidate-overlap','rights-export','external-extension-tasks'];
 const sorted=x=>[...x].sort();
-export function joinVerifiedEvidence({routing,verified,extensionObservation,reuse,newReview,overlap,boards}){
+export function joinVerifiedEvidence({routing,verified,extensionObservation,reuse,newReview,overlap,boards,externalExtensions}){
  need(verified?.version===1&&verified.scope==='merged-candidate-evidence-only'&&verified.productionPromotion===false,'invalid verified scope');
  const records=new Map();
  for(const r of verified.observations??[]){
@@ -15,7 +15,7 @@ export function joinVerifiedEvidence({routing,verified,extensionObservation,reus
  const routes=new Map(routing.rows.map(r=>[r.key,r]));
  need(routes.size===routing.rows.length&&routing.productionPromotion===false,'invalid routes');
  const materialRows=routing.rows.filter(r=>r.route!=='composition-only'),byKey=new Map(materialRows.map(r=>[r.key,{key:r.key,taskEvidence:[],performanceEvidence:[],productionPromotion:false}]));
- const reference=id=>{const r=records.get(id);return {pr:r.pr,head:r.head,merge:r.merge,verify:r.verify,...(r.performance?{performance:r.performance}:{})};};
+ const reference=id=>{const r=records.get(id);return {pr:r.pr,head:r.head,merge:r.merge,verify:r.verify,...(r.performance?{performance:r.performance}:{}),...(r.web?{web:r.web}:{})};};
  const addTasks=(key,kind,tasks,id)=>{
   const row=byKey.get(key);need(row&&Array.isArray(tasks)&&tasks.length>=2&&tasks.every(t=>typeof t==='string'&&t.length)&&new Set(tasks).size===tasks.length,'invalid task evidence '+key);
   need(!row.taskEvidence.some(t=>t.kind===kind),'duplicate task evidence '+key);
@@ -26,6 +26,11 @@ export function joinVerifiedEvidence({routing,verified,extensionObservation,reus
   need(JSON.stringify(sorted(rows.map(r=>r.key)))===JSON.stringify(expected),'route coverage '+kind);
   for(const r of rows)addTasks(r.key,kind,r.taskIds,kind);
  }
+ const externalExpected=sorted(materialRows.filter(r=>r.route==='extend'&&r.key.startsWith('external:')).map(r=>r.key));
+ const taskRef=records.get('external-extension-tasks');
+ need(positive(taskRef.web)&&positive(taskRef.performance),'missing extension task CI reference');
+ need(Array.isArray(externalExtensions)&&JSON.stringify(sorted(externalExtensions.map(r=>r.key)))===JSON.stringify(externalExpected),'external extension task coverage');
+ for(const r of externalExtensions){need(r.taskIds.length===2,'expected two extension tasks '+r.key);addTasks(r.key,'external-extension-tasks',r.taskIds,'external-extension-tasks');}
  const overlapKeys=materialRows.filter(r=>r.route==='candidate-overlap').map(r=>r.key);
  need(overlapKeys.length===2&&overlapKeys.includes('native:text-morph')&&overlapKeys.includes('external:word-rotate'),'overlap coverage');
  for(const key of overlapKeys)addTasks(key,'overlap-comparison',overlap,'candidate-overlap');

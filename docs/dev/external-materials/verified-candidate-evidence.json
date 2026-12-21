@@ -53,6 +53,15 @@
       "head": "db5f238428b90c3f21bf5b1811d24428ec09d402",
       "merge": "ae71699e7ebe6fcd68643ac30882e01c45bc490e",
       "verify": 49442500992
+    },
+    {
+      "id": "external-extension-tasks",
+      "pr": 93,
+      "head": "4bc451cf0f766ebdf7bb13ebb3afa2cc71a2490d",
+      "merge": "ee6ced106e190c26854f5f2e930001193bfaea55",
+      "verify": 50831253058,
+      "web": 50831253015,
+      "performance": 50831253039
     }
   ],
   "limitations": [

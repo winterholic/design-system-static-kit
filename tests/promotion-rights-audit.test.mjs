@@ -21,9 +21,11 @@ test('derive all 44 material gate records, retain compositions, no auto-promotio
  for(const r of packet.rows){assert.equal(r.productionPromotion,false);if(r.gates){assert.equal(Object.keys(r.gates).length,18);assert.ok(r.blockers.includes('human-review'));}}
  assert.ok(packet.rows.find(r=>r.key==='external:gesture').blockers.includes('license-contract-decision'));
  assert.equal(packet.verifiedCandidateEvidence.registeredExtensionSamples,1104);
+ assert.equal(packet.verifiedCandidateEvidence.verifiedTaskMaterials,44);
+ assert.ok(packet.rows.filter(r=>r.gates).every(r=>r.remainingCandidateTaskGap===false));
  assert.equal(packet.rows.find(r=>r.key==='native:text-morph').candidateEvidence.taskEvidence.length,2);
  assert.equal(packet.rows.find(r=>r.key==='external:gesture').candidateEvidence.performanceEvidence[0].measured,48);
- assert.equal(packet.rows.find(r=>r.key==='external:gesture').remainingCandidateTaskGap,true);
+ assert.equal(packet.rows.find(r=>r.key==='external:gesture').remainingCandidateTaskGap,false);
  assert.throws(()=>buildPromotionPacket({...input,observations:observations.slice(1)}),/incomplete notice audit/);
  assert.throws(()=>buildPromotionPacket({...input,observations:[...observations,observations[0]]}),/invalid notice observation/);
 });
