@@ -45,9 +45,13 @@ export const CASCADE_RUNTIME=`;(function(){
    else if(child.dataset.state==='disabled')child.dataset.state='idle';
    report();
   };
-  let previous=hidden(parent).value,controller=null;
+  const initialGroup=hidden(parent).value,initialValue=hidden(child).value;
+  const parentOptions=[...parent.querySelectorAll('[role=option]')],parentPlaceholder=initialGroup?'그룹을 선택하세요':trigger(parent).textContent;
+  const closeMenu=r=>{r.querySelector('.kit-select-menu').hidden=true;const button=trigger(r);button.setAttribute('aria-expanded','false');button.removeAttribute('aria-activedescendant');r.querySelectorAll('[data-active]').forEach(o=>delete o.dataset.active);r.dataset.state=button.disabled?'disabled':'idle';};
+  let previous=initialGroup,controller=null;
+  const restoreInitial=()=>{if(!controller)return;hidden(parent).value=initialGroup;for(const o of parentOptions)o.setAttribute('aria-selected',String(o.dataset.value===initialGroup));trigger(parent).textContent=parentOptions.find(o=>o.dataset.value===initialGroup)?.textContent??parentPlaceholder;for(const o of opts)o.setAttribute('aria-selected',String(o.dataset.value===initialValue));previous=initialGroup;closeMenu(parent);closeMenu(child);sync(false);};
   const reconcile=()=>{const next=hidden(parent).value,changed=previous!==next;previous=next;sync(changed);};
-  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);reconcile();};
+  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);root.closest('form')?.addEventListener('reset',ev=>{const mounted=controller;queueMicrotask(()=>{if(!ev.defaultPrevented&&controller===mounted)restoreInitial();});},options);reconcile();};
   const unmount=()=>{controller?.abort();controller=null;};
   window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
  });
