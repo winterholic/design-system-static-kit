@@ -3,6 +3,7 @@ import {EXTERNAL_STUDY_DOMAIN_PRESETS,EXTERNAL_STUDY_COMPOSITION_PRESET,EXTERNAL
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {readExternalStudy,externalStudyHref,STUDY_CATALOG,REGISTERED_BASIS_EXTENSIONS,STUDY_GROUPS,STUDY_SOURCES,studyMetadata,filterStudies,studyPageHref} from '@/features/platform/external-study-state.mjs';
+import {registeredReuse} from '@/features/platform/registered-reuse.mjs';
 import {externalStudyFor} from '@/features/platform/external-study.server';
 import {ExternalStudyEditor} from '@/features/platform/ExternalStudyEditor';
 import styles from '@/features/platform/external-study.module.css';
@@ -11,6 +12,7 @@ type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ExternalStudyPage({searchParams}:Props){
  const sp=await searchParams,q=new URLSearchParams(Object.entries(sp).flatMap(([k,v])=>Array.isArray(v)?v.map(x=>[k,x]):v===undefined?[]:[[k,v]]) as [string,string][]),s=readExternalStudy(q);
  const result=s?.preset?externalStudyFor(s.preset,s.mode,s.basis):null,selected=s?.preset?studyMetadata(s.preset):undefined;
+ const reuse=s?.preset?registeredReuse(s.preset,s.mode,s.device):null;
  const visible=s?filterStudies(s):[],domain=EXTERNAL_STUDY_DOMAIN_PRESETS.find((p:{id:string;label:string})=>p.id===s?.preset),composition=s?.preset===EXTERNAL_STUDY_COMPOSITION_PRESET;
  return <PageShell eyebrow="Studio · EXT" title="외부 재료 연구" lead="외부 오픈소스 기반 실제 조립 후보를 탐색합니다. 정식 재료 등록과 미감·성능 승인은 별도입니다.">
  <nav className={styles.links} aria-label="Studio 탐색"><Link href="/studio/native-study" prefetch={false}>독립 재료 연구</Link><Link href="/studio/study-compare" prefetch={false}>재료 비교</Link><Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link><Link href="/studio/assemble" prefetch={false}>일반 디자인 조립</Link></nav>
@@ -25,6 +27,7 @@ export default async function ExternalStudyPage({searchParams}:Props){
  <label>재료<select name="preset" aria-label="재료" defaultValue={s.preset}><option value="">선택하지 않음</option>{STUDY_CATALOG.map(row=><option value={row.id} key={row.id}>{row.label}</option>)}<optgroup label="업무 조립 레시피">{EXTERNAL_STUDY_DOMAIN_PRESETS.map((p:{id:string;label:string})=><option key={p.id} value={p.id}>{p.label}</option>)}</optgroup><option value={EXTERNAL_STUDY_COMPOSITION_PRESET}>정적 표면 조합</option></select></label><button type="submit">선택 적용</button><Link href="/studio/external-study" prefetch={false}>초기화</Link>
  </form>
  {!s.preset?<p data-testid="external-study-empty">재료를 선택하면 해당 견본만 조립합니다. 목록에서는 실행하지 않습니다.</p>:result?.ok?<section className={styles.preview} data-testid="external-study-preview"><h2>{composition?'정적 표면 조합':domain?.label??selected?.label}</h2><p>{domain?'단일 문서 업무 조립 후보 · 합성 데이터, 독립적인 로컬 조작':'격리된 조립 후보'} · 원본 라이선스 포함</p>
+ {reuse&&<section aria-label="등록 재료 재사용" data-testid="registered-reuse-handoff"><h3>이미 등록된 대안으로 조립</h3><p>{reuse.target} · 기존 Core 재료입니다. 외부 견본의 효과·동작 전체가 동일하다는 뜻은 아니며, 외부 코드를 복제하지 않습니다.</p><Link href={reuse.href} prefetch={false}>{reuse.kind==='page'?'일반 조립에서 사용':reuse.kind==='purpose'?'컴포넌트 편집에서 사용':'기반 컴포넌트 찾기'}</Link>{reuse.kind==='base'&&<p>카탈로그에서 검색 선택 컨트롤을 확인하세요. 색 모드와 화면 폭은 다음 화면에서 선택합니다.</p>}</section>}
  {REGISTERED_BASIS_EXTENSIONS.includes(s.preset)&&<nav className={styles.links} aria-label="조립 기반"><Link href={studyPageHref({...s,basis:''})} aria-current={!s.basis?'true':undefined} prefetch={false}>기존 견본</Link><Link href={studyPageHref({...s,basis:'registered'})} aria-current={s.basis==='registered'?'true':undefined} prefetch={false}>등록 재료 기반 확장</Link></nav>}
  {!s.basis&&(selected?.editable||composition)&&result.value.envelope.content?<ExternalStudyEditor key={s.preset+':'+s.mode+':'+s.device} initial={result.value} width={s.device} materialOptions={composition?EXTERNAL_STUDY_COMPOSABLE_SURFACES:undefined}/>:<>
  <Thumb src={externalStudyHref(s)} title="외부 재료 실제 미리보기" width={s.device} height={s.device===390?1100:900} interactive/>
