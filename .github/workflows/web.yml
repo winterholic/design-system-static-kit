@@ -41,15 +41,35 @@ jobs:
       - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다|(?:native-study(?:-registered-bridge)?|native-registered-motion|native-registered-control)\.spec\.mjs' --output=test-results/general --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
-      # Native editor tests exercise public REST with the production default budget on a fresh server.
-      # Keep all specs required; do not spend the shared general suite's per-client window.
-      - name: Native study editor (isolated default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-study.spec.mjs e2e/native-study-registered-bridge.spec.mjs e2e/native-registered-motion.spec.mjs e2e/native-registered-control.spec.mjs --output=test-results/native-study --reporter=list,json
+      # Fresh server per native spec, unchanged default 120 / 6 = 20 assemblies per window.
+      - name: Native study editor (fresh default budget)
+        run: npm --workspace apps/web run test:e2e -- e2e/native-study.spec.mjs --output=test-results/native-study --reporter=list,json
         if: ${{ !cancelled() }}
         env:
           WEB_PORT: '4312'
           API_RATE_BUDGET: '120'
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-study-results.json
+      - name: Native board editor (fresh default budget)
+        run: npm --workspace apps/web run test:e2e -- e2e/native-study-registered-bridge.spec.mjs --output=test-results/native-study-registered-bridge --reporter=list,json
+        if: ${{ !cancelled() }}
+        env:
+          WEB_PORT: '4313'
+          API_RATE_BUDGET: '120'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-study-registered-bridge-results.json
+      - name: Native registered motion (fresh default budget)
+        run: npm --workspace apps/web run test:e2e -- e2e/native-registered-motion.spec.mjs --output=test-results/native-registered-motion --reporter=list,json
+        if: ${{ !cancelled() }}
+        env:
+          WEB_PORT: '4314'
+          API_RATE_BUDGET: '120'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-registered-motion-results.json
+      - name: Native registered control (fresh default budget)
+        run: npm --workspace apps/web run test:e2e -- e2e/native-registered-control.spec.mjs --output=test-results/native-registered-control --reporter=list,json
+        if: ${{ !cancelled() }}
+        env:
+          WEB_PORT: '4315'
+          API_RATE_BUDGET: '120'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-registered-control-results.json
       - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
         if: ${{ !cancelled() }}
         env:

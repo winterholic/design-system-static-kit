@@ -43,7 +43,7 @@ export function assembleNativeMotionStudy(request){
   if(request.version!==1||!presets.includes(request.preset)||!['light','dark'].includes(request.mode))return fail([badRequest('$args','Expected version 1, known preset and light/dark mode')]);
   if(isPlain(request.content)&&Object.hasOwn(request.content,'basis')){
    const {basis,...input}=request.content;
-   if(basis!=='registered'||!['transition-panel','tilt-card'].includes(request.preset))return fail([badRequest('$args.content.basis','Registered basis is supported only by standalone transition-panel and tilt-card')]);
+   if(basis!=='registered'||!['transition-panel','tilt-card','text-morph'].includes(request.preset))return fail([badRequest('$args.content.basis','Registered basis is supported only by standalone transition-panel, tilt-card and text-morph')]);
    const content=normalizeNativeMotion(request.preset,input);if(!content)return fail([badRequest('$args.content','Invalid bounded motion content')]);
    return assembleRegisteredMotion(request,content);
   }
