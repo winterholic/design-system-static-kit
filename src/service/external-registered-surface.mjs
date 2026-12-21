@@ -1,4 +1,5 @@
 // Bounded, isolated extension of the actual registered page, not a registry promotion.
+import {extensionTask} from './external-extension-tasks.mjs';
 import {assembleDesign} from './assemble-design.mjs';
 import {compileBlueprint} from './compile.mjs';
 import {externalStudyAttribution} from '../platform/external-study/attribution.mjs';
@@ -22,14 +23,15 @@ const effects={
  'glare-hover':'.kit-shell[data-ext-registered="glare-hover"] .kit-ctl-card{position:relative}.kit-shell[data-ext-registered="glare-hover"] .kit-ctl-card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent 35%,var(--kit-link) 50%,transparent 65%);background-size:250% 100%;opacity:0}@media(prefers-reduced-motion:no-preference) and (hover:hover){html:not([data-ext-paused]) .ext-reg-toolbar:has(input:checked)~.kit-shell[data-ext-registered="glare-hover"] .kit-ctl-card:hover::after{animation:ext-reg-glare .6s ease-out 1}}@keyframes ext-reg-glare{0%{opacity:0;background-position:150% 0}45%{opacity:.14}100%{opacity:0;background-position:-150% 0}}',
 };
 const lifecycle=";(()=>{const t=document.querySelector('[data-ext-reg-toggle]'),p=matchMedia('(prefers-reduced-motion: reduce)');if(!t)return;const sync=()=>{document.documentElement.toggleAttribute('data-ext-paused',document.hidden||p.matches);if(document.hidden||p.matches)t.checked=false;};document.addEventListener('visibilitychange',sync);p.addEventListener('change',sync);window.addEventListener('pagehide',()=>{t.checked=false;document.documentElement.setAttribute('data-ext-paused','');});window.addEventListener('pageshow',sync);sync();})();";
-export function assembleRegisteredSurfaceStudy(request){
+export function assembleRegisteredSurfaceStudy(request,taskId){
  const preset=request.preset,planned=specs[preset];
  if(!REGISTERED_SURFACE_EXTENSIONS.includes(preset)||request.visual!==undefined||request.palette!==undefined||request.subtokenSet!==undefined)return fail([badRequest('$args','Fixed registered page study: custom style overrides are not supported')]);
  // X05 forbids glow on light backgrounds. Keep the decorative effect, explicitly use a legal surface.
  const fallback=planned.surface&&request.mode==='light'?{from:planned.surface,to:'surface:soft-layered',reason:'X05: glow requires dark or auto'}:null;
  const spec=fallback?{...planned,surface:fallback.to}:planned;
  const landing=['light-rays','border-beam','glare-hover'].includes(preset);
- const content=landing?{title:'Product overview',hero:{title:'Workspace overview',body:'Review the scope and included features.'},features:[{title:'Overview',body:'Review the available workspace.'},{title:'Next steps',body:'Choose a suitable option.'}]}:{title:'Service health',kpis:[{label:'Healthy',value:'82'},{label:'Pending',value:'18'}]};
+ const task=taskId===undefined?null:extensionTask(preset,taskId);
+ const content=task?task.content:landing?{title:'Product overview',hero:{title:'Workspace overview',body:'Review the scope and included features.'},features:[{title:'Overview',body:'Review the available workspace.'},{title:'Next steps',body:'Choose a suitable option.'}]}:{title:'Service health',kpis:[{label:'Healthy',value:'82'},{label:'Pending',value:'18'}]};
  const q={purpose:landing?'saas-landing':'work-dashboard',pattern:landing?'marketing-landing':'dashboard-grid',mode:request.mode,content,candidates:1,...(landing?{styleContext:request.mode==='dark'&&planned.surface?'style-context:aurora':'style-context:trust'}:{}),...spec};
  const r=assembleDesign(q,{include:['html','css','script','standalone','tokens','manifest','blueprint']});if(!r.ok)return r;
  const v=r.value.candidates[0].value,replay=compileBlueprint(v.blueprint);if(!replay.ok)return replay;
@@ -41,5 +43,5 @@ export function assembleRegisteredSurfaceStudy(request){
  const html=toolbar+shell+at.html,extra=common+effects[preset],script=v.script+(moving?lifecycle:'');
  const standalone=v.standalone.replace('</style>',()=>extra+'</style>').replace('<body>'+v.html,()=>'<body>'+html).replace('<script>'+v.script+'</script>',()=>'<script>'+script+'</script>');
  if(!standalone.includes(html)||!standalone.includes(extra)||!standalone.includes('<script>'+script+'</script>'))return fail([badRequest('$args','Unexpected registered page shape')]);
- return ok({...v,html,css:v.css+extra,script,standalone,envelope:{version:1,preset,mode:request.mode,content:{basis:'registered'}},externalStudy:{version:1,status:'isolated-candidate',preset,provenance:at.provenance,noticeText:at.text,samples:null,registeredBasis:{materials:spec,plannedMaterials:planned,fallback,request:q,blueprint:v.blueprint},productionPromotion:false}},r.warnings);
+ return ok({...v,html,css:v.css+extra,script,standalone,envelope:{version:1,preset,mode:request.mode,content:{basis:'registered'}},externalStudy:{version:1,status:'isolated-candidate',preset,provenance:at.provenance,noticeText:at.text,samples:null,registeredBasis:{materials:spec,plannedMaterials:planned,fallback,request:q,blueprint:v.blueprint,...(task?{auditTask:task.id}:{})},productionPromotion:false}},r.warnings);
 }
