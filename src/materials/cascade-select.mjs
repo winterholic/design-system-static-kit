@@ -17,10 +17,10 @@ export function renderCascadeSelect(ctx){
  const disabled=Boolean(c.disabled||ctx.props.state==='disabled'||c.state==='disabled');
  const state=!disabled&&(ctx.props.state==='error'||c.state==='error')?'error':'ready';
  const placeholder=c.placeholder??'항목을 선택하세요';
- const render=(id,label,items,value,empty,blocked)=>ctx.base(SELECT,{props:{size:'md',mode:'single',search:'none',state:blocked?'ready':state},content:{id:ctx.uid(id),label,options:items,...(value!==''?{value}:{}),placeholder:empty,...(blocked?{disabled:true}:{}),...(c.required?{required:true}:{})}});
+ const render=(id,label,items,value,empty,blocked)=>ctx.base(SELECT,{props:{size:'md',mode:'single',search:'none',state:blocked?'disabled':state},content:{id:ctx.uid(id),label,options:items,...(value!==''?{value}:{}),placeholder:empty,...(c.required?{required:true}:{})}});
  const parent=render('group',c.groupLabel??'그룹',groups.map(g=>({value:g,label:g})),group,'그룹을 선택하세요',disabled);
  // Sort by the first occurrence of each group to keep the listbox groups contiguous.
- const child=render('select',c.label,groups.flatMap(g=>options.filter(o=>o.group===g)),selected?.value??'',placeholder,disabled);
+ const child=render('select',c.label,groups.flatMap(g=>options.filter(o=>o.group===g)),selected?.value??'',placeholder,disabled||!options.some(o=>o.group===group&&!o.disabled));
  return `<div class="pf-native-field" data-kit-cascade="true" data-cascade-disabled="${disabled}" data-cascade-placeholder="${e(placeholder)}">${parent}${child}<output data-cascade-status aria-live="polite">${selected?e(selected.label):group?'항목을 선택하세요':'그룹을 먼저 선택하세요'}</output></div>`;
 }
 export const CASCADE_CSS='[data-kit-cascade]{min-width:0}[data-kit-cascade] [hidden]{display:none!important}[data-kit-cascade] output{color:var(--kit-muted);font-size:var(--kit-t-small);overflow-wrap:anywhere}';
