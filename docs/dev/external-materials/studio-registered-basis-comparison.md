@@ -1,0 +1,3 @@
+# Studio registered-basis comparison
+
+Human design review needs side-by-side inspection of actual existing specimens and registered-material extensions. Independent basis selection for 18 merged external and five merged native extensions; same preset and mode with differing basis is a distinct output; identical selections reuse one result. Strict query validation, existing comparison URLs, swap and basis-preserving editor links. Native editor deep links use Core-normalized defaults, not duplicate payloads. Native registered selection may require two Core calls; list rendering remains zero assemblies. Pending text-morph/crop pilots excluded until merged. No new public material ID, approval or production contract change. Unit and browser cases added; Web CI pending.
