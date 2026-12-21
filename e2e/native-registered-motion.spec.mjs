@@ -35,3 +35,15 @@ for(const mode of ['light','dark'])for(const width of [390,1280])for(const motio
  await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('pageshow'));});await button.press('Enter');await expect(text).toHaveText('검토 대기');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);expect(errors).toEqual([]);expect(requests).toEqual([]);
 });
+
+test('tab animation stays paused after pagehide until pageshow',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});const r=assembleNativeStudy({version:1,preset:'transition-panel',mode:'light',content:{basis:'registered',panels:[{label:'Overview',body:'Scope'},{label:'Checks',body:'Evidence'}]}});expect(r.ok).toBe(true);await page.setContent(r.value.standalone);
+ const html=page.locator('html'),panel=page.getByRole('tabpanel');await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));document.dispatchEvent(new Event('visibilitychange'));});await expect(html).toHaveAttribute('data-nrx-paused','');expect(await panel.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('pageshow'));});await expect(html).not.toHaveAttribute('data-nrx-paused','');await page.getByRole('tab',{name:'Checks'}).click();await expect(panel).toContainText('Evidence');
+});
+test('tilt listeners are suspended and remount without duplicate toggles',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});const r=assembleNativeStudy({version:1,preset:'tilt-card',mode:'light',content:{basis:'registered',label:'Feature overview',body:'Compare available settings.'}});expect(r.ok).toBe(true);await page.setContent(r.value.standalone);
+ const root=page.locator('[data-purpose="card.feature"]'),button=page.getByRole('button',{name:'Enable tilt'});await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));document.dispatchEvent(new Event('visibilitychange'));});await expect(root).not.toHaveAttribute('data-nrx-enabled','');await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('pageshow'));});await expect(root).toHaveAttribute('data-nrx-enabled','');await button.click();await expect(button).toHaveAttribute('aria-pressed','false');await expect(root).not.toHaveAttribute('data-nrx-enabled','');
+});
