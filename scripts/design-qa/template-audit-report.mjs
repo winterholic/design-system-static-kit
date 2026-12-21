@@ -14,6 +14,13 @@ export function summarizeTemplateAudit(catalog,rows){
   const widths=Array.isArray(r.widths)?r.widths:[];
   if(widths.length!==WIDTHS.length||WIDTHS.some(w=>widths.filter(x=>x.width===w&&x.metrics&&x.scan&&Object.values(x.scan.scanned??{}).some(n=>n>0)).length!==1)){issues.push('Missing or empty measurement: '+key);continue;}
   if(!r.screenshot||!r.replaySha256)issues.push('Missing screenshot or replay: '+key);
+  for(const w of widths){
+   if(w.cropEvidence===undefined)continue;
+   const c=w.cropEvidence, findings=(w.scan.findings??[]).filter(f=>f.code==='SVG_SLICE_CROP'&&!f.exempt);
+   const captures=Array.isArray(c?.captures)?c.captures:[];
+   const names=new Set(captures.map(x=>x.screenshot));
+   if(c?.reported!==findings.length||c?.omitted!==0||captures.length!==findings.length||names.size!==captures.length||captures.some((x,i)=>x.status!=='captured'||x.captureLocator!==findings[i].captureLocator||!x.captureLocator||!x.screenshot))issues.push('Incomplete crop evidence: '+key+' @'+w.width);
+  }
   for(const w of widths)for(const f of w.scan.findings??[]){if(f.exempt)continue;if(f.severity==='error')totals.layoutErrors++;if(f.severity==='warn')totals.layoutWarnings++;}
   totals.runtimeErrors+=(r.runtimeErrors??[]).length;
  }
@@ -31,7 +38,8 @@ export function reviewHtml(report){
    const findings=(r.widths??[]).flatMap(w=>(w.scan?.findings??[]).filter(f=>!f.exempt).map(f=>({width:w.width,...f})));
    const labels=[...new Set(findings.map(f=>f.code))];
    const img=r.status==='rendered'&&/^[a-z0-9-]+--(?:default|light|dark)\.png$/.test(r.screenshot??'')?'<a href="'+e(r.screenshot)+'"><img loading="lazy" width="1440" height="1000" src="'+e(r.screenshot)+'" alt="'+e(t.label+' '+r.mode+' 상단 실측')+'"></a>':'';
-   return '<article><h3>'+e(r.mode)+' · '+e(r.status)+'</h3>'+img+'<p>'+e(r.resolvedMode??'')+' · '+findings.length+'건 레이아웃 진단</p><p>'+e(labels.join(', '))+'</p><details><summary>실측 및 오류</summary><pre>'+e(JSON.stringify({widths:r.widths,diagnostics:r.diagnostics,runtimeErrors:r.runtimeErrors},null,2))+'</pre></details></article>';
+   const cropLinks=(r.widths??[]).flatMap(w=>(w.cropEvidence?.captures??[]).filter(c=>c.status==='captured'&&/^[a-z0-9-]+--(?:default|light|dark)--\d+--crop-\d+\.png$/.test(c.screenshot??'')).map(c=>'<li><a href="'+e(c.screenshot)+'">'+w.width+'px · '+e(String(c.evidence?.cropPercent??'?'))+'% · '+e(c.locator)+'</a></li>')).join('');
+   return '<article><h3>'+e(r.mode)+' · '+e(r.status)+'</h3>'+img+'<p>'+e(r.resolvedMode??'')+' · '+findings.length+'건 레이아웃 진단</p><p>'+e(labels.join(', '))+'</p>'+(cropLinks?'<details><summary>SVG 크롭 요소 캡처</summary><ul>'+cropLinks+'</ul></details>':'')+'<details><summary>실측 및 오류</summary><pre>'+e(JSON.stringify({widths:r.widths,diagnostics:r.diagnostics,runtimeErrors:r.runtimeErrors},null,2))+'</pre></details></article>';
   }).join('');
   return '<section data-id="'+e(id)+'"><h2>'+e(t.label)+' <small>'+e(id)+' · '+e(t.pageType)+'</small></h2><div class="panels">'+panels+'</div></section>';
  }).join('');
