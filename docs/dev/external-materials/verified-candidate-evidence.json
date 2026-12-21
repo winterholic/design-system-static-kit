@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "scope": "merged-candidate-evidence-only",
+  "productionPromotion": false,
+  "observations": [
+    {
+      "id": "native-board",
+      "pr": 75,
+      "head": "50dde86e4dd69cce5482ccf7c96dcc9c116bb702",
+      "merge": "e533cd9eb04c88ff841892ae16aa13dc5cf0a546",
+      "verify": 49128215055
+    },
+    {
+      "id": "native-performance",
+      "pr": 79,
+      "head": "6e1233f1129ada9d26fdceba41387e10710f12b0",
+      "merge": "526207db7a52744ff4eb6ebe2191ad7821400aee",
+      "verify": 49135451074,
+      "performance": 49135451133
+    },
+    {
+      "id": "reuse-first",
+      "pr": 80,
+      "head": "9a838984ae2a810e462d9688663be2b3ba51ead3",
+      "merge": "5c26b69bbcce2345bc7383eaff9680c1bb52789f",
+      "verify": 49177859060
+    },
+    {
+      "id": "new-review",
+      "pr": 86,
+      "head": "d9fa11051f06f03d89cb69f0fd59083d0583e63a",
+      "merge": "47fb7f148834b8eb785ac39d3dc1dde8c274796b",
+      "verify": 49414949539
+    },
+    {
+      "id": "extension-performance",
+      "pr": 87,
+      "head": "4ecf3fff0fb870976a09f7c969ee8e6f545056f3",
+      "merge": "4a20eec8f238bddd4a21dbd47d4f58725911f41b",
+      "verify": 49420016485,
+      "performance": 49420016424
+    },
+    {
+      "id": "candidate-overlap",
+      "pr": 88,
+      "head": "6a9cda5d67919c9f4d376779022978293a8ae2a0",
+      "merge": "5f0bca082c79aa57b5d51311cefe52c477855106",
+      "verify": 49440949178
+    },
+    {
+      "id": "rights-export",
+      "pr": 89,
+      "head": "db5f238428b90c3f21bf5b1811d24428ec09d402",
+      "merge": "ae71699e7ebe6fcd68643ac30882e01c45bc490e",
+      "verify": 49442500992
+    }
+  ],
+  "limitations": [
+    "Historical exact-head CI success and merge checked via GitHub, not current production approval.",
+    "Native standalone workflow completion observed; per-material timing and findings not extracted.",
+    "#90 and #91 are excluded until merged and verified."
+  ]
+}

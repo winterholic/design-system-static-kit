@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {loadReviewQueue} from './load-review-queue.mjs';
 import {buildReviewQueue} from './review-queue.mjs';
+import {joinVerifiedEvidence} from './verified-evidence-join.mjs';
 import {expectedStudyRights} from './generate-study-rights.mjs';
 import {STUDY_RIGHTS} from '../../src/platform/external-study/rights-data.mjs';
 import {externalStudyAttribution} from '../../src/platform/external-study/attribution.mjs';
@@ -70,6 +71,7 @@ export function runNoticeCase(c){
 }
 export function buildPromotionPacket({q,sources,cases,observations}){
  const base=buildReviewQueue(q);need(base.ok,base.errors.join('; '));
+ const verified=joinVerifiedEvidence(q),verifiedByKey=new Map(verified.rows.map(r=>[r.key,r]));
  const sourceMap=new Map(sources.map(s=>[s.key,s])),caseId=c=>[c.key,c.kind,c.mode,c.task??''].join('|');
  const expected=new Set(cases.map(caseId)),seen=new Set();
  need(expected.size===cases.length,'duplicate expected notice case');
@@ -79,12 +81,13 @@ export function buildPromotionPacket({q,sources,cases,observations}){
   const rights=sourceMap.get(r.key),noticeCases=observations.filter(o=>o.key===r.key).length;
   const tasks=r.route==='reuse-first'?REUSE_CASES.find(x=>'external:'+x.preset===r.key)?.tasks:r.route==='new-review'?NEW_REVIEW_TASKS.find(x=>x.key===r.key)?.tasks:null;
   const taskIds=tasks?.map(t=>t.id)??[];
+  const candidateEvidence=verifiedByKey.get(r.key)??null;
   const next=r.composition?'composition-review':r.route==='reuse-first'?'retain-existing-id':r.route==='extend'?'variant-contract-review':r.route==='new-review'?'new-material-contract-review':'overlap-resolution-review';
-  const gates={X0:'candidate-routing-reviewed',X1:rights?'candidate-source-and-export-audited':'independent-review-pending',X2:'production-contract-pending',X3:'production-render-pending',X4:'accessibility-and-lifecycle-pending',X5:taskIds.length===2?'synthetic-task-evidence-only':'production-task-evidence-pending',X6:'production-replay-and-channel-pending',X7:'performance-budget-and-human-review-pending',X8:'publication-pending',G0:'production-need-review-pending',G1:'production-contract-pending',G2:'production-render-pending',G3:'production-page-evidence-pending',G4:'human-design-review-pending',G5:'production-channel-pending',G6:'production-replay-security-pending',G7:'production-performance-regression-pending',G8:'production-integration-pending'};
+  const gates={X0:'candidate-routing-reviewed',X1:rights?'candidate-source-and-export-audited':'independent-review-pending',X2:'production-contract-pending',X3:'production-render-pending',X4:'accessibility-and-lifecycle-pending',X5:candidateEvidence?.taskEvidence.length?'synthetic-task-evidence-only':'production-task-evidence-pending',X6:'production-replay-and-channel-pending',X7:'performance-budget-and-human-review-pending',X8:'publication-pending',G0:'production-need-review-pending',G1:'production-contract-pending',G2:'production-render-pending',G3:'production-page-evidence-pending',G4:'human-design-review-pending',G5:'production-channel-pending',G6:'production-replay-security-pending',G7:'production-performance-regression-pending',G8:'production-integration-pending'};
   if(r.composition)return {key:r.key,route:r.route,next,productionPromotion:false,gates:null,noticeCases:0,taskIds:[]};
   const blockers=['production-contract','human-review','production-channel-parity','exact-production-integration','performance-budget-review',...(rights?['production-rights-closure',...(!rights.allowlistEligible?['license-contract-decision']:[])]:['independent-implementation-review'])];
-  return {key:r.key,route:r.route,next,rights:rights??null,noticeCases,taskIds,gates,blockers,productionPromotion:false};
+  return {key:r.key,route:r.route,next,rights:rights??null,noticeCases,taskIds,candidateEvidence,historicalPerformance:r.historicalPerformance,remainingCandidateTaskGap:!candidateEvidence?.taskEvidence.length,gates,blockers,productionPromotion:false};
  });
- return {scope:'production-readiness-review-only',summary:{catalogEntries:rows.length,materials:rows.filter(r=>r.gates).length,compositions:rows.filter(r=>!r.gates).length,sourceRecords:sources.length,mit:sources.filter(s=>s.license==='MIT').length,apacheBlocked:sources.filter(s=>!s.allowlistEligible).length,noticeCases:observations.length,productionPromoted:0},rows};
+ return {scope:'production-readiness-review-only',verifiedCandidateEvidence:verified.summary,summary:{catalogEntries:rows.length,materials:rows.filter(r=>r.gates).length,compositions:rows.filter(r=>!r.gates).length,sourceRecords:sources.length,mit:sources.filter(s=>s.license==='MIT').length,apacheBlocked:sources.filter(s=>!s.allowlistEligible).length,noticeCases:observations.length,productionPromoted:0},rows};
 }
 export function runPromotionAudit(){const x=auditCases();return buildPromotionPacket({...x,observations:x.cases.map(runNoticeCase)});}
