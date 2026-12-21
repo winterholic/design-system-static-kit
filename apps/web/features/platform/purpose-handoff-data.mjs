@@ -617,7 +617,7 @@ export const HANDOFF_BASELINE = {
   "purpose:form.grouped-select": {
     "id": "purpose:form.grouped-select",
     "materialVersion": "1.0.0",
-    "signature": "0f874d9ae16245bb4e77e20740de466c",
+    "signature": "532981fd47db006e865bf36ff82fedec",
     "allowed": true,
     "pagePurpose": {
       "id": "saas-landing",
