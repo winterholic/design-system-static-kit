@@ -3,6 +3,7 @@ import {PageShell} from '@/shell/PageShell';
 import {nativeStudyFor} from '@/features/platform/native-study.server';
 import {externalStudyFor} from '@/features/platform/external-study.server';
 import {COMPARISON_CATALOG,comparisonRecord,readStudyComparison,comparisonHref,supportsRegisteredBasis} from '@/features/platform/study-compare-state.mjs';
+import {RegisteredExtensionAnchors} from '@/features/platform/RegisteredExtensionAnchors';
 import type {Envelope} from '@/features/platform/types';
 import styles from './study-compare.module.css';
 export const metadata={title:'재료 비교 | Studio',description:'독립 구현 및 외부 연구 재료의 실제 Core 견본 비교'};
@@ -13,6 +14,7 @@ function Preview({record,mode,basis,result,side}:{record:RecordValue;mode:string
  const href=record.kind==='native'?'/studio/native-study?':'/studio/external-study?';
  return <article className={styles.panel} data-testid={'study-compare-panel-'+side}><h2>{record.label}</h2><p>{record.kind==='native'?'독립 구현':'외부 연구'} · {record.rights==='independent'?'독립 후보':record.rights} · {mode} · {basis==='registered'?'등록 재료 기반 확장':'독립 견본'} · 정식 편입 전</p>
  {result.ok?<iframe title={side+' · '+record.label+' · '+mode} srcDoc={result.value.standalone} sandbox="allow-scripts" className={styles.frame}/>:<p role="alert">Core 조립 실패: {result.errors.map(x=>x.code).join(', ')}</p>}
+ {result.ok&&<RegisteredExtensionAnchors candidateKey={record.key} mode={mode}/>}
  <Link prefetch={false} href={href+new URLSearchParams({preset:record.preset,mode,...(basis?{basis}:{})})}>원본 Studio에서 편집</Link></article>;
 }
 export default async function StudyCompare({searchParams}:Props){
