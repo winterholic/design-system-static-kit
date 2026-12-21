@@ -153,7 +153,7 @@ export const cardFeature = definePurposeFamily({
   entry: {module: 'src/platform/families/card.mjs', export: 'renderCardFeature'},
   variants: {align: ['start', 'center'], icon: ['badge', 'plain']}, props: {size: SIZES, behavior: ['static', 'link'], state: ['default', 'loading', 'disabled']},
   defaults: {align: 'start', icon: 'badge', size: 'medium', behavior: 'static', state: 'default'},
-  content: {icon: {required: true, type: 'icon-name'}, title: {required: true, type: 'string'}, body: {required: true, type: 'string'}, linkLabel: {type: 'string'}, href: {type: 'url'}},
+  content: {icon: {required: true, type: 'icon-name'}, title: {required: true, type: 'string'}, body: {required: true, type: 'string'}, linkLabel: {type: 'string'}, href: {type: 'url'}, tilt: {type: 'boolean'}},
   forbidden: [
     {id: 'FEATURE_CENTER_LINK', when: {align: 'center', behavior: 'link'}, why: '가운데 정렬 카드는 링크 밑줄과 제목 위치가 흔들려 링크 대상으로 읽히지 않는다'},
   ],
@@ -169,7 +169,9 @@ export const cardFeature = definePurposeFamily({
 
 export function renderCardFeature(ctx) {
   const {content: c, variant: v} = ctx, props = baseProps(ctx, {media: 'none'});
-  const html = shell(ctx, props, {title: c.title, href: c.href, attrs: `data-align="${v.align}"`, inner: hit => `<span class="pf-feature-icon" data-icon="${v.icon}" aria-hidden="true">${icon(c.icon)}</span><h3 class="kit-ctl-card-title">${hit}</h3><p class="kit-ctl-card-text">${e(c.body)}</p>${c.linkLabel ? `<span class="pf-feature-link kit-ctl-card-text" aria-hidden="true">${e(c.linkLabel)} ${icon('arrow-right')}</span>` : ''}`});
+  if(c.tilt!==undefined&&typeof c.tilt!=='boolean')throw new TypeError('tilt는 boolean입니다');
+  if(c.tilt&&(props.behavior!=='static'||props.state!=='default'))throw new TypeError('tilt는 기본 상태의 정적 기능 카드만 지원합니다');
+  const html = shell(ctx, props, {title: c.title, href: c.href, attrs: `data-align="${v.align}"${c.tilt?' data-kit-tilt="true"':''}`, inner: hit => `<span class="pf-feature-icon" data-icon="${v.icon}" aria-hidden="true">${icon(c.icon)}</span><h3 class="kit-ctl-card-title">${hit}</h3><p class="kit-ctl-card-text">${e(c.body)}</p>${c.linkLabel ? `<span class="pf-feature-link kit-ctl-card-text" aria-hidden="true">${e(c.linkLabel)} ${icon('arrow-right')}</span>` : ''}`});
   return html;
 }
 
