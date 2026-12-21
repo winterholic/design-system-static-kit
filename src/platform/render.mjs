@@ -28,6 +28,7 @@ import {dataDisplayRuntimeFor} from './families/data-display.mjs';
 import {cardSelectionRuntimeFor} from './families/card-extra.mjs';
 import {mobileDialogRuntimeFor} from './families/mobile.mjs';
 import {workPatternRuntimeFor} from './families/work-patterns.mjs';
+import {angleSliderParts} from '../materials/angle-slider.mjs';
 import {inventoryRuntimeFor} from './families/inventory-adjustment.mjs';
 import {renderState} from './data/states.mjs';
 import {typeErrorCode} from './pipeline.mjs';
@@ -298,12 +299,13 @@ export function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html);
+  const angle = angleSliderParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));
