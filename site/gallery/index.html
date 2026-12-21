@@ -5617,6 +5617,68 @@ exports.cardStyles = cardStyles;
 exports.cardExamples = cardExamples;
 exports.cardMaterial = cardMaterial;
 };
+__defs["materials/cascade-select.mjs"] = function (exports, __m) {
+// Opt-in extension of the registered grouped-select. No external implementation.
+const {escapeHTML: e} = __m("escape-html.mjs");
+const SELECT='base-component:select-control';
+const label=v=>typeof v==='string'&&v.trim().length>0&&v.length<=120&&!/[\x00-\x1f\x7f]/.test(v);
+function renderCascadeSelect(ctx){
+ const c=ctx.content,options=c.options;
+ if(c.readOnly||ctx.props.state==='readonly'||c.state==='readonly')throw new TypeError('연계 선택은 readonly를 지원하지 않습니다');
+ if(!Array.isArray(options)||options.length<2||options.length>40||options.some(o=>!o||!label(o.value)||!label(o.label)||!label(o.group)||(o.disabled!==undefined&&typeof o.disabled!=='boolean')))throw new TypeError('연계 선택은 2–40개 유효한 그룹 옵션이 필요합니다');
+ if(new Set(options.map(o=>o.value)).size!==options.length)throw new TypeError('연계 선택의 옵션 값은 고유해야 합니다');
+ const groups=[...new Set(options.map(o=>o.group))];
+ if(groups.length<2||groups.length>12)throw new RangeError('연계 선택은 2–12개 그룹이 필요합니다');
+ if(c.groupLabel!==undefined&&!label(c.groupLabel))throw new TypeError('groupLabel은 비어 있지 않은 문자열입니다');
+ const selected=c.value===undefined||c.value===''?null:options.find(o=>o.value===c.value&&!o.disabled);
+ if(c.value!==undefined&&c.value!==''&&!selected)throw new TypeError('초기 선택값은 사용 가능한 옵션이어야 합니다');
+ const group=c.groupValue??selected?.group??'';
+ if(typeof group!=='string'||(group!==''&&!groups.includes(group))||(selected&&selected.group!==group))throw new TypeError('초기 그룹과 선택값이 일치해야 합니다');
+ const disabled=Boolean(c.disabled||ctx.props.state==='disabled'||c.state==='disabled');
+ const state=!disabled&&(ctx.props.state==='error'||c.state==='error')?'error':'ready';
+ const placeholder=c.placeholder??'항목을 선택하세요';
+ const render=(id,label,items,value,empty,blocked)=>ctx.base(SELECT,{props:{size:'md',mode:'single',search:'none',state:blocked?'ready':state},content:{id:ctx.uid(id),label,options:items,...(value!==''?{value}:{}),placeholder:empty,...(blocked?{disabled:true}:{}),...(c.required?{required:true}:{})}});
+ const parent=render('group',c.groupLabel??'그룹',groups.map(g=>({value:g,label:g})),group,'그룹을 선택하세요',disabled);
+ // Sort by the first occurrence of each group to keep the listbox groups contiguous.
+ const child=render('select',c.label,groups.flatMap(g=>options.filter(o=>o.group===g)),selected?.value??'',placeholder,disabled);
+ return `<div class="pf-native-field" data-kit-cascade="true" data-cascade-disabled="${disabled}" data-cascade-placeholder="${e(placeholder)}">${parent}${child}<output data-cascade-status aria-live="polite">${selected?e(selected.label):group?'항목을 선택하세요':'그룹을 먼저 선택하세요'}</output></div>`;
+}
+const CASCADE_CSS='[data-kit-cascade]{min-width:0}[data-kit-cascade] [hidden]{display:none!important}[data-kit-cascade] output{color:var(--kit-muted);font-size:var(--kit-t-small);overflow-wrap:anywhere}';
+const CASCADE_RUNTIME=`;(function(){
+ document.querySelectorAll('[data-kit-cascade="true"]').forEach(root=>{
+  if(root.dataset.cascadeMounted==='true')return;
+  const [parent,child]=root.querySelectorAll('.kit-select'),out=root.querySelector('[data-cascade-status]');
+  if(!parent||!child||!out)return;root.dataset.cascadeMounted='true';
+  const trigger=r=>r.querySelector('[role=combobox]'),hidden=r=>r.querySelector('input[type=hidden]'),opts=[...child.querySelectorAll('[role=option]')];
+  const disabled=new Map(opts.map(o=>[o,o.getAttribute('aria-disabled')==='true']));
+  const locked=root.dataset.cascadeDisabled==='true',empty=root.dataset.cascadePlaceholder;
+  const current=()=>opts.find(o=>o.getAttribute('aria-selected')==='true'&&!o.hidden&&o.getAttribute('aria-disabled')!=='true');
+  const report=()=>{const choice=current();out.textContent=choice?choice.textContent:!hidden(parent).value?'그룹을 먼저 선택하세요':!opts.some(o=>!o.hidden&&o.getAttribute('aria-disabled')!=='true')?'선택 가능한 항목이 없습니다':empty;};
+  const sync=clear=>{
+   const group=hidden(parent).value;
+   for(const o of opts){const visible=group!==''&&o.closest('[role=group]')?.getAttribute('aria-label')===group;o.hidden=!visible;o.setAttribute('aria-disabled',String(!visible||disabled.get(o)));if(clear||!visible||disabled.get(o))o.setAttribute('aria-selected','false');if(clear)delete o.dataset.active;}
+   for(const g of child.querySelectorAll('[role=group]'))g.hidden=![...g.querySelectorAll('[role=option]')].some(o=>!o.hidden);
+   const selected=current(),available=opts.some(o=>!o.hidden&&o.getAttribute('aria-disabled')!=='true'),blocked=locked||!available,button=trigger(child);
+   hidden(child).value=selected?.dataset.value??'';hidden(child).disabled=blocked;hidden(parent).disabled=locked;
+   button.textContent=selected?.textContent??empty;button.disabled=blocked;button.setAttribute('aria-disabled',String(blocked));
+   if(clear||blocked){child.querySelector('.kit-select-menu').hidden=true;button.setAttribute('aria-expanded','false');button.removeAttribute('aria-activedescendant');child.dataset.state=blocked?'disabled':'idle';}
+   else if(child.dataset.state==='disabled')child.dataset.state='idle';
+   report();
+  };
+  let previous=hidden(parent).value,controller=null;
+  const reconcile=()=>{const next=hidden(parent).value,changed=previous!==next;previous=next;sync(changed);};
+  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);reconcile();};
+  const unmount=()=>{controller?.abort();controller=null;};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+const cascadeSelectParts=html=>html.includes('data-kit-cascade="true"')?{css:CASCADE_CSS,script:CASCADE_RUNTIME}:{css:'',script:''};
+
+exports.renderCascadeSelect = renderCascadeSelect;
+exports.CASCADE_CSS = CASCADE_CSS;
+exports.CASCADE_RUNTIME = CASCADE_RUNTIME;
+exports.cascadeSelectParts = cascadeSelectParts;
+};
 __defs["materials/chart-presets.mjs"] = function (exports, __m) {
 const {defineMaterial} = __m("materials/contract.mjs");
 const {chartOptions} = __m("catalog/chart-rules.mjs");
@@ -21183,6 +21245,7 @@ __defs["platform/families/form-controls.mjs"] = function (exports, __m) {
 /** §6.2 B/C/D form controls. Native input/select elements own validation and keyboard behavior;
  * the purpose families own the field structure and token-based presentation. */
 const {definePurposeFamily, e} = __m("platform/families/kit.mjs");
+const {renderCascadeSelect} = __m("materials/cascade-select.mjs");
 const {attachFormControls, formControlRuntime} = __m("materials/form-controls.mjs");
 
 
@@ -21256,7 +21319,7 @@ const fileInput = (ctx, c, drop = false) => { const control = simple(ctx, 'files
 const file = makeFamily({key: 'file', label: '파일 입력', name: '파일', purpose: '브라우저 파일 선택기를 통해 허용 형식의 파일을 선택한다.', content: content({accept: {type: 'MIME type or extension list'}, multiple: {type: 'boolean'}}), example: {accept: 'image/*,.pdf', multiple: true}, role: 'label이 연결된 파일 선택 입력', render(ctx) { return fileInput(ctx, ctx.content); }});
 const upload = makeFamily({key: 'upload', label: '드래그 앤 드롭 업로드', name: '파일 업로드', purpose: '파일 입력을 넓은 드롭 영역에 배치해 파일 선택과 파일 끌어 놓기를 제공한다.', content: content({accept: {type: 'MIME type or extension list'}, multiple: {type: 'boolean'}}), example: {accept: '.pdf,image/*', multiple: true}, role: '파일 선택 입력을 포함한 드롭 영역', keyboard: 'Tab으로 파일 입력에 이동하고 Enter 또는 Space로 파일 선택기를 연다; 파일은 포인터로 드롭 영역에 놓을 수 있다', render(ctx) { return fileInput(ctx, ctx.content, true); }});
 
-const groupedSelect = makeFamily({key: 'grouped-select', label: '그룹 선택', name: '지역', purpose: '옵션 그룹을 구분해 단일 항목을 고른다.', content: content({options: {required: true, type: '{value,label,group}[]'}, placeholder: {type: 'string'}}), example: {options: [{value: 'seoul', label: '서울', group: '수도권'}, {value: 'busan', label: '부산', group: '영남'}]}, role: '레이블이 연결된 그룹 옵션 콤보박스', keyboard: 'Tab, ArrowUp/ArrowDown, Home/End, Enter/Space, Escape', children: [SELECT], render(ctx) { const c = ctx.content; if (!Array.isArray(c.options) || c.options.length < 2 || c.options.some(o => !o || typeof o.value !== 'string' || typeof o.label !== 'string' || typeof o.group !== 'string')) throw new TypeError('그룹 선택은 문자열 value·label·group이 있는 옵션 두 개 이상이 필요합니다'); let html = ctx.base(SELECT, {props: {size: 'md', mode: 'single', search: 'none', state: ctx.props.state === 'error' ? 'error' : 'ready'}, content: {id: ctx.uid('select'), label: c.label, options: c.options, ...(c.value !== undefined ? {value: c.value} : {}), ...(c.placeholder ? {placeholder: c.placeholder} : {}), ...(c.required ? {required: true} : {}), ...(c.disabled || ctx.props.state === 'disabled' ? {disabled: true} : {})}}); if (ctx.props.state === 'error' || c.state === 'error') html = html.replace('role="combobox"', 'role="combobox" aria-invalid="true"'); return html; }});
+const groupedSelect = makeFamily({key: 'grouped-select', label: '그룹 선택', name: '지역', purpose: '옵션 그룹을 구분해 단일 항목을 고른다.', content: content({options: {required: true, type: '{value,label,group}[]'}, placeholder: {type: 'string'}, cascade: {type: 'boolean'}, groupLabel: {type: 'string'}, groupValue: {type: 'string'}}), example: {options: [{value: 'seoul', label: '서울', group: '수도권'}, {value: 'busan', label: '부산', group: '영남'}]}, role: '레이블이 연결된 그룹 옵션 콤보박스', keyboard: 'Tab, ArrowUp/ArrowDown, Home/End, Enter/Space, Escape', children: [SELECT], render(ctx) { const c = ctx.content; if(c.cascade!==undefined&&typeof c.cascade!=='boolean')throw new TypeError('cascade는 boolean입니다'); if(c.cascade)return renderCascadeSelect(ctx); if(c.groupLabel!==undefined||c.groupValue!==undefined)throw new TypeError('groupLabel과 groupValue는 cascade 전용입니다'); if (!Array.isArray(c.options) || c.options.length < 2 || c.options.some(o => !o || typeof o.value !== 'string' || typeof o.label !== 'string' || typeof o.group !== 'string')) throw new TypeError('그룹 선택은 문자열 value·label·group이 있는 옵션 두 개 이상이 필요합니다'); let html = ctx.base(SELECT, {props: {size: 'md', mode: 'single', search: 'none', state: ctx.props.state === 'error' ? 'error' : 'ready'}, content: {id: ctx.uid('select'), label: c.label, options: c.options, ...(c.value !== undefined ? {value: c.value} : {}), ...(c.placeholder ? {placeholder: c.placeholder} : {}), ...(c.required ? {required: true} : {}), ...(c.disabled || ctx.props.state === 'disabled' ? {disabled: true} : {})}}); if (ctx.props.state === 'error' || c.state === 'error') html = html.replace('role="combobox"', 'role="combobox" aria-invalid="true"'); return html; }});
 
 const optionControls = (id, checkedType, presentation = 'list') => makeFamily({key: id, label: ({radio: '라디오', 'radio-group': '라디오 그룹', 'radio-card': '라디오 카드', checkbox: '체크박스', 'checkbox-group': '체크박스 그룹', switch: '스위치'}[id]), name: ({radio: '수신 방법', 'radio-group': '배송 방법', 'radio-card': '요금제', checkbox: '동의', 'checkbox-group': '알림', switch: '알림 사용'}[id]), purpose: '레이블과 값이 연결된 네이티브 선택 컨트롤로 폼에 선택 상태를 전달한다.', content: content({value: {type: 'string'}, checked: {type: 'boolean'}, options: {required: ['radio-group', 'radio-card', 'checkbox-group'].includes(id), type: '{value,label,checked?,disabled?}[]'}}), example: ['radio-group', 'radio-card', 'checkbox-group'].includes(id) ? {options: [{value: 'a', label: '선택 A', checked: true}, {value: 'b', label: '선택 B'}], name: id} : {value: 'yes', name: id, checked: true}, role: id === 'switch' ? 'role=switch checkbox' : ['radio-group', 'radio-card'].includes(id) ? 'fieldset과 legend가 있는 단일 선택 radiogroup' : id === 'checkbox-group' ? '레이블이 있는 복수 선택 checkbox group' : '레이블이 연결된 네이티브 선택 입력', keyboard: checkedType === 'radio' ? 'Tab으로 그룹에 진입하고 방향키로 항목을 옮긴다; Space로 선택한다' : 'Tab으로 이동하고 Space로 선택 상태를 바꾼다', render(ctx) {
   const c = ctx.content, state = ctx.props.state;
@@ -25399,6 +25462,7 @@ const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
+const {cascadeSelectParts} = __m("materials/cascade-select.mjs");
 const {angleSliderParts} = __m("materials/angle-slider.mjs");
 const {inventoryRuntimeFor} = __m("platform/families/inventory-adjustment.mjs");
 const {renderState} = __m("platform/data/states.mjs");
@@ -25670,13 +25734,13 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const angle = angleSliderParts(tagged.html);
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css;
+  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));
