@@ -15,6 +15,7 @@ import {dataDisplayRuntimeFor} from '../platform/families/data-display.mjs';
 import {cardSelectionRuntimeFor} from '../platform/families/card-extra.mjs';
 import {workPatternRuntimeFor} from '../platform/families/work-patterns.mjs';
 import {inventoryRuntimeFor} from '../platform/families/inventory-adjustment.mjs';
+import {cascadeSelectParts} from '../materials/cascade-select.mjs';
 import {angleSliderParts} from '../materials/angle-slider.mjs';
 import {mobileDialogRuntimeFor} from '../platform/families/mobile.mjs';
 
@@ -294,8 +295,8 @@ export function assembleComponentsInEnvironment(request, environment) {
       + workPatternRuntimeFor(request.items.map(item => item.purpose))
       + inventoryRuntimeFor(request.items.map(item => item.purpose));
     const mobileRuntime = mobileDialogRuntimeFor(request.items.map(item => item.purpose));
-    const angle = angleSliderParts(engine.value.html);
-    const withMobileRuntime = script + mobileRuntime + angle.script;
+    const angle = angleSliderParts(engine.value.html),cascade = cascadeSelectParts(engine.value.html);
+    const withMobileRuntime = script + mobileRuntime + angle.script + cascade.script;
     const purposeItems = request.items.map(item => {
       const family = env.registry.get(item.purpose);
       const defaults = fields => Object.fromEntries(Object.keys(fields).map(key => [key, family.defaults[key]]));
@@ -307,7 +308,7 @@ export function assembleComponentsInEnvironment(request, environment) {
       selection: {...engine.value.manifest.selection, ...(palette ? {palette} : {}), ...(subtokenSet ? {subtokenSet} : {}), context: request.context, mode: request.mode ?? 'light', density: request.density ?? 'comfortable'},
       purposeItems,
     };
-    const value = {css: engine.value.css + angle.css + (actionItems.length ? ACTION_COMPONENT_CSS : '') + (layoutItems.length ? LAYOUT_CSS : '') + (commerceItems.length ? COMMERCE_COMPONENT_CSS : ''), html: engine.value.html + actionHtml + layoutHtml + commerceHtml, script: withMobileRuntime, manifest: {...manifest, ...(actionItems.length ? {actionItems} : {}), ...(layoutItems.length ? {layoutItems} : {}), ...(commerceItems.length ? {commerceItems} : {})}};
+    const value = {css: engine.value.css + angle.css + cascade.css + (actionItems.length ? ACTION_COMPONENT_CSS : '') + (layoutItems.length ? LAYOUT_CSS : '') + (commerceItems.length ? COMMERCE_COMPONENT_CSS : ''), html: engine.value.html + actionHtml + layoutHtml + commerceHtml, script: withMobileRuntime, manifest: {...manifest, ...(actionItems.length ? {actionItems} : {}), ...(layoutItems.length ? {layoutItems} : {}), ...(commerceItems.length ? {commerceItems} : {})}};
     if (userPalette) value.manifest.userPalette = userPalette;
     value.standalone = standalone({...value, mode: manifest.selection.mode});
     return ok(jsonClone(value), engine.diagnostics.map(diag));
