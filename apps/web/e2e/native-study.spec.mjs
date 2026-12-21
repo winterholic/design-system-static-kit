@@ -47,3 +47,10 @@ test('cascade structure controls honor Core count bounds without generating requ
  await only.getByTestId('cascade-option-o-0').getByRole('button',{name:'옵션 제거'}).click();expect(JSON.parse(await raw.inputValue()).option).toBe('');await expect(only.getByRole('button',{name:'옵션 추가'})).toBeEnabled();
  const add=fields.getByRole('button',{name:'그룹 추가'});for(let i=0;i<7;i++)await add.click();await expect(add).toBeDisabled();expect(JSON.parse(await raw.inputValue()).groups).toHaveLength(8);expect(calls).toBe(0);await expect(editor.getByRole('button',{name:'HTML 다운로드'})).toBeDisabled();
 });
+
+test('registered crop basis roundtrip preserves editor draft and local export',async({page})=>{
+ await page.goto('/studio/native-study?preset=image-crop');const editor=page.getByTestId('native-study-editor'),fields=editor.getByTestId('native-study-fields'),preview=editor.locator('iframe'),download=editor.getByRole('button',{name:'HTML 다운로드'}),original=await preview.getAttribute('srcdoc');
+ await fields.getByLabel('조립 기반').selectOption('registered');await expect(download).toBeDisabled();await expect(preview).toHaveAttribute('srcdoc',original);expect(JSON.parse(await editor.getByLabel('견본 JSON').inputValue()).basis).toBe('registered');
+ await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(download).toBeEnabled();await expect(preview).toHaveAttribute('srcdoc',/data-ncr-registered/);await expect(preview).toHaveAttribute('srcdoc',/data-purpose="media.figure-caption"/);
+ await fields.getByLabel('조립 기반').selectOption('isolated');await editor.getByRole('button',{name:'데이터 적용'}).click();await expect(download).toBeEnabled();await expect(preview).toHaveAttribute('srcdoc',original);
+});
