@@ -24,7 +24,7 @@ test('angle contract rejects malformed and out-of-range requests',()=>{
 });
 test('general assembly retains angle content and compiler replay',()=>{
  for(const mode of ['light','dark']){
-  const r=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',mode,candidates:1,components:[{purpose:'purpose:form.slider',family:'family:quiet',id:'rotation',content:{...content,angle:true},slot:'sections'}]},{include:['blueprint','standalone','manifest']});
+  const r=assembleDesign({purpose:'saas-landing',pattern:'marketing-landing',mode,candidates:1,components:[{purpose:'purpose:form.slider',family:'family:soft',id:'rotation',content:{...content,angle:true},slot:'sections'}]},{include:['blueprint','standalone','manifest']});
   assert.ok(r.ok,JSON.stringify(r.errors));const v=r.value.candidates[0].value;
   assert.ok(v.blueprint.materials.purposes.some(p=>p.id==='purpose:form.slider'&&p.content.angle===true));
   assert.match(v.standalone,/data-kit-angle-slider="true"/);
