@@ -99,7 +99,7 @@ export const navigationTabs = definePurposeFamily({
   entry: {module: 'src/platform/families/navigation.mjs', export: 'renderNavigationTabs'},
   variants: {layout: ['top', 'side'], counts: ['none', 'badge']}, props: {size: SIZES, activation: ['automatic', 'manual'], icons: ICONS, state: ['ready', 'loading']},
   defaults: {layout: 'top', counts: 'none', size: 'medium', activation: 'automatic', icons: 'none', state: 'ready'},
-  content: {title: {required: true, type: 'string (패널 머리 제목)'}, description: {type: 'string'}, label: {type: 'string (탭 목록 이름, 기본은 title)'}, selected: {type: 'tab id'}, tabs: {required: true, type: '{id, label, content, icon?, count?: number, disabled?}[] (2~6)'}},
+  content: {title: {required: true, type: 'string (패널 머리 제목)'}, description: {type: 'string'}, label: {type: 'string (탭 목록 이름, 기본은 title)'}, selected: {type: 'tab id'}, tabs: {required: true, type: '{id, label, content, icon?, count?: number, disabled?}[] (2~6)'}, transition: {type: 'boolean'}}, 
   forbidden: [
     {id: 'TABS_SIDE_SEGMENTED', when: {layout: 'side', visual: 'bold'}, why: 'bold 시각 패밀리는 탭 외형을 segmented로 고정하는데 segmented는 세로로 세우면 트랙이 칸 목록처럼 읽힌다(TABS_SEGMENTED_VERTICAL)'},
   ],
@@ -118,6 +118,7 @@ export const navigationTabs = definePurposeFamily({
 });
 export function renderNavigationTabs(ctx) {
   const {content: c, variant: v, props: p} = ctx, tid = ctx.uid('heading');
+  if (c.transition!==undefined&&typeof c.transition!=='boolean') throw new TypeError('transition은 boolean입니다');
   if (!Array.isArray(c.tabs)) throw new TypeError('탭 목록(tabs)이 필요합니다');
   let html = ctx.base(TABS, {props: {orientation: v.layout === 'side' ? 'vertical' : 'horizontal', size: p.size, activation: p.activation, icons: p.icons, state: p.state}, content: {id: ctx.uid('tabs'), label: c.label ?? c.title, tabs: c.tabs.map(({count, ...t}) => t), ...(c.selected ? {selected: c.selected} : {})}});
   // 기반 탭의 라벨은 글자만 받으므로, 개수 배지는 렌더된 탭 버튼 끝에 붙인다(버튼의 data-tab·aria-* 속성은 그대로라 attachTabs와 호환).
@@ -126,7 +127,7 @@ export function renderNavigationTabs(ctx) {
     html = html.replace(new RegExp(`(data-tab="${t.id.replace(/[^a-z0-9-]/g, '')}"[^>]*>[\\s\\S]*?)(</button>)`), `$1<span class="pf-count">${t.count}<span class="kit-ctl-sr">개</span></span>$2`);
   }
   const head = `<header class="pf-tabs-head"><h3 id="${e(tid)}">${e(c.title)}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}</header>`;
-  return `<section class="pf-tabs" aria-labelledby="${e(tid)}">${head}${html}</section>`;
+  return `<section class="pf-tabs" aria-labelledby="${e(tid)}"${c.transition?' data-kit-panel-transition="true"':''}>${head}${html}</section>`;
 }
 
 /* ---------- 모바일 하단 바 ---------- */

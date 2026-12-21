@@ -33,7 +33,7 @@ const SETTINGS_FIELD = {'x-discriminator': 'type', oneOf: [
 const SETTINGS_CONTENT = obj({
   title: str(160), description: str(500, 0),
   sections: arr(obj({title: str(120), description: str(300, 0), fields: arr(SETTINGS_FIELD, 1, 4)}, ['title', 'fields']), 1, 6),
-  saveLabel: str(80, 0), cancelLabel: str(80, 0), action: str(2048, 0),
+  saveLabel: str(80, 0), cancelLabel: str(80, 0), action: str(2048, 0), inlineEdit: {type: 'boolean'},
 }, ['title', 'sections']);
 const FILTER_CONTENT = obj({
   label: str(120), fields: arr(obj({label: str(120), options: FORM_OPTIONS, value: str(120, 0), placeholder: str(160, 0), required: {type: 'boolean'}}, ['label', 'options']), 1, 4),

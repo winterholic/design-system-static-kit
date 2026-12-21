@@ -6,6 +6,7 @@
  * 같은 줄의 입력·선택·버튼은 같은 size라 높이가 같다. 선택(select)은 기반 CSS의 크기 체계가 입력과 달라 폼 안에서 높이·글자·외형을 입력에 맞춘다(--pf-ctl-h).
  */
 import {icon} from '../../render/icon.mjs';
+import {inlineEditField, wrapInlineEdit} from '../../materials/interaction-extensions.mjs';
 import {definePurposeFamily, e} from './kit.mjs';
 
 const INPUT = 'base-component:input-control', SELECT = 'base-component:select-control', BUTTON = 'base-component:button-control', FEEDBACK = 'base-component:feedback-message';
@@ -125,7 +126,7 @@ export const formSettings = definePurposeFamily({
   entry: {module: 'src/platform/families/form.mjs', export: 'renderFormSettings'},
   variants: {layout: ['rows', 'cards']}, props: {size: SIZES},
   defaults: {layout: 'rows', size: 'medium'},
-  content: {title: {required: true, type: 'string'}, description: {type: 'string'}, sections: {required: true, type: '{title, description?, fields: {type: input|select, label, kind?, value?, hint?, placeholder?, options?}[] (1~4)}[] (1~6)'}, saveLabel: {type: 'string'}, cancelLabel: {type: 'string'}, action: {type: 'url'}},
+  content: {title: {required: true, type: 'string'}, description: {type: 'string'}, sections: {required: true, type: '{title, description?, fields: {type: input|select, label, kind?, value?, hint?, placeholder?, options?}[] (1~4)}[] (1~6)'}, saveLabel: {type: 'string'}, cancelLabel: {type: 'string'}, action: {type: 'url'}, inlineEdit: {type: 'boolean'}}, 
   forbidden: [],
   needs: {}, states: INPUT_STATES,
   interactions: [
@@ -146,6 +147,7 @@ export const formSettings = definePurposeFamily({
 });
 export function renderFormSettings(ctx) {
   const {content: c, variant: v, props: p} = ctx, size = p.size, hid = ctx.uid('title');
+  const inline = inlineEditField(c);
   if (!Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 6) throw new TypeError('설정 구역(sections)은 1~6개입니다');
   const rows = c.sections.map((s, i) => {
     if (!Array.isArray(s.fields) || s.fields.length < 1 || s.fields.length > 4) throw new TypeError('설정 구역의 컨트롤은 1~4개입니다');
@@ -161,7 +163,8 @@ export function renderFormSettings(ctx) {
   // Tab 순서 계약은 저장 → 취소다. 화면에서 읽히는 순서와 같아야 하므로 저장이 먼저 놓인다.
   const foot = `<div class="pf-set-foot">${submit(ctx.button('primary', {props: {size}, content: {label: c.saveLabel ?? '저장'}}))}${ctx.button('secondary', {props: {size}, content: {label: c.cancelLabel ?? '취소'}})}</div>`;
   const head = `<header class="pf-form-head"><h2 id="${e(hid)}">${e(c.title)}</h2>${c.description ? `<p>${e(c.description)}</p>` : ''}</header>`;
-  return `<form class="pf-form pf-settings" action="${e(formAction(c.action))}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
+  const form = `<form class="pf-form pf-settings" action="${e(formAction(c.action))}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
+  return inline ? wrapInlineEdit(ctx,form,inline) : form;
 }
 
 /* ---------- 필터 ---------- */
