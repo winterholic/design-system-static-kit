@@ -3,6 +3,7 @@ import {EXTERNAL_STUDY_DOMAIN_PRESETS,EXTERNAL_STUDY_COMPOSITION_PRESET,EXTERNAL
 import {PageShell} from '@/shell/PageShell';
 import {Thumb} from '@/features/explore/Thumb';
 import {readExternalStudy,externalStudyHref,STUDY_CATALOG,REGISTERED_BASIS_EXTENSIONS,STUDY_GROUPS,STUDY_SOURCES,studyMetadata,filterStudies,studyPageHref} from '@/features/platform/external-study-state.mjs';
+import {RegisteredExtensionAnchors} from '@/features/platform/RegisteredExtensionAnchors';
 import {registeredReuse} from '@/features/platform/registered-reuse.mjs';
 import {externalStudyFor} from '@/features/platform/external-study.server';
 import {ExternalStudyEditor} from '@/features/platform/ExternalStudyEditor';
@@ -28,6 +29,7 @@ export default async function ExternalStudyPage({searchParams}:Props){
  </form>
  {!s.preset?<p data-testid="external-study-empty">재료를 선택하면 해당 견본만 조립합니다. 목록에서는 실행하지 않습니다.</p>:result?.ok?<section className={styles.preview} data-testid="external-study-preview"><h2>{composition?'정적 표면 조합':domain?.label??selected?.label}</h2><p>{domain?'단일 문서 업무 조립 후보 · 합성 데이터, 독립적인 로컬 조작':'격리된 조립 후보'} · 원본 라이선스 포함</p>
  {reuse&&<section aria-label="등록 재료 재사용" data-testid="registered-reuse-handoff"><h3>이미 등록된 대안으로 조립</h3><p>{reuse.target} · 기존 Core 재료입니다. 외부 견본의 효과·동작 전체가 동일하다는 뜻은 아니며, 외부 코드를 복제하지 않습니다.</p><Link href={reuse.href} prefetch={false}>{reuse.kind==='page'?'일반 조립에서 사용':reuse.kind==='purpose'?'컴포넌트 편집에서 사용':'기반 컴포넌트 찾기'}</Link>{reuse.kind==='base'&&<p>카탈로그에서 검색 선택 컨트롤을 확인하세요. 색 모드와 화면 폭은 다음 화면에서 선택합니다.</p>}</section>}
+ <RegisteredExtensionAnchors candidateKey={'external:'+s.preset} mode={s.mode} device={s.device}/>
  {REGISTERED_BASIS_EXTENSIONS.includes(s.preset)&&<nav className={styles.links} aria-label="조립 기반"><Link href={studyPageHref({...s,basis:''})} aria-current={!s.basis?'true':undefined} prefetch={false}>기존 견본</Link><Link href={studyPageHref({...s,basis:'registered'})} aria-current={s.basis==='registered'?'true':undefined} prefetch={false}>등록 재료 기반 확장</Link></nav>}
  {!s.basis&&(selected?.editable||composition)&&result.value.envelope.content?<ExternalStudyEditor key={s.preset+':'+s.mode+':'+s.device} initial={result.value} width={s.device} materialOptions={composition?EXTERNAL_STUDY_COMPOSABLE_SURFACES:undefined}/>:<>
  <Thumb src={externalStudyHref(s)} title="외부 재료 실제 미리보기" width={s.device} height={s.device===390?1100:900} interactive/>
