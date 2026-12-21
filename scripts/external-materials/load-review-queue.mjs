@@ -6,6 +6,7 @@ import {getPurposeFamily} from '../../src/platform/families/index.mjs';
 import {NATIVE_TASK_BOARDS} from '../../tests/fixtures/native-task-boards.mjs';
 import {REUSE_CASES} from '../../tests/fixtures/external-reuse-first.mjs';
 import {NEW_REVIEW_TASKS} from '../../tests/fixtures/new-review-task-pages.mjs';
+import {EXTENSION_TASKS} from '../../src/service/external-extension-tasks.mjs';
 import {TEXT_TRANSITION_TASKS} from '../../tests/fixtures/text-transition-overlap.mjs';
 import {auditCandidateRoutes} from './candidate-routing.mjs';
 import {buildReviewQueue} from './review-queue.mjs';
@@ -16,5 +17,5 @@ export function loadReviewQueue(){
  const env=platformEnv();
  const checked=auditCandidateRoutes(routing,expected,id=>id.startsWith('purpose:')?!!getPurposeFamily(id):env.registry.has(id));
  if(!checked.ok)throw new Error(checked.errors.join('; '));
- return {routing,promotion,quality,domains:EXTERNAL_STUDY_DOMAIN_PRESETS,boards:NATIVE_TASK_BOARDS,verified:read('verified-candidate-evidence'),extensionObservation:read('registered-extension-observation'),reuse:REUSE_CASES.map(r=>({key:'external:'+r.preset,taskIds:r.tasks.map(t=>t.id)})),newReview:NEW_REVIEW_TASKS.map(r=>({key:r.key,taskIds:r.tasks.map(t=>t.id)})),overlap:TEXT_TRANSITION_TASKS.map(t=>t.id)};
+ return {routing,promotion,quality,domains:EXTERNAL_STUDY_DOMAIN_PRESETS,boards:NATIVE_TASK_BOARDS,verified:read('verified-candidate-evidence'),extensionObservation:read('registered-extension-observation'),reuse:REUSE_CASES.map(r=>({key:'external:'+r.preset,taskIds:r.tasks.map(t=>t.id)})),newReview:NEW_REVIEW_TASKS.map(r=>({key:r.key,taskIds:r.tasks.map(t=>t.id)})),overlap:TEXT_TRANSITION_TASKS.map(t=>t.id),externalExtensions:Object.entries(EXTENSION_TASKS).map(([id,tasks])=>({key:'external:'+id,taskIds:tasks.map(t=>t.id)}))};
 }
