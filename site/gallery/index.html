@@ -1275,7 +1275,7 @@ const SETTINGS_FIELD = {'x-discriminator': 'type', oneOf: [
 const SETTINGS_CONTENT = obj({
   title: str(160), description: str(500, 0),
   sections: arr(obj({title: str(120), description: str(300, 0), fields: arr(SETTINGS_FIELD, 1, 4)}, ['title', 'fields']), 1, 6),
-  saveLabel: str(80, 0), cancelLabel: str(80, 0), action: str(2048, 0),
+  saveLabel: str(80, 0), cancelLabel: str(80, 0), action: str(2048, 0), inlineEdit: {type: 'boolean'},
 }, ['title', 'sections']);
 const FILTER_CONTENT = obj({
   label: str(120), fields: arr(obj({label: str(120), options: FORM_OPTIONS, value: str(120, 0), placeholder: str(160, 0), required: {type: 'boolean'}}, ['label', 'options']), 1, 4),
@@ -6546,6 +6546,93 @@ exports.inputRuntime = inputRuntime;
 exports.inputStyles = inputStyles;
 exports.inputExamples = inputExamples;
 exports.inputMaterial = inputMaterial;
+};
+__defs["materials/interaction-extensions.mjs"] = function (exports, __m) {
+// Explicit, local interaction extensions on existing registered purpose families.
+const {escapeHTML: e} = __m("escape-html.mjs");
+
+function inlineEditField(c){
+ if(c.inlineEdit!==undefined&&typeof c.inlineEdit!=='boolean')throw new TypeError('inlineEdit는 boolean입니다');
+ if(!c.inlineEdit)return null;
+ const field=c.sections?.[0]?.fields?.[0];
+ if(c.action!==undefined||c.sections?.length!==1||c.sections[0].fields?.length!==1||field?.type!=='input'||(field.kind??'text')!=='text'||typeof field.value!=='string'||!field.value.trim()||field.value.length>80||Array.from(field.value).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127))throw new TypeError('inlineEdit는 action 없는 단일 텍스트 입력과 1–80자 초기값을 요구합니다');
+ return field;
+}
+function wrapInlineEdit(ctx,form,field){
+ const edit=ctx.button('secondary',{props:{size:ctx.props.size},content:{id:ctx.uid('inline-edit'),label:'편집'}});
+ return `<section data-kit-inline-edit="true"><h3>${e(ctx.content.title)}</h3><div data-kit-inline-summary><span>${e(field.label)}</span><p data-kit-inline-value>${e(field.value)}</p><div data-kit-inline-open>${edit}</div></div>${form.replace('<form ','<form hidden data-kit-inline-form ')}<p data-kit-inline-status role="status" aria-live="polite"></p></section>`;
+}
+
+const INLINE_CSS='[data-kit-inline-edit]{display:grid;gap:var(--kit-sp-near);min-width:0}[data-kit-inline-edit] [hidden]{display:none!important}[data-kit-inline-edit] :is(h3,p){margin:0;overflow-wrap:anywhere}[data-kit-inline-summary]{display:grid;gap:var(--kit-sp-tight);min-width:0}[data-kit-inline-summary]>span,[data-kit-inline-status]{color:var(--kit-muted);font-size:var(--kit-t-small)}';
+const INLINE_RUNTIME=`;(function(){
+ document.querySelectorAll('[data-kit-inline-edit="true"]').forEach(root=>{
+  if(root.dataset.inlineMounted==='true')return;
+  const form=root.querySelector('[data-kit-inline-form]'),summary=root.querySelector('[data-kit-inline-summary]'),open=root.querySelector('[data-kit-inline-open] button'),display=root.querySelector('[data-kit-inline-value]'),status=root.querySelector('[data-kit-inline-status]'),input=form?.querySelector('input[type=text]'),cancel=form?.querySelector('.pf-set-foot button[type=button]');
+  if(!form||!summary||!open||!display||!status||!input||!cancel)return;
+  root.dataset.inlineMounted='true';let value=input.value,controller=null;form.noValidate=true;input.maxLength=80;
+  const reset=()=>{input.setCustomValidity('');input.removeAttribute('aria-invalid');};
+  const restore=()=>{input.value=value;reset();input.dispatchEvent(new Event('input',{bubbles:true}));};
+  const close=focus=>{form.hidden=true;summary.hidden=false;if(focus)open.focus();};
+  const discard=focus=>{restore();status.textContent='변경을 취소했습니다.';close(focus);};
+  const commit=()=>{const next=input.value.trim();if(!next||next.length>80||Array.from(next).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127)){input.setCustomValidity('1–80자를 입력하세요.');input.setAttribute('aria-invalid','true');status.textContent='1–80자를 입력하세요.';input.focus();return;}
+   value=next;restore();display.textContent=value;status.textContent='이 화면에서 변경했습니다.';close(true);root.dispatchEvent(new CustomEvent('kit-inline-commit',{bubbles:true,detail:{id:input.id,value}}));};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};
+   open.addEventListener('click',()=>{restore();status.textContent='';summary.hidden=true;form.hidden=false;input.focus();input.select();},opts);
+   form.addEventListener('submit',ev=>{ev.preventDefault();commit();},opts);cancel.addEventListener('click',()=>discard(true),opts);
+   input.addEventListener('input',reset,opts);form.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'){ev.preventDefault();discard(true);}else if(ev.key==='Enter'&&ev.target===input){ev.preventDefault();commit();}},opts);
+  };
+  const unmount=()=>{controller?.abort();controller=null;if(!form.hidden)discard(false);};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+
+const PANEL_CSS='@media(prefers-reduced-motion:no-preference){[data-kit-panel-transition="true"] [data-kit-panel-enter]:not([hidden]){animation:kit-panel-enter var(--kit-dur,160ms) var(--kit-ease,ease-out) both}}@keyframes kit-panel-enter{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:none}}';
+const PANEL_RUNTIME=`;(function(){
+ document.querySelectorAll('[data-kit-panel-transition="true"]').forEach(root=>{
+  if(root.dataset.panelMounted==='true')return;root.dataset.panelMounted='true';
+  const panels=[...root.querySelectorAll('[role=tabpanel]')],pref=matchMedia('(prefers-reduced-motion: reduce)');
+  const visible=()=>panels.find(p=>!p.hidden),clear=()=>panels.forEach(p=>p.removeAttribute('data-kit-panel-enter'));
+  let previous=visible(),controller=null,observer=null;
+  const allowed=()=>!pref.matches&&!document.hidden&&document.documentElement.dataset.motion!=='none'&&!root.closest('[data-motion="motion:still"]');
+  const reconcile=()=>{const next=visible();if(next===previous)return;previous=next;clear();if(next&&allowed())next.setAttribute('data-kit-panel-enter','');};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};previous=visible();observer=new MutationObserver(reconcile);for(const p of panels)observer.observe(p,{attributes:true,attributeFilter:['hidden']});
+   root.addEventListener('animationend',ev=>{if(ev.animationName==='kit-panel-enter')ev.target.removeAttribute('data-kit-panel-enter');},opts);
+   pref.addEventListener('change',clear,opts);document.addEventListener('visibilitychange',clear,opts);};
+  const unmount=()=>{observer?.disconnect();observer=null;controller?.abort();controller=null;clear();};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+
+const TILT_CSS='@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){[data-kit-tilt="true"][data-kit-tilt-active]{transform:perspective(900px) rotateX(var(--kit-tilt-x,0deg)) rotateY(var(--kit-tilt-y,0deg));transition:transform 90ms ease-out}}';
+const TILT_RUNTIME=`;(function(){
+ document.querySelectorAll('[data-kit-tilt="true"]').forEach(card=>{
+  if(card.dataset.tiltMounted==='true')return;card.dataset.tiltMounted='true';
+  const root=card.parentElement,pref=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  if(!root)return;let controller=null,frame=0,point=null;
+  const allowed=()=>pref.matches&&!document.hidden&&document.documentElement.dataset.motion!=='none'&&!card.closest('[data-motion="motion:still"]');
+  const reset=()=>{if(frame)cancelAnimationFrame(frame);frame=0;point=null;card.removeAttribute('data-kit-tilt-active');card.style.removeProperty('--kit-tilt-x');card.style.removeProperty('--kit-tilt-y');};
+  const update=()=>{frame=0;if(!point||!allowed()){reset();return;}const r=root.getBoundingClientRect();if(!r.width||!r.height)return;const clamp=n=>Math.max(-3,Math.min(3,n));card.style.setProperty('--kit-tilt-x',clamp((.5-(point.y-r.top)/r.height)*6).toFixed(2)+'deg');card.style.setProperty('--kit-tilt-y',clamp(((point.x-r.left)/r.width-.5)*6).toFixed(2)+'deg');card.setAttribute('data-kit-tilt-active','');};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};
+   root.addEventListener('pointermove',ev=>{if(!allowed()||ev.pointerType!=='mouse')return;point={x:ev.clientX,y:ev.clientY};if(!frame)frame=requestAnimationFrame(update);},opts);
+   for(const name of ['pointerleave','pointercancel','focusin'])root.addEventListener(name,reset,opts);
+   pref.addEventListener('change',reset,opts);document.addEventListener('visibilitychange',reset,opts);};
+  const unmount=()=>{controller?.abort();controller=null;reset();};window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+function interactionExtensionParts(html){
+ const parts=[['data-kit-inline-edit="true"',INLINE_CSS,INLINE_RUNTIME],['data-kit-panel-transition="true"',PANEL_CSS,PANEL_RUNTIME],['data-kit-tilt="true"',TILT_CSS,TILT_RUNTIME]].filter(([marker])=>html.includes(marker));
+ return {css:parts.map(p=>p[1]).join(''),script:parts.map(p=>p[2]).join('')};
+}
+
+exports.inlineEditField = inlineEditField;
+exports.wrapInlineEdit = wrapInlineEdit;
+exports.INLINE_CSS = INLINE_CSS;
+exports.INLINE_RUNTIME = INLINE_RUNTIME;
+exports.PANEL_CSS = PANEL_CSS;
+exports.PANEL_RUNTIME = PANEL_RUNTIME;
+exports.TILT_CSS = TILT_CSS;
+exports.TILT_RUNTIME = TILT_RUNTIME;
+exports.interactionExtensionParts = interactionExtensionParts;
 };
 __defs["materials/modal.mjs"] = function (exports, __m) {
 const {defineContract, resolveProps, ContractError, sizeCSS, baseStyles, focusRing, componentMaterial, e, SIZES, SHAPES, SAFE_ID} = __m("materials/control-kit.mjs");
@@ -19539,7 +19626,7 @@ const cardFeature = definePurposeFamily({
   entry: {module: 'src/platform/families/card.mjs', export: 'renderCardFeature'},
   variants: {align: ['start', 'center'], icon: ['badge', 'plain']}, props: {size: SIZES, behavior: ['static', 'link'], state: ['default', 'loading', 'disabled']},
   defaults: {align: 'start', icon: 'badge', size: 'medium', behavior: 'static', state: 'default'},
-  content: {icon: {required: true, type: 'icon-name'}, title: {required: true, type: 'string'}, body: {required: true, type: 'string'}, linkLabel: {type: 'string'}, href: {type: 'url'}},
+  content: {icon: {required: true, type: 'icon-name'}, title: {required: true, type: 'string'}, body: {required: true, type: 'string'}, linkLabel: {type: 'string'}, href: {type: 'url'}, tilt: {type: 'boolean'}},
   forbidden: [
     {id: 'FEATURE_CENTER_LINK', when: {align: 'center', behavior: 'link'}, why: '가운데 정렬 카드는 링크 밑줄과 제목 위치가 흔들려 링크 대상으로 읽히지 않는다'},
   ],
@@ -19555,7 +19642,9 @@ const cardFeature = definePurposeFamily({
 
 function renderCardFeature(ctx) {
   const {content: c, variant: v} = ctx, props = baseProps(ctx, {media: 'none'});
-  const html = shell(ctx, props, {title: c.title, href: c.href, attrs: `data-align="${v.align}"`, inner: hit => `<span class="pf-feature-icon" data-icon="${v.icon}" aria-hidden="true">${icon(c.icon)}</span><h3 class="kit-ctl-card-title">${hit}</h3><p class="kit-ctl-card-text">${e(c.body)}</p>${c.linkLabel ? `<span class="pf-feature-link kit-ctl-card-text" aria-hidden="true">${e(c.linkLabel)} ${icon('arrow-right')}</span>` : ''}`});
+  if(c.tilt!==undefined&&typeof c.tilt!=='boolean')throw new TypeError('tilt는 boolean입니다');
+  if(c.tilt&&(props.behavior!=='static'||props.state!=='default'))throw new TypeError('tilt는 기본 상태의 정적 기능 카드만 지원합니다');
+  const html = shell(ctx, props, {title: c.title, href: c.href, attrs: `data-align="${v.align}"${c.tilt?' data-kit-tilt="true"':''}`, inner: hit => `<span class="pf-feature-icon" data-icon="${v.icon}" aria-hidden="true">${icon(c.icon)}</span><h3 class="kit-ctl-card-title">${hit}</h3><p class="kit-ctl-card-text">${e(c.body)}</p>${c.linkLabel ? `<span class="pf-feature-link kit-ctl-card-text" aria-hidden="true">${e(c.linkLabel)} ${icon('arrow-right')}</span>` : ''}`});
   return html;
 }
 
@@ -21369,6 +21458,7 @@ __defs["platform/families/form.mjs"] = function (exports, __m) {
  * 같은 줄의 입력·선택·버튼은 같은 size라 높이가 같다. 선택(select)은 기반 CSS의 크기 체계가 입력과 달라 폼 안에서 높이·글자·외형을 입력에 맞춘다(--pf-ctl-h).
  */
 const {icon} = __m("render/icon.mjs");
+const {inlineEditField, wrapInlineEdit} = __m("materials/interaction-extensions.mjs");
 const {definePurposeFamily, e} = __m("platform/families/kit.mjs");
 
 const INPUT = 'base-component:input-control', SELECT = 'base-component:select-control', BUTTON = 'base-component:button-control', FEEDBACK = 'base-component:feedback-message';
@@ -21488,7 +21578,7 @@ const formSettings = definePurposeFamily({
   entry: {module: 'src/platform/families/form.mjs', export: 'renderFormSettings'},
   variants: {layout: ['rows', 'cards']}, props: {size: SIZES},
   defaults: {layout: 'rows', size: 'medium'},
-  content: {title: {required: true, type: 'string'}, description: {type: 'string'}, sections: {required: true, type: '{title, description?, fields: {type: input|select, label, kind?, value?, hint?, placeholder?, options?}[] (1~4)}[] (1~6)'}, saveLabel: {type: 'string'}, cancelLabel: {type: 'string'}, action: {type: 'url'}},
+  content: {title: {required: true, type: 'string'}, description: {type: 'string'}, sections: {required: true, type: '{title, description?, fields: {type: input|select, label, kind?, value?, hint?, placeholder?, options?}[] (1~4)}[] (1~6)'}, saveLabel: {type: 'string'}, cancelLabel: {type: 'string'}, action: {type: 'url'}, inlineEdit: {type: 'boolean'}}, 
   forbidden: [],
   needs: {}, states: INPUT_STATES,
   interactions: [
@@ -21509,6 +21599,7 @@ const formSettings = definePurposeFamily({
 });
 function renderFormSettings(ctx) {
   const {content: c, variant: v, props: p} = ctx, size = p.size, hid = ctx.uid('title');
+  const inline = inlineEditField(c);
   if (!Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 6) throw new TypeError('설정 구역(sections)은 1~6개입니다');
   const rows = c.sections.map((s, i) => {
     if (!Array.isArray(s.fields) || s.fields.length < 1 || s.fields.length > 4) throw new TypeError('설정 구역의 컨트롤은 1~4개입니다');
@@ -21524,7 +21615,8 @@ function renderFormSettings(ctx) {
   // Tab 순서 계약은 저장 → 취소다. 화면에서 읽히는 순서와 같아야 하므로 저장이 먼저 놓인다.
   const foot = `<div class="pf-set-foot">${submit(ctx.button('primary', {props: {size}, content: {label: c.saveLabel ?? '저장'}}))}${ctx.button('secondary', {props: {size}, content: {label: c.cancelLabel ?? '취소'}})}</div>`;
   const head = `<header class="pf-form-head"><h2 id="${e(hid)}">${e(c.title)}</h2>${c.description ? `<p>${e(c.description)}</p>` : ''}</header>`;
-  return `<form class="pf-form pf-settings" action="${e(formAction(c.action))}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
+  const form = `<form class="pf-form pf-settings" action="${e(formAction(c.action))}" method="post" aria-labelledby="${e(hid)}" data-layout="${v.layout}" ${formAttrs(ctx, size)}>${head}<div class="pf-set-list">${rows}</div>${foot}</form>`;
+  return inline ? wrapInlineEdit(ctx,form,inline) : form;
 }
 
 /* ---------- 필터 ---------- */
@@ -23407,7 +23499,7 @@ const navigationTabs = definePurposeFamily({
   entry: {module: 'src/platform/families/navigation.mjs', export: 'renderNavigationTabs'},
   variants: {layout: ['top', 'side'], counts: ['none', 'badge']}, props: {size: SIZES, activation: ['automatic', 'manual'], icons: ICONS, state: ['ready', 'loading']},
   defaults: {layout: 'top', counts: 'none', size: 'medium', activation: 'automatic', icons: 'none', state: 'ready'},
-  content: {title: {required: true, type: 'string (패널 머리 제목)'}, description: {type: 'string'}, label: {type: 'string (탭 목록 이름, 기본은 title)'}, selected: {type: 'tab id'}, tabs: {required: true, type: '{id, label, content, icon?, count?: number, disabled?}[] (2~6)'}},
+  content: {title: {required: true, type: 'string (패널 머리 제목)'}, description: {type: 'string'}, label: {type: 'string (탭 목록 이름, 기본은 title)'}, selected: {type: 'tab id'}, tabs: {required: true, type: '{id, label, content, icon?, count?: number, disabled?}[] (2~6)'}, transition: {type: 'boolean'}}, 
   forbidden: [
     {id: 'TABS_SIDE_SEGMENTED', when: {layout: 'side', visual: 'bold'}, why: 'bold 시각 패밀리는 탭 외형을 segmented로 고정하는데 segmented는 세로로 세우면 트랙이 칸 목록처럼 읽힌다(TABS_SEGMENTED_VERTICAL)'},
   ],
@@ -23426,6 +23518,7 @@ const navigationTabs = definePurposeFamily({
 });
 function renderNavigationTabs(ctx) {
   const {content: c, variant: v, props: p} = ctx, tid = ctx.uid('heading');
+  if (c.transition!==undefined&&typeof c.transition!=='boolean') throw new TypeError('transition은 boolean입니다');
   if (!Array.isArray(c.tabs)) throw new TypeError('탭 목록(tabs)이 필요합니다');
   let html = ctx.base(TABS, {props: {orientation: v.layout === 'side' ? 'vertical' : 'horizontal', size: p.size, activation: p.activation, icons: p.icons, state: p.state}, content: {id: ctx.uid('tabs'), label: c.label ?? c.title, tabs: c.tabs.map(({count, ...t}) => t), ...(c.selected ? {selected: c.selected} : {})}});
   // 기반 탭의 라벨은 글자만 받으므로, 개수 배지는 렌더된 탭 버튼 끝에 붙인다(버튼의 data-tab·aria-* 속성은 그대로라 attachTabs와 호환).
@@ -23434,7 +23527,7 @@ function renderNavigationTabs(ctx) {
     html = html.replace(new RegExp(`(data-tab="${t.id.replace(/[^a-z0-9-]/g, '')}"[^>]*>[\\s\\S]*?)(</button>)`), `$1<span class="pf-count">${t.count}<span class="kit-ctl-sr">개</span></span>$2`);
   }
   const head = `<header class="pf-tabs-head"><h3 id="${e(tid)}">${e(c.title)}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}</header>`;
-  return `<section class="pf-tabs" aria-labelledby="${e(tid)}">${head}${html}</section>`;
+  return `<section class="pf-tabs" aria-labelledby="${e(tid)}"${c.transition?' data-kit-panel-transition="true"':''}>${head}${html}</section>`;
 }
 
 /* ---------- 모바일 하단 바 ---------- */
@@ -25462,6 +25555,7 @@ const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
+const {interactionExtensionParts} = __m("materials/interaction-extensions.mjs");
 const {cascadeSelectParts} = __m("materials/cascade-select.mjs");
 const {angleSliderParts} = __m("materials/angle-slider.mjs");
 const {inventoryRuntimeFor} = __m("platform/families/inventory-adjustment.mjs");
@@ -25734,13 +25828,13 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html);
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css;
+  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html),interaction = interactionExtensionParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css + interaction.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script + interaction.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));
