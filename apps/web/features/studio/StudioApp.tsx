@@ -282,22 +282,32 @@ export function StudioApp({assembleEnabled = false}: {assembleEnabled?: boolean}
   // ---- 열려 있는 Studio 탭의 주소 해시를 다른 링크로 바꾸면(링크를 붙여 넣어 Enter) 새로고침 없이 hashchange 만 일어난다.
   // 이때도 링크로 연 것과 같다: 작업 중인 문서가 있으면 묻고, 없으면 바로 연다. 뒤로 가기가 만든 변경과 우리가 쓴 해시는 걸러 낸다.
   useEffect(() => {
+    let generation = 0;
+    let active = true;
     const onHash = async () => {
+      const request = ++generation;
       const token = shareToken(location.hash);
+      const current = () => active && request === generation && shareToken(location.hash) === token;
       // 이 세션이 쓴 해시로 돌아온 것(뒤로·앞으로 가기)은 새 링크가 아니다.
       if (!token || loadOwn().includes(tokenId(token))) return;
       const decoded = await decodeShare(token);
+      if (!current()) return;
       if (!decoded.ok) { dispatch({type: 'notice', level: 'error', text: `공유 링크를 열지 못했습니다: ${decoded.reason}`}); return; }
-      const s = stateRef.current;
-      const mine = s.document.doc;
-      await loadCore().then(() => setCoreReady(true));
+      try { await loadCore(); }
+      catch {
+        if (current()) dispatch({type: 'notice', level: 'error', text: 'Studio 검증기를 불러오지 못했습니다. 다시 시도하세요.'});
+        return;
+      }
+      if (!current()) return;
+      setCoreReady(true);
+      const mine = stateRef.current.document.doc;
       const probe = getCore().edit.applyOp(null, 'importBlueprint', {blueprint: decoded.payload.doc});
       if (!probe.ok) { dispatch({type: 'notice', level: 'error', text: '공유 링크의 문서가 검증을 통과하지 못해 열지 않았습니다.', details: probe.errors}); return; }
       if (mine && JSON.stringify(mine) === JSON.stringify(probe.doc)) return;
       requestAction({kind: 'shared', payload: {...decoded.payload, doc: probe.doc}});
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => { active = false; window.removeEventListener('hashchange', onHash); };
   }, [requestAction]);
 
   const navigate = useCallback((patch: Partial<UrlView>, mode: 'push' | 'replace') => {

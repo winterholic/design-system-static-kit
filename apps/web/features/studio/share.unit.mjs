@@ -48,3 +48,47 @@ test('압축 해제 결과가 상한을 넘으면 거부한다(작은 토큰이 
   assert.equal(dec.ok, false);
   assert.match(dec.reason, /너무 큽니다/);
 });
+
+test('highly compressible documents that exceed the decoder limit are rejected before encoding', async () => {
+  const enc = await encodeShare(payload({name: 'big', note: '가'.repeat(700_000)}));
+  assert.equal(enc.ok, false);
+  assert.match(enc.reason, /JSON 내보내기/);
+});
+
+test('unsupported deflate-raw constructors fall back to the existing JSON token', async () => {
+  const original = globalThis.CompressionStream;
+  try {
+    globalThis.CompressionStream = class { constructor() { throw new TypeError('unsupported format'); } };
+    const p = payload();
+    const enc = await encodeShare(p);
+    assert.equal(enc.ok, true);
+    assert.match(enc.token, /^j\./);
+    assert.deepEqual(await decodeShare(enc.token), {ok: true, payload: p});
+  } finally { globalThis.CompressionStream = original; }
+});
+
+test('an unsupported decompression format reports browser capability rather than corrupted data', async () => {
+  const enc = await encodeShare(payload());
+  assert.equal(enc.ok, true);
+  const original = globalThis.DecompressionStream;
+  try {
+    globalThis.DecompressionStream = class { constructor() { throw new TypeError('unsupported format'); } };
+    const dec = await decodeShare(enc.token);
+    assert.equal(dec.ok, false);
+    assert.match(dec.reason, /이 브라우저/);
+  } finally { globalThis.DecompressionStream = original; }
+});
+
+test('invalid UTF-8 is not silently replaced in a shared document', async () => {
+  const bytes = Buffer.concat([Buffer.from('{"v":1,"doc":{"name":"'), Buffer.from([0xff]), Buffer.from('"}}')]);
+  const dec = await decodeShare('j.' + bytes.toString('base64url'));
+  assert.equal(dec.ok, false);
+});
+
+test('a serialization failure returns a user-facing result instead of rejecting', async () => {
+  const doc = {};
+  doc.self = doc;
+  const enc = await encodeShare(payload(doc));
+  assert.equal(enc.ok, false);
+  assert.match(enc.reason, /변환/);
+});
