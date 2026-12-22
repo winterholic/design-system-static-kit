@@ -21068,7 +21068,7 @@ const baseFamily = (id, label, purpose, example, overrides = {}) => definePurpos
   verification: {status: 'implemented', evidence: ['tests/platform-ehi-contract.test.mjs', 'e2e/platform-ehi-interaction.spec.mjs'], measured: null},
   render(ctx) { return overrides.render(ctx); }, css: overrides.css ?? '',
 });
-const baseButton = (ctx, label, attrs = '') => ctx.base(BUTTON, {content: {label}}).replace('<button ', `<button ${attrs} `);
+const baseButton = (ctx, label, attrs = '') => ctx.base(BUTTON, {content: {label}}).replace('<button ', () => `<button ${attrs} `);
 const closeButton = ctx => baseButton(ctx, '닫기', 'data-ehi-close aria-label="닫기"');
 /** live: 'polite'·'assertive'는 그 영역을 live region으로 낸다. null이면 역할 없는 정적 문구다(본문 흐름의 callout·진행 보조 문구). */
 const baseFeedback = (ctx, {title, message, tone = 'info', state = 'visible', live = tone === 'danger' ? 'assertive' : 'polite'}) => {
@@ -21106,7 +21106,7 @@ const overlaySpec = ({id, label, mobile = 'sheet', child, renderExtra = () => ''
   responsive: '넓은 화면에서는 오른쪽 가장자리의 패널, 640px 이하에서는 화면 아래의 시트로 열리고 내용이 길면 패널 안에서 스크롤한다.',
   content: {label: {required: true, type: 'string'}, description: {type: 'string'}, triggerLabel: {type: 'string'}, items: {required: Boolean(child), type: `navigation drawer용 ${NAV_ITEMS_TYPE}`}}, conditions: modalConditions,
   render: ctx => {
-    const c = ctx.content, idBase = ctx.uid('overlay'), pane = `${idBase}-panel`, trigger = e(c.triggerLabel ?? `열기: ${c.label}`);
+    const c = ctx.content, idBase = ctx.uid('overlay'), pane = `${idBase}-panel`, trigger = c.triggerLabel ?? `열기: ${c.label}`;
     return `<div class="ehi" data-ehi-root data-ehi-overlay data-focus-trap>${baseButton(ctx, trigger, `aria-haspopup="dialog" aria-expanded="false" aria-controls="${e(pane)}" data-ehi-trigger`)}<div class="ehi-overlay" id="${e(pane)}" data-ehi-backdrop data-placement="drawer" hidden><section class="ehi-panel ehi-dialog" role="dialog" aria-modal="true" aria-label="${e(c.label)}" data-mobile="${e(mobile)}" tabindex="-1"><header class="ehi-head"><h2>${e(c.label)}</h2>${closeButton(ctx)}</header>${c.description ? `<p class="ehi-copy">${e(c.description)}</p>` : ''}${renderExtra(ctx, pane)}</section></div></div>`;
   },
 });
@@ -21118,7 +21118,7 @@ const overlayPopover = baseFamily('purpose:overlay.popover', 'Popover', 'Popover
   content: {label: {required: true, type: 'string'}, description: {type: 'string'}, triggerLabel: {type: 'string'}}, conditions: ['팝오버는 비모달이며 포커스를 가두지 않고 배경 스크롤을 잠그지 않음', 'Escape·바깥 클릭·닫기 단추로 닫힌다', '열림 상태에 aria-expanded·aria-controls가 일치'],
   render: ctx => {
     const c = ctx.content, pane = `${ctx.uid('overlay')}-panel`;
-    return `<div class="ehi ehi-anchor" data-ehi-root data-ehi-popover>${baseButton(ctx, e(c.triggerLabel ?? `열기: ${c.label}`), `aria-haspopup="dialog" aria-expanded="false" aria-controls="${e(pane)}" data-ehi-trigger`)}<section class="ehi-panel ehi-float" id="${e(pane)}" role="dialog" aria-modal="false" aria-label="${e(c.label)}" tabindex="-1" hidden><header class="ehi-head"><h2>${e(c.label)}</h2>${closeButton(ctx)}</header>${c.description ? `<p class="ehi-copy">${e(c.description)}</p>` : ''}</section></div>`;
+    return `<div class="ehi ehi-anchor" data-ehi-root data-ehi-popover>${baseButton(ctx, c.triggerLabel ?? `열기: ${c.label}`, `aria-haspopup="dialog" aria-expanded="false" aria-controls="${e(pane)}" data-ehi-trigger`)}<section class="ehi-panel ehi-float" id="${e(pane)}" role="dialog" aria-modal="false" aria-label="${e(c.label)}" tabindex="-1" hidden><header class="ehi-head"><h2>${e(c.label)}</h2>${closeButton(ctx)}</header>${c.description ? `<p class="ehi-copy">${e(c.description)}</p>` : ''}</section></div>`;
   },
 });
 const MENU_CONTENT = {label: {required: true, type: 'string'}, items: {required: true, type: '배열 {label,disabled?}, 2~20개'}};
