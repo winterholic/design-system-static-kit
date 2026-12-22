@@ -10,7 +10,13 @@ test('IDE file selection binds code and diagnostics, preserves drafts, supports 
  const initial=tree.getByRole('treeitem',{name:'reconcile.mjs',exact:true});
  await expect(initial).toBeVisible();await expect(initial).toHaveAttribute('tabindex','0');
  await expect(tree.locator('[role=treeitem][tabindex="0"]')).toHaveCount(1);
- for(const name of ['src','services','inventory'])await expect(tree.getByRole('treeitem',{name,exact:true})).toHaveAttribute('aria-expanded','true');
+ // CSS disclosure glyphs participate in Chromium's accessible name. Match the
+ // exact text label of each branch, and independently verify visible expanded state.
+ for(const name of ['src','services','inventory']){
+  const branch=tree.getByRole('treeitem',{name:new RegExp('(?:^|\\s)'+name+'$')}).filter({hasText:new RegExp('^'+name+'$')});
+  await expect(branch).toBeVisible();await expect(branch).toHaveAttribute('aria-expanded','true');
+ }
+ await expect(tree.getByRole('treeitem',{name:'client.mjs',exact:true})).toBeVisible();
  await expect(page.locator('body')).toBeFocused();
  await editor.fill('const retry = 5;');await tree.getByRole('treeitem',{name:'client.mjs',exact:true}).click();
  await expect(editor).toHaveValue(ideFixture.files[1].after);await expect(log.locator('tbody tr:visible')).toContainText('RETRY_SCHEDULED');
