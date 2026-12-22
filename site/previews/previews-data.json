@@ -406,7 +406,7 @@
       "title": "KPI 카드 굵은 대비 (Brutalist)",
       "width": 480,
       "height": 360,
-      "htmlHash": "9e5571602a1293ba98fead0d6febebbe"
+      "htmlHash": "0693ef37f0f9d74a5ef731b650b63bb5"
     },
     "0325f88d121224c995307ea9ddb909b9": {
       "kind": "purpose-family",
@@ -1402,7 +1402,7 @@
       "title": "Asymmetric Grid 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "9ad0a6e08b41ed4960573321b2432ab0"
+      "htmlHash": "48f15476a298c9fbfeac29b9b4875752"
     },
     "0e8253bf692458cc0f52cd2d2f5fbfc1": {
       "kind": "purpose-family",
@@ -3154,7 +3154,7 @@
       "title": "KPI 카드 정밀 외곽선 (Outline Precise)",
       "width": 480,
       "height": 360,
-      "htmlHash": "724148d6b6f372c67cc0e59c98315935"
+      "htmlHash": "1e64b31cd1fc9220091084a61d12ab38"
     },
     "20d645837bfea6e38608eeae3b3bb4f2": {
       "kind": "purpose-family",
@@ -3682,7 +3682,7 @@
       "title": "KPI 카드 표현형 (Expressive)",
       "width": 480,
       "height": 360,
-      "htmlHash": "306b652f703afc9a8dc816c4a819d3ae"
+      "htmlHash": "d3c0d151f9c172800ef3856d663b9ff4"
     },
     "273c56f6917454248a4cf4c5fb8ab230": {
       "kind": "explore",
@@ -4222,7 +4222,7 @@
       "title": "Mobile Stack 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "6181af632422c00b8088b23860b0a75a"
+      "htmlHash": "5faf019d195aaecc5bac4307211923af"
     },
     "2e460dd17b9625e3f574b6409cef7567": {
       "kind": "explore",
@@ -4702,7 +4702,7 @@
       "title": "Bento 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "ac1cc4f3144a73528514b83624056766"
+      "htmlHash": "248cf426e92af343fc8645d42a1caac0"
     },
     "33668a84b9ebfd8b7804aaddf4db20e7": {
       "kind": "studio-purpose",
@@ -4930,7 +4930,7 @@
       "title": "Dashboard Grid 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "a287da97ad0f6db4edd15b953c2b9b5c"
+      "htmlHash": "da132bad97de478c0449674caecbbd14"
     },
     "361001b8b05ae6e4a7ace6d3ff525aa0": {
       "kind": "purpose-family",
@@ -5014,7 +5014,7 @@
       "title": "미리보기",
       "width": 390,
       "height": 844,
-      "htmlHash": "40e71e3aff1f064a832d69b187281de8"
+      "htmlHash": "d8cbd72e0e9a65b544cff08eb043a259"
     },
     "3721b568718bd3d0f9744769718a6406": {
       "kind": "purpose-family",
@@ -6394,7 +6394,7 @@
       "title": "KPI 카드 에디토리얼 (Editorial)",
       "width": 480,
       "height": 360,
-      "htmlHash": "21662636e02813e2e79f60a367d2ab96"
+      "htmlHash": "e475d989ca107501b5ea051dbf244f14"
     },
     "4914ce6e695bbe276556ad25bf03bc00": {
       "kind": "explore",
@@ -7042,7 +7042,7 @@
       "title": "Centered Hero 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "adf1b755d2df94e3fd8dc674ef6e5f1a"
+      "htmlHash": "e4bd1a9317e5f595c523e955dc596846"
     },
     "4fa4616129c763160c6cb05e4a9f63db": {
       "kind": "purpose-family",
@@ -8074,7 +8074,7 @@
       "title": "Equal Grid 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "1715f9bff7774dc521e162856d42ed24"
+      "htmlHash": "c892114b474ec57ba177a7e07e968562"
     },
     "5b79ab6ae1bd8cba897a42ba3c55f1e1": {
       "kind": "purpose-family",
@@ -9154,7 +9154,7 @@
       "title": "KPI Strip 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "3d79b0bfd0bd5cf7bdaf1ce8467982a6"
+      "htmlHash": "7133cd185af4a820a54e3a522ff87f57"
     },
     "67fccb162b6ed03c388121bf437a7a4d": {
       "kind": "purpose-family",
@@ -11794,7 +11794,7 @@
       "title": "KPI 카드 유리 질감 (Glass)",
       "width": 480,
       "height": 360,
-      "htmlHash": "18d7c2d104da25dafdef6038d0c3b1e4"
+      "htmlHash": "223a257054a122671beb9929c812498b"
     },
     "84772ed54288baf014e1f77bb64b2e81": {
       "kind": "purpose-family",
@@ -12226,7 +12226,7 @@
       "title": "Masonry 레이아웃",
       "width": 1280,
       "height": 800,
-      "htmlHash": "1692f53a8b1a00ac3b73b49b085fca58"
+      "htmlHash": "01125aa1301bd8cb37cd08704162e807"
     },
     "89f8363687a6c921143ee428602aaf2b": {
       "kind": "purpose-family",
@@ -13870,7 +13870,7 @@
       "title": "KPI 카드 안정된 기업형 (Corporate Formal)",
       "width": 480,
       "height": 360,
-      "htmlHash": "7c8f060c0be5caa2bdba3e899724bb6f"
+      "htmlHash": "eb33f2685b228a2637eb1df8c9d4a17a"
     },
     "9c0e55e3ac34707de328fb3b0346ea6c": {
       "kind": "purpose-family",
@@ -14338,7 +14338,7 @@
       "title": "KPI 카드 고밀도 엔터프라이즈 (Dense Enterprise)",
       "width": 480,
       "height": 360,
-      "htmlHash": "1ff638e3d3130188e9c9c0c6bc35e28c"
+      "htmlHash": "739931ed6d2239267c376e4a415665f8"
     },
     "a28c7c90522c54c4af0e15bf3ea0ad22": {
       "kind": "purpose-family",
@@ -16318,7 +16318,7 @@
       "title": "KPI 카드 럭셔리 (Luxury)",
       "width": 480,
       "height": 360,
-      "htmlHash": "9d791f3a41869d078ade5b71d18d015e"
+      "htmlHash": "acfd1c5c91670e9e85931b7fbae8242b"
     },
     "b82a29bac335eb8c7dbc447358e04bd5": {
       "kind": "type-system",
@@ -18070,7 +18070,7 @@
       "title": "KPI 카드 톤 계층 (Tonal Layered)",
       "width": 480,
       "height": 360,
-      "htmlHash": "27b349fa2327ed3b4e4190accdfc3da3"
+      "htmlHash": "a252b2e6df138a7340f3fb37ba0d2815"
     },
     "cc24852e931f059bfb51c7e9a5644fd8": {
       "kind": "explore",
@@ -18622,7 +18622,7 @@
       "title": "KPI 카드 조용한 업무 (Minimal Flat)",
       "width": 480,
       "height": 360,
-      "htmlHash": "983a568493f21d9094a9ca2689b3b063"
+      "htmlHash": "a38d546cca7e206a6b9fac20e38e716e"
     },
     "d16396930264703bd92e4a22f227a1fc": {
       "kind": "purpose-family",
@@ -19210,7 +19210,7 @@
       "title": "KPI 카드 입체 머티리얼 (Elevated Material)",
       "width": 480,
       "height": 360,
-      "htmlHash": "2af1549f2bbea4dad94c725632b9da73"
+      "htmlHash": "4562819b270c34fc05cef83dd53e441e"
     },
     "d760311aa99beb6e4f4afc9255d8fb99": {
       "kind": "purpose-family",
@@ -19462,7 +19462,7 @@
       "title": "KPI 카드 부드러운 채움 (Soft Rounded)",
       "width": 480,
       "height": 360,
-      "htmlHash": "bcdb02c5e552318de9cb9cc34180996d"
+      "htmlHash": "f8934277db8858302eff6764c0bc3a1f"
     },
     "d9f9a854ddc5cae7caa7e45f4d1dc35e": {
       "kind": "purpose-family",
@@ -19546,7 +19546,7 @@
       "title": "미리보기",
       "width": 1280,
       "height": 800,
-      "htmlHash": "88d24ae798e9efcc223fafe879359590"
+      "htmlHash": "7c00b4df4a01de0a3854fcd80459c3a3"
     },
     "daba38c78987015dc8488ad610c55d39": {
       "kind": "purpose-family",
@@ -20626,7 +20626,7 @@
       "title": "미리보기",
       "width": 1280,
       "height": 800,
-      "htmlHash": "40e71e3aff1f064a832d69b187281de8"
+      "htmlHash": "d8cbd72e0e9a65b544cff08eb043a259"
     },
     "e4d4ab3629df8ab05076b448d5c7d69e": {
       "kind": "purpose-family",
@@ -21406,7 +21406,7 @@
       "title": "미리보기",
       "width": 390,
       "height": 844,
-      "htmlHash": "88d24ae798e9efcc223fafe879359590"
+      "htmlHash": "7c00b4df4a01de0a3854fcd80459c3a3"
     },
     "ebd9a2a0c1f0bdd4e21e643c2d636c27": {
       "kind": "purpose-family",

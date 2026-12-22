@@ -208,6 +208,8 @@ body{margin:0;background:var(--kit-canvas);color:var(--kit-text);font-family:var
 .pf-kpi-delta[data-dir=down] .kit-icon{color:var(--kit-danger)}
 .pf-spark{width:100%;min-width:0;margin-top:var(--kit-sp-tight)}
 .pf-spark .kit-chart{margin:0}
+.pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}
 .pf-spark figcaption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pf-spark summary{display:flex;align-items:center;min-block-size:44px;cursor:pointer}
 .pf-spark summary:focus-visible{outline:3px solid var(--kit-focus);outline-offset:2px}
