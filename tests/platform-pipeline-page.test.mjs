@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlatform, assemblePage, PURPOSES, PURPOSE_IDS, columnsFor, TABLE_PAGE_ROWS, PAGE_STAGES} from '../src/platform/index.mjs';
 import {PROFILES} from '../src/profiles/data.mjs';
+import {normalizePageRequest, planPage} from '../src/platform/page-content.mjs';
+const rawPlan = request => planPage(normalizePageRequest(request).intent, env).plan;
 
 const env = createPlatform();
 const kpis = n => Array.from({length: n}, (_, i) => ({label: `지표 ${i + 1}`, value: String(10 + i), trend: i % 2 ? 'down' : 'up', delta: `+${i}`, detail: '지난주 대비'}));
@@ -294,4 +296,49 @@ test('malformed content collections return indexed diagnostics before page plann
     assert.equal(r.ok, false, path);
     assert.ok(r.diagnostics.some(d => d.code === 'P_PAGE_CONTENT' && d.path === path), JSON.stringify(r.diagnostics));
   }
+});
+
+test('record table label aliases resolve to canonical column ids without losing row identity', () => {
+  const content = {table: {title: '검토', columns: ['작업', {id: 'status', label: '상태'}],
+    rows: Array.from({length: 11}, (_, i) => ({id: 'r-' + i, '작업': '고유 작업 ' + i, '상태': '검토중', ...(i === 0 ? {status: '완료됨'} : {})}))}};
+  const r = dash(content, {pattern: 'erp-workspace'});
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  const data = rawPlan({purpose: 'work-dashboard', pattern: 'erp-workspace', content, candidates: 1}).components.find(c => c.purpose === 'purpose:table.business').content;
+  assert.deepEqual(data.rows[0], {id: 'r-0', 'column-0': '고유 작업 0', status: '완료됨'});
+  assert.equal(data.rows[1].status, '검토중');
+  assert.match(r.value.html, /고유 작업 0/);
+  const filter = r.value.blueprint.tree.children.find(n => n.type === 'filter-bar');
+  assert.deepEqual(filter.filters, ['전체', '검토중', '완료됨']);
+});
+
+test('analytic column inference considers later rows, not only the first rendered page', () => {
+  const t = {title: '혼합 기록', kind: 'analytic', columns: ['항목', '측정'],
+    rows: Array.from({length: 21}, (_, i) => ['항목 ' + i, i === 20 ? '미측정' : String(i + 1)])};
+  const r = dash({table: t}, {pattern: 'erp-workspace'});
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  const data = rawPlan({purpose: 'work-dashboard', pattern: 'erp-workspace', content: {table: t}, candidates: 1}).components.find(c => c.purpose === 'purpose:table.analytic').content;
+  assert.notEqual(data.columns[1].kind, 'number');
+});
+
+test('rebalanced landing feature chunks retain contiguous source identities', () => {
+  const features = Array.from({length: 13}, (_, i) => ({title: '기능 ' + (i + 1), body: '설명 ' + (i + 1)}));
+  const r = assemblePage({purpose: 'saas-landing', candidates: 1, content: {features}}, env);
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  const cards = rawPlan({purpose: 'saas-landing', content: {features}, candidates: 1}).components.filter(c => c.purpose === 'purpose:card.feature');
+  assert.deepEqual(cards.map(c => c.id), features.map((_, i) => 'feature-' + (i + 1)));
+  assert.deepEqual(cards.map(c => c.content.title), features.map(c => c.title));
+});
+
+test('editorial content without a supported slot is reported instead of silently ignored', () => {
+  const notice = {title: '중요 공지', body: '안내 내용'};
+  const base = {purpose: 'editorial-docs', candidates: 1};
+  const rejected = assemblePage({...base, pattern: 'docs-reference', content: {lead: '본문', notice}}, env);
+  assert.equal(rejected.ok, false);
+  assert.ok(rejected.diagnostics.some(d => d.code === 'P_PAGE_SLOT' && d.path === '$.content.notice'));
+  const supported = assemblePage({...base, pattern: 'editorial-article', content: {lead: '본문', notice}}, env);
+  assert.equal(supported.ok, true, JSON.stringify(supported.diagnostics));
+  assert.match(supported.value.html, /중요 공지/);
+  const list = assemblePage({...base, content: {lead: '본문', list: {items: [{title: '목록'}]}}}, env);
+  assert.equal(list.ok, false);
+  assert.ok(list.diagnostics.some(d => d.path === '$.content.list'));
 });
