@@ -551,3 +551,47 @@ for(const width of WIDTHS) for(const state of ['default','loading','disabled']) 
   expect(bar.y+bar.height).toBeLessThanOrEqual(footer.y+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('contextual help keeps independent dismiss timers across repeated instances', async ({page}) => {
+  await page.setContent(page_html([
+    {purpose: 'purpose:overlay.contextual-help', id: 'help-first', content: {label: '첫 도움말', description: '첫 설명'}},
+    {purpose: 'purpose:overlay.contextual-help', id: 'help-second', content: {label: '두 번째 도움말', description: '두 번째 설명'}},
+  ]));
+  const triggers = page.locator('[data-ehi-tooltip-trigger]'), tips = page.locator('[data-ehi-tooltip]');
+  await expect(tips).toHaveCount(2);
+  await triggers.nth(0).dispatchEvent('mouseover');
+  await expect(tips.nth(0)).toBeVisible();
+  await triggers.nth(0).dispatchEvent('mouseout');
+  await triggers.nth(1).dispatchEvent('mouseover');
+  await expect(tips.nth(1)).toBeVisible();
+  await expect(tips.nth(0)).toBeHidden();
+  await expect(tips.nth(1)).toBeVisible();
+  await triggers.nth(1).dispatchEvent('mouseout');
+  await expect(tips.nth(1)).toBeHidden();
+});
+
+for (const purpose of ['purpose:overlay.dropdown-menu', 'purpose:navigation.context-menu']) {
+  test(purpose + ': Tab dismisses a menu with no enabled items without stealing focus', async ({page}) => {
+    await page.setContent(page_html([{purpose, content: {label: '작업', items: [{label: '복사', disabled: true}, {label: '삭제', disabled: true}]}}]));
+    const trigger = page.locator('[data-ehi-trigger]'), menu = page.getByRole('menu');
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#after')).toBeFocused();
+  });
+}
+test('command menu ArrowUp reaches search even when every item is disabled', async ({page}) => {
+  await page.setContent(page_html([{purpose: 'purpose:navigation.command-menu', content: {label: '명령', items: [{label: '복사', disabled: true}, {label: '삭제', disabled: true}]}}]));
+  const trigger = page.locator('[data-ehi-trigger]');
+  await trigger.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('[data-ehi-filter]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
