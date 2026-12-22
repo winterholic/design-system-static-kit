@@ -1294,7 +1294,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.filterable": {
     "id": "purpose:table.filterable",
     "materialVersion": "1.0.0",
-    "signature": "735fa0f208f672410e2024e3c4ddc865",
+    "signature": "ad9a3847102c6e8ab1dd8752c12ae610",
     "allowed": false,
     "pagePurpose": null,
     "href": null,
@@ -1512,7 +1512,7 @@ export const HANDOFF_BASELINE = {
   "purpose:work.task-list": {
     "id": "purpose:work.task-list",
     "materialVersion": "1.0.0",
-    "signature": "b395b404ae6e95d656f3da1f1add8f63",
+    "signature": "1eb45d64e9f1cb194c0ef50c9007a5e8",
     "allowed": true,
     "pagePurpose": {
       "id": "work-dashboard",

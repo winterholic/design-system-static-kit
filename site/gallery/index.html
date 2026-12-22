@@ -6623,8 +6623,41 @@ const TILT_RUNTIME=`;(function(){
   const unmount=()=>{controller?.abort();controller=null;reset();};window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
  });
 })();`;
+
+const TASK_EDIT_CSS='[data-kit-task-edit] [data-work-row]{flex-wrap:wrap}[data-kit-task-edit] [data-work-row]>label{min-width:0;overflow-wrap:anywhere}[data-kit-task-edit] [data-task-moves]{display:flex;gap:var(--kit-sp-tight);margin-inline-start:auto}[data-kit-task-edit] [data-task-move]{border:1px solid var(--kit-border);border-radius:var(--kit-radius);background:var(--kit-surface);color:var(--kit-text);font:inherit;cursor:pointer}[data-kit-task-edit] [data-task-move][aria-disabled=true]{opacity:.5;cursor:default}';
+const TASK_EDIT_RUNTIME=`; (function(){
+ document.querySelectorAll('[data-kit-task-edit="true"]').forEach(root=>{
+  if(root.dataset.taskEditMounted==='true')return;
+  const list=root.querySelector('ul'),status=root.querySelector('[data-task-edit-status]');
+  if(!list||!status)return;root.dataset.taskEditMounted='true';
+  const rows=()=>[...list.children].filter(row=>row.hasAttribute('data-task-id')),check=row=>row.querySelector('[data-work-task]');
+  const order=()=>rows().map(row=>row.dataset.taskId);
+  const emit=()=>root.dispatchEvent(new CustomEvent('kit-task-edit',{bubbles:true,detail:{order:order(),done:rows().filter(row=>check(row).checked).map(row=>row.dataset.taskId)}}));
+  const bounds=()=>{const all=rows();all.forEach((row,i)=>{row.querySelector('[data-task-move="-1"]')?.setAttribute('aria-disabled',String(i===0));row.querySelector('[data-task-move="1"]')?.setAttribute('aria-disabled',String(i===all.length-1));});};
+  let anchor=null,controller=null;
+  const range=(target,value)=>{const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at<0)return;if(from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=value;}else {anchor=all[at].dataset.taskId;target.checked=value;}target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='범위 선택을 변경했습니다.';};
+  const click=ev=>{
+   const button=ev.target.closest('[data-task-move]');
+   if(button&&root.contains(button)&&root.dataset.taskReorder==='true'){
+    if(button.getAttribute('aria-disabled')==='true')return;
+    const row=button.closest('[data-task-id]'),all=rows(),at=all.indexOf(row),direction=Number(button.dataset.taskMove),next=all[at+direction];if(!next)return;
+    if(direction<0)list.insertBefore(row,next);else list.insertBefore(next,row);
+    bounds();button.focus({preventScroll:true});status.textContent=(at+direction+1)+' / '+all.length+' 위치로 이동했습니다.';emit();return;
+   }
+   const target=ev.target.closest('[data-work-task]');
+   if(!target||!root.contains(target)||root.dataset.taskRange!=='true')return;
+   if(ev.shiftKey){const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at>=0&&from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=target.checked;status.textContent='범위 선택을 변경했습니다.';}else if(at>=0)anchor=all[at].dataset.taskId;}
+   else anchor=target.closest('[data-task-id]').dataset.taskId;
+  };
+  const key=ev=>{if(root.dataset.taskRange!=='true'||ev.isComposing||ev.key!==' '||!ev.shiftKey||!ev.target.matches('[data-work-task]'))return;ev.preventDefault();range(ev.target,!ev.target.checked);};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};root.addEventListener('click',click,opts);root.addEventListener('keydown',key,opts);root.addEventListener('change',ev=>{if(ev.target.matches('[data-work-task]'))emit();},opts);bounds();};
+  const unmount=()=>{controller?.abort();controller=null;anchor=null;};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+
 function interactionExtensionParts(html){
- const parts=[['data-kit-inline-edit="true"',INLINE_CSS,INLINE_RUNTIME],['data-kit-panel-transition="true"',PANEL_CSS,PANEL_RUNTIME],['data-kit-tilt="true"',TILT_CSS,TILT_RUNTIME]].filter(([marker])=>html.includes(marker));
+ const parts=[['data-kit-inline-edit="true"',INLINE_CSS,INLINE_RUNTIME],['data-kit-panel-transition="true"',PANEL_CSS,PANEL_RUNTIME],['data-kit-tilt="true"',TILT_CSS,TILT_RUNTIME],['data-kit-task-edit="true"',TASK_EDIT_CSS,TASK_EDIT_RUNTIME]].filter(([marker])=>html.includes(marker));
  return {css:parts.map(p=>p[1]).join(''),script:parts.map(p=>p[2]).join('')};
 }
 
@@ -6636,6 +6669,8 @@ exports.PANEL_CSS = PANEL_CSS;
 exports.PANEL_RUNTIME = PANEL_RUNTIME;
 exports.TILT_CSS = TILT_CSS;
 exports.TILT_RUNTIME = TILT_RUNTIME;
+exports.TASK_EDIT_CSS = TASK_EDIT_CSS;
+exports.TASK_EDIT_RUNTIME = TASK_EDIT_RUNTIME;
 exports.interactionExtensionParts = interactionExtensionParts;
 };
 __defs["materials/modal.mjs"] = function (exports, __m) {
@@ -20830,12 +20865,48 @@ function tableFrame(ctx, title, before, table, after = '') {
   }
   return `<section class="pf-data-view" data-display="${e(ctx.id)}"><h3 id="${e(ctx.uid('title'))}">${e(title)}</h3>${before}${table}${after}</section>`;
 }
+
+function renderSelectionTable(ctx,rows,id){
+ const c=ctx.content;
+ if(!Array.isArray(rows)||rows.length<1||rows.length>40||rows.some(r=>typeof r?.id!=='string'||!r.id.trim()||r.id.length>120)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new TypeError('선택 필터 표는 고유한 문자열 id가 있는 1–40개 행을 요구합니다');
+ const selected=c.selected??[];
+ if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.some(v=>!rows.some(r=>r.id===v)))throw new TypeError('selected는 존재하는 고유한 행 id 배열입니다');
+ const table=dataTable(ctx,{columns:c.columns,rows,label:c.title,sortable:true,selectable:true}).replace('aria-label="모든 행 선택"','aria-label="표시된 행 선택"');
+ const before=`<div data-kit-table-selection="true"><label for="${e(id)}">${e(c.filterLabel??'표 행 필터')}<input type="search" id="${e(id)}" data-selection-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label><button type="button" data-selection-clear>선택 해제</button><p data-selection-summary role="status" aria-live="polite">${rows.length}개 행 · ${selected.length}개 선택</p>`;
+ return tableFrame(ctx,c.title,before,table,'<p data-selection-empty hidden>검색 결과가 없습니다.</p></div>');
+}
+const TABLE_SELECTION_CSS='[data-kit-table-selection]{display:grid;gap:var(--kit-sp-near);min-width:0}[data-kit-table-selection] [hidden]{display:none!important}[data-kit-table-selection] [data-selection-clear]{justify-self:start;min-height:44px;padding-inline:var(--kit-sp-item);border:1px solid var(--kit-border);border-radius:var(--kit-radius);background:var(--kit-surface);color:var(--kit-text);font:inherit}[data-kit-table-selection] [data-selection-summary],[data-kit-table-selection] [data-selection-empty]{color:var(--kit-muted)}';
+const TABLE_SELECTION_RUNTIME=`; (function(){
+ document.querySelectorAll('[data-kit-table-selection="true"]').forEach(root=>{
+  if(root.dataset.tableSelectionMounted==='true')return;
+  const filter=root.querySelector('[data-selection-filter]'),clear=root.querySelector('[data-selection-clear]'),summary=root.querySelector('[data-selection-summary]'),empty=root.querySelector('[data-selection-empty]'),head=root.querySelector('[data-select-all]');
+  if(!filter||!clear||!summary||!empty||!head)return;root.dataset.tableSelectionMounted='true';
+  const all=()=>[...root.querySelectorAll('[data-select-row]')],visible=()=>all().filter(box=>!box.closest('tr').hidden);
+  const paint=box=>box.closest('tr').toggleAttribute('data-selected',box.checked);
+  const refresh=()=>{const boxes=all(),shown=visible(),chosen=boxes.filter(b=>b.checked),n=shown.filter(b=>b.checked).length;head.disabled=!shown.length;head.checked=shown.length>0&&n===shown.length;head.indeterminate=n>0&&n<shown.length;clear.disabled=!chosen.length;summary.textContent=shown.length+'개 행 · '+chosen.length+'개 선택'+(chosen.length>n?' (숨김 '+(chosen.length-n)+'개)':'');empty.hidden=shown.length!==0;};
+  const emit=()=>root.dispatchEvent(new CustomEvent('kit-table-selection',{bubbles:true,detail:{selected:all().filter(b=>b.checked).map(b=>b.dataset.selectRow)}}));
+  const applyFilter=()=>{const q=filter.value.trim().toLocaleLowerCase();for(const box of all()){const row=box.closest('tr');row.hidden=!row.textContent.toLocaleLowerCase().includes(q);}refresh();};
+  let controller=null;
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};filter.addEventListener('input',applyFilter,opts);
+   // The registered table's select-all normally touches every row. Intercept only this opted-in header.
+   root.addEventListener('change',ev=>{if(ev.target!==head)return;ev.stopPropagation();visible().forEach(b=>{b.checked=head.checked;paint(b);});refresh();emit();},{...opts,capture:true});
+   root.addEventListener('change',ev=>{if(ev.target.matches('[data-select-row]')){refresh();emit();}},opts);
+   clear.addEventListener('click',()=>{all().forEach(b=>{b.checked=false;paint(b);});refresh();emit();filter.focus();},opts);
+   root.addEventListener('keydown',ev=>{if(!ev.target.matches('[data-select-row]')||ev.isComposing||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!['ArrowUp','ArrowDown','Home','End'].includes(ev.key))return;const boxes=visible(),i=boxes.indexOf(ev.target);if(i<0)return;ev.preventDefault();boxes[ev.key==='Home'?0:ev.key==='End'?boxes.length-1:Math.max(0,Math.min(boxes.length-1,i+(ev.key==='ArrowDown'?1:-1)))]?.focus();},opts);
+   applyFilter();
+  };
+  const unmount=()=>{controller?.abort();controller=null;};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+const tableSelectionParts=html=>html.includes('data-kit-table-selection="true"')?{css:TABLE_SELECTION_CSS,script:TABLE_SELECTION_RUNTIME}:{css:'',script:''};
+
 const FILTER_COLUMNS = [{id: 'name', label: '이름'}, {id: 'value', label: '값', kind: 'number'}];
 
 const tableFilterable = family({id: 'purpose:table.filterable', exportName: 'renderFilterable', requirementId: 'req:comp:g-04-filterable-table', label: '필터 표', purpose: '열 기준을 안내하는 검색 입력으로 행을 즉시 좁히고 일치 건수를 읽게 한다.',
-  content: {title: {required: true, type: 'string'}, filterLabel: {type: 'string'}, columns: {required: true, type: 'table columns'}, rows: {required: true, type: 'scalar rows'}, selected: {type: 'string[]'}, message: {type: 'string'}, emptyMessage: {type: 'string'}},
+  content: {title: {required: true, type: 'string'}, filterLabel: {type: 'string'}, columns: {required: true, type: 'table columns'}, rows: {required: true, type: 'scalar rows'}, selected: {type: 'string[]'}, selection: {type: 'boolean'}, message: {type: 'string'}, emptyMessage: {type: 'string'}},
   example: {variant: {}, props: {}, content: {title: '서비스 현황', columns: FILTER_COLUMNS, rows: [{id: 'api', name: 'API Gateway', value: 12}, {id: 'worker', name: 'Worker', value: 4}]}},
-  render(ctx) { const c = ctx.content, id = ctx.uid('filter'), rows = ctx.props.state === 'empty' ? [] : c.rows; const html = dataTable(ctx, {columns: c.columns, rows, label: c.title, sortable: ['ready', 'partial'].includes(ctx.props.state)}); const marked = html.replace('<section class="kit-data-table"', '<section class="kit-data-table" data-table-filterable'); const before = `<label for="${e(id)}">${e(c.filterLabel ?? '표 행 필터')}<input type="search" id="${e(id)}" data-table-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label>`; return tableFrame(ctx, c.title, before, marked, `<p class="pf-live" data-filter-count role="status" aria-live="polite"></p><p data-filter-empty hidden>검색 결과가 없습니다.</p>`); },
+  render(ctx) { const c = ctx.content, id = ctx.uid('filter'), rows = ctx.props.state === 'empty' ? [] : c.rows; if(c.selection!==undefined&&typeof c.selection!=='boolean')throw new TypeError('selection은 boolean입니다'); if(c.selection&&['ready','partial'].includes(ctx.props.state))return renderSelectionTable(ctx,rows,id); const html = dataTable(ctx, {columns: c.columns, rows, label: c.title, sortable: ['ready', 'partial'].includes(ctx.props.state)}); const marked = html.replace('<section class="kit-data-table"', '<section class="kit-data-table" data-table-filterable'); const before = `<label for="${e(id)}">${e(c.filterLabel ?? '표 행 필터')}<input type="search" id="${e(id)}" data-table-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label>`; return tableFrame(ctx, c.title, before, marked, `<p class="pf-live" data-filter-count role="status" aria-live="polite"></p><p data-filter-empty hidden>검색 결과가 없습니다.</p>`); },
   interactions: [{on: 'search input', behavior: '대소문자 구분 없이 행 전체 텍스트를 필터링하고 건수·빈 결과 문구를 갱신한다', runtime: 'cardDataRuntimeFor'}],
   role: 'region containing a labelled data table and search field', keyboard: 'Tab to search and sortable headers; typing filters rows and the live region announces the result count',
 });
@@ -20928,6 +20999,9 @@ const renderInspector = ctx => tableInspector.render(ctx);
 const renderLogViewer = ctx => tableLogViewer.render(ctx);
 const renderDiff = ctx => tableDiff.render(ctx);
 
+exports.TABLE_SELECTION_CSS = TABLE_SELECTION_CSS;
+exports.TABLE_SELECTION_RUNTIME = TABLE_SELECTION_RUNTIME;
+exports.tableSelectionParts = tableSelectionParts;
 exports.tableFilterable = tableFilterable;
 exports.tableExpandable = tableExpandable;
 exports.tableGrouped = tableGrouped;
@@ -24215,6 +24289,9 @@ function userTable(ctx) {
 function taskList(ctx) {
   const c = ctx.content; requiredText(c.title, 'title'); rows(c.tasks, 'tasks', ['id', 'title', 'assignee', 'due'], 0, 100);
   if (c.tasks.some(t => typeof t.done !== 'boolean') || new Set(c.tasks.map(t => t.id)).size !== c.tasks.length) throw new TypeError('tasks.done은 boolean이며 id는 고유해야 합니다');
+  for (const flag of ['reorder', 'rangeSelection']) if (c[flag] !== undefined && typeof c[flag] !== 'boolean') throw new TypeError(flag+'는 boolean입니다');
+  if ((c.reorder || c.rangeSelection) && ctx.props.state !== 'ready') throw new TypeError('작업 목록 편집은 ready 상태에서만 지원합니다');
+  if(c.reorder || c.rangeSelection) return `<div ${cardAttrs(ctx)} data-kit-task-edit="true" data-task-reorder="${Boolean(c.reorder)}" data-task-range="${Boolean(c.rangeSelection)}"><ul aria-label="${esc(c.title)}">${c.tasks.map((t,i)=>{const id=ctx.uid(`task-${t.id}`);return `<li class="pf-work-row" data-work-row data-task-id="${esc(t.id)}"><input id="${esc(id)}" type="checkbox" data-work-task${t.done?' checked':''}><label for="${esc(id)}">${esc(t.title)}</label><span class="pf-work-muted">${esc(t.assignee)} · ${esc(t.due)}</span>${c.reorder?`<div data-task-moves><button type="button" data-task-move="-1" aria-label="${esc(t.title)} 위로 이동"${i===0?' aria-disabled="true"':''}>↑</button><button type="button" data-task-move="1" aria-label="${esc(t.title)} 아래로 이동"${i===c.tasks.length-1?' aria-disabled="true"':''}>↓</button></div>`:''}</li>`}).join('')}</ul><p data-work-task-count role="status" aria-live="polite"></p><p data-task-edit-status role="status" aria-live="polite"></p></div>`;
   return `<div ${cardAttrs(ctx)}><ul aria-label="${esc(c.title)}">${c.tasks.map(t => { const id = ctx.uid(`task-${t.id}`); return `<li class="pf-work-row" data-work-row><input id="${esc(id)}" type="checkbox" data-work-task${t.done ? ' checked' : ''}><label for="${esc(id)}">${esc(t.title)}</label><span class="pf-work-muted">${esc(t.assignee)} · ${esc(t.due)}</span></li>`; }).join('')}</ul><p data-work-task-count role="status" aria-live="polite"></p></div>`;
 }
 function workflowSteps(ctx) {
@@ -24241,7 +24318,7 @@ const DEFINITIONS = [
   ['settings-form', 'Settings Form', '레이블·현재 값을 가진 설정 입력과 저장 동작을 묶는다.', {title: {required: true, type: 'string'}, fields: {required: true, type: 'array<{id,label,value,kind?}>'}}, {title: '알림 설정', fields: [{id: 'digest', label: '요약 주기', value: '매일'}, {id: 'channel', label: '알림 채널', value: '#operations'}]}, settingsForm, ['각 입력은 연결된 label을 가지며 저장 안내는 live status로 표시한다.']],
   ['search-result-list', 'Search Result List', '검색 결과를 링크·요약·부가 정보로 읽고 검색어로 좁힌다.', {title: {required: true, type: 'string'}, queryLabel: {type: 'string'}, results: {required: true, type: 'array<{title,summary,href,meta?}>'}}, {title: '검색 결과', results: [{title: '권한 정책 변경', summary: '프로젝트 접근 수준을 변경합니다.', href: '/docs/permissions', meta: '문서 · 2026-11-28'}]}, searchResults, ['각 결과 제목은 탐색 가능한 링크이고 필터 결과는 읽기 순서를 유지한다.']],
   ['user-management-table', 'User Management Table', '사용자 선택과 이름·이메일·역할·상태를 데이터 표로 관리한다.', {title: {required: true, type: 'string'}, users: {required: true, type: 'array<{name,email,role,status}>'}}, {title: '사용자 관리', users: [{name: '박도윤', email: 'doyun@example.test', role: '관리자', status: '활성'}]}, userTable, ['표의 각 행은 사용자 이름을 행 머리글로 사용하고 선택 제어는 라벨을 가진다.']],
-  ['task-list', 'Task List', '작업 완료 여부·담당자·기한을 할 일 목록으로 묶는다.', {title: {required: true, type: 'string'}, tasks: {required: true, type: 'array<{id,title,assignee,due,done}>'}}, {title: '오늘의 작업', tasks: [{id: 'review', title: '변경 검토', assignee: '김민지', due: '오늘', done: false}]}, taskList, ['각 작업 완료 체크는 작업 제목 label과 연결되고 완료 건수는 live status로 알린다.']],
+  ['task-list', 'Task List', '작업 완료 여부·담당자·기한을 할 일 목록으로 묶는다.', {title: {required: true, type: 'string'}, tasks: {required: true, type: 'array<{id,title,assignee,due,done}>'}, reorder: {type: 'boolean'}, rangeSelection: {type: 'boolean'}}, {title: '오늘의 작업', tasks: [{id: 'review', title: '변경 검토', assignee: '김민지', due: '오늘', done: false}]}, taskList, ['각 작업 완료 체크는 작업 제목 label과 연결되고 완료 건수는 live status로 알린다.']],
   ['workflow-steps', 'Workflow Steps', '진행 단계와 현재 단계를 읽기 순서의 목록으로 표현한다.', {title: {required: true, type: 'string'}, currentIndex: {required: true, type: 'number'}, steps: {required: true, type: 'array<{label,description?}>'}}, {title: '요청 처리 단계', currentIndex: 1, steps: [{label: '접수', description: '요청을 확인합니다.'}, {label: '검토', description: '담당자가 검토합니다.'}, {label: '완료'}]}, workflowSteps, ['단계 목록은 progressbar 역할을 오용하지 않고 aria-current=step으로 현재 위치를 알린다.']],
   ['comment-thread', 'Comment Thread', '작성자·본문·시각의 댓글을 시간순으로 나열하고 새 댓글 입력을 제공한다.', {title: {required: true, type: 'string'}, comments: {required: true, type: 'array<{author,text,time}>'}}, {title: '검토 의견', comments: [{author: '정하람', text: '표의 모바일 열 우선순위를 확인했습니다.', time: '09:32'}]}, commentThread, ['댓글 작성 입력은 이름이 있고 제출 후 안내 영역은 live status로 남는다.']],
 ];
@@ -25555,7 +25632,7 @@ const {familyShapeVars, contrastPairs, requiredVars} = __m("platform/family.mjs"
 const {axisIds, materialAxisIds} = __m("platform/axes.mjs");
 const {styleMaterialsCSS, styleMaterialAttrs} = __m("platform/style-materials.mjs");
 const {actionRuntimeFor} = __m("platform/families/action.mjs");
-const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
+const {dataDisplayRuntimeFor, tableSelectionParts} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
@@ -25832,13 +25909,13 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html),interaction = interactionExtensionParts(tagged.html);
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css + interaction.css;
+  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html),interaction = interactionExtensionParts(tagged.html),tableSelection = tableSelectionParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css + interaction.css + tableSelection.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script + interaction.script;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script + interaction.script + tableSelection.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));

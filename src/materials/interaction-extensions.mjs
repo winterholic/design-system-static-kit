@@ -69,7 +69,40 @@ export const TILT_RUNTIME=`;(function(){
   const unmount=()=>{controller?.abort();controller=null;reset();};window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
  });
 })();`;
+
+export const TASK_EDIT_CSS='[data-kit-task-edit] [data-work-row]{flex-wrap:wrap}[data-kit-task-edit] [data-work-row]>label{min-width:0;overflow-wrap:anywhere}[data-kit-task-edit] [data-task-moves]{display:flex;gap:var(--kit-sp-tight);margin-inline-start:auto}[data-kit-task-edit] [data-task-move]{border:1px solid var(--kit-border);border-radius:var(--kit-radius);background:var(--kit-surface);color:var(--kit-text);font:inherit;cursor:pointer}[data-kit-task-edit] [data-task-move][aria-disabled=true]{opacity:.5;cursor:default}';
+export const TASK_EDIT_RUNTIME=`; (function(){
+ document.querySelectorAll('[data-kit-task-edit="true"]').forEach(root=>{
+  if(root.dataset.taskEditMounted==='true')return;
+  const list=root.querySelector('ul'),status=root.querySelector('[data-task-edit-status]');
+  if(!list||!status)return;root.dataset.taskEditMounted='true';
+  const rows=()=>[...list.children].filter(row=>row.hasAttribute('data-task-id')),check=row=>row.querySelector('[data-work-task]');
+  const order=()=>rows().map(row=>row.dataset.taskId);
+  const emit=()=>root.dispatchEvent(new CustomEvent('kit-task-edit',{bubbles:true,detail:{order:order(),done:rows().filter(row=>check(row).checked).map(row=>row.dataset.taskId)}}));
+  const bounds=()=>{const all=rows();all.forEach((row,i)=>{row.querySelector('[data-task-move="-1"]')?.setAttribute('aria-disabled',String(i===0));row.querySelector('[data-task-move="1"]')?.setAttribute('aria-disabled',String(i===all.length-1));});};
+  let anchor=null,controller=null;
+  const range=(target,value)=>{const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at<0)return;if(from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=value;}else {anchor=all[at].dataset.taskId;target.checked=value;}target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='범위 선택을 변경했습니다.';};
+  const click=ev=>{
+   const button=ev.target.closest('[data-task-move]');
+   if(button&&root.contains(button)&&root.dataset.taskReorder==='true'){
+    if(button.getAttribute('aria-disabled')==='true')return;
+    const row=button.closest('[data-task-id]'),all=rows(),at=all.indexOf(row),direction=Number(button.dataset.taskMove),next=all[at+direction];if(!next)return;
+    if(direction<0)list.insertBefore(row,next);else list.insertBefore(next,row);
+    bounds();button.focus({preventScroll:true});status.textContent=(at+direction+1)+' / '+all.length+' 위치로 이동했습니다.';emit();return;
+   }
+   const target=ev.target.closest('[data-work-task]');
+   if(!target||!root.contains(target)||root.dataset.taskRange!=='true')return;
+   if(ev.shiftKey){const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at>=0&&from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=target.checked;status.textContent='범위 선택을 변경했습니다.';}else if(at>=0)anchor=all[at].dataset.taskId;}
+   else anchor=target.closest('[data-task-id]').dataset.taskId;
+  };
+  const key=ev=>{if(root.dataset.taskRange!=='true'||ev.isComposing||ev.key!==' '||!ev.shiftKey||!ev.target.matches('[data-work-task]'))return;ev.preventDefault();range(ev.target,!ev.target.checked);};
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};root.addEventListener('click',click,opts);root.addEventListener('keydown',key,opts);root.addEventListener('change',ev=>{if(ev.target.matches('[data-work-task]'))emit();},opts);bounds();};
+  const unmount=()=>{controller?.abort();controller=null;anchor=null;};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+
 export function interactionExtensionParts(html){
- const parts=[['data-kit-inline-edit="true"',INLINE_CSS,INLINE_RUNTIME],['data-kit-panel-transition="true"',PANEL_CSS,PANEL_RUNTIME],['data-kit-tilt="true"',TILT_CSS,TILT_RUNTIME]].filter(([marker])=>html.includes(marker));
+ const parts=[['data-kit-inline-edit="true"',INLINE_CSS,INLINE_RUNTIME],['data-kit-panel-transition="true"',PANEL_CSS,PANEL_RUNTIME],['data-kit-tilt="true"',TILT_CSS,TILT_RUNTIME],['data-kit-task-edit="true"',TASK_EDIT_CSS,TASK_EDIT_RUNTIME]].filter(([marker])=>html.includes(marker));
  return {css:parts.map(p=>p[1]).join(''),script:parts.map(p=>p[2]).join('')};
 }

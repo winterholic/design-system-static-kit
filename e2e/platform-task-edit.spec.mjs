@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+import {assembleComponents} from '../src/service/index.mjs';
+const config={context:'dashboard',density:'comfortable',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp'};
+const tasks=['Alpha','Beta','Gamma','Delta'].map((title,i)=>({id:'task-'+i,title,assignee:'담당자',due:'오늘',done:false}));
+const item=(id,flags)=>({purpose:'purpose:work.task-list',id,visual:'family:quiet',content:{title:'Tasks',tasks,...flags}});
+for(const mode of ['light','dark'])test('task editing preserves checked values and focus across reorder/range/remount '+mode,async({page})=>{
+ const r=assembleComponents({...config,mode,items:[item('first',{reorder:true,rangeSelection:true}),item('second',{reorder:true}),item('plain',{})]});
+ expect(r.ok,JSON.stringify(r.errors)).toBe(true);await page.setViewportSize({width:390,height:900});await page.setContent(r.value.standalone);
+ const roots=page.locator('[data-kit-task-edit]'),a=roots.nth(0),b=roots.nth(1);await expect(roots).toHaveCount(2);
+ const order=()=>a.locator('[data-task-id]').evaluateAll(rows=>rows.map(row=>row.dataset.taskId));
+ await expect(a.getByRole('button',{name:'Alpha 위로 이동'})).toHaveAttribute('aria-disabled','true');
+ await a.getByRole('checkbox',{name:'Alpha'}).check();
+ await a.getByRole('checkbox',{name:'Gamma'}).click({modifiers:['Shift']});
+ for(const title of ['Alpha','Beta','Gamma'])await expect(a.getByRole('checkbox',{name:title})).toBeChecked();
+ await expect(a.getByRole('checkbox',{name:'Delta'})).not.toBeChecked();await expect(a.locator('[data-work-task-count]')).toHaveText('3 / 4개 완료');
+ await a.getByRole('checkbox',{name:'Gamma'}).press('Shift+Space');
+ for(const title of ['Alpha','Beta','Gamma'])await expect(a.getByRole('checkbox',{name:title})).not.toBeChecked();
+ await a.getByRole('checkbox',{name:'Beta'}).check();
+ const move=a.getByRole('button',{name:'Beta 위로 이동'});await move.press('Enter');await expect(move).toBeFocused();await expect(move).toHaveAttribute('aria-disabled','true');
+ expect(await order()).toEqual(['task-1','task-0','task-2','task-3']);await expect(a.getByRole('checkbox',{name:'Beta'})).toBeChecked();await expect(b.getByRole('checkbox',{name:'Beta'})).not.toBeChecked();
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('pageshow'));});
+ await a.getByRole('button',{name:'Beta 아래로 이동'}).click();expect(await order()).toEqual(['task-0','task-1','task-2','task-3']);
+ await expect(a.locator('[data-work-task-count]')).toHaveText('1 / 4개 완료');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
