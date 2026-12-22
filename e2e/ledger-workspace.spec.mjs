@@ -18,7 +18,7 @@ test('ledger emphasizes selected totals and explicit reconciliation states in bo
   const r=assembleLedger(ledgerFixture,{mode});expect(r.ok,JSON.stringify(r.errors)).toBe(true);await page.setViewportSize({width:390,height:844});await page.setContent(r.value.standalone);
   const journal=page.getByRole('region',{name:'전표 원장'}),rec=page.getByRole('region',{name:'거래 대사'});
   await journal.locator('[data-entry-id=adjustment]').click();await expect(journal.getByRole('status')).toHaveAttribute('data-balance','unbalanced');await expect(journal.locator('[data-ledger-total=true]')).toContainText('합계');
-  await rec.getByLabel('대사 상태 필터').selectOption('mismatch');await rec.locator('button[data-reconcile-state=mismatch]').click();await expect(rec.getByRole('status')).toHaveAttribute('data-reconcile-state','mismatch');await expect(rec.locator('dd[data-ledger-difference=true]')).toHaveText('-1원');
+  await rec.getByLabel('대사 상태 필터').selectOption('mismatch');await rec.locator('button[data-reconcile-state=mismatch]').click();await expect(rec.getByRole('status')).toHaveAttribute('data-reconcile-status','mismatch');await expect(rec.locator('dd[data-ledger-difference=true]')).toHaveText('-1원');
   await rec.getByLabel('대사 상태 필터').selectOption('ledger-only');await rec.locator('button[data-reconcile-state=ledger-only]').click();await expect(rec.locator('dd[data-ledger-difference=true]')).toHaveText('기록 없음');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
 });
