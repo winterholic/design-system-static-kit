@@ -105,3 +105,8 @@ test('interactive: INFO_MEDIA_RUNTIME includes event handlers for all 4 interact
     assert.ok(INFO_MEDIA_RUNTIME_IDS.includes(id), `${id} is in INFO_MEDIA_RUNTIME_IDS`);
   }
 });
+
+test('interactive: media runtime parses and includes all declared carousel navigation keys', () => {
+  assert.doesNotThrow(() => new Function(INFO_MEDIA_RUNTIME));
+  assert.ok(INFO_MEDIA_RUNTIME.includes("['ArrowLeft','ArrowRight','Home','End']"));
+});
