@@ -1294,7 +1294,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.filterable": {
     "id": "purpose:table.filterable",
     "materialVersion": "1.0.0",
-    "signature": "735fa0f208f672410e2024e3c4ddc865",
+    "signature": "ad9a3847102c6e8ab1dd8752c12ae610",
     "allowed": false,
     "pagePurpose": null,
     "href": null,

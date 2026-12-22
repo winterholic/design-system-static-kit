@@ -5328,7 +5328,7 @@ exports.validateLayoutSpec = validateLayoutSpec;
 __defs["materials/angle-slider.mjs"] = function (exports, __m) {
 // A range input owns the value, keyboard interaction and form submission.
 // The pointer dial is a second, non-focusable presentation of that input.
-const ANGLE_SLIDER_CSS='[data-kit-angle-slider] svg[data-kit-angle-dial]{display:block;width:min(100%,144px);height:auto;margin-inline:auto;touch-action:none;color:var(--kit-control-fg);cursor:crosshair}[data-kit-angle-slider]:has(input:disabled) svg[data-kit-angle-dial]{cursor:default}[data-kit-angle-slider] output{display:block;text-align:center;color:var(--kit-text);font-variant-numeric:tabular-nums}';
+const ANGLE_SLIDER_CSS='[data-kit-angle-slider] svg[data-kit-angle-dial]{display:block;width:min(100%,144px);height:auto;margin-inline:auto;touch-action:none;color:var(--kit-control-fg);cursor:crosshair}[data-kit-angle-slider]:has(input:disabled) svg[data-kit-angle-dial]{cursor:default;touch-action:auto}[data-kit-angle-slider] output{display:block;text-align:center;color:var(--kit-text);font-variant-numeric:tabular-nums}';
 const ANGLE_SLIDER_RUNTIME=`;(function(){
  document.querySelectorAll('[data-kit-angle-slider]').forEach(function(root){
   if(root.dataset.angleMounted==='true')return;
@@ -5336,7 +5336,7 @@ const ANGLE_SLIDER_RUNTIME=`;(function(){
   if(!input||!dial||!needle||!out)return;root.dataset.angleMounted='true';
   let active=null,changed=false,controller=null;
   const sync=()=>{const v=input.valueAsNumber;if(!Number.isFinite(v))return;needle.setAttribute('transform','rotate('+v+' 50 50)');out.textContent=v+'°';input.setAttribute('aria-valuetext',v+'°');};
-  const point=ev=>{if(input.disabled)return;const r=dial.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;if(Math.hypot(x,y)<3)return;const v=(Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360;if(v===input.valueAsNumber)return;input.value=String(v);changed=true;input.dispatchEvent(new Event('input',{bubbles:true}));};
+  const point=ev=>{if(input.disabled)return;const r=dial.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;if(!r.width||!r.height||!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<3)return;const v=(Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360;if(v===input.valueAsNumber)return;input.value=String(v);changed=true;input.dispatchEvent(new Event('input',{bubbles:true}));};
   const release=(commit=false)=>{const id=active;active=null;if(id!==null&&dial.hasPointerCapture(id))dial.releasePointerCapture(id);if(commit&&changed)input.dispatchEvent(new Event('change',{bubbles:true}));changed=false;};
   const unmount=()=>{controller?.abort();controller=null;release();sync();};
   const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};input.addEventListener('input',sync,opts);input.addEventListener('change',sync,opts);input.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
@@ -5665,9 +5665,13 @@ const CASCADE_RUNTIME=`;(function(){
    else if(child.dataset.state==='disabled')child.dataset.state='idle';
    report();
   };
-  let previous=hidden(parent).value,controller=null;
+  const initialGroup=hidden(parent).value,initialValue=hidden(child).value;
+  const parentOptions=[...parent.querySelectorAll('[role=option]')],parentPlaceholder=initialGroup?'그룹을 선택하세요':trigger(parent).textContent;
+  const closeMenu=r=>{r.querySelector('.kit-select-menu').hidden=true;const button=trigger(r);button.setAttribute('aria-expanded','false');button.removeAttribute('aria-activedescendant');r.querySelectorAll('[data-active]').forEach(o=>delete o.dataset.active);r.dataset.state=button.disabled?'disabled':'idle';};
+  let previous=initialGroup,controller=null;
+  const restoreInitial=()=>{if(!controller)return;hidden(parent).value=initialGroup;for(const o of parentOptions)o.setAttribute('aria-selected',String(o.dataset.value===initialGroup));trigger(parent).textContent=parentOptions.find(o=>o.dataset.value===initialGroup)?.textContent??parentPlaceholder;for(const o of opts)o.setAttribute('aria-selected',String(o.dataset.value===initialValue));previous=initialGroup;closeMenu(parent);closeMenu(child);sync(false);};
   const reconcile=()=>{const next=hidden(parent).value,changed=previous!==next;previous=next;sync(changed);};
-  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);reconcile();};
+  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);root.closest('form')?.addEventListener('reset',ev=>{const mounted=controller;queueMicrotask(()=>{if(!ev.defaultPrevented&&controller===mounted)restoreInitial();});},options);reconcile();};
   const unmount=()=>{controller?.abort();controller=null;};
   window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
  });
@@ -20861,12 +20865,48 @@ function tableFrame(ctx, title, before, table, after = '') {
   }
   return `<section class="pf-data-view" data-display="${e(ctx.id)}"><h3 id="${e(ctx.uid('title'))}">${e(title)}</h3>${before}${table}${after}</section>`;
 }
+
+function renderSelectionTable(ctx,rows,id){
+ const c=ctx.content;
+ if(!Array.isArray(rows)||rows.length<1||rows.length>40||rows.some(r=>typeof r?.id!=='string'||!r.id.trim()||r.id.length>120)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new TypeError('선택 필터 표는 고유한 문자열 id가 있는 1–40개 행을 요구합니다');
+ const selected=c.selected??[];
+ if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.some(v=>!rows.some(r=>r.id===v)))throw new TypeError('selected는 존재하는 고유한 행 id 배열입니다');
+ const table=dataTable(ctx,{columns:c.columns,rows,label:c.title,sortable:true,selectable:true}).replace('aria-label="모든 행 선택"','aria-label="표시된 행 선택"');
+ const before=`<div data-kit-table-selection="true"><label for="${e(id)}">${e(c.filterLabel??'표 행 필터')}<input type="search" id="${e(id)}" data-selection-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label><button type="button" data-selection-clear>선택 해제</button><p data-selection-summary role="status" aria-live="polite">${rows.length}개 행 · ${selected.length}개 선택</p>`;
+ return tableFrame(ctx,c.title,before,table,'<p data-selection-empty hidden>검색 결과가 없습니다.</p></div>');
+}
+const TABLE_SELECTION_CSS='[data-kit-table-selection]{display:grid;gap:var(--kit-sp-near);min-width:0}[data-kit-table-selection] [hidden]{display:none!important}[data-kit-table-selection] [data-selection-clear]{justify-self:start;min-height:44px;padding-inline:var(--kit-sp-item);border:1px solid var(--kit-border);border-radius:var(--kit-radius);background:var(--kit-surface);color:var(--kit-text);font:inherit}[data-kit-table-selection] [data-selection-summary],[data-kit-table-selection] [data-selection-empty]{color:var(--kit-muted)}';
+const TABLE_SELECTION_RUNTIME=`; (function(){
+ document.querySelectorAll('[data-kit-table-selection="true"]').forEach(root=>{
+  if(root.dataset.tableSelectionMounted==='true')return;
+  const filter=root.querySelector('[data-selection-filter]'),clear=root.querySelector('[data-selection-clear]'),summary=root.querySelector('[data-selection-summary]'),empty=root.querySelector('[data-selection-empty]'),head=root.querySelector('[data-select-all]');
+  if(!filter||!clear||!summary||!empty||!head)return;root.dataset.tableSelectionMounted='true';
+  const all=()=>[...root.querySelectorAll('[data-select-row]')],visible=()=>all().filter(box=>!box.closest('tr').hidden);
+  const paint=box=>box.closest('tr').toggleAttribute('data-selected',box.checked);
+  const refresh=()=>{const boxes=all(),shown=visible(),chosen=boxes.filter(b=>b.checked),n=shown.filter(b=>b.checked).length;head.disabled=!shown.length;head.checked=shown.length>0&&n===shown.length;head.indeterminate=n>0&&n<shown.length;clear.disabled=!chosen.length;summary.textContent=shown.length+'개 행 · '+chosen.length+'개 선택'+(chosen.length>n?' (숨김 '+(chosen.length-n)+'개)':'');empty.hidden=shown.length!==0;};
+  const emit=()=>root.dispatchEvent(new CustomEvent('kit-table-selection',{bubbles:true,detail:{selected:all().filter(b=>b.checked).map(b=>b.dataset.selectRow)}}));
+  const applyFilter=()=>{const q=filter.value.trim().toLocaleLowerCase();for(const box of all()){const row=box.closest('tr');row.hidden=!row.textContent.toLocaleLowerCase().includes(q);}refresh();};
+  let controller=null;
+  const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};filter.addEventListener('input',applyFilter,opts);
+   // The registered table's select-all normally touches every row. Intercept only this opted-in header.
+   root.addEventListener('change',ev=>{if(ev.target!==head)return;ev.stopPropagation();visible().forEach(b=>{b.checked=head.checked;paint(b);});refresh();emit();},{...opts,capture:true});
+   root.addEventListener('change',ev=>{if(ev.target.matches('[data-select-row]')){refresh();emit();}},opts);
+   clear.addEventListener('click',()=>{all().forEach(b=>{b.checked=false;paint(b);});refresh();emit();filter.focus();},opts);
+   root.addEventListener('keydown',ev=>{if(!ev.target.matches('[data-select-row]')||ev.isComposing||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!['ArrowUp','ArrowDown','Home','End'].includes(ev.key))return;const boxes=visible(),i=boxes.indexOf(ev.target);if(i<0)return;ev.preventDefault();boxes[ev.key==='Home'?0:ev.key==='End'?boxes.length-1:Math.max(0,Math.min(boxes.length-1,i+(ev.key==='ArrowDown'?1:-1)))]?.focus();},opts);
+   applyFilter();
+  };
+  const unmount=()=>{controller?.abort();controller=null;};
+  window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
+ });
+})();`;
+const tableSelectionParts=html=>html.includes('data-kit-table-selection="true"')?{css:TABLE_SELECTION_CSS,script:TABLE_SELECTION_RUNTIME}:{css:'',script:''};
+
 const FILTER_COLUMNS = [{id: 'name', label: '이름'}, {id: 'value', label: '값', kind: 'number'}];
 
 const tableFilterable = family({id: 'purpose:table.filterable', exportName: 'renderFilterable', requirementId: 'req:comp:g-04-filterable-table', label: '필터 표', purpose: '열 기준을 안내하는 검색 입력으로 행을 즉시 좁히고 일치 건수를 읽게 한다.',
-  content: {title: {required: true, type: 'string'}, filterLabel: {type: 'string'}, columns: {required: true, type: 'table columns'}, rows: {required: true, type: 'scalar rows'}, selected: {type: 'string[]'}, message: {type: 'string'}, emptyMessage: {type: 'string'}},
+  content: {title: {required: true, type: 'string'}, filterLabel: {type: 'string'}, columns: {required: true, type: 'table columns'}, rows: {required: true, type: 'scalar rows'}, selected: {type: 'string[]'}, selection: {type: 'boolean'}, message: {type: 'string'}, emptyMessage: {type: 'string'}},
   example: {variant: {}, props: {}, content: {title: '서비스 현황', columns: FILTER_COLUMNS, rows: [{id: 'api', name: 'API Gateway', value: 12}, {id: 'worker', name: 'Worker', value: 4}]}},
-  render(ctx) { const c = ctx.content, id = ctx.uid('filter'), rows = ctx.props.state === 'empty' ? [] : c.rows; const html = dataTable(ctx, {columns: c.columns, rows, label: c.title, sortable: ['ready', 'partial'].includes(ctx.props.state)}); const marked = html.replace('<section class="kit-data-table"', '<section class="kit-data-table" data-table-filterable'); const before = `<label for="${e(id)}">${e(c.filterLabel ?? '표 행 필터')}<input type="search" id="${e(id)}" data-table-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label>`; return tableFrame(ctx, c.title, before, marked, `<p class="pf-live" data-filter-count role="status" aria-live="polite"></p><p data-filter-empty hidden>검색 결과가 없습니다.</p>`); },
+  render(ctx) { const c = ctx.content, id = ctx.uid('filter'), rows = ctx.props.state === 'empty' ? [] : c.rows; if(c.selection!==undefined&&typeof c.selection!=='boolean')throw new TypeError('selection은 boolean입니다'); if(c.selection&&['ready','partial'].includes(ctx.props.state))return renderSelectionTable(ctx,rows,id); const html = dataTable(ctx, {columns: c.columns, rows, label: c.title, sortable: ['ready', 'partial'].includes(ctx.props.state)}); const marked = html.replace('<section class="kit-data-table"', '<section class="kit-data-table" data-table-filterable'); const before = `<label for="${e(id)}">${e(c.filterLabel ?? '표 행 필터')}<input type="search" id="${e(id)}" data-table-filter aria-controls="${e(ctx.uid('table'))}" autocomplete="off"></label>`; return tableFrame(ctx, c.title, before, marked, `<p class="pf-live" data-filter-count role="status" aria-live="polite"></p><p data-filter-empty hidden>검색 결과가 없습니다.</p>`); },
   interactions: [{on: 'search input', behavior: '대소문자 구분 없이 행 전체 텍스트를 필터링하고 건수·빈 결과 문구를 갱신한다', runtime: 'cardDataRuntimeFor'}],
   role: 'region containing a labelled data table and search field', keyboard: 'Tab to search and sortable headers; typing filters rows and the live region announces the result count',
 });
@@ -20959,6 +20999,9 @@ const renderInspector = ctx => tableInspector.render(ctx);
 const renderLogViewer = ctx => tableLogViewer.render(ctx);
 const renderDiff = ctx => tableDiff.render(ctx);
 
+exports.TABLE_SELECTION_CSS = TABLE_SELECTION_CSS;
+exports.TABLE_SELECTION_RUNTIME = TABLE_SELECTION_RUNTIME;
+exports.tableSelectionParts = tableSelectionParts;
 exports.tableFilterable = tableFilterable;
 exports.tableExpandable = tableExpandable;
 exports.tableGrouped = tableGrouped;
@@ -25589,7 +25632,7 @@ const {familyShapeVars, contrastPairs, requiredVars} = __m("platform/family.mjs"
 const {axisIds, materialAxisIds} = __m("platform/axes.mjs");
 const {styleMaterialsCSS, styleMaterialAttrs} = __m("platform/style-materials.mjs");
 const {actionRuntimeFor} = __m("platform/families/action.mjs");
-const {dataDisplayRuntimeFor} = __m("platform/families/data-display.mjs");
+const {dataDisplayRuntimeFor, tableSelectionParts} = __m("platform/families/data-display.mjs");
 const {cardSelectionRuntimeFor} = __m("platform/families/card-extra.mjs");
 const {mobileDialogRuntimeFor} = __m("platform/families/mobile.mjs");
 const {workPatternRuntimeFor} = __m("platform/families/work-patterns.mjs");
@@ -25866,13 +25909,13 @@ function renderPlatformBlueprint(b, env, {evaluated = null} = {}) {
   // button intercepts pointer events; the footer can push the row offscreen.
   const fabCss = purposes[shellHeaderIndex]?.placement === 'shell-action' ? '\n.kit-body>[data-purpose="button.fab"]{position:sticky;bottom:0;z-index:25;align-self:stretch;display:flex;justify-content:flex-end;flex:none;padding-block:var(--kit-sp-near) max(var(--kit-sp-item),env(safe-area-inset-bottom));padding-inline:var(--kit-bleed) max(var(--kit-bleed),env(safe-area-inset-right));pointer-events:none;min-width:0;box-sizing:border-box}.kit-body>[data-purpose="button.fab"]>.pf-fab{pointer-events:auto;max-width:100%;min-width:0}.kit-body>[data-purpose="button.fab"] .kit-ctl-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.kit-body>[data-purpose="button.fab"]:has(.kit-ctl-button:focus-visible){z-index:26}@media print{.kit-body>[data-purpose="button.fab"]{display:none!important}}\n' : '';
   const settingsTitleCss = b.pageType === 'settings' && purposes[shellHeaderIndex]?.placement === 'shell-aside' ? '\n.kit-shell[data-page=settings] .kit-main :is(.kit-form,.kit-props,.kit-section-head) :is(h2,h3,h4,h5,h6)[id$="-title"]{font-size:max(16px,var(--kit-t-sub))}.kit-shell[data-page=settings] .kit-main .kit-section-head h2[id$="-title"]{font-size:max(16px,var(--kit-t-heading-s))}\n' : '';
-  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html),interaction = interactionExtensionParts(tagged.html);
-  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css + interaction.css;
+  const angle = angleSliderParts(tagged.html),cascade = cascadeSelectParts(tagged.html),interaction = interactionExtensionParts(tagged.html),tableSelection = tableSelectionParts(tagged.html);
+  const css = legacyCss + platformCss + '\n' + purposeCss + styleMaterialsCSS(reg, style, usedStateIds) + '\n' + shellPurposeCss + drawerCss + asideCss + collapsibleAsideCss + bottomCss + fabCss + settingsTitleCss + responsiveQualityCSS(b, tagged.html) + angle.css + cascade.css + interaction.css + tableSelection.css;
   // 목적 패밀리가 쓴 기반 컴포넌트의 런타임도 낸다(트리에는 표지 노드뿐이라 쓰인 부품 type을 더해 같은 함수로 고른다).
   const purposeIds = usedPurposes.map(p => p.id);
   // Static output exposes a real command event, not a simulated backend mutation.
   const fabRuntime = purposes[shellHeaderIndex]?.placement === 'shell-action' ? `(function(){var root=document.querySelector('.kit-body>[data-purpose="button.fab"]');if(!root)return;var button=root.querySelector('button');if(!button)return;button.addEventListener('click',function(){if(button.disabled||button.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-busy')==='true')return;root.dispatchEvent(new CustomEvent('kit-fab-press',{bubbles:true,detail:{id:button.id}}))})})();` : '';
-  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script + interaction.script;
+  const script = formRuntime + controlRuntime({...b, tree: {type: 'page', children: [...b.tree.children, ...[...usedBases].sort().map(x => ({type: x.slice('base-component:'.length)}))]}}) + actionRuntimeFor(purposeIds) + dataDisplayRuntimeFor(purposeIds) + cardSelectionRuntimeFor(purposeIds) + mobileDialogRuntimeFor(purposeIds) + workPatternRuntimeFor(purposeIds) + inventoryRuntimeFor(purposeIds) + fabRuntime + angle.script + cascade.script + interaction.script + tableSelection.script;
 
   const defined = new Set([...css.matchAll(/(--[A-Za-z0-9-]+):/g)].map(x => x[1]));
   const missing = requiredVars(css).filter(v => !defined.has(v));
