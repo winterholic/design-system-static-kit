@@ -147,7 +147,7 @@ export function normalizePageRequest(request) {
     ...(RENDER_REVISIONS.includes(request.renderRevision) ? {renderRevision: request.renderRevision} : {}),
     purpose: request.purpose, context: domainCtx ? domainCtx.id : null, pageType: explicitPageType, pattern: request.pattern ?? null, shell: request.shell ?? null, width: request.width ?? null, density: request.density ?? null, mode,
     styleContext: request.styleContext ?? null, palette: request.palette ?? null, subtokenSet: request.subtokenSet ?? null, typeSystem: request.typeSystem ?? null,
-    families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,
+    families: Array.isArray(families) ? [...families] : [], components: Array.isArray(components) ? clone(components).map(c => (plain(c) && c.purpose && getPurposeFamily(c.purpose) ? {...c, base: getPurposeFamily(c.purpose).bases[0]} : c)) : [], surface: request.surface ?? null, motion: request.motion ?? null, background: request.background ?? null, media: request.media ?? null, states: plain(reqStates) ? {...reqStates} : {}, content: plain(content) ? clone(content) : {}, candidates: Number.isInteger(limit) ? limit : 3,
   };
   return {intent, diagnostics};
 }
@@ -425,7 +425,10 @@ function fillDashboard(ctx) {
       }
       ctx.note('table.purpose', purpose, purpose === 'purpose:table.analytic' ? `표 ${n}행의 수치 비교를 분석형 표로 표현한다` : `표 ${n}행을 선택·정렬하는 업무형 표로 표현한다`);
       if (n > TABLE_TOOLBAR_ROWS) {
-        const last = t.columns.length - 1, values = [...new Set(t.rows.map(r => String(r[last] ?? '')).filter(Boolean))].sort().slice(0, 4);
+        const last = t.columns.length - 1, column = t.columns[last];
+        const id = typeof column === 'string' ? `column-${last}` : column?.id;
+        const label = typeof column === 'string' ? column : column?.label;
+        const values = [...new Set(t.rows.map(r => String((Array.isArray(r) ? r[last] : r?.[id] ?? r?.[label]) ?? '')).filter(Boolean))].sort().slice(0, 4);
         toolbar = {type: 'filter-bar', placeholder: `${title} 검색`, filters: ['전체', ...(values.length ? values : ['최근'])].slice(0, 5), selected: 0};
         ctx.note('table.toolbar', 'filter-bar', `표 ${n}행은 찾고 거를 수 있도록 검색·필터 줄을 둔다`);
       }
@@ -468,11 +471,12 @@ function fillDashboard(ctx) {
   } else {
     if (toolbar) ctx.put('toolbar', [toolbar], 'content');
     if (paging) ctx.put('footer', [paging], 'content');
-    const work = [...(kpis ? [kpis] : []), ...(table ? [table] : []), ...(!table && list ? [list] : [])];
+    const work = [...(kpis ? [kpis] : []), ...(table ? [table] : []), ...(list && !(kpis && table) ? [list] : [])];
     if (work.length) ctx.put('work', work, 'content'); else fillSkeletonFor(ctx, ['work']);
     if (charts.filter(Boolean).length) ctx.unplaced.push({what: '$.content.charts', reason: 'erp-workspace의 작업 칸은 표·목록·격자·보조 영역만 최대 2개 받고, KPI와 표가 이미 차지했습니다. 차트가 필요하면 dashboard-grid 패턴을 쓰세요', alternatives: ['pattern: dashboard-grid']});
     if (table && !ctx.slot('toolbar').nodes.length && c.table?.rows?.length > TABLE_TOOLBAR_ROWS) ctx.note('toolbar', 'missing', '툴바 칸이 비었다');
     if (kpis && list && table) ctx.unplaced.push({what: '$.content.list', reason: '작업 칸이 KPI 격자와 표로 가득 찼습니다', alternatives: ['list 제거']});
+    else if (table && list) ctx.note('work.list', 'additional', '표와 목록을 두 작업 영역에 함께 배치한다');
   }
   fillSkeletonFor(ctx, ['header']);
 }
@@ -519,14 +523,16 @@ function fillLanding(ctx) {
   if (c.quotes !== undefined) {
     const q = c.quotes;
     if (!Array.isArray(q) || !q.length) ctx.fail('P_PAGE_CONTENT', '$.content.quotes', 'quotes는 비어 있지 않은 배열입니다');
+    else if (q.length > GRID_MAX) ctx.fail('P_PAGE_OVERFLOW', '$.content.quotes', `후기 ${q.length}개는 한 격자 최대 ${GRID_MAX}개를 넘습니다. 후기를 나누거나 개수를 줄이세요`);
     else {
       const nodes = q.map(x => ({type: 'quote', ...pick(x, ['quote', 'author', 'role'])}));
-      sections.push(nodes.length === 1 ? nodes[0] : {type: 'grid', columns: nodes.length === 2 ? 'two' : 'three', children: nodes.slice(0, GRID_MAX)});
+      sections.push(nodes.length === 1 ? nodes[0] : {type: 'grid', columns: nodes.length === 2 ? 'two' : 'three', children: nodes});
     }
   }
   if (c.pricing !== undefined) {
     if (!Array.isArray(c.pricing) || c.pricing.length < 2) ctx.fail('P_PAGE_CONTENT', '$.content.pricing', 'pricing은 2개 이상의 요금제 배열입니다');
-    else if (!explicitPurpose(ctx, 'purpose:card.pricing', 'sections')) sections.push({type: 'section', title: c.pricingTitle ?? '요금제', children: [{type: 'grid', columns: columnsFor(c.pricing.length), children: c.pricing.slice(0, GRID_MAX).map((x, i) => purposeMarker(ctx, 'purpose:card.pricing', pick(x, ['plan', 'price', 'period', 'description', 'features', 'ctaLabel', 'badge']), {id: `plan-${i + 1}`}))}]});
+    else if (c.pricing.length > GRID_MAX && !explicitPurpose(ctx, 'purpose:card.pricing', 'sections')) ctx.fail('P_PAGE_OVERFLOW', '$.content.pricing', `요금제 ${c.pricing.length}개는 한 격자 최대 ${GRID_MAX}개를 넘습니다`);
+    else if (!explicitPurpose(ctx, 'purpose:card.pricing', 'sections')) sections.push({type: 'section', title: c.pricingTitle ?? '요금제', children: [{type: 'grid', columns: columnsFor(c.pricing.length), children: c.pricing.map((x, i) => purposeMarker(ctx, 'purpose:card.pricing', pick(x, ['plan', 'price', 'period', 'description', 'features', 'ctaLabel', 'badge']), {id: `plan-${i + 1}`}))}]});
   }
   if (c.faq !== undefined) {
     if (!Array.isArray(c.faq) || c.faq.length < 2 || c.faq.length > 10) ctx.fail('P_PAGE_CONTENT', '$.content.faq', `자주 묻는 질문은 2~10개입니다(받은 개수: ${Array.isArray(c.faq) ? c.faq.length : '배열 아님'})`);
@@ -545,6 +551,10 @@ function fillEditorial(ctx) {
   ctx.put('header', [pageHeader(ctx)], c.title !== undefined || c.description !== undefined ? 'content' : 'skeleton');
   const secs = c.sections;
   if (c.articles !== undefined && (!Array.isArray(c.articles) || c.articles.length < 2)) ctx.fail('P_PAGE_CONTENT', '$.content.articles', 'articles는 2개 이상의 글 배열입니다');
+  if (Array.isArray(c.articles) && c.articles.length > GRID_MAX && !explicitPurpose(ctx, 'purpose:card.article', 'body')) {
+    ctx.fail('P_PAGE_OVERFLOW', '$.content.articles', `글 ${c.articles.length}개는 한 격자 최대 ${GRID_MAX}개를 넘습니다`);
+    return;
+  }
   if (secs !== undefined && (!Array.isArray(secs) || !secs.length || secs.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string'))) { ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다'); return; }
   const socialList = ctx.intent.context === 'social' && c.list !== undefined;
   const leadText = socialList && !secs?.length && c.lead === undefined ? c.description : c.lead;
@@ -552,7 +562,7 @@ function fillEditorial(ctx) {
   const prose = s => ({type: 'prose', title: s.title, body: s.body});
   if (!docs) {
     const nodes = [];
-    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) nodes.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
+    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) nodes.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
     if (lead) nodes.push(lead);
     (secs ?? []).forEach((s, i) => nodes.push(prose(s, i)));
     if (socialList) {
@@ -570,7 +580,7 @@ function fillEditorial(ctx) {
     if (socialList) ctx.unplaced.push({what: '$.content.list', reason: '게시물 목록은 social의 editorial-article 패턴에서 배치합니다', alternatives: ['pattern: editorial-article']});
     // 문서: 본문 한 구역 안에 항목을 쌓는다(구역 하나는 자식을 최대 12개 받는다)
     const items = [...(lead ? [lead] : []), ...(secs ?? []).map(prose)];
-    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) items.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.slice(0, GRID_MAX).map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
+    if (Array.isArray(c.articles) && c.articles.length >= 2 && !explicitPurpose(ctx, 'purpose:card.article', 'body')) items.push({type: 'grid', columns: columnsFor(Math.min(c.articles.length, GRID_MAX)), children: c.articles.map((a, i) => purposeMarker(ctx, 'purpose:card.article', pick(a, ['eyebrow', 'title', 'excerpt', 'author', 'date', 'readTime', 'mediaIcon', 'href', 'message']), {id: `article-${i + 1}`}))});
     if (items.length) {
       const per = 12, groups = [];
       for (let i = 0; i < items.length; i += per) groups.push(items.slice(i, i + per));
