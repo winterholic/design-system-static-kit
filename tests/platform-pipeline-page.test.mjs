@@ -342,3 +342,31 @@ test('editorial content without a supported slot is reported instead of silently
   assert.equal(list.ok, false);
   assert.ok(list.diagnostics.some(d => d.path === '$.content.list'));
 });
+
+test('automatic pattern selection honors requested axes before accepting a content-compatible plan', () => {
+  const base = {purpose: 'editorial-docs', candidates: 1, content: {title: '가이드', lead: '설명'}};
+  const wide = assemblePage({...base, width: 'wide'}, env);
+  assert.equal(wide.ok, true, JSON.stringify(wide.diagnostics));
+  assert.equal(wide.plan.pattern, 'docs-reference');
+  assert.equal(wide.plan.axes.width, 'wide');
+  assert.ok(wide.decisions.some(d => d.slot === 'layout.pattern' && d.reason.includes('editorial-article')));
+  const pinned = assemblePage({...base, pattern: 'editorial-article', width: 'wide'}, env);
+  assert.equal(pinned.ok, false);
+  assert.ok(pinned.diagnostics.some(d => d.code === 'P_ATTR_AXIS' && d.path === '$.width'));
+});
+
+test('settings content selects its existing registered pattern instead of being dropped', () => {
+  const notice = {title: '권한 안내', body: '관리자만 변경할 수 있습니다'};
+  const sections = [{title: '접근 정책', body: '설정 설명'}];
+  const r = dash({sections, notice});
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  assert.equal(r.plan.pattern, 'admin-settings');
+  assert.match(r.value.html, /접근 정책/);
+  assert.match(r.value.html, /권한 안내/);
+  const pinned = dash({notice}, {pattern: 'dashboard-grid'});
+  assert.equal(pinned.ok, false);
+  assert.ok(pinned.diagnostics.some(d => d.code === 'P_PAGE_SLOT' && d.path === '$.content.notice'));
+  const mixed = dash({notice, kpis: kpis(3)});
+  assert.equal(mixed.ok, false);
+  assert.ok(mixed.diagnostics.some(d => d.path === '$.content.notice'));
+});

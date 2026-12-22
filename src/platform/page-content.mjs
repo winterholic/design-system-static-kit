@@ -454,6 +454,9 @@ function fillDashboard(ctx) {
   }
   if (ctx.patternId === 'admin-settings') return fillAdminSettings(ctx);
   const c = ctx.content, hasWork = ctx.patternId === 'erp-workspace';
+  if (c.notice !== undefined && ctx.intent.context !== 'mobile-app') {
+    ctx.unplaced.push({what: '$.content.notice', reason: '설정 안내문은 admin-settings 패턴에서 지원합니다', alternatives: ['pattern: admin-settings']});
+  }
   if (c.sections !== undefined) {
     ctx.unplaced.push({what: '$.content.sections', reason: `${ctx.patternId} 패턴은 설정 본문 섹션을 받지 않습니다. 설정 패턴(admin-settings)만 sections를 배치합니다`, alternatives: ['pattern: admin-settings']});
   }
@@ -701,7 +704,12 @@ function patternOrder(intent, allowedPatterns) {
     }
   }
   const rows = c.table?.rows?.length ?? 0, secs = c.sections?.length ?? 0;
-  if (intent.purpose === 'work-dashboard') return rows > TABLE_PAGE_ROWS || (rows > TABLE_TOOLBAR_ROWS && !(c.charts?.length)) ? ['erp-workspace', 'dashboard-grid'] : ['dashboard-grid', 'erp-workspace'];
+  if (intent.purpose === 'work-dashboard') {
+    const settings = c.sections !== undefined || c.notice !== undefined
+      || intent.components.some(component => ['panels', 'status'].includes(component.slot));
+    const ordered = rows > TABLE_PAGE_ROWS || (rows > TABLE_TOOLBAR_ROWS && !(c.charts?.length)) ? ['erp-workspace', 'dashboard-grid'] : ['dashboard-grid', 'erp-workspace'];
+    return settings ? ['admin-settings', ...ordered] : ordered;
+  }
   if (intent.purpose === 'editorial-docs') return secs > 4 ? ['docs-reference', 'editorial-article'] : ['editorial-article', 'docs-reference'];
   return allowedPatterns;
 }
@@ -950,6 +958,19 @@ export function planPage(intent, env) {
     const req = intent.components.map((c, i) => ({...c, requestIndex: i}));
     const autoStart = req.length;
     placeComponents(ctx, req);
+    // A content-compatible candidate may still violate an explicitly requested
+    // shell or width. Count these as candidate failures before selecting it,
+    // so automatic planning can try another registered pattern.
+    const candidatePageType = pageTypes[tpl.pageType];
+    const candidateAxes = {
+      shell: pattern.shells.filter(value => candidatePageType.shells.includes(value)),
+      width: pattern.widths.filter(value => !candidatePageType.widths || candidatePageType.widths.includes(value)),
+    };
+    for (const [axis, allowed] of Object.entries(candidateAxes)) {
+      if (intent[axis] && !allowed.includes(intent[axis])) {
+        ctx.fail('P_ATTR_AXIS', '$.' + axis, `${patternId} 패턴은 ${axis}=${intent[axis]}를 허용하지 않습니다(허용: ${allowed.join('·')})`, allowed);
+      }
+    }
     attempts.push({patternId, pattern, tpl, themeId, bp, ctx, autoStart, failures: ctx.diagnostics.length + ctx.unplaced.length});
     if (!ctx.diagnostics.length && !ctx.unplaced.length) break;
   }
