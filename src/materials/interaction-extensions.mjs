@@ -81,7 +81,7 @@ export const TASK_EDIT_RUNTIME=`; (function(){
   const emit=()=>root.dispatchEvent(new CustomEvent('kit-task-edit',{bubbles:true,detail:{order:order(),done:rows().filter(row=>check(row).checked).map(row=>row.dataset.taskId)}}));
   const bounds=()=>{const all=rows();all.forEach((row,i)=>{row.querySelector('[data-task-move="-1"]')?.setAttribute('aria-disabled',String(i===0));row.querySelector('[data-task-move="1"]')?.setAttribute('aria-disabled',String(i===all.length-1));});};
   let anchor=null,controller=null;
-  const range=(target,value)=>{const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at<0)return;if(from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=value;}else anchor=all[at].dataset.taskId;target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='범위 선택을 변경했습니다.';};
+  const range=(target,value)=>{const all=rows(),at=all.findIndex(row=>check(row)===target),from=all.findIndex(row=>row.dataset.taskId===anchor);if(at<0)return;if(from>=0){for(let i=Math.min(at,from);i<=Math.max(at,from);i++)check(all[i]).checked=value;}else {anchor=all[at].dataset.taskId;target.checked=value;}target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='범위 선택을 변경했습니다.';};
   const click=ev=>{
    const button=ev.target.closest('[data-task-move]');
    if(button&&root.contains(button)&&root.dataset.taskReorder==='true'){
