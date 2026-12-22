@@ -81,8 +81,8 @@ function renderTable(ctx, {c, density, kinds, state, sortable, selectable, respo
       return `${m}${ENDS.has(col.kind) ? ' data-align="end"' : ''}${sort && sort.column === col.id ? ` aria-sort="${sort.direction === 'descending' ? 'descending' : 'ascending'}"` : ''}`;
     });
   });
-  html = html.replace('aria-label="데이터 표"', `aria-label="${e(label)}"`);
-  if (footer && shows) html = html.replace('</tbody></table>', `</tbody>${footer}</table>`);
+  html = html.replace('aria-label="데이터 표"', () => `aria-label="${e(label)}"`);
+  if (footer && shows) html = html.replace('</tbody></table>', () => `</tbody>${footer}</table>`);
   return html;
 }
 

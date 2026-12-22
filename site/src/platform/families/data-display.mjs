@@ -24,7 +24,7 @@ function family({id, requirementId: _requirementId, label, purpose, content, exa
 
 function dataTable(ctx, {columns, rows, sortable = true, selectable = false, label, responsive = 'priority'}) {
   const html = ctx.base(TABLE, {props: {density: ctx.props.density, state: ctx.props.state, sortable, selectable, responsive}, content: {id: ctx.uid('table'), columns, rows, message: ctx.content.message ?? '', selected: ctx.content.selected ?? [], label}});
-  return html.replace('aria-label="데이터 표"', `aria-label="${e(label ?? '데이터 표')}"`);
+  return html.replace('aria-label="데이터 표"', () => `aria-label="${e(label ?? '데이터 표')}"`);
 }
 function tableFrame(ctx, title, before, table, after = '') {
   const state = ctx.props.state;

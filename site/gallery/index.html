@@ -20855,7 +20855,7 @@ function family({id, requirementId: _requirementId, label, purpose, content, exa
 
 function dataTable(ctx, {columns, rows, sortable = true, selectable = false, label, responsive = 'priority'}) {
   const html = ctx.base(TABLE, {props: {density: ctx.props.density, state: ctx.props.state, sortable, selectable, responsive}, content: {id: ctx.uid('table'), columns, rows, message: ctx.content.message ?? '', selected: ctx.content.selected ?? [], label}});
-  return html.replace('aria-label="데이터 표"', `aria-label="${e(label ?? '데이터 표')}"`);
+  return html.replace('aria-label="데이터 표"', () => `aria-label="${e(label ?? '데이터 표')}"`);
 }
 function tableFrame(ctx, title, before, table, after = '') {
   const state = ctx.props.state;
@@ -23762,8 +23762,8 @@ function renderTable(ctx, {c, density, kinds, state, sortable, selectable, respo
       return `${m}${ENDS.has(col.kind) ? ' data-align="end"' : ''}${sort && sort.column === col.id ? ` aria-sort="${sort.direction === 'descending' ? 'descending' : 'ascending'}"` : ''}`;
     });
   });
-  html = html.replace('aria-label="데이터 표"', `aria-label="${e(label)}"`);
-  if (footer && shows) html = html.replace('</tbody></table>', `</tbody>${footer}</table>`);
+  html = html.replace('aria-label="데이터 표"', () => `aria-label="${e(label)}"`);
+  if (footer && shows) html = html.replace('</tbody></table>', () => `</tbody>${footer}</table>`);
   return html;
 }
 
