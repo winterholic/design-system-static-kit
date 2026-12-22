@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+import {assembleComponents} from '../src/service/index.mjs';
+const config={context:'dashboard',density:'comfortable',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp'};
+for(const mode of ['light','dark'])test('expandable table keeps each disclosure in its own detail cell '+mode,async({page})=>{
+ const details="$& $1 $$ $' $"+String.fromCharCode(96)+" <b>literal</b>";
+ const rows=[{id:'one',name:'First',value:'__D3_ROW_DETAILS_0__',details},{id:'two',name:'Second',value:'Ready',details:'__D3_ROW_DETAILS_0__'}];
+ const r=assembleComponents({...config,mode,items:[{purpose:'purpose:table.expandable',id:'expanded',visual:'family:quiet',content:{title:'Records',rows}}]});
+ expect(r.ok,JSON.stringify(r.errors)).toBe(true);
+ await page.setViewportSize({width:390,height:900});await page.setContent(r.value.standalone);
+ const cells=page.locator('td[data-column="details"]'),first=cells.nth(0).locator('summary'),second=cells.nth(1).locator('summary');
+ await expect(cells).toHaveCount(2);
+ await expect(page.locator('td[data-column="value"]').first()).toHaveText('__D3_ROW_DETAILS_0__');
+ await first.press('Enter');await expect(first).toHaveAttribute('aria-expanded','true');
+ await expect(cells.nth(0).locator('details > div')).toHaveText(details);
+ await expect(cells.nth(0).locator('details b')).toHaveCount(0);
+ await expect(second).toHaveAttribute('aria-expanded','false');
+ await second.press('Space');await expect(second).toHaveAttribute('aria-expanded','true');
+ await expect(cells.nth(1).locator('details > div')).toHaveText('__D3_ROW_DETAILS_0__');
+ await first.press('Space');await expect(first).toHaveAttribute('aria-expanded','false');await expect(second).toHaveAttribute('aria-expanded','true');
+});
