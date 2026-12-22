@@ -29,3 +29,13 @@ test('IDE file selection binds code and diagnostics, preserves drafts, supports 
  for(const width of [1280,1440,1600,390]){await page.setViewportSize({width,height:900});await expect(grid).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);if(width===1440||width===390)await info.attach('ide-'+width,{body:await page.screenshot({fullPage:true}),contentType:'image/png'});}
  await expect(range).toBeHidden();await expect(editor).toBeVisible();expect(errors).toEqual([]);
 });
+
+test('IDE diff stacks within a constrained code panel at desktop viewport width',async({page})=>{
+ const result=assembleIdeWorkspace(ideFixture);expect(result.ok,JSON.stringify(result.errors)).toBe(true);
+ await page.setViewportSize({width:1440,height:900});await page.setContent(result.value.standalone);
+ const code=page.locator('[data-purpose="table.diff"]');
+ await code.evaluate(e=>e.style.width='390px');await page.getByRole('tab',{name:'변경 비교'}).click();
+ const parts=code.locator('.pf-diff section');await expect(parts).toHaveCount(2);
+ expect((await parts.nth(1).boundingBox()).y).toBeGreaterThan((await parts.nth(0).boundingBox()).y);
+ expect(await code.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});

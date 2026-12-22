@@ -19,3 +19,24 @@ test('shared split applies to actual API inspector composition; scoped tab insta
  await one.getByRole('tab',{name:'First'}).focus();await page.keyboard.press('End');
  await expect(one.getByRole('tab',{name:'Second'})).toHaveAttribute('aria-selected','true');await expect(two.getByRole('tab',{name:'First'})).toHaveAttribute('aria-selected','true');
 });
+
+test('split responds to the available panel width rather than the browser viewport and retains chosen ratio',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.setContent('<style>'+WORKSPACE_LAYOUT_CSS+'</style><div id="host" style="width:420px"><div id="split" style="display:grid;gap:12px"><div style="grid-column:span 2">Request</div><div>Response</div></div></div>');
+ await page.evaluate(source=>{const attach=(0,eval)('('+source+')');attach(document.getElementById('split'));},attachWorkspaceSplit.toString());
+ const grid=page.locator('#split'),slider=page.getByRole('slider');
+ await expect(grid).toHaveAttribute('data-workspace-stacked','true');await expect(slider).toBeHidden();
+ const first=grid.locator(':scope > div').first(),last=grid.locator(':scope > div').last();
+ expect((await last.boundingBox()).y).toBeGreaterThan((await first.boundingBox()).y);
+ await page.locator('#host').evaluate(e=>e.style.width='900px');
+ await expect(grid).toHaveAttribute('data-workspace-stacked','false');await expect(slider).toBeVisible();await slider.focus();await slider.press('End');await expect(slider).toHaveValue('42');
+ await page.locator('#host').evaluate(e=>e.style.width='420px');await expect(slider).toBeHidden();
+ await page.locator('#host').evaluate(e=>e.style.width='900px');await expect(slider).toBeVisible();await expect(slider).toHaveValue('42');
+ expect((await first.boundingBox()).y).toBe((await last.boundingBox()).y);
+});
+test('plain text tab panels are keyboard reachable and only the active panel is visible',async({page})=>{
+ await page.setContent('<div id="host"><p>First content</p><p>Second content</p></div>');
+ await page.evaluate(source=>{const attach=(0,eval)('('+source+')'),host=document.getElementById('host');attach(host,{id:'content',label:'Content',initial:'a',items:[{id:'a',label:'First',panel:host.children[0]},{id:'b',label:'Second',panel:host.children[1]}]});},attachWorkspaceTabs.toString());
+ await page.getByRole('tab',{name:'First'}).focus();await page.keyboard.press('Tab');await expect(page.getByRole('tabpanel',{name:'First'})).toBeFocused();
+ await expect(page.locator('#content-panel-b')).toBeHidden();
+});
