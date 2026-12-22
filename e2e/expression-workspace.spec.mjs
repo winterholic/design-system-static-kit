@@ -16,3 +16,11 @@ test('creative controls, missing states and scientific table parity',async({page
  await load('matrix');await expect(view.getByRole('row',{name:'서비스 A -5 0 20'})).toBeVisible();await expect(view.getByRole('row',{name:'서비스 B 미수집 12 31'})).toBeVisible();
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
+
+test('scientific plots identify missing groups and distinguish zero from missing measurements',async({page})=>{
+ for(const mode of ['light','dark']){
+  await page.setViewportSize({width:390,height:844});const r=assembleExpressionWorkspace({preset:'interval',mode});expect(r.ok,JSON.stringify(r.errors)).toBe(true);await page.setContent(r.value.standalone);
+  const plot=page.locator('.expr-interval-plot');await expect(plot.locator('[data-plot-id=a]')).toContainText('대조군');await expect(plot.locator('[data-plot-id=c]')).toContainText('미수집');await expect(plot.locator('[data-plot-id=c] svg')).toHaveCount(0);await expect(page.getByRole('region',{name:'관측 데이터 표'})).toContainText('실험군 B');
+  const m=assembleExpressionWorkspace({preset:'matrix',mode});expect(m.ok,JSON.stringify(m.errors)).toBe(true);await page.setContent(m.value.standalone);await expect(page.locator('[data-value-kind=zero]')).toHaveCount(2);await expect(page.locator('[data-value-kind=missing]')).toHaveCount(2);await expect(page.locator('[data-value-kind=negative]')).toHaveText('-5');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ }
+});

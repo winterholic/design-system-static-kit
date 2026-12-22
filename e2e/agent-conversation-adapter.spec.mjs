@@ -25,3 +25,11 @@ test('citation focus, local approval isolation, attachment and no-source states'
   if(input===emptyAgent){await expect(page.getByRole('list',{name:'대화 메시지'})).toContainText('연결된 출처 없음');await expect(page.locator('[data-purpose="table.log-viewer"]')).toHaveCount(0);}
  }
 });
+
+test('citation return restores the exact origin and step summary preserves recorded counts',async({page})=>{
+ const r=assembleAgentConversation(agentFixture);expect(r.ok,JSON.stringify(r.errors)).toBe(true);await page.setViewportSize({width:390,height:900});await page.setContent(r.value.standalone);
+ const feed=page.getByRole('list',{name:'대화 메시지'}),citation=feed.getByRole('button',{name:'합성 정책 문서 · 3절'});await citation.click();
+ await page.locator('[data-source-id=s1]').getByRole('button',{name:'인용으로 돌아가기'}).click();await expect(citation).toBeFocused();
+ const overview=page.getByRole('list',{name:'실행 단계 상태별 개수'});await expect(overview.locator('[data-summary-state=awaiting]')).toHaveText('승인 대기 1개');await expect(overview.locator('[data-summary-state=completed]')).toBeVisible();
+ await page.locator('[data-step-id=write]').getByRole('button',{name:'승인 시연',exact:true}).click();await expect(overview.locator('[data-summary-state=awaiting]')).toHaveText('승인 대기 1개');
+});
