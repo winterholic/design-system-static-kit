@@ -22750,13 +22750,43 @@ const INFO_MEDIA_RUNTIME = `(function(){
 if(window.__kitInfoMedia)return;window.__kitInfoMedia=true;
 var q=function(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))};
 
-document.addEventListener('error',function(ev){
-  var img=ev.target;
+var avatarFallback=function(img){
   if(!img||img.tagName!=='IMG')return;
   var avatar=img.closest&&img.closest('.pf-avatar');
   var fallback=avatar&&avatar.querySelector('.pf-avatar-fallback');
   if(fallback){img.hidden=true;fallback.hidden=false;}
-},true);
+};
+document.addEventListener('error',function(ev){avatarFallback(ev.target)},true);
+var scanAvatars=function(){q(document,'.pf-avatar img').forEach(function(img){if(img.complete&&img.naturalWidth===0)avatarFallback(img)})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scanAvatars,{once:true});
+scanAvatars();
+
+// The carousel snaps to slide centers; compare attainable positions, including both edges.
+var carouselTarget=function(track,slide){
+  var a=track.getBoundingClientRect(),b=slide.getBoundingClientRect();
+  var left=track.scrollLeft+b.left-a.left-track.clientLeft+(b.width-track.clientWidth)/2;
+  return Math.max(0,Math.min(track.scrollWidth-track.clientWidth,left));
+};
+var carouselIndex=function(track,slides){
+  var idx=0,best=Infinity;
+  slides.forEach(function(sl,i){var distance=Math.abs(carouselTarget(track,sl)-track.scrollLeft);if(distance<best){best=distance;idx=i}});
+  return idx;
+};
+var carouselState=function(car,idx,count){
+  car.dataset.currentIndex=String(idx);
+  var counter=car.querySelector('.pf-carousel-counter'),text=(idx+1)+' / '+count;
+  if(counter&&counter.textContent!==text)counter.textContent=text;
+};
+var carouselMove=function(car,key){
+  var track=car.querySelector('.pf-carousel-track'),slides=q(car,'.pf-carousel-slide');
+  if(!track||!slides.length)return;
+  var idx=carouselIndex(track,slides);
+  if(key==='Home')idx=0;
+  else if(key==='End')idx=slides.length-1;
+  else idx=(idx+(key==='ArrowLeft'?-1:1)+slides.length)%slides.length;
+  track.scrollTo({left:carouselTarget(track,slides[idx]),behavior:'instant'});
+  carouselState(car,carouselIndex(track,slides),slides.length);
+};
 
 document.addEventListener('click',function(ev){
   var t=ev.target;
@@ -22788,16 +22818,7 @@ document.addEventListener('click',function(ev){
   if(prevBtn||nextBtn){
     var car=(prevBtn||nextBtn).closest('[data-carousel]');
     if(!car)return;
-    var track=car.querySelector('.pf-carousel-track');
-    var slides=q(car,'.pf-carousel-slide');
-    var counter=car.querySelector('.pf-carousel-counter');
-    if(!slides.length||!track)return;
-    var idx=parseInt(car.dataset.currentIndex||'0',10);
-    if(prevBtn)idx=(idx-1+slides.length)%slides.length;
-    else idx=(idx+1)%slides.length;
-    car.dataset.currentIndex=String(idx);
-    track.scrollTo({left:slides[idx].offsetLeft,behavior:'smooth'});
-    if(counter)counter.textContent=(idx+1)+' / '+slides.length;
+    carouselMove(car,prevBtn?'ArrowLeft':'ArrowRight');
     return;
   }
   // Audio Player play/pause click
@@ -22817,11 +22838,7 @@ document.addEventListener('scroll',function(ev){
   var car=track.closest('[data-carousel]');
   var slides=q(car,'.pf-carousel-slide');
   if(!slides.length)return;
-  var idx=0,best=Infinity;
-  slides.forEach(function(sl,i){var d=Math.abs(sl.offsetLeft-track.scrollLeft);if(d<best){best=d;idx=i;}});
-  car.dataset.currentIndex=String(idx);
-  var counter=car.querySelector('.pf-carousel-counter');
-  if(counter)counter.textContent=(idx+1)+' / '+slides.length;
+  carouselState(car,carouselIndex(track,slides),slides.length);
 },true);
 
 // Image comparison slider input event
@@ -22855,9 +22872,8 @@ document.addEventListener('keydown',function(ev){
   }
   // Carousel Arrow Navigation
   var car=ev.target.closest&&ev.target.closest('[data-carousel]');
-  if(car&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){
-    var btn=car.querySelector(ev.key==='ArrowLeft'?'[data-carousel-prev]':'[data-carousel-next]');
-    if(btn){ev.preventDefault();btn.click();}
+  if(car&&['ArrowLeft','ArrowRight','Home','End'].indexOf(ev.key)>=0){
+    ev.preventDefault();carouselMove(car,ev.key);
   }
 });
 })();`;
