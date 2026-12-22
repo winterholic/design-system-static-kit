@@ -111,17 +111,36 @@ function treeNodes(items, uid) {
   if (!Array.isArray(items) || !items.length) throw new TypeError('Tree items must be a non-empty flat array');
   const ids = new Set(items.map(item => item.id));
   if (ids.size !== items.length || items.some(item => !item.id || (item.parent && !ids.has(item.parent)))) throw new TypeError('Tree item ids must be unique and parent ids must exist');
-  const childrenOf = parent => items.filter(item => (item.parent ?? '') === parent);
+  // Index siblings once in input order; emit the same preorder and deterministic IDs.
+  const byParent = new Map();
+  for (const item of items) {
+    const parent = item.parent ?? '';
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(item);
+  }
+  const childrenOf = parent => byParent.get(parent) ?? [];
   let visited = 0;
-  const render = (nodes, depth, path) => nodes.map((item, index) => {
+  const chunks = [], stack = [{nodes: childrenOf(''), depth: 0, path: 'tree', index: 0}];
+  // Use frames instead of recursion so deeply nested input does not exhaust the JS stack.
+  while (stack.length) {
+    const frame = stack[stack.length - 1];
+    if (frame.index === frame.nodes.length) {
+      stack.pop();
+      if (frame.depth > 0) chunks.push('</ul></li>');
+      continue;
+    }
+    const index = frame.index++, item = frame.nodes[index], depth = frame.depth;
     visited += 1;
     const children = childrenOf(item.id), hasChildren = children.length > 0;
-    const branch = `${path}-${index}`, id = uid(`tree-${branch}`), label = e(item.label);
-    return `<li role="none"><button type="button" id="${e(id)}" role="treeitem" aria-level="${depth + 1}" tabindex="${depth === 0 && index === 0 ? '0' : '-1'}"${hasChildren ? ` aria-expanded="false" aria-controls="${e(id)}-group"` : ''}>${label}</button>${hasChildren ? `<ul role="group" id="${e(id)}-group" hidden>${render(children, depth + 1, branch)}</ul>` : ''}</li>`;
-  }).join('');
-  const html = render(childrenOf(''), 0, 'tree');
+    const branch = `${frame.path}-${index}`, id = uid(`tree-${branch}`), label = e(item.label);
+    chunks.push(`<li role="none"><button type="button" id="${e(id)}" role="treeitem" aria-level="${depth + 1}" tabindex="${depth === 0 && index === 0 ? '0' : '-1'}"${hasChildren ? ` aria-expanded="false" aria-controls="${e(id)}-group"` : ''}>${label}</button>`);
+    if (hasChildren) {
+      chunks.push(`<ul role="group" id="${e(id)}-group" hidden>`);
+      stack.push({nodes: children, depth: depth + 1, path: branch, index: 0});
+    } else chunks.push('</li>');
+  }
   if (visited !== items.length) throw new TypeError('Tree items must form an acyclic tree reachable from a root');
-  return html;
+  return chunks.join('');
 }
 
 export const tableTree = family({id: 'purpose:table.tree', exportName: 'renderTree', requirementId: 'req:comp:g-12-tree-view', label: '트리 보기', purpose: '계층형 항목을 펼치고 접으며 방향키로 이동한다.', bases: [CARD],

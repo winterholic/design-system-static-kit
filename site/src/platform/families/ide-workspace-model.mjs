@@ -28,7 +28,9 @@ export function normalizeIdeWorkspace(input){
   const id='file-'+f.id;items.push({id,...(parent?{parent}:{}),label:parts.at(-1)});fileNodes[id]=f.id;
  }
  // Match the existing tree renderer's preorder, never use display text as identity.
- const order=[];function walk(parent){for(const n of items.filter(n=>(n.parent??'')===parent)){order.push(fileNodes[n.id]??null);walk(n.id);}}walk('');
+ const byParent=new Map();for(const n of items){const key=n.parent??'';if(!byParent.has(key))byParent.set(key,[]);byParent.get(key).push(n);}
+ const order=[],stack=[...(byParent.get('')??[])].reverse();
+ while(stack.length){const n=stack.pop();order.push(fileNodes[n.id]??null);const children=byParent.get(n.id)??[];for(let i=children.length-1;i>=0;i--)stack.push(children[i]);}
  return {title:input.title,files,selected:input.selected,logs,items,order};
 }
 export function idePageRequest(input,{mode='light'}={}){
