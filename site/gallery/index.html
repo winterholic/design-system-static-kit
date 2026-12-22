@@ -5328,7 +5328,7 @@ exports.validateLayoutSpec = validateLayoutSpec;
 __defs["materials/angle-slider.mjs"] = function (exports, __m) {
 // A range input owns the value, keyboard interaction and form submission.
 // The pointer dial is a second, non-focusable presentation of that input.
-const ANGLE_SLIDER_CSS='[data-kit-angle-slider] svg[data-kit-angle-dial]{display:block;width:min(100%,144px);height:auto;margin-inline:auto;touch-action:none;color:var(--kit-control-fg);cursor:crosshair}[data-kit-angle-slider]:has(input:disabled) svg[data-kit-angle-dial]{cursor:default}[data-kit-angle-slider] output{display:block;text-align:center;color:var(--kit-text);font-variant-numeric:tabular-nums}';
+const ANGLE_SLIDER_CSS='[data-kit-angle-slider] svg[data-kit-angle-dial]{display:block;width:min(100%,144px);height:auto;margin-inline:auto;touch-action:none;color:var(--kit-control-fg);cursor:crosshair}[data-kit-angle-slider]:has(input:disabled) svg[data-kit-angle-dial]{cursor:default;touch-action:auto}[data-kit-angle-slider] output{display:block;text-align:center;color:var(--kit-text);font-variant-numeric:tabular-nums}';
 const ANGLE_SLIDER_RUNTIME=`;(function(){
  document.querySelectorAll('[data-kit-angle-slider]').forEach(function(root){
   if(root.dataset.angleMounted==='true')return;
@@ -5336,7 +5336,7 @@ const ANGLE_SLIDER_RUNTIME=`;(function(){
   if(!input||!dial||!needle||!out)return;root.dataset.angleMounted='true';
   let active=null,changed=false,controller=null;
   const sync=()=>{const v=input.valueAsNumber;if(!Number.isFinite(v))return;needle.setAttribute('transform','rotate('+v+' 50 50)');out.textContent=v+'°';input.setAttribute('aria-valuetext',v+'°');};
-  const point=ev=>{if(input.disabled)return;const r=dial.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;if(Math.hypot(x,y)<3)return;const v=(Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360;if(v===input.valueAsNumber)return;input.value=String(v);changed=true;input.dispatchEvent(new Event('input',{bubbles:true}));};
+  const point=ev=>{if(input.disabled)return;const r=dial.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;if(!r.width||!r.height||!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<3)return;const v=(Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360;if(v===input.valueAsNumber)return;input.value=String(v);changed=true;input.dispatchEvent(new Event('input',{bubbles:true}));};
   const release=(commit=false)=>{const id=active;active=null;if(id!==null&&dial.hasPointerCapture(id))dial.releasePointerCapture(id);if(commit&&changed)input.dispatchEvent(new Event('change',{bubbles:true}));changed=false;};
   const unmount=()=>{controller?.abort();controller=null;release();sync();};
   const mount=()=>{if(controller)return;controller=new AbortController();const opts={signal:controller.signal};input.addEventListener('input',sync,opts);input.addEventListener('change',sync,opts);input.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
@@ -5665,9 +5665,13 @@ const CASCADE_RUNTIME=`;(function(){
    else if(child.dataset.state==='disabled')child.dataset.state='idle';
    report();
   };
-  let previous=hidden(parent).value,controller=null;
+  const initialGroup=hidden(parent).value,initialValue=hidden(child).value;
+  const parentOptions=[...parent.querySelectorAll('[role=option]')],parentPlaceholder=initialGroup?'그룹을 선택하세요':trigger(parent).textContent;
+  const closeMenu=r=>{r.querySelector('.kit-select-menu').hidden=true;const button=trigger(r);button.setAttribute('aria-expanded','false');button.removeAttribute('aria-activedescendant');r.querySelectorAll('[data-active]').forEach(o=>delete o.dataset.active);r.dataset.state=button.disabled?'disabled':'idle';};
+  let previous=initialGroup,controller=null;
+  const restoreInitial=()=>{if(!controller)return;hidden(parent).value=initialGroup;for(const o of parentOptions)o.setAttribute('aria-selected',String(o.dataset.value===initialGroup));trigger(parent).textContent=parentOptions.find(o=>o.dataset.value===initialGroup)?.textContent??parentPlaceholder;for(const o of opts)o.setAttribute('aria-selected',String(o.dataset.value===initialValue));previous=initialGroup;closeMenu(parent);closeMenu(child);sync(false);};
   const reconcile=()=>{const next=hidden(parent).value,changed=previous!==next;previous=next;sync(changed);};
-  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);reconcile();};
+  const mount=()=>{if(controller)return;controller=new AbortController();const options={signal:controller.signal};parent.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))reconcile();},options);child.addEventListener('click',ev=>{if(ev.target.closest('[role=option]'))report();},options);root.closest('form')?.addEventListener('reset',ev=>{const mounted=controller;queueMicrotask(()=>{if(!ev.defaultPrevented&&controller===mounted)restoreInitial();});},options);reconcile();};
   const unmount=()=>{controller?.abort();controller=null;};
   window.addEventListener('pagehide',unmount);window.addEventListener('pageshow',mount);mount();
  });
