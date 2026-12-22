@@ -13,7 +13,7 @@ for(const mode of ['light','dark'])test('filter selection opt-in preserves legac
  assert.equal(tableSelectionParts(old.value.html).script,'');assert.match(on.value.html,/data-kit-table-selection="true"/);assert.equal([...on.value.html.matchAll(/data-select-row=/g)].length,3);
  assert.doesNotThrow(()=>new Function(on.value.script));assert.equal(assemble({selection:true,selected:['b']},mode).value.standalone,on.value.standalone);
  for(const extra of [{selection:'true'},{selection:true,selected:['missing']},{selection:true,selected:['a','a']},{selection:true,rows:[content.rows[0],content.rows[0]]},{selection:true,rows:[{name:'No id',value:1}]}])assert.equal(assemble(extra,mode).ok,false);
- const r=assembleDesign({purpose:'work-dashboard',pattern:'dashboard-grid',mode,candidates:1,components:[{purpose:'purpose:table.filterable',family:'family:quiet',id:'services',slot:'insights',content:{...content,selection:true,selected:['b']}}]},{include:['blueprint','standalone','manifest']});
+ const r=assembleDesign({purpose:'work-dashboard',pattern:'dashboard-grid',mode,candidates:1,components:[{purpose:'purpose:table.filterable',family:'family:quiet',id:'services',slot:'detail',content:{...content,selection:true,selected:['b']}}]},{include:['blueprint','standalone','manifest']});
  assert.ok(r.ok,JSON.stringify(r.errors));const v=r.value.candidates[0].value;assert.match(v.standalone,/data-kit-table-selection="true"/);
  const replay=compileBlueprint(JSON.parse(JSON.stringify(v.blueprint)),{include:['html','files']});assert.ok(replay.ok,JSON.stringify(replay.errors));assert.equal(replay.value.files['index.html'],v.standalone);
 });
