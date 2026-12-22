@@ -17,8 +17,11 @@ const layouts={
 };
 const layoutCSS=layout=>{
  const scope='.kit-platform[data-study-layout='+layout+']';
- const variation={baseline:'',swiss:scope+' > .pf:nth-child(4){grid-column:1/-1}',terminal:scope+' > .pf:nth-child(5){grid-column:1/-1}',retro:scope+' > .pf:nth-child(4){grid-column:1/-1}',organic:scope+' > .pf:nth-child(1){grid-column:1/-1}',sculpted:scope+' > .pf:nth-child(5){grid-column:1/-1}'}[layout];
- return scope+'{display:grid;'+layouts[layout]+';align-items:start;max-width:1200px;margin-inline:auto}'+scope+' > .pf{min-width:0}'+scope+' > .pf:nth-child(5){grid-column:1/-1}'+variation+'@media(max-width:768px){'+scope+'{grid-template-columns:minmax(0,1fr)}'+scope+' > .pf{grid-column:1/-1}}';
+ // Place actions and search together next to the KPI rather than reserving
+ // a full KPI-height grid row for a single short toolbar. DOM order is unchanged.
+ const areas=layout==='organic'?'"kpi kpi" "actions search" "tabs tabs" "table table" "confirm confirm"':'"kpi actions" "kpi search" "tabs tabs" "table table" "confirm confirm"';
+ const areaNames=['kpi','actions','search','tabs','table','confirm'];
+ return scope+'{display:grid;'+layouts[layout]+';grid-template-areas:'+areas+';align-items:start;max-width:1200px;margin-inline:auto}'+scope+' > .pf{min-width:0}'+areaNames.map((name,i)=>scope+' > .pf:nth-child('+(i+1)+'){grid-area:'+name+'}').join('')+scope+' > .pf:nth-child(6){width:100%;max-width:40rem;justify-self:start}@media(max-width:768px){'+scope+'{grid-template-columns:minmax(0,1fr);grid-template-areas:"kpi" "actions" "search" "tabs" "table" "confirm"}'+scope+' > .pf{max-width:100%}}';
 };
 // Same normalization as the released visual distinctness test: color names alone never count.
 const categories={shape:['--kit-radius'],border:['--pf-border','--pf-rule','--pf-focus-w','--pf-focus-off'],shadow:['--kit-shadow','--kit-shadow-hover','--pf-elev-rest','--pf-elev-float'],surface:['--pf-surface','--pf-blur'],space:['--kit-inset','--pf-pad','--pf-gap','--pf-cell-pad'],size:['--kit-control'],type:['--kit-bw','--pf-title-weight','--pf-label-case','--pf-label-track','--pf-stat-scale'],icon:['--kit-icon-sw','--kit-icon-cap','--kit-icon-join','--kit-icon-fill'],motion:['--kit-dur','--kit-lift']};
