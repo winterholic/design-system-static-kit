@@ -109,19 +109,24 @@ export function computeCacheKey(
  * LRU 캐시 (크기 상한과 최근 미사용 제거). 키에 버전이 들어 있어 만료 시간은 두지 않는다(CONTRACTS §5.3 동적 요청과 같은 정책).
  */
 export class LRUCache<T> {
-  private map = new Map<string, T>();
+  private map = new Map<string, {value: T; weight: number}>();
+  private used = 0;
   readonly maxSize: number;
+  readonly maxWeight: number;
+  private readonly weigh: (value: T) => number;
 
-  constructor(maxSize = 100) {
+  constructor(maxSize = 100, options?: {maxWeight: number; weigh: (value: T) => number}) {
     this.maxSize = Math.max(1, maxSize);
+    this.maxWeight = options?.maxWeight ?? Infinity;
+    this.weigh = options?.weigh ?? (() => 1);
   }
 
   get(key: string): T | undefined {
-    if (!this.map.has(key)) return undefined;
-    const value = this.map.get(key)!;
+    const entry = this.map.get(key);
+    if (!entry) return undefined;
     this.map.delete(key);
-    this.map.set(key, value);
-    return value;
+    this.map.set(key, entry);
+    return entry.value;
   }
 
   has(key: string): boolean {
@@ -129,30 +134,46 @@ export class LRUCache<T> {
   }
 
   set(key: string, value: T): void {
-    if (this.map.has(key)) {
-      this.map.delete(key);
-    } else if (this.map.size >= this.maxSize) {
+    const weight = this.weigh(value);
+    this.delete(key);
+    // An oversized entry should not evict useful cached previews.
+    if (!Number.isFinite(weight) || weight < 0 || weight > this.maxWeight) return;
+    while (this.map.size >= this.maxSize || this.used + weight > this.maxWeight) {
       const oldest = this.map.keys().next().value;
-      if (oldest !== undefined) this.map.delete(oldest);
+      if (oldest === undefined) break;
+      this.delete(oldest);
     }
-    this.map.set(key, value);
+    this.map.set(key, {value, weight});
+    this.used += weight;
   }
 
   delete(key: string): boolean {
+    const entry = this.map.get(key);
+    if (!entry) return false;
+    this.used -= entry.weight;
     return this.map.delete(key);
   }
 
   clear(): void {
     this.map.clear();
+    this.used = 0;
   }
 
   get size(): number {
     return this.map.size;
   }
+
+  get weight(): number {
+    return this.used;
+  }
 }
 
-/** 미리보기와 HTML 내보내기가 공유하는 컴파일 결과 캐시(상한 100). 서버 컴포넌트와는 인스턴스가 달라 공유되지 않는다. */
-export const studioCompileCache = new LRUCache<CompileResult>(100);
+/** 개수 외에 HTML/진단의 문자열 크기도 제한한다. UTF-16 문자열 기준 추정치이며 실제 힙 크기와 같지는 않다. */
+export const STUDIO_COMPILE_CACHE_BUDGET = 8_000_000;
+export const studioCompileCache = new LRUCache<CompileResult>(100, {
+  maxWeight: STUDIO_COMPILE_CACHE_BUDGET,
+  weigh: result => result.ok ? result.html.length + JSON.stringify(result.warnings).length : JSON.stringify(result.errors).length,
+});
 
 /** Core 서비스의 compileBlueprint 호출. 색 보기(scheme)는 미리보기 사본에만 적용하고 문서는 바꾸지 않는다. */
 export function coreCompile(core: Core): CompileFn {
