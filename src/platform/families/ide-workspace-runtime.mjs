@@ -36,9 +36,10 @@ export function attachIdeWorkspace(doc,data,{attachWorkspaceSplit,attachWorkspac
  nodes.forEach((n,i)=>{const id=data.order[i];if(id!==null)n.addEventListener('click',()=>select(id))});
  editor.addEventListener('input',()=>{drafts.set(selected,editor.value);draw(after,editor.value,'added');announce()});
  reset.addEventListener('click',()=>{drafts.set(selected,files.get(selected).after);select(selected);editor.focus()});
- // Reveal the initial selection, using the existing tree click runtime.
+ // Reveal ancestors without synthetic clicks or moving document focus during mount.
+ // The registered tree runtime owns subsequent pointer and keyboard navigation.
  const initial=nodes[data.order.indexOf(data.selected)];
- if(initial){let group=initial.closest('[role=group]');while(group){const control=group.parentElement.querySelector(':scope > [role=treeitem]');if(control&&group.hidden)control.click();group=group.parentElement.closest('[role=group]');}}
+ if(initial){let group=initial.closest('[role=group]');while(group){const control=group.parentElement.querySelector(':scope > [role=treeitem]');if(control){control.setAttribute('aria-expanded','true');group.hidden=false;}group=group.parentElement.closest('[role=group]');}nodes.forEach(n=>{n.tabIndex=n===initial?0:-1;});}
  tree.dataset.ideAttached='true';select(selected);return true;
 }
 export const IDE_WORKSPACE_CSS = '.ide-status{color:var(--kit-muted);font-size:var(--kit-t-small);overflow-wrap:anywhere;margin:var(--kit-sp-near) 0}.ide-workspace-grid>*{min-width:0}.ide-workspace-grid [role=treeitem][aria-selected=true]{background:var(--kit-soft);font-weight:600;outline:1px solid var(--kit-border)}.ide-editor{display:block;box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:var(--kit-sp-near);font:inherit;font-family:var(--kit-mono);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius);white-space:pre;overflow:auto}.ide-edit-label{display:block;font-size:var(--kit-t-small);margin-top:var(--kit-sp-item)}.ide-reset{font:inherit;font-size:var(--kit-t-small);padding:var(--kit-sp-near);margin-top:var(--kit-sp-near);color:var(--kit-text);background:var(--kit-surface);border:1px solid var(--kit-border);border-radius:var(--kit-radius)}.ide-workspace-grid :is(button,textarea):focus-visible{outline:2px solid var(--kit-focus);outline-offset:2px}[data-purpose="table.log-viewer"] tr[hidden]{display:none!important}@media(max-width:999px){.ide-reset{min-height:44px}}';
