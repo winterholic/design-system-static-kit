@@ -19,8 +19,7 @@ concurrency:
   group: web-${{ github.ref }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
   cancel-in-progress: true
 jobs:
-  web:
-    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+  web-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -31,60 +30,121 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
+        if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
       - run: npm --workspace apps/web run test:boundary
+        if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
       - run: npm --workspace apps/web run test:unit
+        if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
       - run: npm --workspace apps/web run build
       - run: npm --workspace apps/web run typecheck
+        if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+      # One immutable build per workflow run. Preserve dotfiles and modes in tar;
+      # the Next compiler cache is not needed by next start.
+      - name: Package production build and synced public files
+        run: |
+          test -s apps/web/.next/BUILD_ID
+          test -s apps/web/public/catalog-index.json
+          mkdir -p "${RUNNER_TEMP}/web-build"
+          tar --zstd --exclude=apps/web/.next/cache -cf "${RUNNER_TEMP}/web-build/web-build.tar.zst" apps/web/.next apps/web/public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build-${{ github.sha }}
+          path: ${{ runner.temp }}/web-build/web-build.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  web-e2e:
+    name: Web E2E (${{ matrix.suite }})
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'layout'
+    needs: web-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: general
+            port: '4310'
+            budget: '120'
+          - suite: native-study
+            port: '4312'
+            budget: '120'
+          - suite: native-study-registered-bridge
+            port: '4313'
+            budget: '120'
+          - suite: native-registered-motion
+            port: '4314'
+            budget: '120'
+          - suite: native-registered-control
+            port: '4315'
+            budget: '120'
+          - suite: studio-matrix
+            port: '4311'
+            budget: '10000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build-${{ github.sha }}
+          path: ${{ runner.temp }}/web-build
+      - name: Restore exact same-run build
+        run: |
+          tar --zstd -xf "${RUNNER_TEMP}/web-build/web-build.tar.zst"
+          test -s apps/web/.next/BUILD_ID
+          test -s apps/web/public/catalog-index.json
       - run: npx playwright install --with-deps chromium
-      # 일반 Web E2E는 제품 기본 호출 예산(120)으로 실행한다. 옵션 전수 행렬은
-      # 한 프로세스가 120회보다 많은 REST 요청을 보내므로 아래 별도 격리 서버에서만 분리한다.
-      - run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다|(?:native-study(?:-registered-bridge)?|native-registered-motion|native-registered-control)\.spec\.mjs' --output=test-results/general --reporter=list,json
+      - name: General E2E (default budget)
+        if: matrix.suite == 'general'
+        run: npm --workspace apps/web run test:e2e -- --grep-invert 'layout-quality|실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다|(?:native-study(?:-registered-bridge)?|native-registered-motion|native-registered-control)\.spec\.mjs' --output=test-results/general --reporter=list,json
         env:
+          WEB_PORT: ${{ matrix.port }}
+          API_RATE_BUDGET: ${{ matrix.budget }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/general-results.json
-      # Fresh server per native spec, unchanged default 120 / 6 = 20 assemblies per window.
-      - name: Native study editor (fresh default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-study.spec.mjs --output=test-results/native-study --reporter=list,json
-        if: ${{ !cancelled() }}
+      - name: Native E2E (fresh default budget)
+        if: startsWith(matrix.suite, 'native-')
+        run: npm --workspace apps/web run test:e2e -- "e2e/${SUITE}.spec.mjs" --output="test-results/${SUITE}" --reporter=list,json
         env:
-          WEB_PORT: '4312'
-          API_RATE_BUDGET: '120'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-study-results.json
-      - name: Native board editor (fresh default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-study-registered-bridge.spec.mjs --output=test-results/native-study-registered-bridge --reporter=list,json
-        if: ${{ !cancelled() }}
+          SUITE: ${{ matrix.suite }}
+          WEB_PORT: ${{ matrix.port }}
+          API_RATE_BUDGET: ${{ matrix.budget }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/${{ matrix.suite }}-results.json
+      - name: Studio matrix (isolated matrix budget)
+        if: matrix.suite == 'studio-matrix'
+        run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
         env:
-          WEB_PORT: '4313'
-          API_RATE_BUDGET: '120'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-study-registered-bridge-results.json
-      - name: Native registered motion (fresh default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-registered-motion.spec.mjs --output=test-results/native-registered-motion --reporter=list,json
-        if: ${{ !cancelled() }}
-        env:
-          WEB_PORT: '4314'
-          API_RATE_BUDGET: '120'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-registered-motion-results.json
-      - name: Native registered control (fresh default budget)
-        run: npm --workspace apps/web run test:e2e -- e2e/native-registered-control.spec.mjs --output=test-results/native-registered-control --reporter=list,json
-        if: ${{ !cancelled() }}
-        env:
-          WEB_PORT: '4315'
-          API_RATE_BUDGET: '120'
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/native-registered-control-results.json
-      - run: npm --workspace apps/web run test:e2e -- e2e/material-explorer-studio.spec.mjs --grep '실제 활성 선택 전체가 URL 패치 요청과 Core 판정에 일치한다' --output=test-results/studio-matrix --reporter=list,json
-        if: ${{ !cancelled() }}
-        env:
-          WEB_PORT: '4311'
-          API_RATE_BUDGET: '10000'
+          WEB_PORT: ${{ matrix.port }}
+          API_RATE_BUDGET: ${{ matrix.budget }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/studio-matrix-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-evidence
+          name: web-evidence-${{ matrix.suite }}
           path: apps/web/test-results/
           retention-days: 14
+  # Retain the original check name; skipped/cancelled/failed dependencies fail closed.
+  web:
+    if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.job != 'layout') }}
+    needs: [web-build, web-e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require build and every general E2E suite
+        env:
+          BUILD: ${{ needs.web-build.result }}
+          E2E: ${{ needs.web-e2e.result }}
+        run: |
+          printf 'build=%s e2e=%s\n' "$BUILD" "$E2E"
+          test "$BUILD" = success
+          test "$E2E" = success
   web-layout:
     name: Layout Quality
     if: github.event_name != 'workflow_dispatch' || inputs.job != 'general'
+    needs: web-build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -95,7 +155,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/layout-quality.test.mjs
-      - run: npm --workspace apps/web run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build-${{ github.sha }}
+          path: ${{ runner.temp }}/web-build
+      - name: Restore exact same-run build
+        run: |
+          tar --zstd -xf "${RUNNER_TEMP}/web-build/web-build.tar.zst"
+          test -s apps/web/.next/BUILD_ID
+          test -s apps/web/public/catalog-index.json
       - run: npx playwright install --with-deps chromium
       - run: npm --workspace apps/web run test:e2e -- e2e/layout-quality.spec.mjs e2e/composite-layout-quality.spec.mjs --output=test-results/layout --reporter=list,json
         env:

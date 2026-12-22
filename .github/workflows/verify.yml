@@ -94,13 +94,25 @@ jobs:
           path: ${{ runner.temp }}/generated-drift/
           retention-days: 14
   static-browser:
-    name: static-browser (${{ matrix.suite }})
+    name: static-browser (${{ matrix.label }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        suite: [families, general]
+        include:
+          - suite: families
+            shard: '1/1'
+            label: families
+          - suite: general
+            shard: '1/3'
+            label: general-1
+          - suite: general
+            shard: '2/3'
+            label: general-2
+          - suite: general
+            shard: '3/3'
+            label: general-3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -115,16 +127,17 @@ jobs:
       - name: Run static browser suite
         env:
           SUITE: ${{ matrix.suite }}
+          SHARD: ${{ matrix.shard }}
         run: |
           if [ "$SUITE" = families ]; then
             npm run test:browser -- --grep 'platform-families\.spec\.mjs'
           else
-            npm run test:browser -- --grep-invert 'platform-families\.spec\.mjs'
+            npm run test:browser -- --grep-invert 'platform-families\.spec\.mjs' --shard="$SHARD"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-evidence-${{ matrix.suite }}
+          name: browser-evidence-${{ matrix.label }}
           path: |
             playwright-report/
             test-results/
