@@ -15,8 +15,9 @@ export function StructurePanel() {
   const {selection} = session;
   const treeRef = useRef<HTMLDivElement>(null);
   const focusTree = useRef(false);
-  const rows = flattenTree(doc);
-  const labelOf = (type: string) => api.catalog?.components.find(c => c.type === type)?.label ?? type;
+  const rows = useMemo(() => flattenTree(doc), [doc]);
+  const labels = useMemo(() => new Map(api.catalog?.components.map(c => [c.type, c.label])), [api.catalog]);
+  const labelOf = (type: string) => labels.get(type) ?? type;
   const parentPath = selection.slice(0, -1), index = selection.at(-1);
   const siblings = selection.length ? ((nodeAt(doc, parentPath)?.children as Node[]) ?? []) : [];
 

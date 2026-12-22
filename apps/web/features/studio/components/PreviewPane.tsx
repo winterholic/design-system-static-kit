@@ -18,7 +18,9 @@ function useSize(ref: React.RefObject<HTMLElement | null>) {
     if (!el) return;
     const measure = () => {
       const cs = getComputedStyle(el);
-      setSize({w: Math.max(0, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), h: Math.max(0, el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))});
+      const w = Math.max(0, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+      const h = Math.max(0, el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+      setSize(previous => previous.w === w && previous.h === h ? previous : {w, h});
     };
     measure();
     const ro = new ResizeObserver(measure);

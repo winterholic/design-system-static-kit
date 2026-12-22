@@ -49,18 +49,32 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
   return out;
 }
 
-const hasStreams = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+// Some browsers expose the constructors but do not implement deflate-raw.
+function compression(): CompressionStream | null {
+  try { return typeof CompressionStream === 'function' ? new CompressionStream('deflate-raw') : null; } catch { return null; }
+}
+function decompression(): DecompressionStream | null {
+  try { return typeof DecompressionStream === 'function' ? new DecompressionStream('deflate-raw') : null; } catch { return null; }
+}
 
 /** `z.`는 deflate-raw, `j.`는 압축 없는 JSON(압축 스트림이 없는 브라우저용). */
 export async function encodeShare(payload: SharePayload): Promise<ShareEncoded> {
-  const json = new TextEncoder().encode(JSON.stringify(payload));
-  let token: string;
-  try {
-    token = hasStreams() ? 'z.' + toBase64Url(await pipe(json, new CompressionStream('deflate-raw'), MAX_JSON)) : 'j.' + toBase64Url(json);
-  } catch (e) {
-    return {ok: false, reason: '문서를 링크용으로 압축하지 못했습니다: ' + (e as Error).message};
+  const tooLarge: ShareEncoded = {ok: false, reason: '문서가 커서 주소에 담을 수 없습니다. JSON 내보내기로 전달하세요.'};
+  let json: Uint8Array;
+  try { json = new TextEncoder().encode(JSON.stringify(payload)); }
+  catch { return {ok: false, reason: '문서를 공유 링크 형식으로 변환하지 못했습니다.'}; }
+  // Apply the same uncompressed byte limit as the decoder, before compression.
+  if (json.byteLength > MAX_JSON) return tooLarge;
+  let token: string | null = null;
+  const stream = compression();
+  if (stream) {
+    try { token = 'z.' + toBase64Url(await pipe(json, stream, MAX_JSON)); } catch { /* use the compatible uncompressed format */ }
   }
-  if (token.length > MAX_TOKEN) return {ok: false, reason: '문서가 커서 주소에 담을 수 없습니다. JSON 내보내기로 전달하세요.'};
+  if (token === null) {
+    if (Math.ceil(json.byteLength * 4 / 3) + 2 > MAX_TOKEN) return tooLarge;
+    token = 'j.' + toBase64Url(json);
+  }
+  if (token.length > MAX_TOKEN) return tooLarge;
   return {ok: true, token};
 }
 
@@ -73,9 +87,10 @@ export async function decodeShare(token: string): Promise<ShareDecoded> {
   try {
     const bytes = fromBase64Url(body);
     if (kind === 'z.') {
-      if (!hasStreams()) return bad('이 브라우저는 압축된 공유 링크를 열 수 없습니다.');
-      text = new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_JSON));
-    } else text = new TextDecoder().decode(bytes);
+      const stream = decompression();
+      if (!stream) return bad('이 브라우저는 압축된 공유 링크를 열 수 없습니다.');
+      text = new TextDecoder('utf-8', {fatal: true}).decode(await pipe(bytes, stream, MAX_JSON));
+    } else text = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
   } catch (e) {
     return bad(e instanceof Error && e.message === 'too-large' ? '공유 링크의 내용이 너무 큽니다.' : '공유 링크가 손상되어 읽을 수 없습니다.');
   }

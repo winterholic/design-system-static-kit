@@ -317,3 +317,38 @@ test('design choices (palette/axis/mode/theme/layout verdicts): equal key means 
   assert.ok(STYLE_AXIS_FIELDS.every(f => catalog.axes.some(a => a.axis === f)), 'STYLE_AXIS_FIELDS lists real catalog axes');
   assert.ok(catalog.axes.filter(a => a.axis !== 'mode').every(a => STYLE_AXIS_FIELDS.includes(a.axis)), 'every catalog style axis is listed');
 });
+
+test('weighted LRU evicts by retained content size, preserves recency and accounts for replace/delete/clear', () => {
+  const cache = new LRUCache(3, {maxWeight: 10, weigh: value => value.length});
+  cache.set('a', 'aaaa');
+  cache.set('b', 'bbb');
+  cache.get('a');
+  cache.set('c', 'cccc');
+  assert.equal(cache.has('b'), false);
+  assert.equal(cache.weight, 8);
+  cache.set('huge', 'x'.repeat(11));
+  assert.equal(cache.has('huge'), false);
+  assert.equal(cache.size, 2);
+  cache.set('a', 'a');
+  assert.equal(cache.weight, 5);
+  cache.set('d', 'ddddd');
+  assert.equal(cache.weight, 10);
+  assert.equal(cache.delete('c'), true);
+  assert.equal(cache.delete('c'), false);
+  assert.equal(cache.weight, 6);
+  cache.clear();
+  assert.equal(cache.weight, 0);
+  assert.equal(cache.size, 0);
+});
+
+test('shared compile cache rejects oversized HTML without evicting smaller previews', () => {
+  studioCompileCache.clear();
+  try {
+    const small = {ok: true, html: '<p>ok</p>', warnings: []};
+    studioCompileCache.set('small', small);
+    studioCompileCache.set('huge', {ok: true, html: 'x'.repeat(studioCompileCache.maxWeight + 1), warnings: []});
+    assert.equal(studioCompileCache.get('small'), small);
+    assert.equal(studioCompileCache.has('huge'), false);
+    assert.ok(studioCompileCache.weight <= studioCompileCache.maxWeight);
+  } finally { studioCompileCache.clear(); }
+});
