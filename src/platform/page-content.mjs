@@ -67,6 +67,39 @@ const COLUMN_COUNT = {two: 2, three: 3, four: 4};
 const chartColumnsFor = n => (n === 2 || n === 4 ? 'two' : 'three');
 const pick = (obj, keys) => Object.fromEntries(keys.filter(k => obj?.[k] !== undefined).map(k => [k, obj[k]]));
 
+// Validate collection shapes before planning or slicing the first page. This
+// prevents malformed JSON from throwing and catches invalid off-page entries.
+function contentShapeDiagnostics(content) {
+  const errors = [];
+  const fail = (path, message) => errors.push(diag('P_PAGE_CONTENT', path, message));
+  for (const key of ['actions', 'features', 'products', 'kpis', 'quotes', 'pricing', 'faq', 'articles']) {
+    const value = content[key];
+    if (value === undefined) continue;
+    if (!Array.isArray(value)) {
+      fail('$.content.' + key, key + '는 객체 배열입니다');
+      continue;
+    }
+    value.forEach((item, i) => {
+      if (!plain(item)) fail('$.content.' + key + '[' + i + ']', key + '의 각 항목은 객체입니다');
+    });
+  }
+  const list = content.list;
+  if (list !== undefined) {
+    if (!plain(list)) fail('$.content.list', 'list는 객체입니다');
+    else if (list.items !== undefined && !Array.isArray(list.items)) fail('$.content.list.items', 'items는 배열입니다');
+  }
+  const table = content.table;
+  if (plain(table)) {
+    if (Array.isArray(table.columns)) table.columns.forEach((column, i) => {
+      if (typeof column !== 'string' && !plain(column)) fail('$.content.table.columns[' + i + ']', '열은 문자열 또는 객체입니다');
+    });
+    if (Array.isArray(table.rows)) table.rows.forEach((row, i) => {
+      if (!Array.isArray(row) && !plain(row)) fail('$.content.table.rows[' + i + ']', '행은 배열 또는 객체입니다');
+    });
+  }
+  return errors;
+}
+
 /** 1단계 보조: 요청 모양 검사(닫힌 키). 개별 값의 의미(id가 등록됐는가 등)는 계획·선택 단계가 본다. */
 export function normalizePageRequest(request) {
   const diagnostics = [];
@@ -118,7 +151,10 @@ export function normalizePageRequest(request) {
   const content = request.content ?? {};
   const contentKeys = domainCtx?.id === 'mobile-app' ? [...PAGE_CONTENT_KEYS, 'form'] : PAGE_CONTENT_KEYS;
   if (!plain(content)) diagnostics.push(diag('P_REQUEST_CONTENT', '$.content', 'content는 객체여야 합니다', {alternatives: contentKeys}));
-  else for (const k of Object.keys(content)) if (!contentKeys.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.content.${k}`, `지원하지 않는 콘텐츠 키: ${k}`, {alternatives: contentKeys}));
+  else {
+    for (const k of Object.keys(content)) if (!contentKeys.includes(k)) diagnostics.push(diag('P_REQUEST_KEY', `$.content.${k}`, `지원하지 않는 콘텐츠 키: ${k}`, {alternatives: contentKeys}));
+    diagnostics.push(...contentShapeDiagnostics(content));
+  }
   const components = request.components ?? [];
   if (!Array.isArray(components)) diagnostics.push(diag('P_REQUEST_COMPONENTS', '$.components', 'components는 배열입니다'));
   else components.forEach((c, i) => {

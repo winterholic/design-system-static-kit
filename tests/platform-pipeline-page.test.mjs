@@ -275,3 +275,23 @@ test('malformed component entries produce request diagnostics, not a normalizati
     assert.ok(r.diagnostics.some(d => d.code === 'P_REQUEST_COMPONENTS' && d.path === '$.components[0]'));
   }
 });
+
+test('malformed content collections return indexed diagnostics before page planning', () => {
+  const cases = [
+    ['work-dashboard', {actions: {}}, '$.content.actions'],
+    ['work-dashboard', {actions: [null]}, '$.content.actions[0]'],
+    ['work-dashboard', {list: null}, '$.content.list'],
+    ['work-dashboard', {list: {items: 'invalid'}}, '$.content.list.items'],
+    ['work-dashboard', {table: {columns: ['작업', null], rows: [['A', 'B']]}}, '$.content.table.columns[1]'],
+    ['work-dashboard', {table: {columns: ['작업', '상태'], rows: [...rows(20), null]}}, '$.content.table.rows[20]'],
+    ['saas-landing', {features: [{title: '정상', body: '본문'}, null]}, '$.content.features[1]'],
+    ['commerce', {products: [{title: '정상', price: '100원'}, null]}, '$.content.products[1]'],
+    ['commerce', {products: [...Array.from({length: 12}, () => ({title: '상품', price: '100원'})), null]}, '$.content.products[12]'],
+    ['editorial-docs', {articles: [{title: '정상', excerpt: '본문'}, null]}, '$.content.articles[1]'],
+  ];
+  for (const [purpose, content, path] of cases) {
+    const r = assemblePage({purpose, content, candidates: 1}, env);
+    assert.equal(r.ok, false, path);
+    assert.ok(r.diagnostics.some(d => d.code === 'P_PAGE_CONTENT' && d.path === path), JSON.stringify(r.diagnostics));
+  }
+});
