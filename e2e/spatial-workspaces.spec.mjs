@@ -8,9 +8,9 @@ test('seat map and keyboard list synchronize local selection and preserve unavai
  await map.locator('[data-point-id=s1]').click();await expect(list.locator('[data-point-id=s1]')).toHaveAttribute('aria-pressed','true');
  const s2=list.locator('[data-point-id=s2]');await s2.focus();await s2.press('Enter');await list.locator('[data-point-id=s4]').click();
  await expect(page.locator('[data-spatial-message]')).toContainText('한도');await expect(tray.locator('button')).toHaveCount(2);
- await tray.getByRole('button',{name:'A1 선택 해제'}).click();await expect(map.locator('[data-point-id=s1]')).toHaveAttribute('aria-pressed','false');
+ await tray.getByRole('button',{name:'A1 선택 해제'}).click();await expect(map.locator('[data-point-id=s1]')).toHaveAttribute('aria-pressed','false');await expect(list.locator('[data-point-id=s1]')).toBeFocused();
  await page.getByLabel('접근 가능 좌석만 표시').check();await expect(list.locator('button:visible')).toHaveCount(2);
- await page.setViewportSize({width:390,height:844});await expect(map).not.toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.setViewportSize({width:390,height:844});await expect(map).not.toBeVisible();await page.getByRole('button',{name:'배치도 표시'}).click();await expect(map).toBeVisible();await expect(page.getByRole('button',{name:'배치도 접기'})).toHaveAttribute('aria-expanded','true');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);await page.getByRole('button',{name:'배치도 접기'}).click();await expect(map).not.toBeVisible();
 });
 test('schematic route preserves missing coordinates, unknown route and empty state',async({page})=>{
  const r=assembleSpatial(locationLayout,{mode:'dark'});expect(r.ok,JSON.stringify(r.errors)).toBe(true);await page.setViewportSize({width:1440,height:900});await page.setContent(r.value.standalone);

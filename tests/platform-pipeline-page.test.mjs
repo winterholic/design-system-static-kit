@@ -228,3 +228,50 @@ test('the output is deterministic and every CSS variable it reads has a value', 
     assert.equal(c.quality.tokens.ok, true);
   }
 });
+
+test('ERP workspace retains table and supporting list together, with deterministic replay-ready slots', () => {
+  const list = {title: '검토 대기', items: [{title: '재고 확인', description: '창고 A', status: '진행'}]};
+  const r = dash({table: table(5), list}, {pattern: 'erp-workspace'});
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  assert.match(r.value.html, /data-purpose="table\.business"/);
+  assert.ok(r.value.html.includes('검토 대기'));
+  assert.ok(r.value.html.includes('재고 확인'));
+  assert.ok(r.decisions.some(d => d.slot === 'layout.work.list'));
+  const crowded = dash({table: table(5), list, kpis: kpis(3)}, {pattern: 'erp-workspace'});
+  assert.equal(crowded.ok, false);
+  assert.ok(crowded.diagnostics.some(d => d.path === '$.content.list'));
+});
+
+test('ERP filters use the last declared column id for record-shaped rows', () => {
+  const t = {title: '검토 현황', columns: [{id: 'task', label: '작업'}, {id: 'status', label: '상태'}],
+    rows: Array.from({length: 11}, (_, i) => ({task: '업무 ' + i, status: i % 2 ? '검토중' : '완료됨'}))};
+  const r = dash({table: t}, {pattern: 'erp-workspace'});
+  assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+  const toolbar = r.value.html.match(/<[^>]+class="kit-filterbar"[^>]*>[\s\S]*?<\/[^>]+>/);
+  assert.ok(toolbar);
+  const blueprint = r.value.blueprint;
+  const filter = blueprint.tree.children.find(n => n.type === 'filter-bar');
+  assert.deepEqual(filter.filters, ['전체', '검토중', '완료됨']);
+});
+
+test('oversized quote, pricing and article collections fail explicitly instead of truncating', () => {
+  const cases = [
+    ['saas-landing', 'marketing-landing', 'quotes', {quote: '후기', author: '작성자'}],
+    ['saas-landing', 'marketing-landing', 'pricing', {plan: '요금제', price: '1000원', features: ['기능'], ctaLabel: '선택'}],
+    ['editorial-docs', 'editorial-article', 'articles', {title: '글', excerpt: '본문'}],
+    ['editorial-docs', 'docs-reference', 'articles', {title: '글', excerpt: '본문'}],
+  ];
+  for (const [purpose, pattern, field, item] of cases) {
+    const r = assemblePage({purpose, pattern, candidates: 1, content: {[field]: Array.from({length: 13}, () => item)}}, env);
+    assert.equal(r.ok, false, pattern + '/' + field);
+    assert.ok(r.diagnostics.some(d => d.code === 'P_PAGE_OVERFLOW' && d.path === '$.content.' + field), JSON.stringify(r.diagnostics));
+  }
+});
+
+test('malformed component entries produce request diagnostics, not a normalization exception', () => {
+  for (const invalid of [null, 1, [], 'card']) {
+    const r = assemblePage({purpose: 'work-dashboard', candidates: 1, components: [invalid]}, env);
+    assert.equal(r.ok, false);
+    assert.ok(r.diagnostics.some(d => d.code === 'P_REQUEST_COMPONENTS' && d.path === '$.components[0]'));
+  }
+});
