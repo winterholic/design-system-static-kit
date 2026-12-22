@@ -115,3 +115,40 @@ test('읽을 수 없는 기록 칸이 있으면 그보다 오래된 칸은 버�
   assert.equal(badHistory.history, null);
   assert.ok(badHistory.problems.some(p => p.includes('실행 취소 기록')));
 });
+
+test('history budget includes distinct baseline documents and complete snapshot metadata', async () => {
+  const {packHistory, HISTORY_BUDGET} = await import('./storage.ts');
+  const baseline = {name: 'current', pad: 'x'.repeat(180_000)};
+  const entry = n => ({doc: {name: 'd' + n}, origin: null, picked: {custom: 'y'.repeat(30_000)}, selection: [n], modified: true, baseline: {name: 'b' + n, pad: 'z'.repeat(100_000)}, at: n});
+  const undo = Array.from({length: 8}, (_, n) => entry(n));
+  const packed = packHistory({undo, redo: [entry(9)], baseline});
+  assert.ok(JSON.stringify(packed).length <= HISTORY_BUDGET);
+  assert.ok(packed.undo.length > 0 && packed.undo.length < undo.length);
+  assert.equal(packed.undo.at(-1).doc.name, 'd7');
+  assert.equal(packed.baselines[packed.baseline], baseline);
+  for (const e of [...packed.undo, ...packed.redo]) assert.equal(packed.baselines[e.baseline].name, 'b' + e.at);
+});
+
+test('oversized current baseline cannot make stored history exceed its budget', async () => {
+  const {packHistory, HISTORY_BUDGET} = await import('./storage.ts');
+  const packed = packHistory({undo: [], redo: [], baseline: {pad: 'x'.repeat(HISTORY_BUDGET + 1)}});
+  assert.deepEqual(packed, {undo: [], redo: [], baselines: [], baseline: null});
+});
+
+test('unreadable storage is protected instead of treated as missing', async () => {
+  const {mayOverwriteStored} = await import('./protect.ts');
+  globalThis.window = {localStorage: storage(new Map(), {getItem() { throw new Error('read blocked'); }})};
+  assert.deepEqual(peekSaved(), {savedAt: null, work: null});
+  assert.equal(mayOverwriteStored('previous', peekSaved()), false);
+});
+
+test('malformed protection metadata cannot turn another tab document into a disposable template', async () => {
+  const {mayOverwriteStored} = await import('./protect.ts');
+  const origin = {template: 'dashboard-overview', layout: {}, themeVariant: null, palette: null};
+  const values = new Map();
+  globalThis.window = {localStorage: storage(values)};
+  for (const patch of [{modified: 'true'}, {picked: {radius: 42}}, {origin: {template: 'broken'}}]) {
+    values.set(STORAGE_KEY, JSON.stringify({schema: SCHEMA_VERSION, savedAt: 'another-tab', doc: {}, origin, picked: {}, selection: [], modified: false, ...patch}));
+    assert.equal(mayOverwriteStored('previous', peekSaved()), false);
+  }
+});

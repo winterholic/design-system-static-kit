@@ -78,29 +78,44 @@ const sizeOf = (x: object) => { let n = sizeCache.get(x); if (n === undefined) {
  * 같은 기준 문서(baseline)는 표에 한 번만 넣는다.
  */
 export function packHistory(h: LiveHistory): SavedHistory {
+  const empty: SavedHistory = {undo: [], redo: [], baselines: [], baseline: null};
   const baselines: Blueprint[] = [];
   const index = new Map<Blueprint, number>();
-  const ref = (b: Blueprint | null) => {
-    if (!b) return null;
-    let i = index.get(b);
-    if (i === undefined) { i = baselines.length; baselines.push(b); index.set(b, i); }
+  // Count the actual serialized history, including metadata and unique baselines.
+  // One extra character per array element conservatively accounts for commas.
+  let budget = HISTORY_BUDGET - JSON.stringify(empty).length;
+  const addBaseline = (b: Blueprint) => {
+    const i = baselines.length;
+    baselines.push(b);
+    index.set(b, i);
+    budget -= sizeOf(b) + 1;
     return i;
   };
-  let budget = HISTORY_BUDGET;
-  const take = (list: LiveSnapshot[], max: number) => {
-    const kept: LiveSnapshot[] = [];
+  let baseline: number | null = null;
+  if (h.baseline) {
+    if (sizeOf(h.baseline) + 1 > budget) return empty;
+    baseline = addBaseline(h.baseline);
+  }
+  const take = (list: LiveSnapshot[], max: number): SavedSnapshot[] => {
+    const kept: SavedSnapshot[] = [];
     for (let i = list.length - 1; i >= 0 && kept.length < max; i--) {
-      const cost = sizeOf(list[i].doc) + 200;
-      if (cost > budget) break;
+      const e = list[i];
+      const existing = e.baseline ? index.get(e.baseline) : undefined;
+      const nextBaseline = e.baseline ? existing ?? baselines.length : null;
+      const packed: SavedSnapshot = {doc: e.doc, origin: e.origin, picked: e.picked, selection: e.selection, modified: e.modified, baseline: nextBaseline, ...(e.coalesceKey ? {coalesceKey: e.coalesceKey} : {}), at: e.at};
+      const newBaseline = e.baseline && existing === undefined ? e.baseline : null;
+      const cost = sizeOf(e.doc) + JSON.stringify({...packed, doc: null}).length - 4 + 1;
+      const baselineCost = newBaseline ? sizeOf(newBaseline) + 1 : 0;
+      if (cost + baselineCost > budget) break;
+      if (newBaseline) addBaseline(newBaseline);
       budget -= cost;
-      kept.push(list[i]);
+      kept.push(packed);
     }
     return kept.reverse();
   };
-  const pack = (e: LiveSnapshot): SavedSnapshot => ({doc: e.doc, origin: e.origin, picked: e.picked, selection: e.selection, modified: e.modified, baseline: ref(e.baseline), ...(e.coalesceKey ? {coalesceKey: e.coalesceKey} : {}), at: e.at});
-  const undo = take(h.undo, HISTORY_MAX_ENTRIES).map(pack);
-  const redo = take(h.redo, REDO_MAX_ENTRIES).map(pack);
-  return {undo, redo, baselines, baseline: ref(h.baseline)};
+  const undo = take(h.undo, HISTORY_MAX_ENTRIES);
+  const redo = take(h.redo, REDO_MAX_ENTRIES);
+  return {undo, redo, baselines, baseline};
 }
 
 export function writeSaved(state: Omit<Saved, 'schema' | 'savedAt' | 'history'>, history?: LiveHistory): WriteResult {
@@ -131,15 +146,17 @@ export type Stored = {savedAt: string | null; work: Work | null};
  */
 export function peekSaved(): Stored | null {
   const s = store();
-  if (!s) return null;
+  if (!s) return {savedAt: null, work: null};
   let raw: string | null;
-  try { raw = s.getItem(STORAGE_KEY); } catch { return null; }
+  // An inaccessible store is not an empty store. Never authorize automatic overwrite.
+  try { raw = s.getItem(STORAGE_KEY); } catch { return {savedAt: null, work: null}; }
   if (raw === null) return null;
   let data: unknown;
   try { data = JSON.parse(raw); } catch { return {savedAt: null, work: null}; }
   const savedAt = isRecord(data) && isStr(data.savedAt) ? data.savedAt : null;
   const parsed = parseSaved(data, {history: false});
   if ('error' in parsed) return {savedAt, work: null};
+  if (parsed.problems.length > 0 || !isRecord(data) || typeof data.modified !== 'boolean') return {savedAt: null, work: null};
   return {savedAt, work: {doc: parsed.doc as Blueprint, origin: parsed.origin, picked: parsed.picked, modified: parsed.modified}};
 }
 
