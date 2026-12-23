@@ -84,3 +84,36 @@ test('library viewport switches retain the interactive document and exact export
  expect(await (await request.get(await preview.getByRole('link',{name:'HTML',exact:true}).getAttribute('href'))).text()).toBe(assembled.value.standalone);
  await expect(preview.getByRole('link',{name:'실제 HTML 열기',exact:true})).toHaveAttribute('href',src);
 });
+
+test('inline board is opt-in, retains a collapsed document, and replays reordered items',async({page,request})=>{
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/studio/library?version=2&item=timeline:project&item=trade:ledger');
+ const review=page.getByTestId('workspace-board-review'),frame=review.locator('iframe');
+ await expect(review).toBeVisible();await expect(frame).toHaveCount(0);
+ const button=review.getByRole('button',{name:'보드 미리보기 열기'});
+ await button.click();
+ await expect(frame).toHaveAttribute('sandbox','allow-scripts');
+ const board=review.frameLocator('iframe');
+ await expect(board.getByRole('heading',{name:'전문 작업 공간 보드',exact:true})).toBeVisible();
+ await expect(board.locator('main iframe')).toHaveCount(2);
+ const sources=await board.locator('main iframe').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('title')));
+ await frame.evaluate(el=>{el.dataset.identity='original';});
+ const src=await frame.getAttribute('src');
+ await review.getByRole('button',{name:'보드 미리보기 접기'}).click();
+ await expect(frame).toBeHidden();await expect(frame).toHaveCount(1);
+ await button.click();await expect(frame).toHaveAttribute('data-identity','original');
+ await page.getByTestId('workspace-board-items').locator('li').first().getByRole('link',{name:'아래로',exact:true}).click();
+ const order=['trade:ledger','timeline:project'];
+ await expect(page).toHaveURL(url=>JSON.stringify(url.searchParams.getAll('item'))===JSON.stringify(order));
+ await expect(frame).toHaveCount(0);
+ await button.click();
+ await expect(frame).not.toHaveAttribute('src',src);
+ await expect.poll(()=>board.locator('main iframe').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('title')))).toEqual([...sources].reverse());
+ const href=await page.getByRole('link',{name:'보드 재생 JSON',exact:true}).getAttribute('href');
+ const replay=await (await request.get(href)).json();
+ expect(replay).toEqual({version:2,mode:'light',layout:'columns',items:order});
+ const built=assembleWorkspaceBoard(replay);expect(built.ok).toBe(true);
+ expect(await (await request.get(await frame.getAttribute('src'))).text()).toBe(built.value.standalone);
+ await page.setViewportSize({width:390,height:844});
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
