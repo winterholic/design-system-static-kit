@@ -166,32 +166,88 @@ function viewChanged() {
 const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
 const MAX_LIVE = coarse ? 8 : 24;
 const thumbs = (() => {
-  const live = new Map(), queue = [];
-  let busy = false;
-  const io = new IntersectionObserver(entries => {
-    for (const en of entries) {
-      const el = en.target;
-      if (en.isIntersecting) { if (!live.has(el) && !queue.includes(el)) queue.push(el); }
-      else { release(el); const i = queue.indexOf(el); if (i >= 0) queue.splice(i, 1); }
+  const live = new Map(), queue = new Set(), visible = new Set();
+  let generation = 0, active = null, scheduled = null, io;
+  // A queued observer entry or iframe load belongs to its original grid.
+  // Cancel it on reset; never let it restart or unlock another grid's work.
+  function createObserver(epoch) {
+    return new IntersectionObserver(entries => {
+      if (epoch !== generation) return;
+      for (const en of entries) {
+        const el = en.target;
+        if (!el.isConnected) continue;
+        if (en.isIntersecting) {
+          visible.add(el);
+          if (!live.has(el) && !el.classList.contains('failed')) queue.add(el);
+        } else {
+          visible.delete(el); queue.delete(el); release(el);
+        }
+      }
+      schedule();
+    }, {rootMargin: '300px 0px'});
+  }
+  function release(el) {
+    const f = live.get(el);
+    if (active?.el === el) {
+      clearTimeout(active.timer);
+      active.frame.removeEventListener('load', active.finish);
+      active = null;
     }
-    pump();
-  }, {rootMargin: '300px 0px'});
-  function release(el) { const f = live.get(el); if (!f) return; f.remove(); live.delete(el); el.classList.remove('loaded'); }
+    if (!f) return;
+    f.remove(); live.delete(el); el.classList.remove('loaded');
+  }
+  function schedule() {
+    if (active || scheduled !== null || !queue.size || live.size >= MAX_LIVE) return;
+    const epoch = generation;
+    // Yield to input and layout between thumbnail compiles.
+    scheduled = setTimeout(() => {
+      if (epoch !== generation) return;
+      scheduled = null;
+      pump();
+    }, 0);
+  }
   function pump() {
-    if (busy || !queue.length || live.size >= MAX_LIVE) return;
-    const el = queue.shift(); busy = true;
+    if (active || live.size >= MAX_LIVE) return;
+    let el;
+    for (const next of queue) {
+      queue.delete(next);
+      if (next.isConnected && visible.has(next) && !live.has(next)) { el = next; break; }
+    }
+    if (!el) return;
+    const epoch = generation;
     const combo = findCombo(el.dataset.id), result = combo && renderCombo(combo, state.view);
-    if (!result?.ok) { el.classList.add('failed'); el.querySelector('.ph').textContent = result?.error ?? '조합을 찾지 못함'; busy = false; return pump(); }
+    if (!result?.ok) {
+      el.classList.add('failed'); el.querySelector('.ph').textContent = result?.error ?? '조합을 찾지 못함';
+      schedule(); return;
+    }
     const frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts'); // 스크립트는 지우고 넣지만, 빈 sandbox는 Playwright 트레이스 스냅샷이 콘솔 오류를 내서 allow-scripts를 둔다(출처는 격리됨)
+    frame.setAttribute('sandbox', 'allow-scripts'); // Scripts are removed; isolated origin retained.
     frame.setAttribute('tabindex', '-1'); frame.setAttribute('aria-hidden', 'true'); frame.setAttribute('scrolling', 'no'); frame.title = '';
-    let done = false; const next = () => { if (done) return; done = true; busy = false; el.classList.add('loaded'); pump(); };
-    frame.addEventListener('load', next); setTimeout(next, 700);
+    const job = {el, frame, timer: null, finish: null};
+    job.finish = () => {
+      if (epoch !== generation || active !== job) return;
+      clearTimeout(job.timer); frame.removeEventListener('load', job.finish);
+      active = null;
+      if (el.isConnected && live.get(el) === frame) el.classList.add('loaded');
+      schedule();
+    };
+    active = job;
+    frame.addEventListener('load', job.finish);
+    job.timer = setTimeout(job.finish, 700);
     frame.srcdoc = result.html.replace(/<script>[\s\S]*?<\/script>/g, ''); live.set(el, frame); el.prepend(frame);
   }
+  io = createObserver(generation);
   return {
     observe: el => io.observe(el),
-    reset() { io.disconnect(); queue.length = 0; for (const el of [...live.keys()]) release(el); busy = false; },
+    reset() {
+      generation++;
+      io.disconnect(); io.takeRecords();
+      if (scheduled !== null) clearTimeout(scheduled);
+      scheduled = null; queue.clear(); visible.clear();
+      for (const el of [...live.keys()]) release(el);
+      active = null;
+      io = createObserver(generation);
+    },
     get live() { return live.size; },
   };
 })();
