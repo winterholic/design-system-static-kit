@@ -47,3 +47,40 @@ test('readable workspace version is explicit in navigation, cache, exports and r
  const bad=await request.get('/platform/workspace-specimen?id=timeline:project&version=3');expect(bad.status()).toBe(400);
  await page.getByRole('link',{name:'기존 견본',exact:true}).click();await expect(page).toHaveURL(url=>!url.searchParams.has('version'));
 });
+
+test('library viewport switches retain the interactive document and exact export request',async({page,request})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto('/studio/library?preview=expression:waveform&version=2');
+ const preview=page.getByTestId('workspace-library-preview'),device=page.getByTestId('workspace-library-device-preview');
+ await preview.scrollIntoViewIfNeeded();
+ const iframe=device.locator('iframe'),frame=device.frameLocator('iframe');
+ const slider=frame.getByRole('slider');
+ await expect(slider).toBeVisible();
+ await slider.focus();await slider.press('End');
+ await expect(frame.getByRole('region',{name:'데이터 상세'})).toContainText('80 / 80초');
+ const src=await iframe.getAttribute('src');
+ const exports=await preview.locator('a[href*="/platform/workspace-specimen"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+ await iframe.evaluate(el=>{el.dataset.viewportIdentity='original';});
+ const requests=[];const onRequest=r=>{if(new URL(r.url()).pathname==='/platform/workspace-specimen'||r.url().includes('_rsc='))requests.push(r.url());};
+ page.on('request',onRequest);
+ try{
+  await device.getByRole('button',{name:'모바일 390',exact:true}).click();
+  await expect(device).toHaveAttribute('data-device','390');
+  await expect(iframe).toHaveAttribute('data-viewport-identity','original');
+  await expect.poll(()=>iframe.evaluate(el=>el.clientWidth)).toBe(390);
+  await expect(frame.getByRole('region',{name:'데이터 상세'})).toContainText('80 / 80초');
+  await expect(device.getByRole('button',{name:'모바일 390',exact:true})).toHaveAttribute('aria-pressed','true');
+  await device.getByRole('button',{name:'데스크톱 1280',exact:true}).click();
+  await expect.poll(()=>iframe.evaluate(el=>el.clientWidth)).toBe(1280);
+  await expect(iframe).toHaveAttribute('data-viewport-identity','original');
+  await expect(iframe).toHaveAttribute('src',src);
+  await expect(frame.getByRole('region',{name:'데이터 상세'})).toContainText('80 / 80초');
+  expect(await preview.locator('a[href*="/platform/workspace-specimen"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))).toEqual(exports);
+  expect(requests).toEqual([]);
+ }finally{page.off('request',onRequest);}
+ const replay=await (await request.get(await preview.getByRole('link',{name:'재생 JSON',exact:true}).getAttribute('href'))).json();
+ expect(replay).toEqual({version:2,id:'expression:waveform',mode:'light'});
+ const assembled=assembleWorkspaceSpecimen(replay);expect(assembled.ok).toBe(true);
+ expect(await (await request.get(await preview.getByRole('link',{name:'HTML',exact:true}).getAttribute('href'))).text()).toBe(assembled.value.standalone);
+ await expect(preview.getByRole('link',{name:'실제 HTML 열기',exact:true})).toHaveAttribute('href',src);
+});
