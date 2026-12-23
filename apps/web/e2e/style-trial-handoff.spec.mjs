@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+test('style comparison preserves actual sample, style and mode through Studio handoff',async({page})=>{
+ await page.goto('/materials/styles?purpose=work-dashboard&mode=dark');
+ const grid=page.getByTestId('style-grid');
+ await expect(page.getByRole('navigation',{name:'관련 재료 종류'})).toHaveCount(0);
+ await expect(page.getByRole('list',{name:'비교 색 모드'}).getByRole('link',{name:'다크'})).toHaveAttribute('aria-current','true');
+ const cards=grid.locator('li[data-style]').filter({has:page.getByRole('link',{name:'Studio에서 쓰기',exact:true})});
+ await expect(cards.first()).toBeVisible();
+ const href=await cards.first().getByRole('link',{name:'Studio에서 쓰기',exact:true}).getAttribute('href');
+ const params=new URL(href,page.url()).searchParams;
+ expect(params.get('mode')).toBe('dark');expect(params.get('typeScenario')).toBe('erp');expect(params.get('step')).toBe('swap');
+ const img=cards.first().locator('img');
+ await expect(img).toBeVisible();
+ const src=await img.getAttribute('src');
+ const token=new URL(src,page.url()).searchParams.get('r');
+ const previewRequest=JSON.parse(Buffer.from(token,'base64url').toString('utf8'));
+ expect(previewRequest.mode).toBe('dark');expect(previewRequest.styleContext).toBe('style-context:'+params.get('style'));
+ await cards.first().getByRole('link',{name:'Studio에서 쓰기',exact:true}).click();
+ const actual=page.getByTestId('swap-preview');
+ await expect(actual).toBeVisible();
+ expect(JSON.parse(await actual.getAttribute('data-request'))).toEqual(previewRequest);
+});
