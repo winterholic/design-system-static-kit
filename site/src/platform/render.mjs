@@ -91,14 +91,27 @@ const materialEvaluationCaches = new WeakMap();
 export function evaluateMaterials(env, {context, axes, selection: sel, styleIds = []}) {
   let cache = materialEvaluationCaches.get(env);
   if (!cache) { cache = new Map(); materialEvaluationCaches.set(env, cache); }
-  const cacheKey = key({context, axes, selection: sel, styleIds});
+  // Only retain actual relation inputs. A Blueprint may carry a large user
+  // content tree, while the relation graph consumes page axes, not content.
+  const ctx = {context, mode: axes.mode, density: axes.density};
+  const pageIds = pageAxisIdsOf(axes);
+  const selection = {styleContext: sel.styleContext, palette: sel.palette, subtokenSet: sel.subtokenSet, typeSystem: sel.typeSystem, families: sel.families};
+  const cacheKey = key({ctx, pageIds, selection, styleIds});
   if (cache.has(cacheKey)) return structuredClone(cache.get(cacheKey));
-  const reg = env.registry, ctx = {context, mode: axes.mode, density: axes.density};
+  const reg = env.registry;
   const typeSystem = reg.get(sel.typeSystem);
-  const core = [sel.styleContext, sel.palette, sel.subtokenSet, sel.typeSystem, ...pageAxisIdsOf(axes), ...materialAxisIds(typeSystem), ...styleIds.flatMap(id => materialAxisIds(reg.get(id)))].filter(Boolean);
+  const core = [sel.styleContext, sel.palette, sel.subtokenSet, sel.typeSystem, ...pageIds, ...materialAxisIds(typeSystem), ...styleIds.flatMap(id => materialAxisIds(reg.get(id)))].filter(Boolean);
   // 목적 패밀리(purpose:*)는 자기 기반 컴포넌트마다 시각 패밀리와의 구성원 관계를 평가한다.
   const groups = Object.entries(sel.families).flatMap(([key, f]) => (key.startsWith('purpose:') ? getPurposeFamily(key)?.bases ?? [] : [key]).map(base => [...core, f, base, ...materialAxisIds(reg.get(f))]));
-  const runs = (groups.length ? groups : [core]).map(ids => env.graph.evaluate(ids, ctx));
+  // A purpose slot and a base slot can imply the same complete material
+  // set. The graph evaluates sorted unique IDs; keep its first result and
+  // preserve the original group order for diagnostic deduplication.
+  const groupRuns = new Map();
+  const runs = (groups.length ? groups : [core]).map(ids => {
+    const groupKey = key([...new Set(ids)].sort());
+    if (!groupRuns.has(groupKey)) groupRuns.set(groupKey, env.graph.evaluate(ids, ctx));
+    return groupRuns.get(groupKey);
+  });
   const relations = {ok: runs.every(r => r.ok), violations: uniq(runs.flatMap(r => r.violations)), applied: uniq(runs.flatMap(r => r.applied)), checks: uniq(runs.flatMap(r => r.checks))};
   for (const e of bindType(typeSystem).errors ?? []) relations.violations.push({code: typeErrorCode(e.code), from: sel.typeSystem, to: sel.typeSystem, reason: e.message});
   relations.ok = relations.violations.length === 0;
