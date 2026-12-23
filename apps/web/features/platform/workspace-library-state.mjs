@@ -18,3 +18,12 @@ export function boardHref(s,part='standalone',download=false){
 }
 /** @param {string} id @param {string} mode @param {'standalone'|'envelope'|'manifest'} [part] @param {boolean} [download] */
 export function specimenHref(id,mode,part='standalone',download=false,version=1){return '/platform/workspace-specimen?'+new URLSearchParams({id,mode,part,...(download?{download:'1'}:{}),...(version===2?{version:'2'}:{})});}
+
+/** Move one item to an adjacent position without mutating the validated URL order.
+ * @param {string[]} items @param {number} index @param {number} delta */
+export function moveBoardItem(items,index,delta){
+ const result=[...items],target=index+delta;
+ if(!Number.isInteger(index)||![-1,1].includes(delta)||index<0||index>=result.length||target<0||target>=result.length)return result;
+ [result[index],result[target]]=[result[target],result[index]];
+ return result;
+}
