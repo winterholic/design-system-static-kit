@@ -215,11 +215,22 @@ for (const viewport of VIEWPORTS) {
     test('Explore 는 선택한 두 결과만 그리고 숨은 패널·조합 전체를 DOM 에 두지 않는다', async ({page}) => {
       for (const axis of ['palette', 'set', 'type', 'surface', 'chart', 'mode']) {
         await compareFor(page, '/explore/materials?purpose=work-dashboard', axis);
-        await expect(page.getByTestId('compare-result')).toHaveCount(2);
-        expect(await page.locator('main img').count(), `${axis}: 그림은 선택한 두 결과뿐`).toBeLessThanOrEqual(2);
-        expect(await page.locator('iframe').count()).toBe(0);
-        expect(await page.locator('main [role=tabpanel], main [hidden], main details:not([open]) > *:not(summary)').count(), `${axis}: 숨은 탭·패널 없음`).toBe(0);
-        expect(await page.locator('main article').count()).toBe(2);
+        // Next route transitions can replace main between separate locator snapshots.
+        // Require the selected axis and all structural constraints in the same DOM read.
+        await expect.poll(() => page.evaluate(() => {
+          const main = document.querySelector('main');
+          const results = main?.querySelector('[data-testid="compare-results"]');
+          return {
+            axis: results?.getAttribute('data-axis') ?? null,
+            selected: results?.querySelectorAll('article[data-testid="compare-result"]').length ?? 0,
+            articles: main?.querySelectorAll('article').length ?? 0,
+            imagesBounded: Boolean(main && main.querySelectorAll('img').length <= 2),
+            iframes: document.querySelectorAll('iframe').length,
+            hiddenPanels: main?.querySelectorAll('[role=tabpanel], [hidden], details:not([open]) > *:not(summary)').length ?? -1,
+          };
+        }), {message: `${axis}: 선택 결과 두 개만 표시하고 숨은 패널·조합을 만들지 않는다`}).toEqual({
+          axis, selected: 2, articles: 2, imagesBounded: true, iframes: 0, hiddenPanels: 0,
+        });
       }
     });
 
