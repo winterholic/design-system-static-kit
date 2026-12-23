@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
+import {LayoutSlotEditor} from '@/features/platform/LayoutSlotEditor';
+import {layoutSlotChoices} from '@/features/platform/layout-slot-edit.mjs';
 import {StudioWorkspace} from '@/features/platform/StudioWorkspace';
 import {catalogDetailView} from '@/features/components/material-detail.mjs';
 import {layoutChoices,layoutStudioSelection,layoutStudioHref,layoutStudioResult} from '@/features/platform/layout-studio.mjs';
@@ -37,8 +39,8 @@ function LayoutResult({selection:s}:{selection:NonNullable<ReturnType<typeof lay
  const preview=<section data-testid="layout-studio-result" data-layout={s.id} data-mode={s.mode} data-density={s.density}>
   <h2 className="section-title">{view.label}</h2>
   <ul className={styles.chips} aria-label="화면 폭">{[1280,390].map(device=><li key={device}><Link prefetch={false} href={layoutStudioHref({...s,device})} aria-current={s.device===device?'true':undefined}>{device===1280?'데스크톱 1280':'모바일 390'}</Link></li>)}</ul>
-  {r.ok?<><div style={{maxWidth:'100%',overflowX:'auto'}}><iframe title={view.label+' 실제 레이아웃'} sandbox="" src={r.renderUrl} width={s.device} height={s.device===390?844:800} style={{display:'block',border:'1px solid var(--kit-border, #888)'}}/></div><p className={styles.meta}>작업대보다 넓은 화면은 내부 가로 스크롤로 확인합니다.</p><a data-testid="layout-studio-html" href={r.renderUrl} target="_blank" rel="noreferrer">실제 HTML 열기</a></>:<p role="alert" data-testid="layout-studio-refused">{r.reason}</p>}
+  {r.ok?<LayoutSlotEditor key={r.renderUrl+'|'+s.device} initialFiles={r.files} slots={layoutSlotChoices(s.id)} renderUrl={r.renderUrl} device={s.device} title={view.label}/>:<p role="alert" data-testid="layout-studio-refused">{r.reason}</p>}
  </section>;
- const inspector=r.ok?<><p>선택한 레이아웃과 동일한 상세 재료 출력입니다. 임의 CSS를 추가하지 않습니다.</p><a data-testid="layout-studio-export" href={r.exportUrl} download="layout-files.json">HTML·CSS·토큰·견본 Blueprint 묶음 (JSON)</a><h3 className={styles.ctlTitle}>실제 슬롯 채움</h3><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.files['blueprint.json']}</pre></>:<p>Core 거부: 내보내기를 제공하지 않습니다.</p>;
+ const inspector=r.ok?<><p>기준 등록 견본의 상세 출력입니다. 편집한 결과는 미리보기 아래 현재 파일 다운로드를 사용하세요.</p><a data-testid="layout-studio-export" href={r.exportUrl} download="layout-files.json">기준 HTML·CSS·토큰·견본 Blueprint 묶음 (JSON)</a><h3 className={styles.ctlTitle}>기준 슬롯 채움</h3><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.files['blueprint.json']}</pre></>:<p>Core 거부: 내보내기를 제공하지 않습니다.</p>;
  return <StudioWorkspace id="layout-studio" controlLabel="배치 재료 선택" controls={controls} preview={preview} inspector={inspector}/>;
 }
