@@ -6,7 +6,7 @@ import {assembleSpatial,SPATIAL_PRESETS} from './spatial.mjs';
 import {assembleTradeWorkspace,TRADE_PRESETS} from './trade-workspace.mjs';
 import {assembleCivicLearningWorkspace,CIVIC_LEARNING_PRESETS} from './civic-learning-workspace.mjs';
 import {assembleExpressionWorkspace,EXPRESSION_PRESETS} from './expression-workspace.mjs';
-import {guard,ok,fail,isPlain,badRequest} from './envelope.mjs';
+import {guard,ok,fail,isPlain,badRequest,jsonClone} from './envelope.mjs';
 import {escapeHTML} from '../escape-html.mjs';
 import {readableWorkspaceHTML} from '../platform/families/workspace-readable.mjs';
 export const WORKSPACE_VERSIONS=Object.freeze([1,2]);
@@ -540,20 +540,35 @@ export function listWorkspaceSpecimens(request={}){
   return ok({items,groups:groups.map(([id,label])=>({id,label})),domains:WORKSPACE_DOMAINS,boards:WORKSPACE_BOARDS});
  });
 }
-export function assembleWorkspaceSpecimen(request){
+// Opt-in same-realm reuse: the identity of a Core-issued response is the
+// capability. Keep an independent snapshot of the board evidence; never
+// trust a caller's edited response, raw HTML, or serialized lookalike.
+const retainedSpecimens=new WeakMap();
+export function assembleWorkspaceSpecimen(request,options){
  return guard(()=>{
   if(!exact(request,['version','id','mode'])||!WORKSPACE_VERSIONS.includes(request.version)||!validMode(request.mode)||typeof request.id!=='string')return reject('$args','Expected {version:1|2,id,mode}');
+  if(options!==undefined&&(!exact(options,['retainForBoard'])||options.retainForBoard!==true))return reject('$args.opts','Expected {retainForBoard:true}');
   const record=records.get(request.id);if(!record)return reject('$args.id','Unknown workspace specimen');
   const r=record.assemble({preset:record.meta.preset,mode:request.mode});if(!r.ok)return r;
-  return ok({meta:record.meta,request:{version:request.version,id:request.id,mode:request.mode},...r.value,...(request.version===2?{standalone:readableWorkspaceHTML(r.value.standalone,record.meta.groupLabel,record.meta.group,record.meta.kind)}:{})});
+  const result=ok({meta:record.meta,request:{version:request.version,id:request.id,mode:request.mode},...r.value,...(request.version===2?{standalone:readableWorkspaceHTML(r.value.standalone,record.meta.groupLabel,record.meta.group,record.meta.kind)}:{})});
+  if(options?.retainForBoard===true){const {meta,standalone,request,envelope,baseBlueprint}=result.value;retainedSpecimens.set(result,{meta,standalone,evidence:jsonClone({request,envelope,baseBlueprint})});}
+  return result;
  });
 }
 const attr=escapeHTML;
-export function assembleWorkspaceBoard(request){
+export function assembleWorkspaceBoard(request,options){
  return guard(()=>{
   if(!exact(request,['version','mode','layout','items'])||!WORKSPACE_VERSIONS.includes(request.version)||!validMode(request.mode)||!['columns','stack'].includes(request.layout)||!Array.isArray(request.items)||request.items.length<2||request.items.length>3||request.items.some(id=>typeof id!=='string'||!records.has(id))||new Set(request.items).size!==request.items.length)return reject('$args','Expected 2–3 distinct registered specimen ids, mode and layout');
   const panels=[];
-  for(const id of request.items){const r=assembleWorkspaceSpecimen({version:request.version,id,mode:request.mode});if(!r.ok)return r;panels.push(r.value);}
+  if(options!==undefined&&(!exact(options,['resolveSpecimen'])||typeof options.resolveSpecimen!=='function'))return reject('$args.opts','Expected {resolveSpecimen:function}');
+  for(const id of request.items){
+   const q={version:request.version,id,mode:request.mode};
+   let retained;
+   if(options){try{retained=retainedSpecimens.get(options.resolveSpecimen({...q}));}catch{/* A failing optimization must not change the canonical output. */}}
+   const known=retained?.evidence.request;
+   if(known&&known.version===q.version&&known.id===q.id&&known.mode===q.mode){panels.push({meta:retained.meta,standalone:retained.standalone,...jsonClone(retained.evidence)});continue;}
+   const r=assembleWorkspaceSpecimen(q);if(!r.ok)return r;panels.push(r.value);
+  }
   const envelope={version:request.version,mode:request.mode,layout:request.layout,items:[...request.items]};
   // Each canonical Core document keeps its own IDs, styles and local runtime.
   // The opaque iframe deliberately disallows same-origin, forms, navigation and storage.

@@ -25625,10 +25625,11 @@ function createRelationGraph(registry, {checks = [], tokenUses = []} = {}) {
      * 반환: {ok, violations: [{code, from, to, reason}], applied: [edge], checks: [check 결과]}
      */
     evaluate(ids, ctx = {}) {
-      const set = [...new Set(ids)].sort(), violations = [], applied = [], results = [];
+      const unique = new Set(ids), set = [...unique].sort(), violations = [], applied = [], results = [];
+      const kinds = new Map(set.map(id => [id, kindOf(id)]));
       for (const id of set) for (const e of graph.from(id, {type: 'requires', ctx})) {
         applied.push(e);
-        if (!set.includes(e.to)) violations.push({code: 'P_REL_REQUIRES', from: id, to: e.to, reason: e.reason});
+        if (!unique.has(e.to)) violations.push({code: 'P_REL_REQUIRES', from: id, to: e.to, reason: e.reason});
       }
       for (let i = 0; i < set.length; i++) for (let j = i + 1; j < set.length; j++) {
         const [a, b] = [set[i], set[j]];
@@ -25638,8 +25639,9 @@ function createRelationGraph(registry, {checks = [], tokenUses = []} = {}) {
         const rs = graph.runChecks(a, b, ctx);
         results.push(...rs);
         for (const r of rs) if (!r.ok) violations.push({code: 'P_CHECK_' + r.check.toUpperCase().replace(/-/g, '_'), from: r.a, to: r.b, reason: r.reason});
-        const closed = CLOSED_PAIRS.some(([x, y]) => (kindOf(a) === x && kindOf(b) === y) || (kindOf(a) === y && kindOf(b) === x));
-        if (closed && !edges.some(e => e.type === 'compatible') && !rs.some(r => r.ok)) violations.push({code: 'P_REL_CLOSED', from: a, to: b, reason: `${kindOf(a)}·${kindOf(b)} 쌍은 호환 관계(선언 또는 계산)가 있어야 함께 쓴다`});
+        const ka = kinds.get(a), kb = kinds.get(b);
+        const closed = CLOSED_PAIRS.some(([x, y]) => (ka === x && kb === y) || (ka === y && kb === x));
+        if (closed && !edges.some(e => e.type === 'compatible') && !rs.some(r => r.ok)) violations.push({code: 'P_REL_CLOSED', from: a, to: b, reason: `${ka}·${kb} 쌍은 호환 관계(선언 또는 계산)가 있어야 함께 쓴다`});
       }
       return {ok: violations.length === 0, violations, applied, checks: results};
     },
