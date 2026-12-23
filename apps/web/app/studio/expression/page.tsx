@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {StudioWorkspace} from '@/features/platform/StudioWorkspace';
-import {Thumb} from '@/features/explore/Thumb';
+import {SpecialistDeviceControls,SpecialistDeviceLink,SpecialistWorkspacePreview} from '@/features/platform/SpecialistWorkspacePreview';
 import {EXPRESSION_PRESETS,expressionSelection,expressionHref,expressionRenderHref} from '@/features/platform/expression-selection.mjs';
 import {expressionForPreset} from '@/features/platform/expression.server';
 import styles from '@/features/platform/platform.module.css';
@@ -19,13 +19,13 @@ export default async function ExpressionPage({searchParams}:Props){
    <StudioWorkspace id="expression" controlLabel="표현 견본 선택" initialInspectorOpen
     controls={<>
      <h4 className={styles.ctlTitle}>시나리오</h4>
-     <ul className={styles.chips}>{EXPRESSION_PRESETS.map(p=><li key={p.id}><Link href={expressionHref({...selection,preset:p.id})} aria-current={selection.preset===p.id?'true':undefined} prefetch={false}>{p.label}</Link></li>)}</ul>
+     <ul className={styles.chips}>{EXPRESSION_PRESETS.map(p=><li key={p.id}><SpecialistDeviceLink href={expressionHref({...selection,preset:p.id})} aria-current={selection.preset===p.id?'true':undefined} prefetch={false}>{p.label}</SpecialistDeviceLink></li>)}</ul>
      <p>{preset.description}</p>
-     <h4 className={styles.ctlTitle}>표시 모드</h4><ul className={styles.chips}>{['light','dark'].map(mode=><li key={mode}><Link href={expressionHref({...selection,mode})} aria-current={selection.mode===mode?'true':undefined} prefetch={false}>{mode==='light'?'라이트':'다크'}</Link></li>)}</ul>
-     <h4 className={styles.ctlTitle}>화면 폭</h4><ul className={styles.chips}>{[1280,390].map(device=><li key={device}><Link href={expressionHref({...selection,device})} aria-current={selection.device===device?'true':undefined} prefetch={false}>{device===390?'모바일 390':'데스크톱 1280'}</Link></li>)}</ul>
+     <h4 className={styles.ctlTitle}>표시 모드</h4><ul className={styles.chips}>{['light','dark'].map(mode=><li key={mode}><SpecialistDeviceLink href={expressionHref({...selection,mode})} aria-current={selection.mode===mode?'true':undefined} prefetch={false}>{mode==='light'?'라이트':'다크'}</SpecialistDeviceLink></li>)}</ul>
+     <h4 className={styles.ctlTitle}>화면 폭</h4><SpecialistDeviceControls/>
      <h4 className={styles.ctlTitle}>기반 목적 재료</h4><ul><li><Link href="/components/purpose/table/inspector">키·값 검사기</Link></li></ul><p>기존 검사기 기반 문서를 도메인별 상호작용으로 확장합니다.</p>
     </>}
-    preview={<section data-testid="expression-preview" data-selection={JSON.stringify(selection)}><h2 className="section-title">{preset.label}</h2><Thumb src={expressionRenderHref(selection)} title="창작·전문 시각화 작업 공간 미리보기" width={selection.device} height={selection.device===390?844:900} interactive retainOnScroll/><p><a href={expressionRenderHref(selection)} target="_blank" rel="noreferrer">실제 HTML 열기</a></p></section>}
+    preview={<SpecialistWorkspacePreview testId="expression-preview" selection={selection} heading={preset.label} src={expressionRenderHref(selection)} title="창작·전문 시각화 작업 공간 미리보기"/>}
     inspector={<><p>Core 기반 문서 조립 통과. 향상된 HTML과 표현 기록 JSON은 같은 견본 요청을 사용합니다.</p>
      <ul data-testid="expression-exports"><li><a data-testid="expression-html" href={expressionRenderHref(selection,'standalone',true)}>상호작용 HTML 내보내기</a></li><li><a data-testid="expression-envelope" href={expressionRenderHref(selection,'envelope',true)}>표현 기록 JSON 내보내기</a></li><li><a data-testid="expression-blueprint" href={expressionRenderHref(selection,'base-blueprint',true)}>기반 Blueprint 내보내기</a></li></ul>
      <p>표현 기록 JSON(version 1)은 assembleExpressionWorkspace로 전체 화면을 재생합니다. 기반 Blueprint는 기본 문서만 재생합니다. 파형 위치 및 레이어 편집의 로컬 초안은 견본 내부에서 별도 JSON을 복사할 수 있습니다. 서버 다운로드는 원본 견본입니다.</p></>}/>}
