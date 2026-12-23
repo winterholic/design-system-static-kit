@@ -84,6 +84,31 @@ npm run kit -- init saas-landing ./my-blueprint.json trust
 
 그 밖의 명령은 `catalog`, `schema`, `migrate`가 있습니다. 인자 없이 `node scripts/kit.mjs`를 실행하면 사용법이 나옵니다.
 
+### AI 에이전트용 페이지 조립 및 검증 내보내기
+
+등록 재료로 구성한 플랫폼 조립 요청 JSON을 사용합니다. 예를 들어 `request.json`:
+
+```json
+{
+  "purpose": "work-dashboard",
+  "candidates": 1,
+  "content": {
+    "title": "운영 현황",
+    "kpis": [{"label":"완료","value":"7"},{"label":"대기","value":"3"}],
+    "table": {"title":"업무","columns":["업무","상태"],"rows":[["검토","완료"]]}
+  }
+}
+```
+
+```sh
+npm run kit -- platform-export request.json --out ./approved-page
+npm run kit -- check ./approved-page
+```
+
+한 번의 명령으로 Core 조립 → Blueprint 검증 → 정확한 재컴파일 대조 → 5개 관리 파일 내보내기 → 무결성 확인을 수행합니다. 성공 시 JSON 보고서(stage: verified, fingerprint, quality, integrity)를 출력합니다. 실패한 조립은 새 출력 폴더를 만들지 않고 진단과 실패 단계를 반환하며 종료 코드 1을 사용합니다. 요청은 후보 1개만 허용하며 include는 명령이 관리합니다. 출력 경로는 기존 상위 폴더 아래의 새 디렉터리여야 하며 기존 파일은 덮어쓰지 않습니다. 자연어를 모델에 전달하거나 백엔드를 실행하는 기능은 아닙니다.
+
+MCP에서 동일한 요청을 `assemble_design`의 인자로 전달하고 include에 blueprint를 지정하면 `validate_blueprint`, `compile_design`으로 재현할 수 있습니다.
+
 ## 웹 개발 서버
 
 ```sh
