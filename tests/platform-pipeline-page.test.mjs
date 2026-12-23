@@ -370,3 +370,26 @@ test('settings content selects its existing registered pattern instead of being 
   assert.equal(mixed.ok, false);
   assert.ok(mixed.diagnostics.some(d => d.path === '$.content.notice'));
 });
+
+test('settings-only sections use real list content and preserve long prose without a fake form', () => {
+  const body = '관리 정책의 상세 설명 '.repeat(35);
+  for (const sections of [
+    [{title: '접근 정책', body: '사용자 권한을 확인합니다'}],
+    [{title: '접근 정책', body}, {title: '보관 정책', body: '원본 데이터를 유지합니다'}],
+  ]) {
+    const r = dash({sections}, {pattern: 'admin-settings'});
+    assert.equal(r.ok, true, JSON.stringify(r.diagnostics));
+    assert.match(r.value.html, /class="kit-list/);
+    assert.match(r.value.html, /접근 정책/);
+    assert.doesNotMatch(r.value.html, /<form\b/);
+    for (const s of sections) assert.ok(r.value.html.includes(s.body.trim()), s.title + ' body retained');
+  }
+});
+test('automatic incompatible shell diagnostics preserve the canonical message without a repeated pattern prefix', () => {
+  const request = {purpose: 'commerce', shell: 'dock', content: {title: '상품'}, candidates: 1};
+  const r = assemblePage(request, env);
+  assert.equal(r.ok, false);
+  const d = r.diagnostics.find(x => x.code === 'P_ATTR_AXIS' && x.path === '$.shell');
+  assert.ok(d);
+  assert.equal(d.message, 'commerce-listing 패턴은 shell=dock를 허용하지 않습니다(허용: stacked·topbar·centered)');
+});

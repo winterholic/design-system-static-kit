@@ -412,8 +412,23 @@ function fillAdminSettings(ctx) {
     if (!Array.isArray(c.sections) || !c.sections.length || c.sections.some(s => !plain(s) || typeof s.title !== 'string' || typeof s.body !== 'string')) {
       ctx.fail('P_PAGE_CONTENT', '$.content.sections', 'sections는 {title, body} 배열입니다');
     } else {
-      for (const s of c.sections) {
-        panels.push({type: 'section', title: s.title, children: [{type: 'prose', title: s.title, body: s.body}]});
+      // Settings pages require a real form/list/properties node, not prose
+      // alone. Use the caller's sections as the settings list; never fill
+      // the contract with invented template data. Preserve long bodies in
+      // prose instead of truncating them to the list description limit.
+      const hasList = panels.some(panel => panel.type === 'list');
+      if (!hasList && c.sections.length <= ctx.slot('panels').max - panels.length) {
+        const long = c.sections.some(s => s.body.length > 300);
+        const overview = {type: 'list', title: '설정 항목', variant: 'divided', items: c.sections.map(s => ({title: s.title, ...(!long ? {description: s.body} : {})}))};
+        if (long) {
+          panels.push({type: 'section', title: '설정 안내', children: [overview, ...c.sections.map(s => ({type: 'prose', title: s.title, body: s.body}))]});
+        } else {
+          panels.push(overview);
+        }
+      } else {
+        for (const s of c.sections) {
+          panels.push({type: 'section', title: s.title, children: [{type: 'prose', title: s.title, body: s.body}]});
+        }
       }
     }
   }
@@ -979,7 +994,7 @@ export function planPage(intent, env) {
   // 어느 패턴도 다 놓지 못하면 패턴마다의 이유를 모두 낸다(한 패턴의 이유만 보이면 다른 패턴으로 바꿔 보라는 안내가 사라진다).
   if (best.failures > 0 && attempts.length > 1) {
     for (const a of attempts) {
-      diagnostics.push(...a.ctx.diagnostics.map(d => ({...d, pattern: a.patternId, message: `[${a.patternId}] ${d.message}`})));
+      diagnostics.push(...a.ctx.diagnostics.map(d => ({...d, pattern: a.patternId, message: d.message.startsWith(`${a.patternId} 패턴은 `) ? d.message : `[${a.patternId}] ${d.message}`})));
       for (const u of a.ctx.unplaced) diagnostics.push(diag('P_PAGE_SLOT', u.what, `[${a.patternId}] ${u.reason}`, {pattern: a.patternId, alternatives: u.alternatives ?? []}));
     }
     return {plan: null, diagnostics, decisions};
