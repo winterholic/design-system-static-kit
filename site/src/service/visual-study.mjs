@@ -55,7 +55,8 @@ export function assembleVisualStudy(request){
   const items=SCENE.map((purpose,i)=>{const f=getPurposeFamily(purpose);return {purpose,visual:preset.id,id:'study-'+i,variant:f.example.variant,props:f.example.props,content:f.example.content};});
   const assembly={context:'dashboard',mode:request.mode,density:'comfortable',styleContext:'style-context:workspace',palette:'palette:static-kit',subtokenSet:'subtoken-set:standard',typeSystem:'type-system:tech-erp',items};
   const r=assembleComponentsInEnvironment(assembly,env);if(!r.ok)return r;
-  const css=layoutCSS(preset.layout),html=r.value.html.replace('class="kit-platform"','class="kit-platform" data-study-layout="'+preset.layout+'"');
+  const sparkCSS='.kit-platform[data-study-layout] .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kit-platform[data-study-layout] .pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}';
+ const css=layoutCSS(preset.layout)+sparkCSS,html=r.value.html.replace('class="kit-platform"','class="kit-platform" data-study-layout="'+preset.layout+'"');
   const standalone=r.value.standalone.replace('</style>',()=>css+'</style>').replace('class="kit-platform"','class="kit-platform" data-study-layout="'+preset.layout+'"');
   return ok({...r.value,css:r.value.css+css,html,standalone,envelope:{version:1,visual:preset.id,mode:request.mode},comparison:compare(env,preset.id),status:preset.status,layout:preset.layout});
  });

@@ -8,11 +8,11 @@ main Verify 일반 3번 shard의 [browser-evidence-general-3](https://github.com
 
 | 관찰 | 근거 | 조치 |
 |---|---|---|
-| KPI 추세선 내부 검은 면 | 12장 모두, 열린 path에 chart chunk의 fill:none이 누락된 플랫폼 조립 | KPI scope에 기존 chart stroke/fill 규칙 복원, 실제 computed CSS 검사 |
+| KPI 추세선 내부 검은 면 | 12장 모두, 열린 path에 chart chunk의 fill:none이 누락된 플랫폼 조립 | study scope에 기존 chart stroke/fill 규칙 복원, 실제 computed CSS 검사 |
 | 버튼 하나가 KPI와 같은 큰 행을 차지해 공백 발생 | Quiet/Terminal/Sculpted 등, 1280px scene | study 전용 grid areas에서 KPI와 검색/버튼을 한 밴드로, 좁은 화면 DOM 순서 유지 |
 | 비교 장면이 실제 완결 업무 페이지가 아님 | 고정 6개 목적, 단일 palette/context/type, 확인 모달 specimen | 스타일 비교 증거로만 취급; 다른 목적/페이지에 일반화 금지 |
 
-수정 후보는 아직 CI/새 PNG 재검증 전이다. 기존 등록 시각 12종의 trait 정의와 API 봉투, 레거시 chart renderer는 그대로 둔다. KPI 공통 스타일 수정으로 해당 플랫폼 출력 바이트가 달라질 수 있으므로 generated gate를 유지한다.
+수정 후보는 아직 CI/새 PNG 재검증 전이다. 기존 등록 시각 12종의 trait 정의와 API 봉투, 레거시 chart renderer는 그대로 둔다. 초기 공통 KPI CSS 변경은 context-unspecified 출력의 고정 바이트 계약을 위반했다(Verify 51202932641). 이에 공통 CSS와 관련 생성물을 main으로 복원하고 관측된 시각 비교 장면에서만 stroke/fill 수정 및 배치 개선을 적용한다. 일반 KPI sparkline의 수정은 별도 렌더 계약 설계와 증거가 필요하다. 생성물과 고정 해시 게이트는 그대로 유지한다.
 
 ## 남은 작업을 실제 상태로 분류
 
