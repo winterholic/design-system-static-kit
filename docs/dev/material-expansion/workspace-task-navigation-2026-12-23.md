@@ -9,3 +9,8 @@
 - Mobile log sorting controls target 44px minimum. Keep the existing sort runtime and aria-sort.
 - V1 standalone and base Blueprint are untouched; v2 presentation bytes intentionally change. No new public IDs, dependencies, actual service actions or general page compiler changes.
 - Regression: seven group representatives × two modes, panel links, keyboard focus, visible destination, mobile overflow and agent log sorting. Existing workspace audit covers 45 specimens; CI and fresh captures are required before approval.
+
+## Desktop information hierarchy
+- At 1024px and above, give topology graphs, spatial maps, expression canvases and active assessment questions the larger 60% track; commerce and fulfillment use the same policy where the registered kind calls for it. Agent evidence receives the larger right track. Ledger, timeline and other data-pair cases remain balanced.
+- Apply only when the two actual inspector wrappers are the direct children of their shared grid. Keep the source order, responsive mobile rules, local scroll, IDs, runtime data and v1 unchanged. No reparenting of interactive elements. This is a task-oriented layout candidate, not full independent domain design approval.
+- Add measured width ratio, desktop root overflow and seven light-mode desktop screenshots to the existing representative matrix. Keep 14 mode/specimen desktop checks and the original 320/390 checks. Confirm actual visual output after CI.

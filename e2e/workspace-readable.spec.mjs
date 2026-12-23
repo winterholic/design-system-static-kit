@@ -36,7 +36,7 @@ test('readable board executes isolated runtime and preserves local interaction',
 
 const mobileGridIds=['agent-runs:approval','topology:order','timeline:project','spatial:seat','trade:ledger','civic-learning:assessment','expression:matrix'];
 const gridSelector='.kit-grid,.kit-lay-slot[data-flow=grid]';
-for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids and full-width work panels '+mode,async({page})=>{
+for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids and full-width work panels '+mode,async({page},info)=>{
  test.setTimeout(180000);
  for(const id of mobileGridIds){
   const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
@@ -63,6 +63,18 @@ for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids an
    await page.setViewportSize({width:1280,height:900});
    const desktop=await measure();
    expect(desktop.some(g=>g.kpi&&g.pairs),id+' desktop KPI density').toBe(true);
+   const work=page.locator('[data-workspace-layout]');
+   await expect(work).toHaveCount(1);
+   const layout=await work.getAttribute('data-workspace-layout');
+   const expected=id.startsWith('agent-runs:')?'evidence':['topology:order','spatial:seat','expression:matrix','civic-learning:assessment'].includes(id)?'primary':'balanced';
+   expect(layout,id+' task layout policy').toBe(expected);
+   const widths=await work.evaluate(e=>[...e.children].map(c=>c.getBoundingClientRect().width));
+   if(expected==='primary')expect(widths[0]/widths[1],id+' primary task width').toBeGreaterThan(1.35);
+   if(expected==='evidence')expect(widths[1]/widths[0],id+' evidence width').toBeGreaterThan(1.35);
+   if(expected==='balanced')expect(Math.abs(widths[0]-widths[1]),id+' balanced task widths').toBeLessThanOrEqual(2);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),id+' desktop overflow').toBeLessThanOrEqual(1281);
+   if(mode==='light'){const name=id.replace(':','-')+'-task-desktop.png';const path=info.outputPath(name);await page.screenshot({path,animations:'disabled'});await info.attach(name,{path,contentType:'image/png'});}
+
    expect(errors,id+' runtime errors').toEqual([]);
   }finally{page.off('pageerror',onError);}
  }
