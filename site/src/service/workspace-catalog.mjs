@@ -545,7 +545,7 @@ export function assembleWorkspaceSpecimen(request){
   if(!exact(request,['version','id','mode'])||!WORKSPACE_VERSIONS.includes(request.version)||!validMode(request.mode)||typeof request.id!=='string')return reject('$args','Expected {version:1|2,id,mode}');
   const record=records.get(request.id);if(!record)return reject('$args.id','Unknown workspace specimen');
   const r=record.assemble({preset:record.meta.preset,mode:request.mode});if(!r.ok)return r;
-  return ok({meta:record.meta,request:{version:request.version,id:request.id,mode:request.mode},...r.value,...(request.version===2?{standalone:readableWorkspaceHTML(r.value.standalone)}:{})});
+  return ok({meta:record.meta,request:{version:request.version,id:request.id,mode:request.mode},...r.value,...(request.version===2?{standalone:readableWorkspaceHTML(r.value.standalone,record.meta.groupLabel)}:{})});
  });
 }
 const attr=escapeHTML;

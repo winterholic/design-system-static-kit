@@ -67,3 +67,35 @@ for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids an
   }finally{page.off('pageerror',onError);}
  }
 });
+
+for(const mode of ['light','dark'])test('workspace task navigation replaces placeholder actions and focuses real panels '+mode,async({page})=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:390,height:844});
+ for(const id of mobileGridIds){
+  await page.setContent(build(id,mode));
+  const nav=page.getByRole('navigation',{name:'작업 공간 바로가기'});
+  await expect(nav).toBeVisible();
+  await expect(page.locator('.kit-header')).not.toContainText('새 프로젝트');
+  await expect(page.locator('.kit-page-header .kit-actions')).toHaveCount(0);
+  const links=nav.getByRole('link');
+  expect(await links.count()).toBe(id==='agent-runs:approval'?3:2);
+  for(const link of await links.all()){
+   const href=await link.getAttribute('href');
+   expect(href).toMatch(/^#[a-z][a-z0-9-]*$/i);
+   const target=page.locator(href);
+   await expect(target).toHaveCount(1);
+   await link.focus();await link.press('Enter');
+   await expect(target).toBeFocused();
+   expect(await target.evaluate(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight;})).toBe(true);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ }
+ await page.setContent(build('agent-runs:approval',mode));
+ const sort=page.locator('[data-purpose="table.log-viewer"] th button[data-sort]');
+ await expect(sort).toHaveCount(2);
+ for(const button of await sort.all()){
+  expect(await button.evaluate(e=>e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  const th=button.locator('..');await button.focus();await button.press('Enter');
+  await expect(th).toHaveAttribute('aria-sort',/ascending|descending/);
+ }
+});
