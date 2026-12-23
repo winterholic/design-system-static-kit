@@ -5,7 +5,7 @@ import {responsiveQualityCSS} from '../src/platform/responsive-quality.mjs';
 import {createBlueprint} from '../src/catalog/index.mjs';
 import {makeRenderer} from '../src/render/nodes.mjs';
 const rules='.kit-platform .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}';
-const fixture={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,components:[{purpose:'purpose:card.kpi',slot:'insights',id:'trend-kpi',...structuredClone(getPlatformMaterial({id:'purpose:card.kpi'}).value.example)}]};
+const fixture={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,components:[{purpose:'purpose:card.kpi',slot:'kpis',id:'trend-kpi',...structuredClone(getPlatformMaterial({id:'purpose:card.kpi'}).value.example)}]};
 test('revision 4 fixes only actual KPI paths while retaining revision 3 geometry',()=>{
  const html='<div class="pf-spark"><path class="ch-line"/></div>';
  const css=r=>responsiveQualityCSS({pageType:'dashboard',materials:{renderRevision:r}},html);
