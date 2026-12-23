@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+test('layout studio selects real materials, retains mode and viewport, exports exact preview and rejects incompatible choices',async({page,request})=>{
+ await page.goto('/studio/layouts?layout=layout:bento&device=390');
+ const result=page.getByTestId('layout-studio-result');
+ await expect(page.getByLabel('레이아웃 (24개)')).toHaveValue('layout:bento');
+ await expect(result.locator('iframe')).toHaveAttribute('width','390');
+ await page.getByRole('link',{name:'다크',exact:true}).click();
+ await expect(result).toHaveAttribute('data-mode','dark');
+ await page.getByLabel('레이아웃 (24개)').selectOption('layout:two-column');
+ await page.getByRole('button',{name:'레이아웃 선택',exact:true}).click();
+ await expect(result).toHaveAttribute('data-layout','layout:two-column');
+ await expect(result).toHaveAttribute('data-mode','dark');
+ await expect(result.locator('iframe')).toHaveAttribute('width','390');
+ const src=await result.locator('iframe').getAttribute('src');
+ const href=await page.getByTestId('layout-studio-export').getAttribute('href');
+ const [preview,exported]=await Promise.all([request.get(src),request.get(href)]);
+ expect(preview.ok()).toBe(true);expect(exported.ok()).toBe(true);
+ const files=(await exported.json()).files;expect(await preview.text()).toBe(files['index.html']);
+ expect(JSON.parse(files['blueprint.json']).layout).toBe('layout:two-column');
+ await page.goto('/studio/layouts?layout=layout:bento&density=compact');
+ await expect(page.getByTestId('layout-studio-refused')).toBeVisible();
+ await expect(page.getByTestId('layout-studio-export')).toHaveCount(0);
+ await page.goto('/studio/layouts?layout=unknown');
+ await expect(page.getByTestId('layout-studio-invalid')).toBeVisible();
+});
