@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {PageShell} from '@/shell/PageShell';
 import {StudioModeNav} from '@/features/studio/components/StudioModeNav';
 import {StudioWorkspace} from '@/features/platform/StudioWorkspace';
-import {StudioDevicePreview} from '@/features/platform/StudioDevicePreview';
+import {StudioDeviceLink,StudioDevicePreview} from '@/features/platform/StudioDevicePreview';
 import {Unavailable} from '@/features/platform/Unavailable';
 import {assembleDesign,platformReady} from '@/features/platform/platform.server';
 import {renderSrc,encodeRequest,MAX_REQUEST_TOKEN} from '@/features/platform/render-url';
@@ -33,9 +33,9 @@ function WorkspaceResult({scenario,mode,href}:{scenario:Case;mode:'light'|'dark'
  const src=ready?renderSrc(request):undefined;
  const controls=<>
    <h4 className={styles.ctlTitle}>작업 공간 시나리오</h4>
-   <ul className={styles.chips}>{CASES.map(c=><li key={c.id}><Link href={href(c.id,mode)} aria-current={scenario===c.id?'true':undefined} prefetch={false}>{c.label}</Link></li>)}</ul>
+   <ul className={styles.chips}>{CASES.map(c=><li key={c.id}><StudioDeviceLink href={href(c.id,mode)} aria-current={scenario===c.id?'true':undefined} prefetch={false}>{c.label}</StudioDeviceLink></li>)}</ul>
    <h4 className={styles.ctlTitle}>표시 모드</h4>
-   <ul className={styles.chips}>{(['light','dark'] as const).map(m=><li key={m}><Link href={href(scenario,m)} aria-current={mode===m?'true':undefined} prefetch={false}>{m==='light'?'라이트':'다크'}</Link></li>)}</ul>
+   <ul className={styles.chips}>{(['light','dark'] as const).map(m=><li key={m}><StudioDeviceLink href={href(scenario,m)} aria-current={mode===m?'true':undefined} prefetch={false}>{m==='light'?'라이트':'다크'}</StudioDeviceLink></li>)}</ul>
    <p>목적 재료</p><ul>{scenario==='ide'?<><li><Link href="/components/purpose/table/tree" prefetch={false}>파일 트리</Link></li><li><Link href="/components/purpose/table/diff" prefetch={false}>변경 비교</Link></li></>:<li><Link href="/components/purpose/table/inspector" prefetch={false}>키·값 검사기</Link> × 2</li>}{scenario!=='pending'?<li><Link href="/components/purpose/table/log-viewer" prefetch={false}>로그 보기</Link></li>:null}</ul>
   </>;
  const preview=<section data-testid="workspace-result" data-request={JSON.stringify(request)}><h2 className="section-title">{scenario==='ide'?'개발 작업대':'API 요청 추적'}</h2>

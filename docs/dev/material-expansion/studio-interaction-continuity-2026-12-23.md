@@ -1,0 +1,5 @@
+# Studio interaction continuity · 2026-12-23
+
+Visual language comparison previously submitted a full GET even when only viewport width changed. Use native history for device-only Apply, preserving both exact sandboxed iframe documents; actual mode/pair changes use ordinary Next navigation and still pass server validation. The URL helper is isolated from Core imports in the client. Retain explicit Apply and native form fallback; preserve current width when swapping sides. Legacy API/IDE workspace mode/scenario links carry current presentation device.
+
+Shared LiveThumb now measures host width independently of simulated width and uses separate resize/visibility lifetimes. Retained documents need only the first intersection, and do not discard the last positive measurement when temporarily hidden. Existing lazy mounting, sandbox, request-key resets and non-retained off-screen unmounting remain. Browser regression checks repeated device-only Apply, both iframe identities, exact sources, no platform/RSC/navigation requests, and real mode navigation. No latency measurement is claimed until CI and browser evidence are collected.

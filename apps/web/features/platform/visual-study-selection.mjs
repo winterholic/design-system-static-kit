@@ -8,7 +8,6 @@ export function visualStudySelection(q){
  if(!known(left)||!known(right)||left===right||!['light','dark'].includes(mode)||!['390','1280'].includes(device))return null;
  return {left,right,mode,device:Number(device)};
 }
-/** @param {{left:string,right:string,mode:string,device:number}} s */
-export const visualStudyHref=s=>'/studio/visual-study?'+new URLSearchParams({left:s.left,right:s.right,mode:s.mode,device:String(s.device)});
+export {visualStudyHref} from './visual-study-href.mjs';
 /** @param {string} visual @param {string} mode @param {'standalone'|'envelope'|'report'} [part] @param {boolean} [download] */
 export const visualStudyRenderHref=(visual,mode,part='standalone',download=false)=>'/platform/visual-study?'+new URLSearchParams({visual,mode,part,...(download?{download:'1'}:{})});

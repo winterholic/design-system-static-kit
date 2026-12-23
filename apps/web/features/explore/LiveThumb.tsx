@@ -11,20 +11,37 @@ const VIEW_W = 1280, VIEW_H = 800;
 export function LiveThumb({src, title, width = VIEW_W, height = VIEW_H, interactive = false, retainOnScroll = false}: {src: string; title: string; width?: number; height?: number; interactive?: boolean; retainOnScroll?: boolean}) {
   const box = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
-  const [scale, setScale] = useState(0);
+  const [boxWidth, setBoxWidth] = useState(0);
   const [visited, setVisited] = useState(false);
 
+  // The host width is independent of the simulated device width. Reuse the
+  // same ResizeObserver while the user switches viewport or resizes the app.
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setScale(el.clientWidth / width);
+    const measure = () => {
+      const next = el.clientWidth;
+      setBoxWidth(previous => next > 0 || !retainOnScroll ? next : previous);
+    };
     measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
     const resize = new ResizeObserver(measure);
     resize.observe(el);
+    return () => resize.disconnect();
+  }, [retainOnScroll]);
+
+  // Visibility does not depend on the simulated viewport size. A retained
+  // document needs only its first intersection, not a fresh observer per width.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || (retainOnScroll && visited)) return;
     if (typeof IntersectionObserver === 'undefined') {
       setLive(true);
       if (retainOnScroll) setVisited(true);
-      return () => resize.disconnect();
+      return;
     }
     const io = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -37,8 +54,10 @@ export function LiveThumb({src, title, width = VIEW_W, height = VIEW_H, interact
       }
     }, {rootMargin: '240px 0px'});
     io.observe(el);
-    return () => { resize.disconnect(); io.disconnect(); };
-  }, [width, retainOnScroll]);
+    return () => io.disconnect();
+  }, [retainOnScroll, visited]);
+
+  const scale = boxWidth / width;
 
   // Retain only the same exact request. A changed request resets its visit
   // state via the keyed wrapper at the call site.
