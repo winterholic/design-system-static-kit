@@ -10,6 +10,11 @@ export const WORKSPACE_STUDY_CSS=[
 ].join('\n');
 export const WORKSPACE_STUDY_2='workspaces-readable-2';
 export const WORKSPACE_STUDY_2_CSS=WORKSPACE_STUDY_CSS+'\n'+[
+ // Mobile workspace only: stack full task panels, but keep compact KPI-only
+ // grids dense when their actual available width can accommodate the cards.
+ // Match direct purpose children, not arbitrary cards nested in a grid.
+ '@media(max-width:640px){:is(.kit-grid,.kit-lay-slot[data-flow=grid]):has(>[data-purpose="table.inspector"]){grid-template-columns:minmax(0,1fr)!important;align-items:start;grid-auto-rows:auto}:is(.kit-grid,.kit-lay-slot[data-flow=grid]):has(>[data-purpose="table.inspector"])>*{grid-column:auto;min-width:0}}',
+ '@media(max-width:640px){:is(.kit-grid,.kit-lay-slot[data-flow=grid]):has(>[data-purpose="card.kpi"]):not(:has(>:not([data-purpose="card.kpi"]))){grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr))!important;grid-auto-rows:auto}:is(.kit-grid,.kit-lay-slot[data-flow=grid]):has(>[data-purpose="card.kpi"]):not(:has(>:not([data-purpose="card.kpi"])))>*{grid-column:auto;min-width:0}[data-purpose="card.kpi"] .pf-card-body{min-width:0}[data-purpose="card.kpi"] .pf-kpi-value{flex-wrap:wrap;min-width:0}[data-purpose="card.kpi"] .pf-kpi-value .pf-num{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}}',
  '.timeline-interval[data-study-index]{display:grid;place-items:center;align-content:center;padding:2px;font-variant-numeric:tabular-nums;text-align:center}',
  '.timeline-interval[data-study-index]>strong{font-size:14px;line-height:1.2;overflow:visible;white-space:nowrap}',
  '.timeline-study-key{display:grid;gap:var(--kit-sp-near);margin-top:var(--kit-sp-near);min-width:0}',
