@@ -33,3 +33,37 @@ test('readable board executes isolated runtime and preserves local interaction',
  await expect(second.getByRole('region',{name:'데이터 상세'})).toContainText('80 / 80초');
  expect(await frames.evaluateAll(fs=>fs.every(f=>f.contentDocument===null))).toBe(true);
 });
+
+const mobileGridIds=['agent-runs:approval','topology:order','timeline:project','spatial:seat','trade:ledger','civic-learning:assessment','expression:matrix'];
+const gridSelector='.kit-grid,.kit-lay-slot[data-flow=grid]';
+for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids and full-width work panels '+mode,async({page})=>{
+ test.setTimeout(180000);
+ for(const id of mobileGridIds){
+  const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
+  try{
+   await page.setViewportSize({width:390,height:844});
+   await page.setContent(build(id,mode));
+   const measure=()=>page.locator(gridSelector).evaluateAll(grids=>grids.map(g=>{
+    const children=[...g.children],rects=children.map(c=>c.getBoundingClientRect());
+    const gap=parseFloat(getComputedStyle(g).columnGap)||0;
+    const pairs=rects.some((a,i)=>rects.slice(i+1).some(b=>Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&(a.right<=b.left+1||b.right<=a.left+1)));
+    return {kpi:children.length>1&&children.every(c=>c.getAttribute('data-purpose')==='card.kpi'),inspector:children.filter(c=>c.getAttribute('data-purpose')==='table.inspector').length>1,width:g.clientWidth,gap,pairs,childWidths:rects.map(r=>r.width)};
+   }).filter(g=>g.kpi||g.inspector));
+   const mobile=await measure();
+   const kpis=mobile.filter(g=>g.kpi);
+   const panels=mobile.filter(g=>g.inspector);
+   expect(kpis.length,id+' must exercise a real KPI grid').toBeGreaterThan(0);
+   expect(panels.length,id+' must exercise a real task panel grid').toBeGreaterThan(0);
+   expect(kpis.some(g=>g.width>=288+g.gap-1&&g.pairs),id+' mobile compact KPIs').toBe(true);
+   for(const p of panels){expect(p.pairs,id+' mobile panel order').toBe(false);for(const width of p.childWidths)expect(width,id+' full panel width').toBeGreaterThanOrEqual(p.width-2);}
+   await page.setViewportSize({width:320,height:700});
+   const narrow=await measure();
+   for(const g of narrow.filter(g=>g.kpi))for(const width of g.childWidths)expect(width,id+' narrow KPI minimum').toBeGreaterThanOrEqual(Math.min(g.width,144)-2);
+   for(const p of narrow.filter(g=>g.inspector))expect(p.pairs,id+' narrow panels').toBe(false);
+   await page.setViewportSize({width:1280,height:900});
+   const desktop=await measure();
+   expect(desktop.some(g=>g.kpi&&g.pairs),id+' desktop KPI density').toBe(true);
+   expect(errors,id+' runtime errors').toEqual([]);
+  }finally{page.off('pageerror',onError);}
+ }
+});
