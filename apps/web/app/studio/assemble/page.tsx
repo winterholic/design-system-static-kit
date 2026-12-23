@@ -140,6 +140,7 @@ function PurposeStep({state, edited, here}: StepProps & {edited: boolean}) {
   return (
     <section aria-labelledby="purpose-title">
       <h2 className="section-title" id="purpose-title">무엇을 만들까요?</h2>
+      <p><Link href="/studio/layout-compose" prefetch={false} className={styles.chipLink}>레이아웃 슬롯 조립</Link> <span className={styles.meta}>등록 재료를 슬롯별로 편집하고 실제 Core로 검증합니다.</span></p>
       <p><Link href="/studio/agent-runs" prefetch={false} className={styles.chipLink}>AI 실행 작업 공간</Link> <Link href="/studio/topology" prefetch={false} className={styles.chipLink}>서비스 의존 그래프</Link> <Link href="/studio/timeline" prefetch={false} className={styles.chipLink}>시간축 작업 공간</Link> <span className={styles.meta}>대화·근거·실행 그래프 견본을 검토하고 내보냅니다.</span></p>
       <p><Link href="/studio/spatial" prefetch={false} className={styles.chipLink}>공간형 작업 공간</Link> <span className={styles.meta}>좌석·위치·시설 상태 견본</span></p>
       <p><Link href="/studio/trade" prefetch={false} className={styles.chipLink}>상거래·금융 작업 공간</Link> <span className={styles.meta}>상품·배송·호가·회계 원장 견본</span></p>

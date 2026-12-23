@@ -107,7 +107,7 @@ export function catalogDetailView(type) {
   return row ? detailData(row) : null;
 }
 
-const standalone = ({title, mode, css, html, script = '', version = PLATFORM_CONTRACT_VERSION}) =>
+export const standalone = ({title, mode, css, html, script = '', version = PLATFORM_CONTRACT_VERSION}) =>
   `<!doctype html>\n<html lang="ko" data-theme="${mode}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"><meta name="color-scheme" content="${mode}"><meta name="generator" content="Static Kit platform ${version}"><title>${escapeHTML(title)}</title><style>\n${css}</style></head><body>${html}${script ? `<script>${script}</script>` : ''}</body></html>\n`;
 
 function chartExport(view, selection) {
