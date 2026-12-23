@@ -1,0 +1,37 @@
+name: Core comparison benchmark
+on:
+  pull_request:
+    paths:
+      - 'src/platform/page.mjs'
+      - 'src/platform/relations.mjs'
+      - 'scripts/perf/core-compare.mjs'
+      - '.github/workflows/core-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: core-compare-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'e1e8c8b7485020dc1977d5af58c7b77245887427' }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: candidate/.nvmrc
+      - name: Compare exact Core results and paired timings
+        run: |
+          node candidate/scripts/perf/core-compare.mjs --baseline baseline --candidate candidate --runs 7 --baseline-sha "$(git -C baseline rev-parse HEAD)" --candidate-sha "$(git -C candidate rev-parse HEAD)" --out core-comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-comparison
+          path: core-comparison.json
+          retention-days: 14

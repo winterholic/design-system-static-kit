@@ -77,7 +77,13 @@ export function selectStyleMaterials(plan, intent, env) {
   const diagnostics = [], decisions = [], blocked = [];
   const selection = {surface: null, motion: null, background: null, media: null, spacing: null, states: []};
   const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density};
-  const anchors = [...(intent.styleContext ? [intent.styleContext] : []), ...pageAxisIds(plan)];
+  const axesForStyle = pageAxisIds(plan);
+  const anchors = [...(intent.styleContext ? [intent.styleContext] : []), ...axesForStyle];
+  const recommendations = new Map();
+  const recommendStyle = kind => {
+    if (!recommendations.has(kind)) recommendations.set(kind, recommend(env.registry, env.graph, {kind, ...ctx, styleContext: intent.styleContext, selected: axesForStyle}));
+    return recommendations.get(kind);
+  };
   const target = {...themes[plan.theme].defaults, ...plan.axes};
   const match = m => Object.entries(m.axes).filter(([a, v]) => target[a] === v).map(([a, v]) => ({from: plan.theme, to: m.id, type: 'page-axis', priority: AXIS_PREFERENCE_WEIGHT * (a === 'backdrop' ? 2 : 1), reason: `페이지의 ${a}=${v}와 같은 값을 구현한다`}));
   const pick = (slot, kind, path, given, {state = null, layouts = null} = {}) => {
@@ -89,11 +95,11 @@ export function selectStyleMaterials(plan, intent, env) {
       if (layouts && !layouts.includes(m.layout)) { diagnostics.push(diag('P_PAGE_STATE_LAYOUT', path, `${given}의 배치(${m.layout})는 이 자리에 맞지 않습니다(맞는 배치: ${layouts.join('·')})`, {alternatives: layouts})); return null; }
       const s = env.graph.score(given, anchors, ctx);
       if (s.blocked.length) { blocked.push({kind, id: given, blocked: s.blocked, source: 'intent'}); diagnostics.push(diag(s.blocked[0].code, path, `${given}: ${s.blocked.map(x => x.reason).join('; ')}`)); return null; }
-      if (intent.styleContext) { const rec = recommend(env.registry, env.graph, {kind, ...ctx, styleContext: intent.styleContext, selected: pageAxisIds(plan)}); const hit = rec.blocked.find(b => b.id === given); if (hit) { diagnostics.push(diag(hit.blocked[0].code, path, `${given}: ${hit.blocked.map(x => x.reason).join('; ')}`)); return null; } }
+      if (intent.styleContext) { const rec = recommendStyle(kind); const hit = rec.blocked.find(b => b.id === given); if (hit) { diagnostics.push(diag(hit.blocked[0].code, path, `${given}: ${hit.blocked.map(x => x.reason).join('; ')}`)); return null; } }
       decisions.push({slot, id: given, source: 'intent', score: 0, reasons: []});
       return given;
     }
-    const rec = recommend(env.registry, env.graph, {kind, ...ctx, styleContext: intent.styleContext, selected: pageAxisIds(plan)});
+    const rec = recommendStyle(kind);
     for (const b of rec.blocked) if (b.id !== null && (!state || env.registry.get(b.id).state === state)) blocked.push({kind, id: b.id, blocked: b.blocked, source: 'recommend'});
     const pool = rec.ranked.filter(r => (!state || env.registry.get(r.id).state === state) && (!layouts || layouts.includes(env.registry.get(r.id).layout)))
       .map(r => { const extra = match(env.registry.get(r.id)); return {...r, score: r.score + extra.reduce((n, x) => n + x.priority, 0), reasons: [...r.reasons, ...extra]}; })
@@ -153,6 +159,29 @@ export function paletteViability(id, sets, mode, graph) {
   return firstFailure ? [{code: 'P_CHECK_PALETTE_SUBTOKEN', with: sets.map(x => x.id).join(', '), reason: `어느 서브토큰 세트와도 결합하지 못한다: ${firstFailure.reason}`}] : null;
 }
 
+/** Content/variant compatibility is invariant across palette, set and type
+ * choices. Keep the verdicts only for this slot in this exploration. Lazy
+ * checking preserves the original short circuit and full refusal reasons. */
+export function createSlotFit(slot, comps, check = checkPurposeCombination) {
+  const verdicts = new Map();
+  const byFamily = new Map();
+  const checked = (fam, i) => {
+    if (!byFamily.has(fam.id)) byFamily.set(fam.id, new Map());
+    const rows = byFamily.get(fam.id);
+    if (!rows.has(i)) {
+      const c = comps[i];
+      rows.set(i, check(slot.purpose, {visual: fam.id, variant: c.variant, props: c.props, content: c.content}));
+    }
+    return rows.get(i);
+  };
+  const fits = fam => {
+    if (!verdicts.has(fam.id)) verdicts.set(fam.id, slot.bases.every(b => fam.members[b]) && (!slot.purpose || Boolean(VISUAL_LANGUAGES[fam.id]) && comps.every((_, i) => checked(fam, i).ok)));
+    return verdicts.get(fam.id);
+  };
+  const why = fam => slot.purpose ? comps.flatMap((_, i) => checked(fam, i).errors) : [];
+  return {fits, why};
+}
+
 /** 조합 후보. 순서는 결정적이다(종류별 추천 순위 × 빔). */
 export function exploreCandidates(plan, intent, env) {
   const diagnostics = [], blocked = [], combos = [], attrErrors = [];
@@ -162,6 +191,18 @@ export function exploreCandidates(plan, intent, env) {
   const palettes = listKind(env, intent, plan, {slot: 'palette', kind: 'palette', requested: intent.palette, selected: axisAnchors, limit: BEAM.palette, blocked, diagnostics, attrErrors, viable: id => paletteViability(id, sets, plan.axes.mode, env.graph)});
   // Type binding depends only on the registered type record, not palette or set.
   const typeViability = new Map();
+  const slots = [...bases.map(base => ({key: base, bases: [base], purpose: null})), ...purposeIds(plan).map(id => ({key: id, bases: getPurposeFamily(id).bases, purpose: getPurposeFamily(id)}))].map(slot => {
+    const comps = plan.components.filter(c => (slot.purpose ? c.purpose === slot.key : c.base === slot.key && !c.purpose));
+    const given = comps.find(c => c.family)?.family ?? intent.families.find(f => slot.bases.every(b => env.registry.get(f)?.members?.[b]) && (!slot.purpose || VISUAL_LANGUAGES[f]));
+    return {...slot, given, ...createSlotFit(slot, comps)};
+  });
+  const familyCtx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
+  const familyRecommendations = new Map();
+  const recommendFamily = anchors => {
+    const cacheKey = key(anchors);
+    if (!familyRecommendations.has(cacheKey)) familyRecommendations.set(cacheKey, recommend(env.registry, env.graph, {kind: 'family', ...familyCtx, selected: anchors}));
+    return familyRecommendations.get(cacheKey);
+  };
   for (const palette of palettes) {
     const setPicks = listKind(env, intent, plan, {slot: 'subtokenSet', kind: 'subtoken-set', requested: intent.subtokenSet, selected: [palette.id, ...axisAnchors], limit: BEAM.subtokenSet, blocked, diagnostics: [], attrErrors});
     for (const set of setPicks) {
@@ -175,18 +216,13 @@ export function exploreCandidates(plan, intent, env) {
       for (const type of types) {
         let famOptions = [{}];
         // 시각 패밀리를 고르는 자리: 기반 컴포넌트마다 하나, 목적 패밀리(purpose:*)마다 하나. 목적 패밀리는 자기 기반 컴포넌트를 모두 가진 시각 패밀리만 받고, 요청한 변형·열린 축·콘텐츠로 렌더 검사를 통과해야 한다.
-        const slots = [...bases.map(base => ({key: base, bases: [base], purpose: null})), ...purposeIds(plan).map(id => ({key: id, bases: getPurposeFamily(id).bases, purpose: getPurposeFamily(id)}))];
         for (const slot of slots) {
-          const comps = plan.components.filter(c => (slot.purpose ? c.purpose === slot.key : c.base === slot.key && !c.purpose));
-          const given = comps.find(c => c.family)?.family ?? intent.families.find(f => slot.bases.every(b => env.registry.get(f)?.members?.[b]) && (!slot.purpose || VISUAL_LANGUAGES[f]));
+          const {given, fits, why} = slot;
           const anchors = [set.id, type.id, ...slot.bases, palette.id, ...axisAnchors];
-          const fits = fam => slot.bases.every(b => fam.members[b]) && (!slot.purpose || (VISUAL_LANGUAGES[fam.id] && comps.every(c => checkPurposeCombination(slot.purpose, {visual: fam.id, variant: c.variant, props: c.props, content: c.content}).ok)));
-          const why = fam => (slot.purpose ? comps.flatMap(c => checkPurposeCombination(slot.purpose, {visual: fam.id, variant: c.variant, props: c.props, content: c.content}).errors) : []);
           const options = given
             ? listKind(env, intent, plan, {slot: `family(${slot.key})`, kind: 'family', requested: given, selected: anchors, limit: 1, blocked, diagnostics: [], attrErrors})
             : (() => {
-              const ctx = {context: plan.context, domainContext: plan.domainContext, mode: plan.axes.mode, density: plan.axes.density, styleContext: intent.styleContext};
-              const rec = recommend(env.registry, env.graph, {kind: 'family', ...ctx, selected: anchors});
+              const rec = recommendFamily(anchors);
               for (const b of rec.blocked) if (slot.bases.every(x => env.registry.get(b.id).members[x])) blocked.push({kind: 'family', id: b.id, blocked: b.blocked, base: slot.key, source: 'recommend'});
               for (const r of rec.ranked) { const fam = env.registry.get(r.id); if (slot.bases.every(x => fam.members[x]) && !fits(fam)) blocked.push({kind: 'family', id: r.id, blocked: why(fam).map(e => ({code: e.code, with: slot.key, reason: e.message})), base: slot.key, source: 'recommend'}); }
               return rec.ranked.filter(r => fits(env.registry.get(r.id))).slice(0, BEAM.family).map(r => ({...r, source: 'recommend'}));
