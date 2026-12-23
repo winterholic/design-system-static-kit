@@ -14,10 +14,10 @@ for(const mode of ['light','dark'])test('revision 4 KPI sparkline computed paint
   await page.setViewportSize({width,height:900});
   for(const [revision,out] of [['responsive-3',prior],['responsive-4',next]]){
    await page.setContent(out.value.html);await settleLayout(page);
-   const lines=await page.locator('.pf-spark .ch-line').evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),box=e.getBoundingClientRect();return{fill:c.fill,stroke:c.stroke,strokeWidth:parseFloat(c.strokeWidth),width:box.width,height:box.height}}));
+   const lines=await page.locator('.pf-spark .ch-line').evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),box=e.getBoundingClientRect();return{matched:e.matches('.kit-shell .pf-spark .ch-line'),fill:c.fill,stroke:c.stroke,strokeWidth:parseFloat(c.strokeWidth),width:box.width,height:box.height}}));
    expect(lines.length).toBeGreaterThan(0);
    evidence.push({width,revision,lines});
-   if(revision==='responsive-4')for(const line of lines){expect(line.fill).toBe('none');expect(line.stroke).not.toBe('none');expect(line.strokeWidth).toBeGreaterThan(0);expect(line.width).toBeGreaterThan(0);expect(line.height).toBeGreaterThan(0);}
+   if(revision==='responsive-4')for(const line of lines){expect(line.matched).toBe(true);expect(line.fill).toBe('none');expect(line.stroke).not.toBe('none');expect(line.strokeWidth).toBeGreaterThan(0);expect(line.width).toBeGreaterThan(0);expect(line.height).toBeGreaterThan(0);}
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
    if(width===390||width===1280)await info.attach(revision+'-'+width,{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
   }

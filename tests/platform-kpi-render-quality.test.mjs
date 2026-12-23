@@ -4,7 +4,7 @@ import {assembleDesign,compileBlueprint,getPlatformMaterial} from '../src/servic
 import {responsiveQualityCSS} from '../src/platform/responsive-quality.mjs';
 import {createBlueprint} from '../src/catalog/index.mjs';
 import {makeRenderer} from '../src/render/nodes.mjs';
-const rules='.kit-platform .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}';
+const rules='.kit-shell .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}';
 const fixture={purpose:'work-dashboard',pattern:'dashboard-grid',candidates:1,components:['trend-kpi','trend-kpi-secondary'].map(id=>({purpose:'purpose:card.kpi',slot:'kpis',id,...structuredClone(getPlatformMaterial({id:'purpose:card.kpi'}).value.example)}))};
 test('revision 4 fixes only actual KPI paths while retaining revision 3 geometry',()=>{
  const html='<div class="pf-spark"><path class="ch-line"/></div>';
@@ -20,6 +20,7 @@ test('revision 4 fixes only actual KPI paths while retaining revision 3 geometry
 for(const mode of ['light','dark'])test('real page KPI replay '+mode,()=>{
  const a=assembleDesign({...fixture,mode,renderRevision:'responsive-3'},{include:['blueprint','css','standalone']});
  assert.ok(a.ok,JSON.stringify(a.errors));const prior=a.value.candidates[0].value;
+ assert.match(prior.standalone,/class="kit-shell"/);
  assert.match(prior.standalone,/class="pf-spark"/);
  const b=structuredClone(prior.blueprint);b.materials.renderRevision='responsive-4';
  const next=compileBlueprint(b,{include:['html','css','manifest','files']});
