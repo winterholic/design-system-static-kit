@@ -8,7 +8,8 @@ function verdict(param, value) {
   const selected = withQueryChoice(state, param, value);
   const request = requestOf(selected, 1);
   const result = service.assembleDesign(request, {include: []});
-  return result.ok ? {ok: true} : {ok: false, reasons: result.errors.map(error => error.code)};
+  // Multiple rejected patterns can report the same code; compare reason categories, not pattern count.
+  return result.ok ? {ok: true} : {ok: false, reasons: [...new Set(result.errors.map(error => error.code))]};
 }
 
 test('ERP 390px Core rejects centered narrow and accepts sidebar full', () => {
