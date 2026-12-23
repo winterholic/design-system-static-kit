@@ -34,7 +34,7 @@ export default async function DomainPages({searchParams}:Props){
  {ready?<ul><li><a data-testid="domain-page-html" href={renderSrc(request,{part:'standalone',download:true})}>HTML</a></li><li><a href={renderSrc(request,{part:'css',download:true})}>CSS</a></li><li><a href={renderSrc(request,{part:'manifest',download:true})}>Manifest</a></li><li><a href={renderSrc(request,{part:'blueprint',download:true})}>Blueprint</a></li></ul>:null}
  <details><summary>정확한 조립 요청</summary><pre className={styles.domainRequest}>{JSON.stringify(request,null,2)}</pre></details></>;
  return <PageShell eyebrow="Studio · 도메인 견본" title="도메인별 실제 페이지" lead="등록된 Core 재료로 업무 과업의 정상 및 예외 상황을 조립하고 같은 요청으로 결과를 내보냅니다.">
- <nav aria-label="Studio 탐색"><Link href="/studio/assemble" prefetch={false}>범용 조립</Link> · <Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link></nav>
+ <nav aria-label="Studio 탐색"><Link href="/studio/assemble" prefetch={false}>범용 조립</Link> · <Link href="/studio/library" prefetch={false}>전문 디자인 백과사전</Link> · <Link href="/studio/page-compose" prefetch={false}>복합 페이지 조립</Link></nav>
  <StudioWorkspace id="domain-pages" controlLabel="페이지 견본 설정" controls={controls} preview={preview} inspector={inspector}/>
  </PageShell>;
 }
