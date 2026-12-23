@@ -36,7 +36,7 @@ test('readable board executes isolated runtime and preserves local interaction',
 
 const mobileGridIds=['agent-runs:approval','topology:order','timeline:project','spatial:seat','trade:ledger','civic-learning:assessment','expression:matrix'];
 const gridSelector='.kit-grid,.kit-lay-slot[data-flow=grid]';
-for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids and full-width work panels '+mode,async({page})=>{
+for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids and full-width work panels '+mode,async({page},info)=>{
  test.setTimeout(180000);
  for(const id of mobileGridIds){
   const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
@@ -63,7 +63,51 @@ for(const mode of ['light','dark'])test('workspace 2 mobile compact KPI grids an
    await page.setViewportSize({width:1280,height:900});
    const desktop=await measure();
    expect(desktop.some(g=>g.kpi&&g.pairs),id+' desktop KPI density').toBe(true);
+   const work=page.locator('[data-workspace-layout]');
+   await expect(work).toHaveCount(1);
+   const layout=await work.getAttribute('data-workspace-layout');
+   const expected=id.startsWith('agent-runs:')?'evidence':['topology:order','spatial:seat','expression:matrix','civic-learning:assessment'].includes(id)?'primary':'balanced';
+   expect(layout,id+' task layout policy').toBe(expected);
+   const widths=await work.evaluate(e=>[...e.children].map(c=>c.getBoundingClientRect().width));
+   if(expected==='primary')expect(widths[0]/widths[1],id+' primary task width').toBeGreaterThan(1.35);
+   if(expected==='evidence')expect(widths[1]/widths[0],id+' evidence width').toBeGreaterThan(1.35);
+   if(expected==='balanced')expect(Math.abs(widths[0]-widths[1]),id+' balanced task widths').toBeLessThanOrEqual(2);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),id+' desktop overflow').toBeLessThanOrEqual(1281);
+   if(mode==='light'){const name=id.replace(':','-')+'-task-desktop.png';const path=info.outputPath(name);await page.screenshot({path,animations:'disabled'});await info.attach(name,{path,contentType:'image/png'});}
+
    expect(errors,id+' runtime errors').toEqual([]);
   }finally{page.off('pageerror',onError);}
+ }
+});
+
+for(const mode of ['light','dark'])test('workspace task navigation replaces placeholder actions and focuses real panels '+mode,async({page})=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:390,height:844});
+ for(const id of mobileGridIds){
+  await page.setContent(build(id,mode));
+  const nav=page.getByRole('navigation',{name:'작업 공간 바로가기'});
+  await expect(nav).toBeVisible();
+  await expect(page.locator('.kit-header')).not.toContainText('새 프로젝트');
+  await expect(page.locator('.kit-page-header .kit-actions')).toHaveCount(0);
+  const links=nav.getByRole('link');
+  expect(await links.count()).toBe(id==='agent-runs:approval'?3:2);
+  for(const link of await links.all()){
+   const href=await link.getAttribute('href');
+   expect(href).toMatch(/^#[a-z][a-z0-9-]*$/i);
+   const target=page.locator(href);
+   await expect(target).toHaveCount(1);
+   await link.focus();await link.press('Enter');
+   await expect(target).toBeFocused();
+   await expect.poll(()=>target.evaluate(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight;}),{message:id+' '+href+' destination visible'}).toBe(true);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ }
+ await page.setContent(build('agent-runs:approval',mode));
+ const sort=page.locator('[data-purpose="table.log-viewer"] th button[data-sort]');
+ await expect(sort).toHaveCount(2);
+ for(const button of await sort.all()){
+  expect(await button.evaluate(e=>e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  const th=button.locator('..');await button.focus();await button.press('Enter');
+  await expect(th).toHaveAttribute('aria-sort',/ascending|descending/);
  }
 });
