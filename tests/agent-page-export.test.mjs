@@ -36,7 +36,7 @@ for(const [name,request] of requests)test('agent export creates the exact five m
   assert.equal(checked['index.html'],candidate.value.standalone);
   assert.equal(checked['tokens.css'],candidate.value.css);
   assert.deepEqual(JSON.parse(checked['blueprint.json']),candidate.value.blueprint);
-  assert.equal(result.value.fingerprint,candidate.fingerprint);
+  assert.deepEqual(result.value.fingerprint,candidate.fingerprint);
   for(const [file,hash] of Object.entries(result.value.integrity.files))assert.equal(sha256(read(out,file)),hash,file);
   assert.equal(JSON.stringify(request),original,'the input remains unchanged');
   if(name==='api-success'){assert.match(checked['index.html'],/요청 정보/);assert.match(checked['index.html'],/응답 정보/);}
@@ -85,7 +85,7 @@ test('agent workflow: correct invalid explicit placement, assemble via MCP and R
   assert.equal(exported.status,0,exported.stderr||exported.stdout);
   const report=JSON.parse(exported.stdout);
   assert.equal(report.stage,'verified');
-  assert.equal(report.value.fingerprint,candidate.fingerprint);
+  assert.deepEqual(report.value.fingerprint,candidate.fingerprint);
   assert.equal(read(out,'index.html'),candidate.value.standalone);
   assert.match(read(out,'index.html'),/Agent workflow review/);
   assert.equal(cli(['check',out]).status,0);
