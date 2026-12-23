@@ -141,7 +141,7 @@ export const PURPOSE_STUDIO_RECIPES=Object.freeze([
     "configuration": "default",
     "placement": "work-dashboard:dashboard-grid:insights"
   }
-].map(Object.freeze));
+].map(recipe=>Object.freeze(recipe)));
 const shellExamples={
  'purpose:navigation.topbar':topbarLandingExampleCQ,
  'purpose:navigation.drawer':drawerLandingExampleCQ,
