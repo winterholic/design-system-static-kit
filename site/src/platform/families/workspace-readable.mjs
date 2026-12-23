@@ -60,7 +60,7 @@ function navigation(){
  const jump=(label,target,cls)=>{
   const a=make("a",label,cls);a.setAttribute("href","#"+target.id);
   target.setAttribute("data-workspace-target","");if(!target.hasAttribute("tabindex"))target.tabIndex=-1;
-  a.addEventListener("click",event=>{event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});
+  a.addEventListener("click",event=>{event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"instant"});});
   return a;
  };
  const nav=make("nav",undefined,"workspace-study-nav");nav.setAttribute("aria-label","작업 공간 바로가기");

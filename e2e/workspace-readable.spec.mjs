@@ -98,7 +98,7 @@ for(const mode of ['light','dark'])test('workspace task navigation replaces plac
    await expect(target).toHaveCount(1);
    await link.focus();await link.press('Enter');
    await expect(target).toBeFocused();
-   expect(await target.evaluate(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight;})).toBe(true);
+   await expect.poll(()=>target.evaluate(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight;}),{message:id+' '+href+' destination visible'}).toBe(true);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
