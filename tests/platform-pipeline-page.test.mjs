@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createPlatform, assemblePage, PURPOSES, PURPOSE_IDS, columnsFor, TABLE_PAGE_ROWS, PAGE_STAGES} from '../src/platform/index.mjs';
 import {PROFILES} from '../src/profiles/data.mjs';
 import {normalizePageRequest, planPage} from '../src/platform/page-content.mjs';
+import {createSlotFit} from '../src/platform/page.mjs';
 const rawPlan = request => planPage(normalizePageRequest(request).intent, env).plan;
 
 const env = createPlatform();
@@ -392,4 +393,31 @@ test('automatic incompatible shell diagnostics preserve the canonical message wi
   const d = r.diagnostics.find(x => x.code === 'P_ATTR_AXIS' && x.path === '$.shell');
   assert.ok(d);
   assert.equal(d.message, 'commerce-listing 패턴은 shell=dock를 허용하지 않습니다(허용: stacked·topbar·centered)');
+});
+
+test('family slot fit memoizes per-component checks without dropping refusal reasons or leaking content', () => {
+  const base = 'base-component:card';
+  const family = {id: 'family:quiet', members: {[base]: true}};
+  const slot = {key:'purpose:card.kpi', bases:[base], purpose:{id:'purpose:card.kpi'}};
+  const components = ['first','second','third'].map(label => ({content:{label},variant:{},props:{}}));
+  let calls = 0;
+  const check = (_, request) => {
+    calls++;
+    const label = request.content.label;
+    return label === 'second' ? {ok:true,errors:[]} : {ok:false,errors:[{code:'TEST',message:label}]};
+  };
+  const memo = createSlotFit(slot, components, check);
+  // The first failure short-circuits the fit check, then the diagnostic
+  // walk evaluates all remaining components exactly once.
+  assert.equal(memo.fits(family), false);
+  assert.equal(calls,1);
+  assert.deepEqual(memo.why(family).map(e=>e.message),['first','third']);
+  assert.equal(calls,3);
+  for(let i=0;i<36;i++){assert.equal(memo.fits(family),false);assert.deepEqual(memo.why(family).map(e=>e.message),['first','third']);}
+  assert.equal(calls,3);
+  const other = createSlotFit(slot, [{content:{label:'second'},variant:{},props:{}}], check);
+  assert.equal(other.fits(family), true);
+  assert.equal(calls,4);
+  assert.equal(memo.fits({id:'family:editorial',members:{}}),false);
+  assert.equal(calls,4);
 });
