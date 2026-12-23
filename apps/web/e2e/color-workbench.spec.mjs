@@ -456,3 +456,20 @@ test('an actual Core rejection shows the original reasons and never assembles a 
   await expect(page.getByTestId('set-selection-error')).toHaveCount(0);
   await expect(page.getByTestId('token-preview')).toHaveCount(0);
 });
+
+test('color token and custom tabs omit unused inventory rows; library restores the complete searchable list',async({page})=>{
+  const count=listAllMaterials(core.listPlatformMaterials,'palette').length;
+  await page.goto('/materials/color?tab=tokens');
+  const workbench=page.getByTestId('color-workbench');
+  await expect(workbench).toHaveAttribute('data-inventory-count','0');
+  await expect(workbench).toContainText(count+'개 팔레트');
+  await expect(page.getByTestId('palette-list')).toHaveCount(0);
+  await page.getByRole('tab',{name:'직접 색상 입력'}).click();
+  await expect(workbench).toHaveAttribute('data-inventory-count','0');
+  await expect(workbench).toContainText(count+'개 팔레트');
+  await page.getByRole('tab',{name:'팔레트 라이브러리'}).click();
+  await expect(workbench).toHaveAttribute('data-inventory-count',String(count));
+  await expect(page.getByTestId('palette-list').locator(':scope > li')).toHaveCount(24);
+  await page.getByRole('tab',{name:'전체 색상 토큰'}).click();
+  await expect(workbench).toHaveAttribute('data-inventory-count','0');
+});

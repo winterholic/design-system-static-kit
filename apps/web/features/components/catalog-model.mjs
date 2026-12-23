@@ -112,3 +112,17 @@ export function paginateCatalogMaterials(materials, page, size = 24) {
   const current = Math.min(Math.max(1, page), pages);
   return {items: materials.slice((current - 1) * size, current * size), page: current, pages, total: materials.length};
 }
+
+/** A mount-local last-query projection for immutable downloaded static rows.
+ * Pagination must not re-filter the full index. A new payload or filter
+ * invalidates the previous projection; no unbounded search-result cache. */
+export function createCatalogSearchProjection(filter=filterCatalogMaterials) {
+  let previousRows,previousKey,previousResult;
+  return (rows,query,page)=>{
+    const key=JSON.stringify([query.category??'all',query.q??'',query.kind??'']);
+    if(rows!==previousRows||key!==previousKey){
+      previousRows=rows;previousKey=key;previousResult=filter(rows,query);
+    }
+    return paginateCatalogMaterials(previousResult,page);
+  };
+}

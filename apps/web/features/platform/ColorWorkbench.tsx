@@ -10,7 +10,7 @@ import styles from './color-workbench.module.css';
 
 type Tab = 'library' | 'sets' | 'tokens' | 'custom';
 type QueryState = {palette:string;set:string;mode:'light'|'dark';tab:Tab;q:string;group:string;tone:string;saturation:string;context:string;page:string;seeds:string;browse:string;compare:string};
-type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;browse:string;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
+type Props = {entry:'color'|'palettes'|'custom'|'detail';path:string;palettes:Material[];paletteCount:number;sets:Material[];palette:Material|null;paletteMetadata:PaletteMetadata|null;activeTab:string;mode:'light'|'dark';selectedSet:string;initialFilters:Partial<QueryState>;browse:string;proposals:ProposeValue|null;selectedDetail:ColorDetailValue|null;assembled:Record<string,unknown>|null;assemblyErrors:string[];studioHref:string;initialSeeds:string;customResult:ProposeValue|null;customError:string|null};
 const tabs: {id:Tab;label:string}[] = [{id:'library',label:'팔레트 라이브러리'},{id:'sets',label:'서브토큰 세트'},{id:'tokens',label:'전체 색상 토큰'},{id:'custom',label:'직접 색상 입력'}];
 const seedKeys = ['brand','accent','neutral','success','warning','danger','info'];
 const stateOf = (palette:string, set:string, mode:'light'|'dark', tab:Tab, extra:Partial<QueryState> = {}):QueryState => ({palette,set,mode,tab,q:'',group:'',tone:'',saturation:'',context:'',page:'1',seeds:'',browse:'',compare:'',...extra});
@@ -36,7 +36,7 @@ export function ColorWorkbench(props:Props) {
   },[palette?.id,selectedSet,mode,props.entry]);
   const activeTab=query.tab;
   const [palettePickerOpen,setPalettePickerOpen]=useState(false);
-  const browsePalettes=activeTab==='library'||activeTab==='sets';
+  const browsePalettes=activeTab==='library'||(activeTab==='sets'&&Boolean(palette));
   const paletteSearch=useMemo(()=>browsePalettes?palettes.map(p=>({p,text:`${p.label} ${p.id} ${(p.tags??[]).join(' ')} ${(p.contexts??[]).join(' ')}`.toLowerCase(),group:groupOf(p)})):[],[browsePalettes,palettes]);
   const facets=useMemo(()=>browsePalettes?({groups:unique(palettes.map(groupOf)),tones:unique(palettes.map(p=>String(p.tone??'')).filter(Boolean)),contexts:unique(palettes.flatMap(p=>p.contexts??[]))}):({groups:[],tones:[],contexts:[]}),[browsePalettes,palettes]);
   const filtered=useMemo(()=>{
@@ -96,8 +96,8 @@ export function ColorWorkbench(props:Props) {
       </Link></li>)}</ul> : <div className={styles.empty}><strong>조건에 맞는 팔레트가 없습니다.</strong><button type="button" onClick={()=>setQueryUrl({...query,q:'',group:'',tone:'',saturation:'',context:'',page:'1'},true)}>필터 지우기</button></div>}
       <div className={styles.pagination} aria-label="팔레트 페이지 이동"><button type="button" disabled={page<=1} onClick={()=>setQueryUrl({...query,page:String(page-1)})}>이전</button><span>페이지 {page} / {pageCount}</span><button type="button" disabled={page>=pageCount} onClick={()=>setQueryUrl({...query,page:String(page+1)})}>다음</button></div>
   </>;
-  return <div className={styles.workbench} data-testid="color-workbench">
-    <div className={styles.workbenchHead}><div><h2>팔레트와 서브토큰</h2><p>{palettes.length}개 팔레트 · {sets.length}개 세트 · Core 검증</p></div>
+  return <div className={styles.workbench} data-testid="color-workbench" data-inventory-count={palettes.length}>
+    <div className={styles.workbenchHead}><div><h2>팔레트와 서브토큰</h2><p>{props.paletteCount}개 팔레트 · {sets.length}개 세트 · Core 검증</p></div>
       {palette ? <div className={styles.current}><span>선택 팔레트</span><strong>{palette.label}</strong><span>{invalidSelection?'사용 불가 세트':sets.find(s=>s.id===selectedSet)?.label ?? '세트 미선택'} · {mode==='light'?'라이트':'다크'}</span><span className={styles.currentSwatches}>{seedKeys.map(k=>palette.seeds?.[k]&&<i key={k} title={`${k} ${palette.seeds[k]}`} style={{background:palette.seeds[k]}} />)}</span></div> : null}
     </div>
     <nav className={styles.tabs} role="tablist" aria-label="색상 작업대 단계">

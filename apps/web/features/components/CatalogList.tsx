@@ -3,7 +3,7 @@
 import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, filterCatalogMaterials, readCatalogQuery, readCatalogKind} from './catalog-model.mjs';
+import {CATALOG_CATEGORIES, KIND_LABELS, classificationLabels, createCatalogSearchProjection, readCatalogQuery, readCatalogKind} from './catalog-model.mjs';
 import {CategoryTabs} from './CategoryTabs';
 import {catalogPresentation, CATEGORY_DESCRIPTIONS} from './catalog-presentation.mjs';
 import {createCatalogPayloadCache} from './catalog-payload-cache.mjs';
@@ -38,6 +38,7 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
   const error = current?.error ?? '';
   const [searchValue, setSearchValue] = useState(q);
   const [payloadCache] = useState(() => createCatalogPayloadCache());
+  const [projectSearch] = useState(() => createCatalogSearchProjection());
   const categoryCount = counts[category] ?? 0;
   const activeFamily = familyOptions.some(option => option.id === family) ? family : 'family:soft';
 
@@ -51,9 +52,8 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
           if (!r.ok) throw new Error('검색 색인을 불러오지 못했습니다.');
           return r.json();
         }), controller.signal).then((materials: Material[]) => {
-          const found = filterCatalogMaterials(materials, {category, q, kind});
-          const pages = Math.max(1, Math.ceil(found.length / 24));
-          return {materials: found, itemCount: found.length, page: Math.min(requestedPage, pages), pages} as Chunk;
+          const found = projectSearch(materials, {category, q, kind}, requestedPage);
+          return {materials: found.items, itemCount: found.total, page: found.page, pages: found.pages} as Chunk;
         })
       : payloadCache.read(`/catalog-chunks/${category}-${requestedPage}.json`, () => fetch(`/catalog-chunks/${category}-${requestedPage}.json`, {signal: controller.signal}).then(r => {
           if (!r.ok) throw new Error('카테고리 청크를 불러오지 못했습니다.');
@@ -61,15 +61,13 @@ export function CatalogList({category: initialCategory, q: initialQ, page: initi
         }), controller.signal) as Promise<Chunk>;
     source.then(chunk => {
       if (controller.signal.aborted) return;
-      const start = (chunk.page - 1) * 24;
-      const materials = indexedSearch ? chunk.materials.slice(start, start + 24) : chunk.materials;
-      setResult({key: requestKey, rows: materials, total: chunk.itemCount, pages: chunk.pages, page: chunk.page, error: ''});
+      setResult({key: requestKey, rows: chunk.materials, total: chunk.itemCount, pages: chunk.pages, page: chunk.page, error: ''});
     }).catch(reason => {
       if (controller.signal.aborted || reason.name === 'AbortError') return;
       setResult({key: requestKey, rows: EMPTY_ROWS, total: 0, pages: 1, page: null, error: reason.message ?? '카탈로그를 불러오지 못했습니다.'});
     });
     return () => controller.abort();
-  }, [category, q, page, kind, indexedSearch, categoryCount, payloadCache, requestKey]);
+  }, [category, q, page, kind, indexedSearch, categoryCount, payloadCache, projectSearch, requestKey]);
 
   const categoryLabel = CATALOG_CATEGORIES.find(item => item.id === category)?.label ?? '전체';
   const route = (next: {category?: string; q?: string; page?: number; family?: string; kind?: string}) => {

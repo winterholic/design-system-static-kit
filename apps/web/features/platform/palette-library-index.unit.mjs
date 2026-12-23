@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {listPlatformMaterials, getPlatformMaterial, getPaletteMetadata} from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
-import {projectPaletteLibrary, verifiedPaletteIndex} from './palette-library-index.mjs';
+import {projectPaletteLibrary, verifiedPaletteIndex, paletteInventoryPayload} from './palette-library-index.mjs';
 
 test('build projection retains every live palette and Core saturation in registry order', () => {
   const rows = listAllMaterials(listPlatformMaterials, 'palette');
@@ -27,4 +27,21 @@ test('missing Core reads and stale indexes cannot become authoritative', () => {
   assert.equal(verifiedPaletteIndex({...index, catalogVersion:'3'}, expected), null);
   assert.equal(verifiedPaletteIndex({...index, palettes:[]}, expected), null);
   assert.equal(verifiedPaletteIndex({...index, setIds:[]}, expected), null);
+});
+
+test('non-inventory color tabs do not load or serialize the full palette index',()=>{
+  let calls=0;
+  const rows=[{id:'palette:a',kind:'palette',label:'A',tags:['group:blue'],contexts:['any'],tone:'mid',saturation:'balanced',seeds:{brand:'#123456'},source:{origin:'registered',license:'internal'},extra:'not used'}];
+  const load=()=>{calls++;return rows;};
+  for(const [tab,selected] of [['tokens',true],['custom',true],['sets',false]]){
+    assert.deepEqual(paletteInventoryPayload(tab,selected,210,load),{palettes:[],paletteCount:210});
+  }
+  assert.equal(calls,0);
+  for(const [tab,selected] of [['library',false],['sets',true]]){
+    const result=paletteInventoryPayload(tab,selected,210,load);
+    assert.equal(result.paletteCount,210);
+    assert.deepEqual(result.palettes,[{id:'palette:a',kind:'palette',label:'A',tags:['group:blue'],contexts:['any'],tone:'mid',saturation:'balanced',seeds:{brand:'#123456'}}]);
+    assert.ok(JSON.stringify(result.palettes).length<JSON.stringify(rows).length);
+  }
+  assert.equal(calls,2);
 });
