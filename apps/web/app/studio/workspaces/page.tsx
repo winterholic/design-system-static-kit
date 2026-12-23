@@ -21,6 +21,7 @@ export default async function WorkspacePage({searchParams}:Props){
  const href=(scenario:Case,m:'light'|'dark')=>'/studio/workspaces?'+new URLSearchParams({scenario,mode:m}).toString();
  return <PageShell eyebrow="Studio · 전문 작업 공간" title="전문 작업 공간" lead="등록된 목적 재료를 실제 페이지로 조립합니다. 합성 데이터의 읽기 전용 견본이며 실제 HTTP 요청·파일 저장·빌드를 수행하지 않습니다.">
   <StudioModeNav active="workspaces" assembleEnabled={platformReady()}/>
+  <p><Link href="/studio/layouts" prefetch={false}>레이아웃 작업대 · 등록 배치 재료 비교</Link></p>
   {!platformReady()?<Unavailable what="전문 작업 공간"/>:!valid?<section className="note" role="alert" data-testid="workspace-invalid"><p>지원하지 않는 견본 또는 표시 모드입니다. 내보내기를 제공하지 않습니다.</p><Link href="/studio/workspaces">기본 견본으로</Link></section>:
    <WorkspaceResult scenario={selected as Case} mode={mode as 'light'|'dark'} href={href}/>}
  </PageShell>;

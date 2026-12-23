@@ -121,10 +121,10 @@ function chartExport(view, selection) {
   return {ok: true, files, previewHtml: html, mode: 'platform'};
 }
 
-function layoutExport(view, selection) {
+export function layoutExport(view, selection, fills) {
   const {density = view.playground.defaults.density, mode = view.playground.defaults.mode} = selection;
   if (!['compact', 'comfortable', 'spacious'].includes(density) || !['light', 'dark'].includes(mode)) return {ok: false, reason: '레이아웃의 밀도 또는 모드 선택이 계약에 없습니다.'};
-  const assembled = assembleLayoutSpecimen(view.type, {density, mode, stable: true});
+  const assembled = assembleLayoutSpecimen(view.type, {density, mode, stable: true, ...(fills === undefined ? {} : {fills})});
   if (!assembled.ok) return {ok: false, reason: reasonOf(assembled)};
   const value = assembled.value;
   const html = standalone({title: view.label, mode, css: value.css, html: value.html});
