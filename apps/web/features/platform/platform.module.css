@@ -204,3 +204,5 @@
 .componentControls button[role="combobox"] { line-height:1.6; }
 .studioSwapControls button[id="s-set"][role="combobox"] { height:auto; min-height:var(--tap-min); align-items:center; }
 .studioSwapControls button[id="s-set"][role="combobox"] > span:first-child { min-width:0; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; overflow:visible; }
+
+.domainRequest{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:24rem;font-size:.8rem}
