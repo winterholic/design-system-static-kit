@@ -1,0 +1,3 @@
+# Style material → Studio handoff · 2026-12-23
+
+The style comparison previously built its own sample request and opened a separate Studio URL without the sample or display mode. This change derives the preview from the exact Studio URL via writeState/readState/requestOf. The existing ERP sample replaces the previous dashboard-only style sample; editorial uses the existing editorial sample. Other purposes retain default content. Mode is explicit and persists across style/material filters, related recommendations and Studio trial links. The selected material is still subject to Core approval; recommendation links remain trials, not guarantees. No new Core contract. Unit and browser handoff regression added; CI pending.
