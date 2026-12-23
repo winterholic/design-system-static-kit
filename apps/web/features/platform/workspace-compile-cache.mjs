@@ -3,7 +3,7 @@ import {createWorkspaceResultCache} from './workspace-result-cache.mjs';
 
 // One exact successful specimen per version/id/mode, regardless of preview,
 // export or legacy specialist entry point. Boards have their own eviction budget.
-export function createWorkspaceCompileCache({onCompile=()=>{},buildSpecimen=assembleWorkspaceSpecimen,buildBoard=assembleWorkspaceBoard,specimenBudget={maxEntries:64,maxBytes:24*1024*1024},boardBudget={maxEntries:12,maxBytes:8*1024*1024}}={}){
+export function createWorkspaceCompileCache({onCompile=()=>{},buildSpecimen=q=>assembleWorkspaceSpecimen(q,{retainForBoard:true}),buildBoard=assembleWorkspaceBoard,specimenBudget={maxEntries:64,maxBytes:24*1024*1024},boardBudget={maxEntries:12,maxBytes:8*1024*1024}}={}){
  const specimens=createWorkspaceResultCache(specimenBudget),boards=createWorkspaceResultCache(boardBudget);
  function cached(cache,key,build){
   const hit=cache.get(key);if(hit)return hit;
@@ -19,7 +19,7 @@ export function createWorkspaceCompileCache({onCompile=()=>{},buildSpecimen=asse
   return {...result,value};
  }
  function board(mode,layout,items,version=1){
-  return cached(boards,JSON.stringify([version,mode,layout,items]),()=>buildBoard({version,mode,layout,items}));
+  return cached(boards,JSON.stringify([version,mode,layout,items]),()=>buildBoard({version,mode,layout,items},{resolveSpecimen:q=>specimen(q.id,q.mode,q.version)}));
  }
  return {specimen,specialist,board,stats:()=>({specimens:specimens.stats(),boards:boards.stats()})};
 }

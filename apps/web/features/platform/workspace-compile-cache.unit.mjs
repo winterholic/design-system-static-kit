@@ -28,7 +28,7 @@ test('version, mode, board layout and ordered items remain distinct; board budge
   const r=c.board('light',layout,items,2);assert.ok(r.ok);assert.deepEqual(r,assembleWorkspaceBoard({version:2,mode:'light',layout,items}));
   assert.equal(c.board('light',layout,items,2),r);
  }
- assert.equal(calls,6);assert.equal(c.stats().boards.entries,1);assert.equal(c.specimen(id,'light'),a);assert.equal(c.specimen(id,'light',2),b);assert.equal(c.specimen(id,'dark'),dark);assert.equal(calls,6);
+ assert.equal(calls,7);assert.equal(c.stats().boards.entries,1);assert.equal(c.specimen(id,'light'),a);assert.equal(c.specimen(id,'light',2),b);assert.equal(c.specimen(id,'dark'),dark);assert.equal(calls,7);
 });
 test('failed requests never enter shared cache, oversized entries remain uncached and hot entries are retained',()=>{
  let calls=0;
@@ -37,4 +37,20 @@ test('failed requests never enter shared cache, oversized entries remain uncache
  const a=c.specimen('a','light');c.specimen('b','light');assert.equal(c.specimen('a','light'),a);c.specimen('c','light');assert.equal(c.specimen('a','light'),a);c.specimen('b','light');assert.equal(calls,4);
  c.specimen('huge','light');c.specimen('huge','light');c.specimen('invalid','light');c.specimen('invalid','light');
  assert.equal(calls,8);assert.equal(c.stats().specimens.entries,2);assert.ok(c.stats().specimens.bytes<=512);
+});
+
+test('overlapping boards reuse warmed exact specimens, including after layout and order changes',()=>{
+ let calls=0,children=0,boards=0;
+ const c=createWorkspaceCompileCache({onCompile:()=>calls++,buildSpecimen:q=>{children++;return assembleWorkspaceSpecimen(q,{retainForBoard:true});},buildBoard:(q,opts)=>{boards++;return assembleWorkspaceBoard(q,opts);}});
+ const items=['timeline:project','trade:ledger','expression:waveform'];
+ assert.ok(c.specimen(items[0],'light',2).ok);
+ for(const [layout,order] of [['columns',items],['stack',items],['stack',[items[2],items[0],items[1]]]]){
+  const r=c.board('light',layout,order,2);
+  assert.deepEqual(r,assembleWorkspaceBoard({version:2,mode:'light',layout,items:order}));
+  assert.equal(children,3);
+ }
+ assert.equal(boards,3);assert.equal(calls,6);
+ const before=children;
+ assert.equal(c.board('light','stack',[items[0],items[0]],2).ok,false);
+ assert.equal(children,before,'invalid board must not resolve any child');
 });
