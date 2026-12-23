@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assembleDesign,compileBlueprint,getPlatformMaterial,listPlatformMaterials} from '@winterholic/design-system-static-kit/service';
 import {listAllMaterials} from './material-library.mjs';
+import {DOMAIN_PAGE_SCENARIOS} from './domain-page-scenarios.mjs';
 import {API_WORKSPACE_PRESETS} from './workspace-presets.mjs';
 import {PAGE_COMPOSITION_PRESETS,PAGE_COMPOSITION_INCLUDE,pageCompositionSelection,pageCompositionRequest,pageCompositionChoices,pageCompositionDraft,appendPageComponent} from './page-composition.mjs';
 test('all existing page baselines are valid full pages with exact Blueprint replay',()=>{
- assert.equal(PAGE_COMPOSITION_PRESETS.length,10);
+ assert.equal(PAGE_COMPOSITION_PRESETS.length,4+2*DOMAIN_PAGE_SCENARIOS.length);
  for(const p of PAGE_COMPOSITION_PRESETS){
   const request=pageCompositionRequest(p),r=assembleDesign(request,{include:PAGE_COMPOSITION_INCLUDE});
   assert.ok(r.ok,p.id+': '+JSON.stringify(r.errors));const c=r.value.candidates[0];assert.ok(c.quality.ok);assert.ok(c.value.blueprint);
@@ -31,4 +32,15 @@ test('invalid or unbounded draft cannot change the chosen page contract',()=>{
  assert.equal(pageCompositionSelection(new URLSearchParams('preset=unknown')),null);
  assert.equal(pageCompositionSelection(new URLSearchParams('preset=api-pending&preset=ide')),null);
  const families=listAllMaterials(listPlatformMaterials,'purpose-family');assert.ok(families.length>100);
+});
+
+test('edited full page title reaches the canonical output with explicit components',()=>{
+ const base=pageCompositionRequest(PAGE_COMPOSITION_PRESETS[0]);
+ const changed={...base,content:{...base.content,title:'복합 페이지 변경 검증'}};
+ const result=assembleDesign(changed,{include:PAGE_COMPOSITION_INCLUDE});
+ assert.ok(result.ok,JSON.stringify(result.errors));
+ const output=result.value.candidates[0].value;
+ assert.ok(output.standalone.includes(changed.content.title));
+ assert.ok(output.standalone.includes('요청 정보'));
+ assert.equal(compileBlueprint(output.blueprint,{include:['html']}).value.html,output.standalone);
 });
