@@ -1254,7 +1254,7 @@ __defs["catalog/materials-field.mjs"] = function (exports, __m) {
 const {obj, str, arr, num, en} = __m("catalog/nodes.mjs");
 
 const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
-const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2', 'responsive-3']);
+const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2', 'responsive-3', 'responsive-4']);
 const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes', 'renderRevision']);
 /** 상태 화면 표지 노드의 라벨. 번호는 materials.states의 위치다. */
 const STATE_MARK = /^platform-state-(\d+)$/;
@@ -26084,13 +26084,17 @@ function responsiveQualityCSS(blueprint,html){
   if(html.includes('class="kit-chat-log"')){
     rules.push('@media(max-width:359px){.kit-chat-log li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--kit-sp-near)}.kit-chat-log li[data-from=me]{grid-template-columns:minmax(0,1fr) auto}.kit-chat-log li>div{display:contents}.kit-chat-log li>.kit-avatar{grid-row:1;grid-column:1}.kit-chat-log li .kit-chat-meta{grid-row:1;grid-column:2}.kit-chat-log li[data-from=me]>.kit-avatar{grid-column:2}.kit-chat-log li[data-from=me] .kit-chat-meta{grid-column:1}.kit-chat-log li .kit-bubble{grid-row:2;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:none;padding-inline:var(--kit-sp-item);font-size:min(var(--kit-t-body),16px);margin:0!important;overflow-wrap:anywhere}}');
   }
-  if(revision==='responsive-2'||revision==='responsive-3'){
+  if(revision==='responsive-2'||revision==='responsive-3'||revision==='responsive-4'){
     const templateCSS=qualityStudyCSS(blueprint,html,'quality-study-3');
     if(templateCSS)rules.push(templateCSS);
   }
-  if(revision==='responsive-3'){
+  if(revision==='responsive-3'||revision==='responsive-4'){
     const mediaCSS=mediaCompositionCSS(html);
     if(mediaCSS)rules.push(mediaCSS);
+  }
+  // Explicit KPI correction, scoped to the actual registered sparkline only.
+  if(revision==='responsive-4'&&html.includes('class="pf-spark"')){
+    rules.push('.kit-platform .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kit-platform .pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}');
   }
   return rules.length?'\n'+rules.join('\n')+'\n':'';
 }
@@ -28930,7 +28934,7 @@ function makeRenderer(b, design = null) {
     const plan = bentoPlan(n.children, {pair: rev2});
     const cells = plan.map(p => {
       const child=n.children[p.index], rendered=render(child,d);
-      const html=b.materials?.renderRevision==='responsive-3'&&child.type==='media'
+      const html=['responsive-3','responsive-4'].includes(b.materials?.renderRevision)&&child.type==='media'
         ? rendered.replace('preserveAspectRatio="xMidYMid slice"','preserveAspectRatio="xMidYMid meet"')
         : rendered;
       return `<div class="kit-bento-cell" data-cell="${p.cell}"${p.tail ? ' data-tail' : ''}>${html}</div>`;

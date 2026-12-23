@@ -12,7 +12,7 @@
 import {obj, str, arr, num, en} from './nodes.mjs';
 
 export const MATERIAL_ID = Object.freeze({type: 'string', minLength: 3, maxLength: 80, pattern: '^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9.-]*$'});
-export const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2', 'responsive-3']);
+export const RENDER_REVISIONS = Object.freeze(['responsive-1', 'responsive-2', 'responsive-3', 'responsive-4']);
 export const MATERIAL_KEYS = Object.freeze(['palette', 'subtokenSet', 'typeSystem', 'styleContext', 'families', 'surface', 'motion', 'background', 'media', 'states', 'purposes', 'renderRevision']);
 /** 상태 화면 표지 노드의 라벨. 번호는 materials.states의 위치다. */
 export const STATE_MARK = /^platform-state-(\d+)$/;

@@ -35,13 +35,17 @@ export function responsiveQualityCSS(blueprint,html){
   if(html.includes('class="kit-chat-log"')){
     rules.push('@media(max-width:359px){.kit-chat-log li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--kit-sp-near)}.kit-chat-log li[data-from=me]{grid-template-columns:minmax(0,1fr) auto}.kit-chat-log li>div{display:contents}.kit-chat-log li>.kit-avatar{grid-row:1;grid-column:1}.kit-chat-log li .kit-chat-meta{grid-row:1;grid-column:2}.kit-chat-log li[data-from=me]>.kit-avatar{grid-column:2}.kit-chat-log li[data-from=me] .kit-chat-meta{grid-column:1}.kit-chat-log li .kit-bubble{grid-row:2;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:none;padding-inline:var(--kit-sp-item);font-size:min(var(--kit-t-body),16px);margin:0!important;overflow-wrap:anywhere}}');
   }
-  if(revision==='responsive-2'||revision==='responsive-3'){
+  if(revision==='responsive-2'||revision==='responsive-3'||revision==='responsive-4'){
     const templateCSS=qualityStudyCSS(blueprint,html,'quality-study-3');
     if(templateCSS)rules.push(templateCSS);
   }
-  if(revision==='responsive-3'){
+  if(revision==='responsive-3'||revision==='responsive-4'){
     const mediaCSS=mediaCompositionCSS(html);
     if(mediaCSS)rules.push(mediaCSS);
+  }
+  // Explicit KPI correction, scoped to the actual registered sparkline only.
+  if(revision==='responsive-4'&&html.includes('class="pf-spark"')){
+    rules.push('.kit-platform .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kit-platform .pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}');
   }
   return rules.length?'\n'+rules.join('\n')+'\n':'';
 }
