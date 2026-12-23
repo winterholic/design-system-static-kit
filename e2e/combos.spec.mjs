@@ -30,10 +30,11 @@ test('every page of the list is reachable and together they cover every id exact
   await ready(page, '/combos/?ps=96');
   const seen = new Set();
   for (let p = 1; p <= PAGES96; p++) {
-    for (const id of await idsOnPage(page)) seen.add(id);
+    for (const id of await idsOnPage(page)) { expect(seen.has(id), 'duplicate combo '+id).toBe(false); seen.add(id); }
     if (p < PAGES96) {
       await page.locator('#pager-bottom [aria-label="다음 쪽"]').click();
       await expect(page.locator('#result-line')).toContainText((p + 1) + ' / ' + PAGES96 + '쪽');
+      await expect(page).toHaveURL(url => url.searchParams.get('p') === String(p + 1));
     }
   }
   expect(seen.size).toBe(TOTAL);
@@ -289,5 +290,24 @@ test('concepts: choosing a concept narrows the list to its templates and re-skin
   await page.locator('#view-details > summary').click();
   await expect(page.locator('#g-look')).toHaveValue('wine');
   await expect(page.locator('#g-type')).toHaveValue('poster');
+  expect(errors).toEqual([]);
+});
+
+test('rapid page changes retire old thumbnail work and keep the final page responsive', async ({page}) => {
+  const errors = watch(page);
+  await ready(page, '/combos/?ps=96&sort=template');
+  await expect.poll(() => page.locator('#grid iframe').count()).toBeGreaterThan(0);
+  // Do not wait for thumbnail loads between page changes; keyboard activation
+  // exercises the real pager without depending on pointer scroll positioning.
+  for (const target of [2, 3, 4, 5, 6]) {
+    await page.locator('#pager-top [aria-label="다음 쪽"]').press('Enter');
+    await expect(page.locator('#result-line')).toContainText(target + ' / ' + PAGES96 + '쪽');
+  }
+  await page.locator('#pager-top [aria-label="첫 쪽"]').press('Enter');
+  await expect(page.locator('#result-line')).toContainText('1 / ' + PAGES96 + '쪽');
+  await expect.poll(() => page.locator('#grid iframe').count(), {timeout:15000}).toBeGreaterThan(3);
+  expect(await idsOnPage(page)).toEqual(all.slice(0,96).map(c=>c.id));
+  expect(await page.locator('#grid iframe').count()).toBeLessThanOrEqual(24);
+  expect(await page.locator('#grid .combo-thumb').evaluateAll(els=>els.every(el=>el.querySelectorAll('iframe').length<=1))).toBe(true);
   expect(errors).toEqual([]);
 });
