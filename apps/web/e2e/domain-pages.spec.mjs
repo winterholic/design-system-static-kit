@@ -21,6 +21,6 @@ test('domain page normal and exception review, exact export, and device retentio
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
  await page.goto('/studio/domain-pages?scenario=invalid');
- await expect(page.getByRole('alert')).toBeVisible();
+ await expect(page.getByRole('alert').filter({hasText:'지원하지 않는 견본 요청이거나 Core를 사용할 수 없습니다.'})).toBeVisible();
  await expect(page.getByTestId('domain-page-html')).toHaveCount(0);
 });
