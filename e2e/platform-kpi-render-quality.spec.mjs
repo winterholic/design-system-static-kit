@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {assembleDesign,compileBlueprint,getPlatformMaterial} from '../src/service/index.mjs';
 import {settleLayout} from '../scripts/layout-quality/run.mjs';
 for(const mode of ['light','dark'])test('revision 4 KPI sparkline computed paint and bounds '+mode,async({page},info)=>{
- const r=assembleDesign({purpose:'work-dashboard',pattern:'dashboard-grid',mode,candidates:1,renderRevision:'responsive-3',components:[{purpose:'purpose:card.kpi',slot:'kpis',id:'trend-kpi',...structuredClone(getPlatformMaterial({id:'purpose:card.kpi'}).value.example)}]},{include:['blueprint']});
+ const r=assembleDesign({purpose:'work-dashboard',pattern:'dashboard-grid',mode,candidates:1,renderRevision:'responsive-3',components:['trend-kpi','trend-kpi-secondary'].map(id=>({purpose:'purpose:card.kpi',slot:'kpis',id,...structuredClone(getPlatformMaterial({id:'purpose:card.kpi'}).value.example)}))},{include:['blueprint']});
  expect(r.ok,JSON.stringify(r.errors)).toBe(true);
  const source=r.value.candidates[0].value.blueprint;
  const b=structuredClone(source);b.materials.renderRevision='responsive-4';
