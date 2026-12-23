@@ -45,7 +45,7 @@ export function responsiveQualityCSS(blueprint,html){
   }
   // Explicit KPI correction, scoped to the actual registered sparkline only.
   if(revision==='responsive-4'&&html.includes('class="pf-spark"')){
-    rules.push('.kit-platform .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kit-platform .pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}');
+    rules.push('.kit-shell .pf-spark .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kit-shell .pf-spark .ch-m{stroke:var(--kit-surface);stroke-width:1.5}');
   }
   return rules.length?'\n'+rules.join('\n')+'\n':'';
 }
