@@ -27,3 +27,11 @@ export function verifiedPaletteIndex(index, {engineVersion, catalogVersion, pale
       !setIds.every((id, i) => index.setIds[i] === id)) return null;
   return index.palettes;
 }
+
+/** Inventory is only rendered by the library or a selected palette's set
+ * workspace. Keep count accurate without serializing unused catalog records. */
+export function paletteInventoryPayload(tab, hasPalette, count, load) {
+  if(tab!=='library' && !(tab==='sets'&&hasPalette))return {palettes:[],paletteCount:count};
+  const palettes=load().map(({id,kind,label,tags,contexts,tone,saturation,seeds})=>({id,kind,label,tags,contexts,tone,saturation,seeds}));
+  return {palettes,paletteCount:count};
+}

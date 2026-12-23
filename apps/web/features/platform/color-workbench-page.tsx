@@ -2,7 +2,7 @@ import {PageShell} from '@/shell/PageShell';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {ENGINE_VERSION, CATALOG_VERSION} from '@/lib/api/preview-keys.mjs';
-import {projectPaletteLibrary, verifiedPaletteIndex} from './palette-library-index.mjs';
+import {projectPaletteLibrary, verifiedPaletteIndex, paletteInventoryPayload} from './palette-library-index.mjs';
 import {MaterialsNav} from '@/features/materials/MaterialsNav';
 import {platformReady, materials, material, recommend, proposeSets, matchPaletteSets, selectedColorDetail, paletteMetadata, assembleDesign} from './platform.server';
 import {first, shortId, readMode, PURPOSES} from './labels';
@@ -47,11 +47,11 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
   const query = await searchParams;
   if (!platformReady()) return <PageShell eyebrow="Library · 색" title="색상 작업대"><MaterialsNav current="color" /><p role="status">Core 색상 서비스를 사용할 수 없습니다.</p></PageShell>;
   const setRows = materials('subtoken-set');
-  const palettes = paletteLibrary(setRows);
   const activeTab = readColorWorkbenchTab(entry, first(query.tab));
   const rawPalette = entry === 'detail' ? paletteId ?? '' : first(query.palette) ?? (entry === 'color' ? 'static-kit' : '');
   const paletteKey = rawPalette.startsWith('palette:') ? rawPalette : `palette:${rawPalette}`;
   const selectedPalette = rawPalette ? material(paletteKey) : undefined;
+  const {palettes, paletteCount} = paletteInventoryPayload(activeTab, Boolean(selectedPalette), materials('palette').length, () => paletteLibrary(setRows));
   const selectedPaletteMetadata = (entry === 'detail' || activeTab === 'sets') && selectedPalette ? paletteMetadata(selectedPalette.id) : null;
   const mode = readMode(query.mode);
   const directSeeds = first(query.seeds) ?? '';
@@ -120,7 +120,7 @@ export async function ColorWorkbenchPage({entry, searchParams, paletteId, path:o
     <MaterialsNav current="color" />
     {!selectedExists ? <p role="alert">요청한 팔레트를 찾을 수 없습니다.</p> : null}
     <ColorWorkbench key={`${entry}:${JSON.stringify(query)}`} entry={entry} path={overridePath ?? (entry === 'custom' ? COLOR_PATHS.custom : entry === 'palettes' ? COLOR_PATHS.palettes : COLOR_PATHS.color)}
-      palettes={palettes} sets={setRows} palette={selectedPalette ?? null} paletteMetadata={selectedPaletteMetadata?.ok ? selectedPaletteMetadata.value : null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
+      palettes={palettes} paletteCount={paletteCount} sets={setRows} palette={selectedPalette ?? null} paletteMetadata={selectedPaletteMetadata?.ok ? selectedPaletteMetadata.value : null} activeTab={activeTab} mode={mode} selectedSet={selectedSet}
       initialFilters={initialFilters} browse={browse} proposals={serializedProposed} selectedDetail={selectedDetail} assembled={assembled} assemblyErrors={assemblyErrors} studioHref={studioHref}
       initialSeeds={directSeeds} customResult={customResult} customError={customError} />
   </PageShell>;

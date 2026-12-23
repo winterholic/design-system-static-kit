@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CATALOG_CATEGORIES, classifyCatalogMaterial, filterCatalogMaterials, catalogOverview,
-  readCatalogQuery, writeCatalogQuery, paginateCatalogMaterials, classificationLabels, KIND_LABELS, readCatalogKind,
+  readCatalogQuery, writeCatalogQuery, paginateCatalogMaterials, classificationLabels, KIND_LABELS, readCatalogKind, createCatalogSearchProjection,
 } from './catalog-model.mjs';
 
 const manifest = {requirements: [
@@ -89,4 +89,20 @@ test('material kind filters the existing full index without inventing categories
   assert.deepEqual(filterCatalogMaterials(rows,{kind:'palette',q:'ocean'}),[rows[0]]);
   assert.deepEqual(filterCatalogMaterials(rows,{kind:'subtoken-set'}),[rows[1]]);
   assert.deepEqual(filterCatalogMaterials(rows,{q:'ocean'}),rows);
+});
+
+test('static search pagination reuses the filtered projection without retaining unbounded query results',()=>{
+  let calls=0;
+  const project=createCatalogSearchProjection((rows,q)=>{calls++;return filterCatalogMaterials(rows,q);});
+  const rows=Array.from({length:75},(_,i)=>({id:'item:'+i,label:'button '+i,kind:'component',relatedCategories:['buttons']}));
+  const q={category:'all',q:'button',kind:''};
+  for(const page of [1,2,3,4,99,1]){
+    assert.deepEqual(project(rows,q,page),paginateCatalogMaterials(filterCatalogMaterials(rows,q),page));
+  }
+  assert.equal(calls,1);
+  const next={...q,q:'button 1'};
+  assert.deepEqual(project(rows,next,1),paginateCatalogMaterials(filterCatalogMaterials(rows,next),1));
+  assert.equal(calls,2);
+  project(rows,q,1);assert.equal(calls,3);
+  project([...rows],q,1);assert.equal(calls,4);
 });
