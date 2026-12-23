@@ -17,6 +17,7 @@ export default async function LayoutStudio({searchParams}:Props){
 }
 function LayoutResult({selection:s}:{selection:NonNullable<ReturnType<typeof layoutStudioSelection>>}){
  const view=catalogDetailView(s.id);
+ if(!view)return <p role="alert" data-testid="layout-studio-invalid">등록되지 않은 레이아웃입니다.</p>;
  const r=layoutStudioResult(s);
  const choices=layoutChoices();
  const densities=view.playground.axes.density as {value:string;label:string;ok:boolean;reason?:string}[];

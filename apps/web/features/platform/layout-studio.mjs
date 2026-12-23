@@ -19,13 +19,13 @@ export function layoutStudioHref(selection){
  const {id,density,mode,device}=selection;
  return '/studio/layouts?'+new URLSearchParams({layout:id,...(density?{density}:{}),mode,device:String(device)});
 }
-/** @param {NonNullable<ReturnType<typeof layoutStudioSelection>>} selection */
+/** @param {NonNullable<ReturnType<typeof layoutStudioSelection>>} selection @returns {{ok:false,reason:string}|{ok:true,files:Record<string,string>,manifest:unknown,previewHtml:string,renderUrl:string,exportUrl:string}} */
 export function layoutStudioResult(selection){
  const view=catalogDetailView(selection.id);
  if(!view||view.detail.kind!=='layout')return {ok:false,reason:'등록되지 않은 레이아웃입니다.'};
  const axes={density:selection.density,mode:selection.mode};
  const result=exportCatalogDetail(view,axes);
- if(!result.ok)return result;
+ if(!result.ok)return {ok:false,reason:result.reason};
  const base='/components/'+encodeURIComponent(selection.id);
  return {ok:true,files:result.files,manifest:result.manifest,previewHtml:result.previewHtml,
   renderUrl:base+'/render?'+new URLSearchParams(axes),
