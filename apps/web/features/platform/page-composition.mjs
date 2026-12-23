@@ -43,3 +43,17 @@ export function appendPageComponent(request,choice){
  let n=1;while(components.some(c=>c.id==='custom-'+n))n++;
  return {...request,components:[...components,{id:'custom-'+n,purpose:choice.id,slot:choice.slot,...structuredClone(choice.example)}]};
 }
+
+/** Ignore JSON formatting only; preserve array and property order for exact replay. */
+export function pageCompositionDirty(raw,base,applied){
+ const draft=pageCompositionDraft(raw,base);
+ return !draft||JSON.stringify(draft)!==JSON.stringify(applied);
+}
+/** Search metadata without compiling or mounting additional previews. */
+export function filterPageCompositionChoices(choices,query){
+ const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return choices.map((choice,index)=>({choice,index})).filter(({choice})=>{
+  const haystack=[choice.label,choice.id,choice.slot].join(' ').toLowerCase();
+  return words.every(word=>haystack.includes(word));
+ });
+}

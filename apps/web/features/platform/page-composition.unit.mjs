@@ -44,3 +44,19 @@ test('edited full page title reaches the canonical output with explicit componen
  assert.ok(output.standalone.includes('요청 정보'));
  assert.equal(compileBlueprint(output.blueprint,{include:['html']}).value.html,output.standalone);
 });
+
+test('formatting-only edits are clean but changed content and invalid input remain dirty',async()=>{
+ const {pageCompositionDirty}=await import('./page-composition.mjs');
+ const base=pageCompositionRequest(PAGE_COMPOSITION_PRESETS[0]);
+ assert.equal(pageCompositionDirty(JSON.stringify(base),base,base),false);
+ assert.equal(pageCompositionDirty(JSON.stringify({...base,content:{...base.content,title:'changed'}}),base,base),true);
+ assert.equal(pageCompositionDirty('{',base,base),true);
+});
+test('material metadata filtering preserves original choice indices and matches all terms',async()=>{
+ const {filterPageCompositionChoices}=await import('./page-composition.mjs');
+ const choices=[{id:'purpose:table.log-viewer',label:'로그',slot:'detail'},{id:'purpose:table.grid',label:'표',slot:'main'}];
+ assert.deepEqual(filterPageCompositionChoices(choices,'TABLE DETAIL'),[{choice:choices[0],index:0}]);
+ assert.deepEqual(filterPageCompositionChoices(choices,'표'),[{choice:choices[1],index:1}]);
+ assert.equal(filterPageCompositionChoices(choices,'missing').length,0);
+ assert.equal(filterPageCompositionChoices(choices,' ').length,2);
+});
