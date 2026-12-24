@@ -4,9 +4,11 @@ test('layout slot editing applies real Core output and failed drafts retain the 
  const editor=page.getByTestId('layout-slot-editor');
  await expect(editor).toBeVisible();
  const select=editor.getByLabel('primary 재료 1',{exact:true});
- await select.selectOption('purpose:card.article');
- // Ensure a distinct choice if the registered default is already article.
- if(await editor.getByRole('button',{name:'슬롯 조립 적용'}).isDisabled())await select.selectOption('purpose:card.feature');
+ const originalPurpose=await select.inputValue();
+ await select.selectOption(originalPurpose);
+ await expect(editor.getByRole('button',{name:'슬롯 조립 적용'})).toBeDisabled();
+ await select.selectOption(originalPurpose==='purpose:card.article'?'purpose:card.feature':'purpose:card.article');
+ await expect(editor.getByRole('button',{name:'슬롯 조립 적용'})).toBeEnabled();
  await editor.getByRole('button',{name:'슬롯 조립 적용'}).click();
  await expect(editor.locator('iframe')).toHaveAttribute('srcdoc',/data-purpose="card\.(article|feature)"/);
  const before=await editor.locator('iframe').getAttribute('srcdoc');
@@ -31,11 +33,19 @@ test('layout viewport changes preserve approved output and imports are guarded',
  const draft=editor.getByLabel('슬롯 JSON'),initial=JSON.parse(await draft.inputValue()),save=editor.getByTestId('layout-edit-export-bundle');
  await draft.fill(JSON.stringify(initial));await expect(save).toBeEnabled();
  const select=editor.getByLabel('primary 재료 1',{exact:true});
- await select.selectOption('purpose:card.article');
- if(await editor.getByRole('button',{name:'슬롯 조립 적용'}).isDisabled())await select.selectOption('purpose:card.feature');
+ const originalPurpose=await select.inputValue();
+ await select.selectOption(originalPurpose);
+ await expect(save).toBeEnabled();
+ await expect(draft).toHaveValue(JSON.stringify(initial));
+ const replacement=originalPurpose==='purpose:card.article'?'purpose:card.feature':'purpose:card.article';
+ await select.selectOption(replacement);
+ await expect(save).toBeDisabled();
  await editor.getByRole('button',{name:'슬롯 조립 적용'}).click();
- await expect(frame).toHaveAttribute('srcdoc',/data-purpose="card\.(article|feature)"/);
+ await expect(frame).toHaveAttribute('srcdoc',new RegExp('data-purpose="'+replacement.slice('purpose:'.length).replace('.','\\.')+'"'));
+ await expect(save).toBeEnabled();
+ await expect(select).toHaveValue(replacement);
  const approved=await frame.getAttribute('srcdoc'),approvedDraft=await draft.inputValue();
+ expect(JSON.parse(approvedDraft)).not.toEqual(initial);
  for(const width of [768,1280,320,390]){
   await editor.getByRole('button',{name:width+'px',exact:true}).click();
   await expect(frame).toHaveAttribute('width',String(width));

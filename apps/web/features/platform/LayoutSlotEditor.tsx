@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import styles from './platform.module.css';
+import {replaceLayoutPurpose} from './layout-draft-state.mjs';
 type Fill={slot:string;purpose:string;variant?:Record<string,unknown>;props?:Record<string,unknown>;content?:Record<string,unknown>};
 type Blueprint={schema:'dsk-layout-specimen/1';layout:string;density:string;mode:string;fills:Fill[]};
 type Slot={name:string;label:string;min:number;max:number;options:{id:string;label:string}[]};
@@ -26,7 +27,7 @@ export function LayoutSlotEditor({initialFiles,slots,renderUrl,device,title}:Pro
   }catch{if(ticket===revision.current)setImportError('견본 파일을 읽을 수 없습니다.');}
  }
  function change(fills:Fill[]){if(current){updateDraft(JSON.stringify({...current,fills},null,2)+'\n');}}
- function replace(i:number,purpose:string){if(current)change(current.fills.map((f,j)=>i===j?{slot:f.slot,purpose}:f));}
+ function replace(i:number,purpose:string){if(current){const fills=replaceLayoutPurpose(current.fills,i,purpose);if(fills!==current.fills)change(fills);}}
  function move(i:number,j:number){if(!current)return;const fills=[...current.fills];[fills[i],fills[j]]=[fills[j],fills[i]];change(fills);}
  async function apply(){
   if(active.current)return;
