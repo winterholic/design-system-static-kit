@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 
 const tools = ['list_design_system', 'get_design_schema', 'get_component_spec', 'validate_blueprint', 'compile_design', 'explain_design_decisions', 'assemble_design', 'assemble_blueprint', 'list_materials', 'get_material', 'list_platform_materials', 'get_platform_material', 'propose_subtoken_sets', 'assemble_components', 'recommend_materials', 'check_compatibility', 'list_edit_ops', 'apply_edit', 'list_workspace_specimens', 'assemble_workspace_specimen', 'assemble_workspace_board', 'list_native_studies', 'assemble_native_study', 'assemble_external_study'];
 
@@ -143,6 +144,9 @@ test('REST and MCP accept explicit 2.5 Blueprints and describe the warning field
 
 test('agent workflow: CLI, REST and MCP use identical platform inputs and results',async({baseURL,request})=>{
   test.setTimeout(120_000);
+  // Independent REST and MCP clients, isolated from other E2E callers while retaining the production rate budget.
+  const caller=()=>({'x-forwarded-for':randomUUID().replaceAll('-','').match(/.{4}/g).join(':')});
+  const restHeaders=caller(),mcpHeaders=caller();
   const directory=await mkdtemp(join(tmpdir(),'kit-channel-parity-'));
   const cliFile=fileURLToPath(new URL('../../../scripts/kit.mjs',import.meta.url));
   const client=new Client({name:'platform-channel-parity',version:'1.0.0'});
@@ -163,7 +167,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     ['propose','/api/v1/platform/propose-subtoken-sets','propose_subtoken_sets',{palette:'palette:not-registered'},proposeSubtokenSets({palette:'palette:not-registered'})],
   ];
   try{
-    await client.connect(new StreamableHTTPClientTransport(new URL('/api/mcp',baseURL)));
+    await client.connect(new StreamableHTTPClientTransport(new URL('/api/mcp',baseURL),{requestInit:{headers:mcpHeaders}}));
     const advertised=(await client.listTools()).tools.find(tool=>tool.name==='propose_subtoken_sets');
     expect(advertised.inputSchema.properties).toHaveProperty('palette');
     expect(advertised.inputSchema.properties).toHaveProperty('mode');
@@ -181,7 +185,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
       try{stdout=execFileSync(process.execPath,[cliFile,'platform',command,file],{encoding:'utf8',maxBuffer:8*1024*1024});expect(expected.ok).toBe(true);}
       catch(error){if(expected.ok||error.status!==1)throw error;stdout=error.stdout;}
       expect(JSON.parse(stdout)).toEqual(expected);
-      const response=await request.post(path,{data:args});
+      const response=await request.post(path,{headers:restHeaders,data:args});
       expect(response.ok()).toBe(expected.ok);
       expect(await response.json()).toEqual(expected);
       const result=await client.callTool({name,arguments:args});
@@ -193,7 +197,7 @@ test('agent workflow: CLI, REST and MCP use identical platform inputs and result
     for(const {revision,value:candidate} of candidates){
     expect(candidate.blueprint.materials.renderRevision).toBe(revision);
     const args={blueprint:candidate.blueprint,include:['html','css'],html:'full'};
-    const response=await request.post('/api/v1/compile',{data:args});
+    const response=await request.post('/api/v1/compile',{headers:restHeaders,data:args});
     expect(response.ok()).toBe(true);
     const compiled=await response.json();
     expect(compiled.value.html).toBe(candidate.standalone);
