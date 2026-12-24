@@ -24,3 +24,32 @@ test('new registered example is expanded; explicit content stays explicit; refus
   const out=editLayoutSpecimen(input);assert.equal(out.ok,false);assert.equal(out.files,undefined);
  }
 });
+
+test('all registered density and light/dark combinations replay the selected layout, reject blocked densities, and retain the exact export',()=>{
+ let accepted=0,rejected=0;
+ const evidence=[];
+ for(const row of layoutChoices()){
+  const slots=layoutSlotChoices(row.type);
+  const outcomes=[];
+  for(const density of ['compact','comfortable','spacious'])for(const mode of ['light','dark']){
+   const s=layoutStudioSelection(new URLSearchParams({layout:row.type,density,mode,device:'768'}));
+   assert.ok(s,row.type);
+   const result=layoutStudioResult(s);
+   if(!result.ok){assert.ok(result.reason);rejected++;outcomes.push({density,mode,ok:false,reason:result.reason});continue;}
+   accepted++;
+   const b=JSON.parse(result.files['blueprint.json']);
+   assert.equal(b.layout,row.type);assert.equal(b.mode,mode);assert.equal(b.density,density);
+   assert.ok(b.fills.length);assert.ok(result.previewHtml.includes('data-layout="'+row.type.slice(7)+'"'));
+   for(const f of b.fills)assert.ok(slots.find(s=>s.name===f.slot)?.options.some(o=>o.id===f.purpose),row.type+' '+f.purpose);
+   const edited=editLayoutSpecimen(b);assert.ok(edited.ok,row.type+': '+edited.reason);
+   for(const [name,content] of Object.entries(result.files))assert.equal(edited.files[name],content,row.type+' '+name);
+   outcomes.push({density,mode,ok:true});
+  }
+  assert.ok(outcomes.some(o=>o.ok&&o.mode==='light'),row.type);
+  assert.ok(outcomes.some(o=>o.ok&&o.mode==='dark'),row.type);
+  evidence.push({id:row.type,outcomes});
+ }
+ assert.equal(accepted+rejected,layoutChoices().length*6);
+ assert.ok(accepted>=layoutChoices().length*2);assert.ok(rejected>0);
+ console.log('LAYOUT_STUDIO_REPLAY '+JSON.stringify({accepted,rejected,layouts:evidence}));
+});
