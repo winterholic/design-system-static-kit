@@ -38,7 +38,7 @@ function LayoutResult({selection:s}:{selection:NonNullable<ReturnType<typeof lay
  </>;
  const preview=<section data-testid="layout-studio-result" data-layout={s.id} data-mode={s.mode} data-density={s.density}>
   <h2 className="section-title">{view.label}</h2>
-  <ul className={styles.chips} aria-label="화면 폭">{[1280,390].map(device=><li key={device}><Link prefetch={false} href={layoutStudioHref({...s,device})} aria-current={s.device===device?'true':undefined}>{device===1280?'데스크톱 1280':'모바일 390'}</Link></li>)}</ul>
+  <ul className={styles.chips} aria-label="기준 견본 화면 폭">{[1280,768,390,320].map(device=><li key={device}><Link prefetch={false} href={layoutStudioHref({...s,device})} aria-current={s.device===device?'true':undefined}>{device===1280?'데스크톱 1280':device===768?'태블릿 768':device===390?'모바일 390':'소형 모바일 320'}</Link></li>)}</ul>
   {r.ok?<LayoutSlotEditor key={r.renderUrl+'|'+s.device} initialFiles={r.files} slots={layoutSlotChoices(s.id)} renderUrl={r.renderUrl} device={s.device} title={view.label}/>:<p role="alert" data-testid="layout-studio-refused">{r.reason}</p>}
  </section>;
  const inspector=r.ok?<><p>기준 등록 견본의 상세 출력입니다. 편집한 결과는 미리보기 아래 현재 파일 다운로드를 사용하세요.</p><a data-testid="layout-studio-export" href={r.exportUrl} download="layout-files.json">기준 HTML·CSS·토큰·견본 Blueprint 묶음 (JSON)</a><h3 className={styles.ctlTitle}>기준 슬롯 채움</h3><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.files['blueprint.json']}</pre></>:<p>Core 거부: 내보내기를 제공하지 않습니다.</p>;

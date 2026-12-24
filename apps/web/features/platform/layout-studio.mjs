@@ -11,7 +11,7 @@ export function layoutStudioSelection(query){
  if(!view)return null;
  const density=query.get('density')??view.playground.defaults.density;
  const mode=query.get('mode')??'light',device=query.get('device')??'1280';
- if(!['compact','comfortable','spacious'].includes(density)||!['light','dark'].includes(mode)||!['390','1280'].includes(device))return null;
+ if(!['compact','comfortable','spacious'].includes(density)||!['light','dark'].includes(mode)||!['320','390','768','1280'].includes(device))return null;
  return {id,density,mode,device:Number(device)};
 }
 /** @param {{id:string,density?:string,mode:string,device:number}} selection */
