@@ -1,0 +1,23 @@
+.editor { min-width:0; }
+.fieldset { min-width:0; margin:0; padding:var(--space-3); border:1px solid var(--color-line); border-radius:var(--radius); }
+.fieldset legend { padding:0 var(--space-2); font-weight:var(--weight-strong); }
+.columns { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4); margin-bottom:var(--space-4); }
+@media(min-width:900px) { .columns { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; } }
+.controls { min-width:0; display:grid; gap:var(--space-3); align-content:start; }
+.controls h3,.controls p { margin:0; }
+.fields { display:grid; gap:var(--space-2); min-width:0; }
+.fields label,.controls details label { display:grid; gap:var(--space-1); min-width:0; }
+.controls input,.controls select,.controls textarea { min-width:0; max-width:100%; width:100%; box-sizing:border-box; font:inherit; }
+.controls textarea { resize:vertical; font-family:var(--font-mono); font-size:var(--text-sm); }
+.controls details summary { cursor:pointer; margin-bottom:var(--space-2); }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); min-width:0; }
+.actions button,.controls button { min-height:var(--tap-min); max-width:100%; overflow-wrap:anywhere; }
+.primary:not(:disabled),.actions button[aria-pressed="true"] { border-color:var(--color-accent); font-weight:var(--weight-strong); }
+.materials { display:grid; gap:var(--space-2); list-style:none; padding:0; margin:0; }
+.materials li { min-width:0; border:1px solid var(--color-line); border-radius:var(--radius); padding:var(--space-2); display:grid; gap:var(--space-2); }
+.materials code,.feedback { overflow-wrap:anywhere; }
+.note { color:var(--color-muted); font-size:var(--text-sm); }
+.feedback { padding:var(--space-2); background:var(--color-surface); border-radius:var(--radius); }
+.preview { max-width:100%; overflow-x:auto; margin-block:var(--space-3); border:1px solid var(--color-line); border-radius:var(--radius); }
+.preview iframe { display:block; border:0; max-width:none; }
+@media(max-width:360px) { .fieldset { padding-inline:var(--space-1); } }
