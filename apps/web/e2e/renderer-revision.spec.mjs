@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {assembleDesign,compileBlueprint} from '@winterholic/design-system-static-kit/service';
 
-for(const [revision,label] of [['responsive-1','반응형 개정판'],['responsive-2','템플릿 품질 개선판'],['responsive-3','이미지 구도 개선판']]) test('Studio explicitly selects and replays '+revision+' without changing legacy defaults',async({page,request})=>{
+for(const [revision,label] of [['responsive-1','반응형 개정판'],['responsive-2','템플릿 품질 개선판'],['responsive-3','이미지 구도 개선판'],['responsive-4','KPI 추세선 개선판']]) test('Studio explicitly selects and replays '+revision+' without changing legacy defaults',async({page,request})=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/studio/assemble?purpose=saas-landing&step=swap');
   const read=async id=>JSON.parse(await page.getByTestId(id).getAttribute('data-request'));

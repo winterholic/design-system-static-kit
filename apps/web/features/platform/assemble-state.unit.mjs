@@ -415,7 +415,7 @@ test('multi-chart URL rejects malformed, oversized, mixed and over-capacity inpu
 });
 
 
-for (const revision of ['responsive-1','responsive-2','responsive-3']) test('renderer revision '+revision+' is explicit through Studio share, material edits, purpose changes and Core replay', () => {
+for (const revision of ['responsive-1','responsive-2','responsive-3','responsive-4']) test('renderer revision '+revision+' is explicit through Studio share, material edits, purpose changes and Core replay', () => {
   const base = stateFrom('purpose=saas-landing&step=swap');
   assert.equal(Object.hasOwn(requestOf(base), 'renderRevision'), false);
   const revised = stateFrom('purpose=saas-landing&step=swap&renderRevision='+revision);

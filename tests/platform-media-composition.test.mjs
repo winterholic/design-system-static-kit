@@ -20,7 +20,7 @@ test('media composition changes only explicit revision 3 and only direct bento m
  assert.equal(mediaCompositionCSS('<main>no media</main>'),'');
 });
 test('public assembly and replay accepts third revision without implicit activation',()=>{
- assert.deepEqual([...RENDER_REVISIONS],['responsive-1','responsive-2','responsive-3']);
+ assert.deepEqual([...RENDER_REVISIONS],['responsive-1','responsive-2','responsive-3','responsive-4']);
  const request={purpose:'saas-landing',candidates:1,content:{features:[{title:'A',body:'a'},{title:'B',body:'b'}]}};
  const include=['blueprint','standalone','css','manifest'];
  for(const renderRevision of [undefined,...RENDER_REVISIONS]){
