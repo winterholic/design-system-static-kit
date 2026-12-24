@@ -110,13 +110,14 @@ export function catalogDetailView(type) {
 const standalone = ({title, mode, css, html, script = '', version = PLATFORM_CONTRACT_VERSION}) =>
   `<!doctype html>\n<html lang="ko" data-theme="${mode}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"><meta name="color-scheme" content="${mode}"><meta name="generator" content="Static Kit platform ${version}"><title>${escapeHTML(title)}</title><style>\n${css}</style></head><body>${html}${script ? `<script>${script}</script>` : ''}</body></html>\n`;
 
-function chartExport(view, selection) {
+export function chartExport(view, selection, data) {
   const density = selection.density ?? view.playground.defaults.density;
   if (!['compact', 'comfortable', 'spacious'].includes(density)) return {ok: false, reason: `지원하지 않는 차트 밀도입니다: ${density}`};
-  const chart = renderChartPreset(view.type, {...view.example, density});
+  const input = data === undefined ? {...view.example, density} : data;
+  const chart = renderChartPreset(view.type, input);
   if (!chart.ok) return {ok: false, reason: chart.errors?.map(item => item.message).join(' ') ?? '차트 재료를 검증하지 못했습니다.'};
   const html = standalone({title: view.label, mode: 'light', css: `${chartCSS}\n.kit-chart{max-width:none;margin:0}`, html: chart.value.html});
-  const blueprint = {schema: 'dsk-chart-preset/1', preset: view.type, density, data: {...view.example, density}};
+  const blueprint = {schema: 'dsk-chart-preset/1', preset: view.type, density, data: input};
   const files = {'index.html': html, 'tokens.css': `${chartCSS}\n.kit-chart{max-width:none;margin:0}\n`, 'tokens.json': pretty({tokens: view.detail.tokens}), 'blueprint.json': pretty(blueprint)};
   return {ok: true, files, previewHtml: html, mode: 'platform'};
 }
