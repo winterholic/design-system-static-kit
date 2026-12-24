@@ -80,7 +80,8 @@ export function componentMaterials() {
       a11y: {rules: ['R05', ...ruleIds.filter(r => ['R03', 'R14', 'R16', 'R17'].includes(r))], ...(A11Y[type] ?? {})},
       validation: {rules: ruleIds, codes: codesOf(ruleIds)},
       examples: spec.example ? [structuredClone(spec.example)] : [],
-      quality: spec.example ? {status: 'verified', evidence: ['tests/catalog.test.mjs:116']} : {status: 'implemented', evidence: []},
+      quality: type === 'plan' ? {status: 'verified', evidence: ['tests/plan-card-quality.test.mjs:36', 'tests/plan-card-quality.test.mjs:68']}
+        : spec.example ? {status: 'verified', evidence: ['tests/catalog.test.mjs:116']} : {status: 'implemented', evidence: []},
       tags: [spec.group, type],
       ext: {nodeType: type, group: spec.group, fields: Object.keys(spec.fields), required: [...requiredOf(spec)]},
     });
@@ -205,7 +206,7 @@ export function recipeMaterials() {
   }));
 }
 
-const PRIMITIVE_EVIDENCE = {flow: ['tests/layout.test.mjs:13', 'tests/layout.test.mjs:34'], bento: ['tests/layout.test.mjs:49']};
+const PRIMITIVE_EVIDENCE = {flow: ['tests/layout.test.mjs:13', 'tests/layout.test.mjs:34'], bento: ['tests/layout.test.mjs:49'], cluster: ['tests/cluster-primitive-quality.test.mjs:6', 'tests/cluster-primitive-quality.test.mjs:22']};
 export function layoutPrimitiveMaterials() {
   return PRIMITIVES.map(p => defineMaterial({
     id: materialId('layout-primitive', p.id), kind: 'layout-primitive', category: 'layout-navigation', label: p.name,
