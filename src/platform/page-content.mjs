@@ -90,6 +90,7 @@ function contentShapeDiagnostics(content) {
   }
   const table = content.table;
   if (plain(table)) {
+    if (table.showTitle !== undefined && typeof table.showTitle !== 'boolean') fail('$.content.table.showTitle', 'showTitle은 불리언입니다');
     if (Array.isArray(table.columns)) table.columns.forEach((column, i) => {
       if (typeof column !== 'string' && !plain(column)) fail('$.content.table.columns[' + i + ']', '열은 문자열 또는 객체입니다');
     });
@@ -289,7 +290,7 @@ const tablePurposeContent = (t, sourceRows = t.rows) => {
     });
     return Object.fromEntries([...entries].map(([key, value]) => [key, String(value ?? '')]));
   });
-  return {title: t.title ?? '표', ...(t.caption ? {note: t.caption} : {}), columns, rows, ...(t.totals ? {totals: t.totals} : {}), ...(t.totalLabel ? {totalLabel: t.totalLabel} : {}), ...(t.tones ? {tones: t.tones} : {})};
+  return {title: t.title ?? '표', ...(t.kind !== 'analytic' && t.showTitle === true ? {showTitle: true} : {}), ...(t.caption ? {note: t.caption} : {}), columns, rows, ...(t.totals ? {totals: t.totals} : {}), ...(t.totalLabel ? {totalLabel: t.totalLabel} : {}), ...(t.tones ? {tones: t.tones} : {})};
 };
 
 /** 필수 슬롯에 콘텐츠가 없으면 템플릿 뼈대의 내용을 넣는다(출처 skeleton으로 남는다). */

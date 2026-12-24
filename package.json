@@ -24,6 +24,7 @@
     "coverage:materials": "node scripts/generate-material-coverage.mjs",
     "coverage:materials:check": "node scripts/generate-material-coverage.mjs --check",
     "kit": "node scripts/kit.mjs",
+    "kit:adopt": "node scripts/adopt-cli.mjs",
     "test:browser": "playwright test",
     "test:lab": "node scripts/test-lab/generate.mjs && node scripts/test-lab/check.mjs && node scripts/test-lab/index.mjs",
     "test:lab-verify": "node scripts/test-lab/generate.mjs --verify",

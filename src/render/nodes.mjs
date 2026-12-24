@@ -118,7 +118,7 @@ export function makeRenderer(b, design = null) {
     const plan = bentoPlan(n.children, {pair: rev2});
     const cells = plan.map(p => {
       const child=n.children[p.index], rendered=render(child,d);
-      const html=b.materials?.renderRevision==='responsive-3'&&child.type==='media'
+      const html=['responsive-3','responsive-4'].includes(b.materials?.renderRevision)&&child.type==='media'
         ? rendered.replace('preserveAspectRatio="xMidYMid slice"','preserveAspectRatio="xMidYMid meet"')
         : rendered;
       return `<div class="kit-bento-cell" data-cell="${p.cell}"${p.tail ? ' data-tail' : ''}>${html}</div>`;

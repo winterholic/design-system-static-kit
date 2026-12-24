@@ -109,6 +109,27 @@ npm run kit -- check ./approved-page
 
 MCP에서 동일한 요청을 `assemble_design`의 인자로 전달하고 include에 blueprint를 지정하면 `validate_blueprint`, `compile_design`으로 재현할 수 있습니다.
 
+### 여러 독립 페이지 일괄 내보내기
+
+`batch.json`에는 최대 12개의 독립 페이지 요청을 넣습니다.
+
+```json
+{
+  "pages": [
+    {"id":"overview","request":{"purpose":"work-dashboard","content":{"title":"운영 현황","kpis":[{"label":"완료","value":"7"}],"table":{"title":"업무","columns":["업무","상태"],"rows":[["검토","완료"]]}}}},
+    {"id":"docs","request":{"purpose":"editorial-docs","content":{"title":"운영 가이드","sections":[{"title":"시작","body":"업무 절차"}]}}}
+  ]
+}
+```
+
+```sh
+npm run kit -- platform-export-batch batch.json --out ./approved-pages
+npm run kit -- check ./approved-pages/overview
+npm run kit -- check ./approved-pages/docs
+```
+
+각 ID는 1–64자 소문자 영숫자 및 내부 하이픈으로 된 고유한 경로 조각이며 예약 장치 이름은 사용할 수 없습니다. 모든 페이지의 Core 승인 및 정확한 재컴파일을 완료한 후 새 상위 디렉터리를 생성합니다. 잘못된 요청은 어떤 결과도 쓰지 않으며, 출력 중 실패하면 이번 호출이 생성한 관리 파일만 정리하고 정리 성공 여부를 반환합니다. 기존 파일 및 디렉터리를 덮어쓰지 않습니다. 출력 폴더의 동시 수정이나 프로세스 강제 종료에 대한 트랜잭션 보장은 없습니다. 성공 보고서는 페이지별 무결성 및 품질 결과를 포함합니다. 전체 요청은 기존 CLI JSON 크기 제한을 따릅니다. 이 기능은 독립 페이지 묶음이며 공통 상태, 라우팅, 앱 코드 생성 또는 디자인의 사람 승인까지 제공하지 않습니다.
+
 ## 웹 개발 서버
 
 ```sh

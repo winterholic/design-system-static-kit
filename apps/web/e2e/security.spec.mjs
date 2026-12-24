@@ -43,8 +43,9 @@ test('Explore 미리보기 iframe 은 같은 출처 render 주소만 쓴다', as
 const OVERSIZED = 'x'.repeat(600 * 1024); // 본문 상한(512KiB)보다 크다.
 
 test('REST: 상한을 넘는 본문은 413 PAYLOAD_TOO_LARGE 로 거부한다', async ({request}) => {
+  const headers = callerHeaders();
   for (const path of ['/api/v1/validate', '/api/v1/compile']) {
-    const response = await request.post(path, {data: {blueprint: {title: OVERSIZED}}});
+    const response = await request.post(path, {headers, data: {blueprint: {title: OVERSIZED}}});
     expect(response.status(), path).toBe(413);
     expect(await response.json()).toMatchObject({ok: false, errors: [expect.objectContaining({code: 'PAYLOAD_TOO_LARGE'})]});
   }
