@@ -404,7 +404,7 @@
       "previewUrl": "/previews/1d80c07155966764661fa6ebfaf31d53.svg",
       "variantsCount": 0,
       "statesCount": 0,
-      "qualityStatus": "implemented",
+      "qualityStatus": "verified",
       "license": "MIT",
       "url": "/components/layout-primitive:cluster",
       "purpose": "나열 배치 원형입니다.",

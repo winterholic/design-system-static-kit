@@ -1,7 +1,7 @@
 {
   "schemaVersion": "catalog-index/1.0",
   "catalogVersion": "2.4.0",
-  "contentHash": "8e1eaba0368a35fe447d3b96397db9e0",
+  "contentHash": "386c06194ef0603deddb8f8011bfe80f",
   "categories": [
     {
       "id": "all",
@@ -19960,7 +19960,7 @@
       "previewUrl": "/previews/1d80c07155966764661fa6ebfaf31d53.svg",
       "variantsCount": 0,
       "statesCount": 0,
-      "qualityStatus": "implemented",
+      "qualityStatus": "verified",
       "license": "MIT",
       "url": "/components/layout-primitive:cluster",
       "purpose": "나열 배치 원형입니다.",
