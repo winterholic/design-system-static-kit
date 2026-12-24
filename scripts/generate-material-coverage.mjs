@@ -45,6 +45,7 @@ import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs';
 import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
+import {chartSpecimenProbe, layoutSpecimenProbe} from './materials/studio-specimen-probe.mjs';
 import {VISUALS, evaluatePurposeStudioHandoff} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {computeFamilySignature} from '../apps/web/features/platform/purpose-handoff-signature.server.mjs';
 import {SCENARIOS, typeDomainContext, typeDomainScenario} from '../apps/web/features/platform/type-scenarios.mjs';
@@ -758,6 +759,8 @@ function buildSurfaces() {
       ids: () => [...['palette', 'subtoken-set', 'type-system', 'family', 'surface', 'motion', 'background', 'media'].flatMap(platformList), ...ofKind('axis-value').filter(a => ['shell', 'width', 'density'].includes(a.axis)).map(a => a.id)].filter(probeOk)},
     {id: 'web:/studio/assemble#swap-layout', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx', 'apps/web/features/platform/assemble-state.ts', 'apps/web/features/platform/SwapSelect.tsx', 'apps/web/app/api/studio/option-availability/route.ts'], needs: ["materials('layout')", 'LAYOUT_PAGE_PATTERN', 'options={layoutOptions} validateBeforeSelect', '/api/studio/option-availability', 'withQueryChoice(state,', 'requestOf(next, 1)', 'probeDesign(candidate,', 'patternOfLayout(state.layout)'],
       ids: () => platformList('layout').filter(id => probes.get(id)?.studioProbe?.ok === true)},
+    {id: 'web:/studio/charts', role: 'studio', files: ['apps/web/app/studio/charts/page.tsx', 'apps/web/features/platform/chart-studio.mjs', 'apps/web/features/platform/ChartDataEditor.tsx', 'apps/web/app/api/studio/chart-edit/route.ts', 'apps/web/app/components/[componentId]/page.tsx'], needs: ['chartChoices', 'chartSelection', 'defaultChartSpecimen', 'editChartSpecimen', 'chart-data-editor', 'srcDoc=', '/api/studio/chart-edit', 'Studio 차트 데이터 작업대에서 열기'], ids: () => ofKind('chart-preset').map(record => record.id).filter(id => probes.get(id)?.chartSpecimen?.ok === true)},
+    {id: 'web:/studio/layouts', role: 'studio', files: ['apps/web/app/studio/layouts/page.tsx', 'apps/web/features/platform/layout-studio.mjs', 'apps/web/features/platform/LayoutSlotEditor.tsx', 'apps/web/features/platform/layout-slot-edit.mjs', 'apps/web/app/api/studio/layout-edit/route.ts'], needs: ['layoutChoices', 'layoutStudioSelection', 'layoutStudioResult', 'layoutSlotChoices', 'editLayoutSpecimen', 'layout-slot-editor', 'layout-edit-export-bundle', '/api/studio/layout-edit'], ids: () => platformList('layout').filter(id => probes.get(id)?.layoutSpecimen?.ok === true)},
     {id: 'web:/studio/assemble#direction', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx'], needs: ["recommend({kind: 'style-context'", 'slice(0, 6)'], ids: () => [...directionStyles].filter(probeOk)},
     {id: 'web:/studio/assemble#state-patterns', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['spat', 'state-pattern'], ids: () => platformList('state-pattern').filter(probeOk)},
     {id: 'web:/materials/styles#studio-link', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx'], needs: ['Studio에서 쓰기', 'probe.ok', 'writeState'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media'].flatMap(platformList).filter(probeOk)},
@@ -977,7 +980,7 @@ function legacyProbe(rec, kind) {
       if (rec.ext?.options?.dataSchema) {
         const chart = renderChartPreset(rec.id);
         if (typeof chart !== 'string' || !chart.includes('<svg') || !chart.includes('<table')) return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: false, reason: chart?.errors?.[0]?.message ?? 'SVG 또는 요약 테이블이 비어 있다'};
-        return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: true, qualityOk: true, htmlBytes: chart.length, cssBytes: 0, outputHash: sha(chart), blueprintHasId: null, manifestHasId: null};
+        return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: true, qualityOk: true, htmlBytes: chart.length, cssBytes: 0, outputHash: sha(chart), blueprintHasId: null, manifestHasId: null, chartSpecimen: chartSpecimenProbe(rec.id)};
       }
       const doc = isolatedDoc(rec, rec.examples[0]);
       return done(doc && compileHtml(doc), 'compileBlueprint(isolated chart node)');
@@ -1043,7 +1046,7 @@ function probeOf(entity) {
     }
     if (kind === 'layout') {
       const studioProbe = studioLayoutProbe(record.id);
-      return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {})};
+      return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {}), layoutSpecimen: layoutSpecimenProbe(record.id)};
     }
     if (kind === 'layout-component') return layoutComponentProbe(record);
     return assembleProbe(record, kind);
@@ -1186,6 +1189,8 @@ for (const [id, entity] of [...entities.entries()].sort(([a], [b]) => (a < b ? -
       probe: {method: probe.method, ran: probe.ran, ok: probe.ok, ...(probe.purpose ? {purpose: probe.purpose, mode: probe.mode} : {}), ...(probe.domainContext ? {domainContext: probe.domainContext} : {}), ...(probe.visual ? {visual: probe.visual} : {}), ...(probe.reason ? {reason: probe.reason} : {}), ...(probe.qualityOk !== undefined ? {qualityOk: probe.qualityOk} : {})},
       ...(probe.studioProbe ? {studioProbe: probe.studioProbe} : {}),
       ...(probe.foundationSpecimen ? {foundationSpecimen: probe.foundationSpecimen} : {}),
+      ...(probe.chartSpecimen ? {chartSpecimen: probe.chartSpecimen} : {}),
+      ...(probe.layoutSpecimen ? {layoutSpecimen: probe.layoutSpecimen} : {}),
       outputHash: probe.outputHash ?? null, duplicateOutputOf: duplicatesOf(id),
     },
   });
