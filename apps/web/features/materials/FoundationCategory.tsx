@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import {valueFacts} from './FoundationSamples';
+import {foundationStudioHref} from '../platform/foundation-studio.mjs';
 import {foundationExhibit} from './materials.server';
 import {backgroundDecoration, borderDeclaration, categoryDefinitionCount, FOUNDATION_CATEGORIES, layoutPreviewGrid} from './foundations-exhibit.mjs';
 import type {FoundationAxis} from './types';
@@ -27,6 +28,7 @@ function Spacing({data}: {data: Exhibit}) {
     <ul className={styles.exhibitGrid}>
       {data.rows.map((material: AnyRecord) => <li key={material.id} className={styles.exhibitCard}>
         <h3>{material.density} · {material.label}</h3>
+        <Link prefetch={false} href={foundationStudioHref({material:material.id})} data-testid="foundation-studio-handoff">Studio에서 실제 간격 견본 보기</Link>
         <div className={styles.spacingSample} aria-label={`${material.density} 간격 시각 예시`}>
           {data.roles.map((role: AnyRecord) => {
             const token = material.roles[role.id];
@@ -147,11 +149,11 @@ function Icon({data}: {data: Exhibit}) {
       </ul>
       <Facts title="권리·사용 조건">
         <span>in-repository-original · internal</span>
-        <span>Core 내부 원본 아이콘 87종 전체. 의미 전달에는 접근 가능한 이름을 제공하고 장식용 SVG는 숨깁니다.</span>
+        <span>Core 내부 원본 아이콘 전체. 의미 전달에는 접근 가능한 이름을 제공하고 장식용 SVG는 숨깁니다.</span>
       </Facts>
     </li>
     {data.rows.map((area: AnyRecord) => <li key={area.id} className={styles.exhibitCard}>
-      <h3>{area.area}</h3><p className={styles.cardMeta}>{area.family} · {area.viewBox} · stroke {area.strokeWidth}px · 정렬 {area.alignment} · 최소 {area.minSize}px</p>
+      <h3>{area.area}</h3><Link prefetch={false} href={foundationStudioHref({material:area.id})} data-testid="foundation-studio-handoff">Studio에서 실제 아이콘 견본 보기</Link><p className={styles.cardMeta}>{area.family} · {area.viewBox} · stroke {area.strokeWidth}px · 정렬 {area.alignment} · 최소 {area.minSize}px</p>
       <ul className={styles.iconGrid}>{area.symbols.map((name: string) => {
         const icon = byId.get(name) as AnyRecord | undefined;
         return <li key={name} className={styles.iconCell}>{icon && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon.paths.map((path: string, index: number) => <path key={index} d={path} fill="none" stroke="currentColor" strokeWidth={area.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}</svg>}<span>{name}</span></li>;

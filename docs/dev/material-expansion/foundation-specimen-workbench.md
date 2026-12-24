@@ -1,0 +1,11 @@
+# Selected foundation material workbench
+
+Scope: existing §9.3 spacing and §9.7 icon area materials. The catalogue already shows 3 densities/9 role distances and 16 original icon areas; the old Material Coverage generator did not prove those particular catalogue surfaces, and there was no direct selected-material Studio output/download path. No new material IDs or default renderer revisions have been introduced.
+
+- Existing Foundations spacing and icon cards link to a selected Studio specimen. Only one selected registered ID is rendered; the URL records its display mode and one of four actual viewport widths (320/390/768/1280). Other catalogue content remains unchanged.
+- Core `assembleFoundationSpecimen` uses the existing spacingCSS/renderSpacingSample or iconCSS/renderAreaIcon functions and fixed registered static-kit color tokens. Each spacing role uses its real padding/gap declaration; each selected icon area's allowlist is shown at nominal and minimum sizes with informative and decorative variants.
+- Exact Core output is displayed in a sandbox iframe. Both HTML and the five-file JSON bundle come directly from that same result; `request.json` can replay it through the Core service. No free HTML, token, symbol or custom color input; unsupported/ambiguous links produce no preview or download.
+- This is an explicit standalone Foundation specimen, not a normal validated page Blueprint, a new page request key, a public REST/MCP assembly operation or a consumer managed directory. The existing platform/legacy output, rate limits and contract versions are unchanged. The generated coverage evidence keeps normal page expression false and records specimen proof separately.
+- Existing styles, layout and chart workbenches are independent. Human visual approval and native/mobile browser coverage beyond actually executed tests remain separate.
+
+Checks: Core all 19 materials × two modes, exact replay, unknown material/mode/keys rejection, direct Core CSS/SVG bytes, sandbox non-executable contract; Studio URL fixture all modes and widths; browser spec asserts computed spacing and actual icon dimensions, handoff and exact export. Run the official material-coverage generator on the integrated candidate before merging; its scope is not increased by manually editing JSON.

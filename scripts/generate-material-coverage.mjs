@@ -45,6 +45,7 @@ import {renderChartPreset} from '../src/render/chart-presets.mjs';
 import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs';
 import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
+import {chartSpecimenProbe, layoutSpecimenProbe} from './materials/studio-specimen-probe.mjs';
 import {VISUALS, evaluatePurposeStudioHandoff} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {computeFamilySignature} from '../apps/web/features/platform/purpose-handoff-signature.server.mjs';
 import {SCENARIOS, typeDomainContext, typeDomainScenario} from '../apps/web/features/platform/type-scenarios.mjs';
@@ -744,6 +745,8 @@ function buildSurfaces() {
     {id: 'web:/materials/typography', role: 'catalog', files: ['apps/web/app/materials/typography/page.tsx', 'apps/web/features/platform/TypeCompare.tsx'], needs: ['typeView', "materials('type-system')"], ids: () => [...(ok(typeView) ? typeView.value.presets.map(p => `type-role-preset:${p.id}`) : []), ...platformList('type-system')]},
     {id: 'web:/materials/styles', role: 'catalog', files: ['apps/web/app/materials/styles/page.tsx'], needs: ["materials('style-context')", 'OTHER_KINDS', 'materials(kind)'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media', 'state-pattern'].flatMap(platformList)},
     {id: 'web:/materials/foundations', role: 'catalog', files: ['apps/web/app/materials/foundations/page.tsx', 'apps/web/features/materials/materials.server.ts'], needs: ['foundationAxes', 'iconRows', 'layoutPrimitives', "listCatalog({kind: 'icons'"], ids: () => [...foundationAxes, ...catalogRows('icons', {fields: ['id']}).map(r => `icon:${r.id}`), ...(ok(foundations) ? foundations.value.layoutPrimitives.map(m => m.id) : [])]},
+    {id: 'web:/materials/foundations#registered-spacing-icons', role: 'catalog', files: ['apps/web/app/materials/foundations/page.tsx', 'apps/web/features/materials/materials.server.ts', 'apps/web/features/materials/FoundationCategory.tsx'], needs: ['FoundationCategory', 'SPACING_MATERIALS', 'ICON_MATERIALS', 'foundationStudioHref', 'foundation-studio-handoff'], ids: () => [...platformList('spacing'), ...platformList('icon')].filter(id => probes.get(id)?.foundationSpecimen?.ok === true)},
+    {id: 'web:/studio/foundations', role: 'studio', files: ['apps/web/app/studio/foundations/page.tsx', 'apps/web/features/platform/foundation-studio.mjs', 'apps/web/features/platform/FoundationExport.tsx', 'apps/web/features/materials/FoundationCategory.tsx'], needs: ['foundationStudioSelection', 'assembleFoundationSpecimen', 'foundationChoices', 'foundation-studio-preview', 'srcDoc=', 'foundation-export-files', 'foundation-studio-handoff'], ids: () => [...platformList('spacing'), ...platformList('icon')].filter(id => probes.get(id)?.foundationSpecimen?.ok === true)},
     {id: 'web:/materials/foundations/[axis]', role: 'detail', files: ['apps/web/app/materials/foundations/[axis]/page.tsx'], needs: ['foundationAxes', 'generateStaticParams'], ids: () => [...foundationAxes, ...foundationAxes.flatMap(a => axisValueIds(a.slice('axis:'.length)))]},
     {id: 'web:/explore', role: 'catalog', files: ['apps/web/features/explore/designs.server.ts', 'apps/web/app/explore/page.tsx'], needs: ['curatedDesigns', "rows('templates'"], ids: () => [...explore.templates, ...explore.themes, ...explore.palettes]},
     {id: 'web:/explore/[designId]', role: 'detail', files: ['apps/web/app/explore/[designId]/page.tsx'], needs: ['findDesign'], ids: () => [...explore.templates]},
@@ -756,6 +759,8 @@ function buildSurfaces() {
       ids: () => [...['palette', 'subtoken-set', 'type-system', 'family', 'surface', 'motion', 'background', 'media'].flatMap(platformList), ...ofKind('axis-value').filter(a => ['shell', 'width', 'density'].includes(a.axis)).map(a => a.id)].filter(probeOk)},
     {id: 'web:/studio/assemble#swap-layout', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx', 'apps/web/features/platform/assemble-state.ts', 'apps/web/features/platform/SwapSelect.tsx', 'apps/web/app/api/studio/option-availability/route.ts'], needs: ["materials('layout')", 'LAYOUT_PAGE_PATTERN', 'options={layoutOptions} validateBeforeSelect', '/api/studio/option-availability', 'withQueryChoice(state,', 'requestOf(next, 1)', 'probeDesign(candidate,', 'patternOfLayout(state.layout)'],
       ids: () => platformList('layout').filter(id => probes.get(id)?.studioProbe?.ok === true)},
+    {id: 'web:/studio/charts', role: 'studio', files: ['apps/web/app/studio/charts/page.tsx', 'apps/web/features/platform/chart-studio.mjs', 'apps/web/features/platform/ChartDataEditor.tsx', 'apps/web/app/api/studio/chart-edit/route.ts', 'apps/web/app/components/[componentId]/page.tsx'], needs: ['chartChoices', 'chartSelection', 'defaultChartSpecimen', 'editChartSpecimen', 'chart-data-editor', 'srcDoc=', '/api/studio/chart-edit', 'Studio 차트 데이터 작업대에서 열기'], ids: () => ofKind('chart-preset').map(record => record.id).filter(id => probes.get(id)?.chartSpecimen?.ok === true)},
+    {id: 'web:/studio/layouts', role: 'studio', files: ['apps/web/app/studio/layouts/page.tsx', 'apps/web/features/platform/layout-studio.mjs', 'apps/web/features/platform/LayoutSlotEditor.tsx', 'apps/web/features/platform/layout-slot-edit.mjs', 'apps/web/app/api/studio/layout-edit/route.ts'], needs: ['layoutChoices', 'layoutStudioSelection', 'layoutStudioResult', 'layoutSlotChoices', 'editLayoutSpecimen', 'layout-slot-editor', 'layout-edit-export-bundle', '/api/studio/layout-edit'], ids: () => platformList('layout').filter(id => probes.get(id)?.layoutSpecimen?.ok === true)},
     {id: 'web:/studio/assemble#direction', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx'], needs: ["recommend({kind: 'style-context'", 'slice(0, 6)'], ids: () => [...directionStyles].filter(probeOk)},
     {id: 'web:/studio/assemble#state-patterns', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['spat', 'state-pattern'], ids: () => platformList('state-pattern').filter(probeOk)},
     {id: 'web:/materials/styles#studio-link', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx'], needs: ['Studio에서 쓰기', 'probe.ok', 'writeState'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media'].flatMap(platformList).filter(probeOk)},
@@ -798,7 +803,19 @@ function styleMaterialProbe(rec, kind) {
   const r = assembleStyleMaterials(platformEnv.registry, {styleContext: 'style-context:ledger', context: 'dashboard', ...(kind === 'spacing' ? {spacing: rec.id} : {icons: [rec.id]})});
   if (!r.ok) return {method, ran: true, ok: false, reason: r.diagnostics[0]?.message ?? 'assembleStyleMaterials 실패'};
   const scope = kind === 'spacing' ? `[data-density="${rec.density}"]` : `[data-icon-area="${rec.area}"]`;
-  return {method, ran: true, ok: true, noEffect: !r.css.includes(scope), qualityOk: true, blueprintHasId: false, manifestHasId: false, htmlBytes: 0, cssBytes: r.css.length, outputHash: sha(r.css)};
+  // The standalone Studio specimen has an exact replay request and its own manifest, never a normal page Blueprint.
+  const specimenModes = ['light', 'dark'].map(mode => {
+    const specimen = service.assembleFoundationSpecimen({schema: service.FOUNDATION_SPECIMEN_SCHEMA, material: rec.id, mode});
+    if (!ok(specimen)) return {mode, ok: false};
+    const files = specimen.value.files, replay = service.assembleFoundationSpecimen(JSON.parse(files['request.json']));
+    const manifest = JSON.parse(files['manifest.json']);
+    const rendered = files['index.html'].includes(`data-foundation-material="${rec.id}"`) && files['index.html'].includes(files['tokens.css']);
+    const complete = kind === 'spacing'
+      ? SPACING_ROLES.every(role => files['index.html'].includes(`data-spacing-role="${role.id}"`))
+      : rec.symbols.every(symbol => files['index.html'].includes(`data-foundation-symbol="${symbol}"`));
+    return {mode, ok: rendered && complete && manifest.scope === 'standalone-foundation-specimen' && manifest.material === rec.id && ok(replay) && JSON.stringify(replay.value.files) === JSON.stringify(files), outputHash: sha(files['index.html'] + files['tokens.css'])};
+  });
+  return {method, ran: true, ok: true, noEffect: !r.css.includes(scope), qualityOk: true, blueprintHasId: false, manifestHasId: false, htmlBytes: 0, cssBytes: r.css.length, outputHash: sha(r.css), foundationSpecimen: {scope: 'standalone-foundation-specimen', ok: specimenModes.every(mode => mode.ok), modes: specimenModes}};
 }
 function assembleProbe(rec, kind) {
   if (kind === 'spacing' || (kind === 'icon' && rec.area)) return styleMaterialProbe(rec, kind);
@@ -963,7 +980,7 @@ function legacyProbe(rec, kind) {
       if (rec.ext?.options?.dataSchema) {
         const chart = renderChartPreset(rec.id);
         if (typeof chart !== 'string' || !chart.includes('<svg') || !chart.includes('<table')) return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: false, reason: chart?.errors?.[0]?.message ?? 'SVG 또는 요약 테이블이 비어 있다'};
-        return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: true, qualityOk: true, htmlBytes: chart.length, cssBytes: 0, outputHash: sha(chart), blueprintHasId: null, manifestHasId: null};
+        return {method: 'renderChartPreset(SVG + accessible table)', ran: true, ok: true, qualityOk: true, htmlBytes: chart.length, cssBytes: 0, outputHash: sha(chart), blueprintHasId: null, manifestHasId: null, chartSpecimen: chartSpecimenProbe(rec.id)};
       }
       const doc = isolatedDoc(rec, rec.examples[0]);
       return done(doc && compileHtml(doc), 'compileBlueprint(isolated chart node)');
@@ -1029,7 +1046,7 @@ function probeOf(entity) {
     }
     if (kind === 'layout') {
       const studioProbe = studioLayoutProbe(record.id);
-      return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {})};
+      return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {}), layoutSpecimen: layoutSpecimenProbe(record.id)};
     }
     if (kind === 'layout-component') return layoutComponentProbe(record);
     return assembleProbe(record, kind);
@@ -1171,6 +1188,9 @@ for (const [id, entity] of [...entities.entries()].sort(([a], [b]) => (a < b ? -
       definition: defPath, renderer: rendererEntry,
       probe: {method: probe.method, ran: probe.ran, ok: probe.ok, ...(probe.purpose ? {purpose: probe.purpose, mode: probe.mode} : {}), ...(probe.domainContext ? {domainContext: probe.domainContext} : {}), ...(probe.visual ? {visual: probe.visual} : {}), ...(probe.reason ? {reason: probe.reason} : {}), ...(probe.qualityOk !== undefined ? {qualityOk: probe.qualityOk} : {})},
       ...(probe.studioProbe ? {studioProbe: probe.studioProbe} : {}),
+      ...(probe.foundationSpecimen ? {foundationSpecimen: probe.foundationSpecimen} : {}),
+      ...(probe.chartSpecimen ? {chartSpecimen: probe.chartSpecimen} : {}),
+      ...(probe.layoutSpecimen ? {layoutSpecimen: probe.layoutSpecimen} : {}),
       outputHash: probe.outputHash ?? null, duplicateOutputOf: duplicatesOf(id),
     },
   });

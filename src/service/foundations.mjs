@@ -45,3 +45,5 @@ export const chunks = deepFreeze(RAW_chunks);
 export const LAYOUT_COMPONENTS = deepFreeze(RAW_LAYOUT_COMPONENTS);
 export const PATTERNS = deepFreeze(RAW_PATTERNS);
 
+
+export {assembleFoundationSpecimen, FOUNDATION_SPECIMEN_SCHEMA} from './foundation-specimen.mjs';

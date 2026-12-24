@@ -34,10 +34,37 @@ test('registered color matches use the exact palette roles and reject ambiguous 
   }
 });
 
-test('the service exposes the declared platform APIs, including the read-only typography specimen query, and nothing else callable', () => {
+test('the service exposes the declared platform APIs, including the read-only typography and selected Foundation specimen APIs, and nothing else callable', () => {
   const fns = Object.entries(service).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
-  assert.deepEqual(fns, ['applyEdit', 'assembleAgentRun', 'assembleBlueprint', 'assembleCivicLearningWorkspace', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleExpressionWorkspace', 'assembleExternalStudy', 'assembleLayoutSpecimen', 'assembleNativeStudy', 'assembleServiceTopology', 'assembleSpatial', 'assembleTimeline', 'assembleTradeWorkspace', 'assembleVisualStudy', 'assembleWorkspaceBoard', 'assembleWorkspaceSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listNativeStudies', 'listPlatformMaterials', 'listWorkspaceSpecimens', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
+  assert.deepEqual(fns, ['applyEdit', 'assembleAgentRun', 'assembleBlueprint', 'assembleCivicLearningWorkspace', 'assembleComponentContext', 'assembleComponents', 'assembleDesign', 'assembleExpressionWorkspace', 'assembleExternalStudy', 'assembleFoundationSpecimen', 'assembleLayoutSpecimen', 'assembleNativeStudy', 'assembleServiceTopology', 'assembleSpatial', 'assembleTimeline', 'assembleTradeWorkspace', 'assembleVisualStudy', 'assembleWorkspaceBoard', 'assembleWorkspaceSpecimen', 'catalogSnapshot', 'checkCompatibility', 'compileBlueprint', 'diagnostic', 'explainDecisions', 'getColorTokens', 'getComponentSpec', 'getMaterial', 'getPaletteMetadata', 'getPlatformMaterial', 'getSchema', 'getSubtokenColorDetail', 'getTypePresets', 'getTypographySpecimen', 'hintFor', 'listCatalog', 'listEditOps', 'listMaterials', 'listNativeStudies', 'listPlatformMaterials', 'listWorkspaceSpecimens', 'proposeSubtokenSets', 'queryMaterials', 'recommendMaterials', 'renderChartPreset', 'validateBlueprint', 'withHint']); // 선택 색 상세 조회는 목록·제안 응답과 분리한다
   assert.equal(CONTRACT_VERSION, '1.3.0');
+});
+
+test('the selected Foundation specimen public service is standalone, strictly bounded and replayable', () => {
+  assert.equal(service.FOUNDATION_SPECIMEN_SCHEMA, 'dsk-foundation-specimen/1');
+  for (const material of ['spacing:comfortable', 'icon:area-action']) for (const mode of ['light', 'dark']) {
+    const request = {schema: service.FOUNDATION_SPECIMEN_SCHEMA, material, mode};
+    const result = envelope(service.assembleFoundationSpecimen(request));
+    assert.equal(result.ok, true, material + ':' + mode);
+    assert.deepEqual(result.value.request, request);
+    assert.deepEqual(Object.keys(result.value.files).sort(), ['index.html', 'manifest.json', 'request.json', 'tokens.css', 'tokens.json']);
+    const files = result.value.files, manifest = JSON.parse(files['manifest.json']);
+    assert.equal(manifest.scope, 'standalone-foundation-specimen');
+    assert.equal(manifest.material, material);
+    assert.equal(manifest.mode, mode);
+    assert.equal(Object.hasOwn(files, 'blueprint.json'), false, 'not a normal page Blueprint');
+    assert.deepEqual(envelope(service.assembleFoundationSpecimen(JSON.parse(files['request.json']))), result);
+  }
+  const good = {schema: service.FOUNDATION_SPECIMEN_SCHEMA, material: 'spacing:comfortable', mode: 'light'};
+  for (const bad of [null, {...good, schema:'unknown'}, {...good, material:'not-registered'}, {...good, mode:'auto'}, {...good, html:'<script>'}, {...good, blueprint:{}}]) {
+    const result = envelope(service.assembleFoundationSpecimen(bad));
+    assert.equal(result.ok, false);
+    assert.equal(Object.hasOwn(result,'value'), false, 'refused specimen has no files');
+  }
+  // This is a declared package-only specimen operation, not a new public REST/MCP capability.
+  for (const path of ['apps/web/lib/api/operations.mjs', 'apps/web/lib/api/mcp.mjs']) {
+    assert.doesNotMatch(readFileSync(resolve(root,path),'utf8'), /assembleFoundationSpecimen|assemble_foundation_specimen/);
+  }
 });
 
 test('every function returns the same envelope for success and for failure, carrying catalogVersion and contractVersion', () => {
@@ -50,7 +77,7 @@ test('functions never throw on hostile input: they answer ok:false with a struct
   const cyc = {}; cyc.self = cyc;
   const inputs = [undefined, null, 0, 'x', [], cyc, {__proto__: null}, () => 1, Symbol.iterator.description, {kind: 5}, {type: {}}, {target: []}, 1n];
   for (const input of inputs) {
-    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets, service.assembleAgentRun, service.assembleCivicLearningWorkspace, service.assembleExpressionWorkspace, service.assembleExternalStudy, service.assembleNativeStudy, service.listNativeStudies, service.assembleServiceTopology, service.assembleSpatial, service.assembleTimeline, service.assembleTradeWorkspace, service.assembleVisualStudy, service.assembleWorkspaceSpecimen, service.assembleWorkspaceBoard]) {
+    for (const fn of [listCatalog, getSchema, getComponentSpec, validateBlueprint, compileBlueprint, explainDecisions, service.listMaterials, service.getMaterial, service.getColorTokens, service.getTypePresets, service.assembleAgentRun, service.assembleCivicLearningWorkspace, service.assembleExpressionWorkspace, service.assembleExternalStudy, service.assembleFoundationSpecimen, service.assembleNativeStudy, service.listNativeStudies, service.assembleServiceTopology, service.assembleSpatial, service.assembleTimeline, service.assembleTradeWorkspace, service.assembleVisualStudy, service.assembleWorkspaceSpecimen, service.assembleWorkspaceBoard]) {
       let r; assert.doesNotThrow(() => { r = fn(input); }, `${fn.name}(${typeof input})`);
       envelope(r);
     }
