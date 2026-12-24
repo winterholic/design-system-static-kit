@@ -7,14 +7,18 @@ const [command, ...args] = process.argv.slice(2);
 // 검증·컴파일은 Studio·REST·MCP와 같은 서비스 계층(src/service)을 거친다. 출력은 예전 CLI와 같게 path [code] message 줄로 낸다.
 const lines = errors => errors.map(x => `${x.path} [${x.code}] ${x.message}`).join('\n');
 const rejected = r => { throw new Error(r.errors[0].code === 'CONTRAST_GATE' ? 'Contrast gate failed' : r.errors[0].code === 'INTERNAL' ? r.errors[0].message : 'Invalid blueprint:\n' + lines(r.errors)); };
-const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform-export <request.json> --out <new-directory> | platform <list|detail|recommend|propose|compatibility|assemble|workspaces|workspace-specimen|workspace-board|external-study|native-studies|native-study> <request.json>';
+const usage = 'Usage: kit catalog | schema | templates | themes | init <template> <file.json> [theme] | migrate <blueprint.json> <out.json> [--to <catalogVersion>] | validate <file.json> | build <file.json> --out <directory> | check <directory> | platform-export <request.json> --out <new-directory> | platform-export-batch <batch.json> --out <new-directory> | platform <list|detail|recommend|propose|compatibility|assemble|workspaces|workspace-specimen|workspace-board|external-study|native-studies|native-study> <request.json>';
 try {
   if (command === 'catalog' && args.length === 0) console.log(pretty({counts: {themes: Object.keys(themes).length, palettes: Object.keys(palettes).length, templates: templateList.length, nodeTypes: nodeTypes.length, pageTypes: Object.keys(pageTypes).length}, axes, nodes: Object.fromEntries(nodeTypes.map(t => [t, nodeSpecs[t].label]))}));
-  else if (command === 'platform-export' && args.length === 3 && args[1] === '--out') {
-    const {exportAgentPage} = await import('./agent-page-export.mjs');
-    const result = await exportAgentPage(await readBlueprint(args[0]), args[2]);
+  else if (['platform-export','platform-export-batch'].includes(command) && args.length === 3 && args[1] === '--out') {
+    const {exportAgentPage,exportAgentPages} = await import('./agent-page-export.mjs');
+    let input;
+    try { input=await readBlueprint(args[0]); } catch { process.stdout.write(pretty({ok:false,stage:'request',errors:[{code:'BAD_REQUEST_FILE',path:'$input',message:'Cannot read a bounded JSON request file.',hint:'Provide a readable JSON file within the existing request size limit.'}]})); process.exitCode=1; }
+    if (process.exitCode!==1) {
+    const result = await (command==='platform-export-batch'?exportAgentPages:exportAgentPage)(input,args[2]);
     process.stdout.write(pretty(result));
     if (!result.ok) process.exitCode = 1;
+    }
   }
   else if (command === 'platform' && args.length === 2) {
     // Existing CLI commands must not load the optional platform command adapter.
