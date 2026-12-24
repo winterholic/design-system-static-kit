@@ -487,21 +487,39 @@ test('Studio assembly distinguishes the six page layouts from the other eighteen
   };
 
   assert.equal(layouts.length, 24);
+  // The page-Blueprint swap route still admits exactly the same six reused patterns.
+  // A separately selected standalone layout specimen is not a page-swap compatibility claim.
+  const pageSwap = 'web:/studio/assemble#swap-layout', specimenRoute = 'web:/studio/layouts';
   assert.deepEqual(
-    layouts.filter(layout => layout.studioAssemblable).map(layout => layout.id).sort(),
+    layouts.filter(layout => layout.studioSurfaces.includes(pageSwap)).map(layout => layout.id).sort(),
     Object.keys(supported).sort(),
   );
+  assert.equal(layouts.filter(layout => layout.studioSurfaces.includes(specimenRoute)).length, 24);
+  assert.equal(layouts.filter(layout => !layout.studioSurfaces.includes(pageSwap)).length, 18);
   for (const layout of layouts) {
     const expected = supported[layout.id];
     assert.equal(layout.evidence.probe.method, 'assembleLayout(specimen)', layout.id);
+    assert.equal(layout.studioAssemblable, true, layout.id);
+    // Existing underlying layout manifest is expressible; the standalone route does not add page-swap capability.
+    assert.equal(layout.blueprintExpressible, true, layout.id);
+    const specimen = layout.evidence.layoutSpecimen;
+    assert.equal(specimen?.scope, 'standalone-layout-specimen', layout.id);
+    assert.equal(specimen?.ok, true, layout.id);
+    assert.equal(specimen?.pageBlueprint, false, layout.id);
+    const accepted = specimen.modes.filter(mode => mode.accepted);
+    assert.deepEqual(accepted.map(mode => mode.mode).sort(), ['dark', 'light'], layout.id);
+    for (const mode of accepted) {
+      for (const key of ['ok', 'exactRequest', 'completeSlots', 'rendered', 'replayed', 'invalidRejected', 'widthRoundtrip']) assert.equal(mode[key], true, layout.id + ':' + mode.mode + ':' + key);
+      assert.match(mode.outputHash, /^[0-9a-f]{16}$/, layout.id);
+    }
     if (!expected) {
-      assert.deepEqual(layout.studioSurfaces, [], layout.id);
+      assert.deepEqual(layout.studioSurfaces, [specimenRoute], layout.id);
       assert.equal(layout.evidence.studioProbe, undefined, layout.id);
       continue;
     }
     const [pattern, purpose] = expected;
     const proof = layout.evidence.studioProbe;
-    assert.deepEqual(layout.studioSurfaces, ['web:/studio/assemble#swap-layout'], layout.id);
+    assert.deepEqual(layout.studioSurfaces, [pageSwap, specimenRoute], layout.id);
     assert.deepEqual(
       {method: proof?.method, ok: proof?.ok, pattern: proof?.pattern, purpose: proof?.purpose},
       {method: 'assembleDesign', ok: true, pattern, purpose},
