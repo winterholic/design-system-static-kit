@@ -13,7 +13,7 @@ export default async function LayoutStudio({searchParams}:Props){
  const query=new URLSearchParams(Object.entries(raw).flatMap(([k,v])=>Array.isArray(v)?v.map(x=>[k,x]):v===undefined?[]:[[k,v]]) as [string,string][]);
  const s=layoutStudioSelection(query);
  return <PageShell eyebrow="Studio · 배치 재료" title="레이아웃 작업대" lead="등록된 배치 재료의 실제 슬롯 조립을 비교하고 원본 파일을 내보냅니다. 전체 페이지 Blueprint와는 별도의 레이아웃 견본입니다.">
-  <nav aria-label="Studio 탐색"><Link href="/studio/assemble" prefetch={false}>범용 페이지 조립</Link> · <Link href="/studio/workspaces" prefetch={false}>전문 작업 공간</Link></nav>
+  <nav aria-label="Studio 탐색"><Link href="/studio/assemble" prefetch={false}>범용 페이지 조립</Link> · <Link href="/studio/workspaces" prefetch={false}>전문 작업 공간</Link> · <Link href="/studio/layout-parts" prefetch={false}>배치 부품 견본</Link> · <Link href="/studio/layout-primitives" prefetch={false}>배치 원형 Cluster</Link></nav>
   {s?<LayoutResult selection={s}/>:<section role="alert" data-testid="layout-studio-invalid"><p>지원하지 않는 레이아웃 또는 선택입니다.</p><Link href="/studio/layouts">기본 견본으로</Link></section>}
  </PageShell>;
 }

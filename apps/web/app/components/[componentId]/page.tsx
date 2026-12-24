@@ -35,6 +35,8 @@ export default async function ComponentPage({params}: Props) {
     {view.material?.kind === 'chart-preset' ? <LibraryKindLink kind="chart-preset">다른 차트 프리셋 보기</LibraryKindLink> : view.material?.kind === 'layout' ? <LibraryKindLink kind="layout">다른 레이아웃 패턴 보기</LibraryKindLink> : null}
     {view.material?.kind==='layout'?<p><Link prefetch={false} href={'/studio/layouts?'+new URLSearchParams({layout:view.type})}>Studio 레이아웃 작업대에서 열기</Link></p>:null}
     {view.material?.kind==='chart-preset'?<p><Link prefetch={false} href={'/studio/charts?'+new URLSearchParams({preset:view.type})}>Studio 차트 데이터 작업대에서 열기</Link></p>:null}
+    {view.material?.kind==='layout-component'&&['component:stack','component:container','component:resizable-panel'].includes(view.type)?<p><Link prefetch={false} data-testid="layout-part-studio-handoff" href={'/studio/layout-parts?'+new URLSearchParams({part:view.type})}>Studio 배치 부품 견본에서 열기</Link></p>:null}
+    {view.material?.kind==='layout-primitive'&&view.type==='layout-primitive:cluster'?<p><Link prefetch={false} data-testid="cluster-primitive-studio-handoff" href="/studio/layout-primitives">Studio Cluster 견본에서 열기</Link></p>:null}
     <ComponentDetailTabs view={view} />
     {view.material?.kind==='layout'||view.material?.kind==='chart-preset'?<MaterialRelations id={view.type} kind={view.material.kind} />:null}
   </div>;

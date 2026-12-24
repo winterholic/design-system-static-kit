@@ -215,6 +215,28 @@
         "proven": true,
         "materials": 24
       },
+      "web:/studio/layout-parts": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/layout-parts/page.tsx",
+          "apps/web/features/platform/layout-parts-studio.mjs",
+          "apps/web/features/platform/LayoutPartExport.tsx",
+          "apps/web/app/components/[componentId]/page.tsx"
+        ],
+        "proven": true,
+        "materials": 3
+      },
+      "web:/studio/layout-primitives": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/layout-primitives/page.tsx",
+          "apps/web/features/platform/cluster-primitive-studio.mjs",
+          "apps/web/features/platform/ClusterPrimitiveViewport.tsx",
+          "apps/web/app/components/[componentId]/page.tsx"
+        ],
+        "proven": true,
+        "materials": 1
+      },
       "web:/studio/assemble#direction": {
         "role": "studio",
         "files": [
@@ -248,6 +270,17 @@
         ],
         "proven": true,
         "materials": 12
+      },
+      "web:/studio/purpose-recipes": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/purpose-recipes/page.tsx",
+          "apps/web/features/platform/purpose-studio-recipes.mjs",
+          "apps/web/features/platform/purpose-handoff-display.server.mjs",
+          "apps/web/features/platform/purpose-handoff.mjs"
+        ],
+        "proven": true,
+        "materials": 23
       },
       "web:/studio/assemble#component-handoff": {
         "role": "studio",
@@ -296,9 +329,9 @@
         "metadata-only": 0,
         "defined": 0,
         "renderable": 0,
-        "catalog-visible": 26,
-        "assemblable": 1,
-        "verified": 379
+        "catalog-visible": 0,
+        "assemblable": 0,
+        "verified": 406
       },
       "breakdown": {
         "components": {
@@ -428,9 +461,9 @@
         "metadata-only": 427,
         "defined": 21,
         "renderable": 313,
-        "catalog-visible": 126,
-        "assemblable": 4,
-        "verified": 851
+        "catalog-visible": 99,
+        "assemblable": 3,
+        "verified": 879
       },
       "registeredByRegistry": {
         "platform": 643,
@@ -500,12 +533,12 @@
       "component": {
         "registered": 65,
         "actualMaterial": 65,
-        "assemblableVerified": 59,
+        "assemblableVerified": 60,
         "distinctOutputs": 62,
         "byStatus": {
           "catalog-visible": 2,
-          "assemblable": 4,
-          "verified": 59
+          "assemblable": 3,
+          "verified": 60
         }
       },
       "family": {
@@ -539,20 +572,22 @@
       "layout-component": {
         "registered": 7,
         "actualMaterial": 7,
-        "assemblableVerified": 0,
+        "assemblableVerified": 3,
         "distinctOutputs": 7,
         "byStatus": {
-          "catalog-visible": 7
+          "catalog-visible": 4,
+          "verified": 3
         }
       },
       "layout-primitive": {
         "registered": 6,
         "actualMaterial": 4,
-        "assemblableVerified": 0,
+        "assemblableVerified": 1,
         "distinctOutputs": 4,
         "byStatus": {
           "defined": 2,
-          "catalog-visible": 4
+          "catalog-visible": 3,
+          "verified": 1
         }
       },
       "legacy-palette": {
@@ -621,11 +656,10 @@
       "purpose-family": {
         "registered": 126,
         "actualMaterial": 126,
-        "assemblableVerified": 103,
+        "assemblableVerified": 126,
         "distinctOutputs": 126,
         "byStatus": {
-          "catalog-visible": 23,
-          "verified": 103
+          "verified": 126
         }
       },
       "recipe": {
@@ -980,7 +1014,7 @@
       "section": "§6.2 A",
       "name": "Floating Action Button",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:button.fab"
       ]
@@ -1198,7 +1232,7 @@
       "section": "§6.2 B",
       "name": "Input Group",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:form.group"
       ]
@@ -1461,7 +1495,7 @@
       "section": "§6.2 E",
       "name": "Sidebar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.sidebar"
       ]
@@ -1471,7 +1505,7 @@
       "section": "§6.2 E",
       "name": "Collapsible Sidebar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.collapsible-sidebar"
       ]
@@ -1549,7 +1583,7 @@
       "section": "§6.2 E",
       "name": "Bottom Navigation",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.bottom"
       ]
@@ -1559,7 +1593,7 @@
       "section": "§6.2 E",
       "name": "Navigation Drawer",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.drawer"
       ]
@@ -1579,7 +1613,7 @@
       "section": "§6.2 E",
       "name": "Command Menu",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.command-menu"
       ]
@@ -1589,7 +1623,7 @@
       "section": "§6.2 E",
       "name": "Context Menu",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.context-menu"
       ]
@@ -1727,7 +1761,7 @@
       "section": "§6.2 F",
       "name": "Plan Card",
       "coverage": "direct",
-      "status": "assemblable",
+      "status": "verified",
       "materialIds": [
         "component:plan"
       ]
@@ -1801,7 +1835,7 @@
       "section": "§6.2 F",
       "name": "Interactive Selection Card",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:card.selection"
       ]
@@ -1841,7 +1875,7 @@
       "section": "§6.2 G",
       "name": "Data Table",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.business"
       ]
@@ -1865,7 +1899,7 @@
       "section": "§6.2 G",
       "name": "Filterable Table",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.filterable"
       ]
@@ -1889,7 +1923,7 @@
       "section": "§6.2 G",
       "name": "Expandable Row Table",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.expandable"
       ]
@@ -1899,7 +1933,7 @@
       "section": "§6.2 G",
       "name": "Grouped Table",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.grouped"
       ]
@@ -1909,7 +1943,7 @@
       "section": "§6.2 G",
       "name": "Dense Table",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.dense"
       ]
@@ -2014,7 +2048,7 @@
       "section": "§6.2 G",
       "name": "Log Viewer",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:table.log-viewer"
       ]
@@ -2078,7 +2112,7 @@
       "section": "§6.2 H",
       "name": "Drawer",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:overlay.drawer"
       ]
@@ -2102,7 +2136,7 @@
       "section": "§6.2 H",
       "name": "Popover",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:overlay.popover"
       ]
@@ -2122,7 +2156,7 @@
       "section": "§6.2 H",
       "name": "Dropdown Menu",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:overlay.dropdown-menu"
       ]
@@ -2132,7 +2166,7 @@
       "section": "§6.2 H",
       "name": "Contextual Help",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:overlay.contextual-help"
       ]
@@ -2631,7 +2665,7 @@
       "section": "§6.2 L",
       "name": "Stack",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "component:stack"
       ]
@@ -2641,7 +2675,7 @@
       "section": "§6.2 L",
       "name": "Cluster",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout-primitive:cluster"
       ]
@@ -2694,7 +2728,7 @@
       "section": "§6.2 L",
       "name": "Container",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "component:container"
       ]
@@ -2764,7 +2798,7 @@
       "section": "§6.2 L",
       "name": "Resizable Panel",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "component:resizable-panel"
       ]
@@ -3398,7 +3432,7 @@
       "section": "§6.2 O",
       "name": "Mobile Header",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.topbar"
       ]
@@ -3408,7 +3442,7 @@
       "section": "§6.2 O",
       "name": "Bottom Navigation",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.bottom"
       ]
@@ -3453,7 +3487,7 @@
       "section": "§6.2 O",
       "name": "Mobile Tab Bar",
       "coverage": "variant",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "purpose:navigation.bottom"
       ],
@@ -34240,8 +34274,8 @@
       "requirementIds": [
         "req:comp:l-07-container"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -34264,8 +34298,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layout-parts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -34289,6 +34325,115 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutPartSpecimen": {
+          "scope": "standalone-layout-part-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "narrow",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "60126a550c815a20"
+                },
+                {
+                  "option": "standard",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "2090a6965e9350bb"
+                },
+                {
+                  "option": "wide",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "d83e2f7f79876c72"
+                },
+                {
+                  "option": "full",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "8ff17939e4d13933"
+                }
+              ]
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "narrow",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "0a059a686a84220f"
+                },
+                {
+                  "option": "standard",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "03464258ad1855d9"
+                },
+                {
+                  "option": "wide",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "a1860e58cce189fa"
+                },
+                {
+                  "option": "full",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "db8d9b9fc13cd2cb"
+                }
+              ]
+            }
+          ]
         },
         "outputHash": "f60e7e1421a7e8d1",
         "duplicateOutputOf": []
@@ -36774,8 +36919,8 @@
       "requirementIds": [
         "req:comp:f-13-plan-card"
       ],
-      "status": "assemblable",
-      "blockedBy": "no-verification-evidence",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.1.0",
@@ -36816,10 +36961,13 @@
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
-      "a11yAndResponsiveTested": false,
+      "a11yAndResponsiveTested": true,
       "qualityVerdict": {
-        "status": "implemented",
-        "evidenceRefs": [],
+        "status": "verified",
+        "evidenceRefs": [
+          "tests/plan-card-quality.test.mjs:36",
+          "tests/plan-card-quality.test.mjs:68"
+        ],
         "invalidEvidenceRefs": [],
         "liveProbe": "passed"
       },
@@ -37295,8 +37443,8 @@
       "requirementIds": [
         "req:comp:l-14-resizable-panel"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -37319,8 +37467,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layout-parts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -37344,6 +37494,115 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutPartSpecimen": {
+          "scope": "standalone-layout-part-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "horizontal-30",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "2ff6b34f849b24a8"
+                },
+                {
+                  "option": "horizontal-60",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "fd2c6267e7a8e2f7"
+                },
+                {
+                  "option": "vertical-30",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "ac8fb7cde71df6fc"
+                },
+                {
+                  "option": "vertical-60",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "6357a9e7f9a9902f"
+                }
+              ]
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "horizontal-30",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "4cbac71dbf24058e"
+                },
+                {
+                  "option": "horizontal-60",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "7e3d32f383cb5c1b"
+                },
+                {
+                  "option": "vertical-30",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "8f2040d1d510729b"
+                },
+                {
+                  "option": "vertical-60",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "8fb45b1a5e018f1c"
+                }
+              ]
+            }
+          ]
         },
         "outputHash": "a9c1f72fcacd938d",
         "duplicateOutputOf": []
@@ -37907,8 +38166,8 @@
       "requirementIds": [
         "req:comp:l-01-stack"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -37931,8 +38190,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layout-parts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -37956,6 +38217,115 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutPartSpecimen": {
+          "scope": "standalone-layout-part-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "tight-start",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "59cd100221cb10ee"
+                },
+                {
+                  "option": "near-center",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "613f6e1237c4735f"
+                },
+                {
+                  "option": "item-stretch",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "5cec9707ae5d9d83"
+                },
+                {
+                  "option": "gap-stretch",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "7a5957bd9119254b"
+                }
+              ]
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "distinctOptions": true,
+              "outputs": [
+                {
+                  "option": "tight-start",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "b318f52d855c450d"
+                },
+                {
+                  "option": "near-center",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "a21261b5c1c62c0c"
+                },
+                {
+                  "option": "item-stretch",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "d8d563c766b27e10"
+                },
+                {
+                  "option": "gap-stretch",
+                  "ok": true,
+                  "exactRequest": true,
+                  "rendered": true,
+                  "replayed": true,
+                  "widthRoundtrip": true,
+                  "runtime": true,
+                  "invalidRejected": true,
+                  "outputHash": "71fbed955bf6cd69"
+                }
+              ]
+            }
+          ]
         },
         "outputHash": "359d8271a859a9af",
         "duplicateOutputOf": []
@@ -47363,8 +47733,8 @@
       "requirementIds": [
         "req:comp:l-02-cluster"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.1.0",
@@ -47392,15 +47762,20 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layout-primitives"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
       "a11yAndResponsiveTested": false,
       "qualityVerdict": {
-        "status": "implemented",
-        "evidenceRefs": [],
+        "status": "verified",
+        "evidenceRefs": [
+          "tests/cluster-primitive-quality.test.mjs:6",
+          "tests/cluster-primitive-quality.test.mjs:22"
+        ],
         "invalidEvidenceRefs": [],
         "liveProbe": "passed"
       },
@@ -47414,6 +47789,84 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "clusterPrimitive": {
+          "scope": "selected-legacy-pattern-cluster",
+          "ok": true,
+          "primitive": "layout-primitive:cluster",
+          "pattern": "pattern:erp-workspace",
+          "profile": "erp",
+          "slot": "toolbar",
+          "invalidSelection": true,
+          "distinctOutputs": true,
+          "records": [
+            {
+              "kind": "actions",
+              "mode": "light",
+              "ok": true,
+              "selectedSlot": true,
+              "markup": true,
+              "wrapCss": true,
+              "deterministic": true,
+              "selectionRoundtrip": true,
+              "contentChanged": true,
+              "invalidRejected": true,
+              "items": 3,
+              "htmlBytes": 61950,
+              "cssBytes": 51559,
+              "outputHash": "33174995617955c69b1676469c4a4e5e1e4aeaa9756f00c7f72571493d7ed82d"
+            },
+            {
+              "kind": "actions",
+              "mode": "dark",
+              "ok": true,
+              "selectedSlot": true,
+              "markup": true,
+              "wrapCss": true,
+              "deterministic": true,
+              "selectionRoundtrip": true,
+              "contentChanged": true,
+              "invalidRejected": true,
+              "items": 3,
+              "htmlBytes": 61943,
+              "cssBytes": 51554,
+              "outputHash": "a40284e477ccd39ce2fd69ac8fdb8226c2ba83989b150f26a64a32d6e8b2b1f4"
+            },
+            {
+              "kind": "tags",
+              "mode": "light",
+              "ok": true,
+              "selectedSlot": true,
+              "markup": true,
+              "wrapCss": true,
+              "deterministic": true,
+              "selectionRoundtrip": true,
+              "contentChanged": true,
+              "invalidRejected": true,
+              "items": 7,
+              "htmlBytes": 62377,
+              "cssBytes": 51977,
+              "outputHash": "5f62258f79625bcd391ad57b09d160e1dba2fc75d3928715a066364bf4a224dc"
+            },
+            {
+              "kind": "tags",
+              "mode": "dark",
+              "ok": true,
+              "selectedSlot": true,
+              "markup": true,
+              "wrapCss": true,
+              "deterministic": true,
+              "selectionRoundtrip": true,
+              "contentChanged": true,
+              "invalidRejected": true,
+              "items": 7,
+              "htmlBytes": 62370,
+              "cssBytes": 51972,
+              "outputHash": "6439f712207fbd1e75260da8ec21278d371b13157bc9f063460088ec5ae8e989"
+            }
+          ],
+          "outputHash": "faffc0ce33dbf6c7f64d397214a847a291a2f54c3151ae28e34b5b7c70f84b29",
+          "responsiveBrowserTest": "e2e/cluster-primitive-quality.spec.mjs"
         },
         "outputHash": "fd3c2b850ad91721",
         "duplicateOutputOf": []
@@ -97600,8 +98053,8 @@
       "requirementIds": [
         "req:comp:a-07-floating-action-button"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -97639,8 +98092,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -97668,6 +98123,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:shell-action",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "fcfeb7db3614e104"
         },
         "outputHash": "e9681444482eecd1",
         "duplicateOutputOf": []
@@ -99470,8 +99944,8 @@
       "requirementIds": [
         "req:comp:f-20-interactive-selection-card"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -99504,8 +99978,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -99533,6 +100009,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "commerce:commerce-detail:info",
+          "visual": "bold",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "a9e616d7f4e0ebbe"
         },
         "outputHash": "3568efb7d932e7e3",
         "duplicateOutputOf": []
@@ -101232,8 +101727,8 @@
       "requirementIds": [
         "req:comp:b-14-input-group"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -101271,8 +101766,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -101305,6 +101802,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:insights",
+          "visual": "soft",
+          "configuration": "registered-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "31d1ba7d3e2d26ea"
         },
         "outputHash": "2af190847ee1055c",
         "duplicateOutputOf": []
@@ -104585,8 +105101,8 @@
         "req:comp:o-02-bottom-navigation",
         "req:comp:o-06-mobile-tab-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104624,8 +105140,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104662,6 +105180,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:mobile-navigation:shell-bottom",
+          "visual": "soft",
+          "configuration": "shell-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "397cb4cd855a0d5d"
+        },
         "outputHash": "3ab2c19b4ed8df2e",
         "duplicateOutputOf": []
       }
@@ -104675,8 +105212,8 @@
       "requirementIds": [
         "req:comp:e-03-collapsible-sidebar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104707,8 +105244,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104745,6 +105284,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:admin-settings:shell-aside",
+          "visual": "soft",
+          "configuration": "shell-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "73a1c727553f6a31"
+        },
         "outputHash": "42c4e62693994660",
         "duplicateOutputOf": []
       }
@@ -104758,8 +105316,8 @@
       "requirementIds": [
         "req:comp:e-13-command-menu"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104791,8 +105349,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104824,6 +105384,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:admin-settings:panels",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "8fd67c7db819ab40"
+        },
         "outputHash": "dba54f683594ada6",
         "duplicateOutputOf": []
       }
@@ -104837,8 +105416,8 @@
       "requirementIds": [
         "req:comp:e-14-context-menu"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104868,8 +105447,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104901,6 +105482,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:admin-settings:panels",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "af3efd4d6a1f4ec7"
+        },
         "outputHash": "db0e91f26dd6e6c6",
         "duplicateOutputOf": []
       }
@@ -104914,8 +105514,8 @@
       "requirementIds": [
         "req:comp:e-11-navigation-drawer"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -104945,8 +105545,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -104983,6 +105585,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:shell-drawer",
+          "visual": "soft",
+          "configuration": "shell-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "16d1dfb6fe8e2827"
+        },
         "outputHash": "9c3b01ce21d85e74",
         "duplicateOutputOf": []
       }
@@ -104996,8 +105617,8 @@
       "requirementIds": [
         "req:comp:e-02-sidebar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105039,8 +105660,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105077,6 +105700,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:shell-aside",
+          "visual": "soft",
+          "configuration": "shell-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "6947f10e47208066"
+        },
         "outputHash": "197de0b4beff4ec3",
         "duplicateOutputOf": []
       }
@@ -105088,8 +105730,8 @@
       "registry": "platform",
       "category": "navigation",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105133,8 +105775,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105163,6 +105807,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:admin-settings:panels",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "75b05cc00a77744b"
+        },
         "outputHash": "46cd6f031d4dfb89",
         "duplicateOutputOf": []
       }
@@ -105176,8 +105839,8 @@
       "requirementIds": [
         "req:comp:o-01-mobile-header"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105219,8 +105882,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105262,6 +105927,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:shell-header",
+          "visual": "soft",
+          "configuration": "shell-example",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "6c0bb2eb7c017ba7"
+        },
         "outputHash": "a8919d12082e3c6c",
         "duplicateOutputOf": []
       }
@@ -105275,8 +105959,8 @@
       "requirementIds": [
         "req:comp:h-09-contextual-help"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105306,8 +105990,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105339,6 +106025,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:sections",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "c7dc299fabcff742"
+        },
         "outputHash": "eecb25b6bd47a390",
         "duplicateOutputOf": []
       }
@@ -105352,8 +106057,8 @@
       "requirementIds": [
         "req:comp:h-04-drawer"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105383,8 +106088,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105416,6 +106123,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:sections",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "2c199e4cec28397c"
+        },
         "outputHash": "b2f33edb9a9d20fc",
         "duplicateOutputOf": []
       }
@@ -105429,8 +106155,8 @@
       "requirementIds": [
         "req:comp:h-08-dropdown-menu"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105461,8 +106187,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105494,6 +106222,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:sections",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "b9d0ad517370d7bb"
+        },
         "outputHash": "3f012f6584a18640",
         "duplicateOutputOf": []
       }
@@ -105507,8 +106254,8 @@
       "requirementIds": [
         "req:comp:h-06-popover"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105538,8 +106285,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105571,6 +106320,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "saas-landing:marketing-landing:sections",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "label",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "bf56da212d518490"
+        },
         "outputHash": "e6ae80fe24abfeea",
         "duplicateOutputOf": []
       }
@@ -105582,8 +106350,8 @@
       "registry": "platform",
       "category": "table",
       "requirementIds": [],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105628,8 +106396,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105658,6 +106428,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "2ca1a16bd1d85f5f"
+        },
         "outputHash": "d0c2bb79f7e64e5a",
         "duplicateOutputOf": []
       }
@@ -105671,8 +106460,8 @@
       "requirementIds": [
         "req:comp:g-02-data-table"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105713,8 +106502,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105756,6 +106547,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "e4e41df38863664a"
+        },
         "outputHash": "817525284636647c",
         "duplicateOutputOf": []
       }
@@ -105769,8 +106579,8 @@
       "requirementIds": [
         "req:comp:g-08-dense-table"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105815,8 +106625,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -105852,6 +106664,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "quiet",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "41401f3883b13ba8"
         },
         "outputHash": "2498c30e815768dd",
         "duplicateOutputOf": []
@@ -105944,8 +106775,8 @@
       "requirementIds": [
         "req:comp:g-06-expandable-row-table"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -105977,8 +106808,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -106007,6 +106840,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "c53bb9adef10e9cf"
+        },
         "outputHash": "37dd3282c00471fb",
         "duplicateOutputOf": []
       }
@@ -106020,8 +106872,8 @@
       "requirementIds": [
         "req:comp:g-04-filterable-table"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106053,8 +106905,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -106083,6 +106937,25 @@
           "visual": "family:quiet",
           "qualityOk": true
         },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "0384b14c52dc11ed"
+        },
         "outputHash": "c52ced102a8a7e76",
         "duplicateOutputOf": []
       }
@@ -106096,8 +106969,8 @@
       "requirementIds": [
         "req:comp:g-07-grouped-table"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106129,8 +107002,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -106158,6 +107033,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "7fba859af5c9360f"
         },
         "outputHash": "1f9644a296c0264e",
         "duplicateOutputOf": []
@@ -106327,8 +107221,8 @@
       "requirementIds": [
         "req:comp:g-18-log-viewer"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106360,8 +107254,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -106389,6 +107285,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:detail",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "cb8232ffa98a3a5b"
         },
         "outputHash": "a5554193b9ad7723",
         "duplicateOutputOf": []
@@ -106568,8 +107483,8 @@
       "requirementIds": [
         "req:comp:m-07-audit-log"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106605,8 +107520,10 @@
       "detailSurfaces": [
         "web:/components/purpose/[group]/[name]"
       ],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/purpose-recipes"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -106634,6 +107551,25 @@
           "ok": true,
           "visual": "family:quiet",
           "qualityOk": true
+        },
+        "purposeRecipe": {
+          "scope": "selected-purpose-page-recipe",
+          "ok": true,
+          "mode": "light",
+          "device": 390,
+          "placement": "work-dashboard:dashboard-grid:insights",
+          "visual": "soft",
+          "configuration": "default",
+          "singleSlot": true,
+          "rendered": true,
+          "replayed": true,
+          "blueprintReplay": true,
+          "inputChanged": true,
+          "editKey": "title",
+          "invalidRejected": true,
+          "widthRoundtrip": true,
+          "invalidSelection": true,
+          "outputHash": "3334db99ec09ee06"
         },
         "outputHash": "9880314bbafbe9ca",
         "duplicateOutputOf": []

@@ -46,6 +46,9 @@ import {LAYOUT_COMPONENTS} from '../src/platform/families/contracts.mjs';
 import {WORK_PATTERN_FAMILIES} from '../src/platform/families/work-patterns.mjs';
 import {resolveComponentCatalogIds} from './materials/components-audit.mjs';
 import {chartSpecimenProbe, layoutSpecimenProbe} from './materials/studio-specimen-probe.mjs';
+import {selectedPurposeRecipeProbe} from './materials/purpose-recipe-proof.mjs';
+import {layoutPartSpecimenProof} from './materials/layout-part-proof.mjs';
+import {selectedClusterPrimitiveProof} from './materials/cluster-primitive-proof.mjs';
 import {VISUALS, evaluatePurposeStudioHandoff} from '../apps/web/features/platform/purpose-handoff.mjs';
 import {computeFamilySignature} from '../apps/web/features/platform/purpose-handoff-signature.server.mjs';
 import {SCENARIOS, typeDomainContext, typeDomainScenario} from '../apps/web/features/platform/type-scenarios.mjs';
@@ -761,10 +764,13 @@ function buildSurfaces() {
       ids: () => platformList('layout').filter(id => probes.get(id)?.studioProbe?.ok === true)},
     {id: 'web:/studio/charts', role: 'studio', files: ['apps/web/app/studio/charts/page.tsx', 'apps/web/features/platform/chart-studio.mjs', 'apps/web/features/platform/ChartDataEditor.tsx', 'apps/web/app/api/studio/chart-edit/route.ts', 'apps/web/app/components/[componentId]/page.tsx'], needs: ['chartChoices', 'chartSelection', 'defaultChartSpecimen', 'editChartSpecimen', 'chart-data-editor', 'srcDoc=', '/api/studio/chart-edit', 'Studio 차트 데이터 작업대에서 열기'], ids: () => ofKind('chart-preset').map(record => record.id).filter(id => probes.get(id)?.chartSpecimen?.ok === true)},
     {id: 'web:/studio/layouts', role: 'studio', files: ['apps/web/app/studio/layouts/page.tsx', 'apps/web/features/platform/layout-studio.mjs', 'apps/web/features/platform/LayoutSlotEditor.tsx', 'apps/web/features/platform/layout-slot-edit.mjs', 'apps/web/app/api/studio/layout-edit/route.ts'], needs: ['layoutChoices', 'layoutStudioSelection', 'layoutStudioResult', 'layoutSlotChoices', 'editLayoutSpecimen', 'layout-slot-editor', 'layout-edit-export-bundle', '/api/studio/layout-edit'], ids: () => platformList('layout').filter(id => probes.get(id)?.layoutSpecimen?.ok === true)},
+    {id: 'web:/studio/layout-parts', role: 'studio', files: ['apps/web/app/studio/layout-parts/page.tsx', 'apps/web/features/platform/layout-parts-studio.mjs', 'apps/web/features/platform/LayoutPartExport.tsx', 'apps/web/app/components/[componentId]/page.tsx'], needs: ['layoutPartChoices', 'layoutPartSelection', 'layoutPartResult', 'layoutPartSpecimen', 'layout-part-preview', 'export-bundle', 'layout-part-studio-handoff'], ids: () => ofKind('layout-component').map(record => record.id).filter(id => probes.get(id)?.layoutPartSpecimen?.ok === true)},
+    {id: 'web:/studio/layout-primitives', role: 'studio', files: ['apps/web/app/studio/layout-primitives/page.tsx', 'apps/web/features/platform/cluster-primitive-studio.mjs', 'apps/web/features/platform/ClusterPrimitiveViewport.tsx', 'apps/web/app/components/[componentId]/page.tsx'], needs: ['CLUSTER_PATTERN', 'clusterPrimitiveSelection', 'clusterPrimitiveHref', 'renderClusterPrimitive', 'cluster-primitive-preview', 'cluster-primitive-studio-handoff', 'LayoutPartExport'], ids: () => ofKind('layout-primitive').map(record => record.id).filter(id => probes.get(id)?.clusterPrimitive?.ok === true)},
     {id: 'web:/studio/assemble#direction', role: 'studio', files: ['apps/web/app/studio/assemble/page.tsx'], needs: ["recommend({kind: 'style-context'", 'slice(0, 6)'], ids: () => [...directionStyles].filter(probeOk)},
     {id: 'web:/studio/assemble#state-patterns', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['spat', 'state-pattern'], ids: () => platformList('state-pattern').filter(probeOk)},
     {id: 'web:/materials/styles#studio-link', role: 'studio', files: ['apps/web/app/materials/styles/page.tsx'], needs: ['Studio에서 쓰기', 'probe.ok', 'writeState'], ids: () => ['style-context', 'surface', 'motion', 'background', 'media'].flatMap(platformList).filter(probeOk)},
     {id: 'web:/components/purpose/[group]/[name]#visual-families', role: 'catalog', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx', 'apps/web/features/platform/component-view.server.ts'], needs: ['VISUALS', 'visualOk'], ids: () => (VISUALS.map(v => `family:${v}`))},
+    {id: 'web:/studio/purpose-recipes', role: 'studio', files: ['apps/web/app/studio/purpose-recipes/page.tsx', 'apps/web/features/platform/purpose-studio-recipes.mjs', 'apps/web/features/platform/purpose-handoff-display.server.mjs', 'apps/web/features/platform/purpose-handoff.mjs'], needs: ['PURPOSE_STUDIO_RECIPES', 'purposeRecipeSelection', 'purposeRecipeInput', 'resolvePurposeStudioHandoffDisplayAsync', 'purpose-recipe-handoff', 'purpose-recipe-refused', 'evaluatePurposeStudioHandoff'], ids: () => purposeIds.filter(id => probes.get(id)?.purposeRecipe?.ok === true)},
     {id: 'web:/studio/assemble#component-handoff', role: 'studio', files: ['apps/web/app/components/purpose/[group]/[name]/page.tsx', 'apps/web/features/platform/assemble-state.ts'], needs: ['purposeComponent', 'pcontentIssues'], ids: () => [...handoffOk, 'base-component:card-surface']},
   ];
   return defs.map(d => ({...d, proven: proveSurface(d.id, d.files, d.needs)})).map(d => ({...d, set: new Set(d.proven ? d.ids() : [])}));
@@ -1014,8 +1020,9 @@ function legacyProbe(rec, kind) {
       let text = '', bytes = 0;
       for (const template of used) { const made = edit.resetDocument(null, {template}); const out = made.ok && compileHtml(made.doc); if (out) { text += out.css + out.html; bytes += out.html.length + out.css.length; } }
       const missing = tokens.filter(t => !text.includes(t));
+      const clusterPrimitive = selectedClusterPrimitiveProof(rec.id);
       return tokens.length && !missing.length
-        ? {method: `selectors in compileBlueprint(templates of ${used.length} patterns)`, ran: true, ok: true, qualityOk: true, htmlBytes: bytes, cssBytes: bytes, outputHash: sha(tokens.join(',')), blueprintHasId: true, manifestHasId: null}
+        ? {method: `selectors in compileBlueprint(templates of ${used.length} patterns)`, ran: true, ok: true, qualityOk: true, htmlBytes: bytes, cssBytes: bytes, outputHash: sha(tokens.join(',')), blueprintHasId: true, manifestHasId: null, ...(clusterPrimitive ? {clusterPrimitive} : {})}
         : {method: 'selectors in compileBlueprint(pattern templates)', ran: true, ok: false, reason: `출력에 없는 선택자: ${missing.join(' ') || '(선택자 없음)'}`};
     }
     case 'page-type': {
@@ -1038,7 +1045,10 @@ const iconRenders = name => { try { return String(iconModule.icon(name)).include
 function probeOf(entity) {
   const {record, registry, kind} = entity;
   if (registry === 'platform') {
-    if (kind === 'purpose-family') return purposeProbe(record);
+    if (kind === 'purpose-family') {
+      const purposeRecipe = selectedPurposeRecipeProbe(record.id);
+      return {...purposeProbe(record), ...(purposeRecipe ? {purposeRecipe} : {})};
+    }
     if (kind === 'base-component') {
       const contract = entities.get(record.contract);
       const p = contract ? componentProbe(contract.record) : {method: 'compileBlueprint', ran: false, ok: false, reason: '계약 기록 없음'};
@@ -1048,7 +1058,10 @@ function probeOf(entity) {
       const studioProbe = studioLayoutProbe(record.id);
       return {...layoutProbe(record), ...(studioProbe ? {studioProbe} : {}), layoutSpecimen: layoutSpecimenProbe(record.id)};
     }
-    if (kind === 'layout-component') return layoutComponentProbe(record);
+    if (kind === 'layout-component') {
+      const layoutPartSpecimen = layoutPartSpecimenProof(record.id);
+      return {...layoutComponentProbe(record), ...(layoutPartSpecimen ? {layoutPartSpecimen} : {})};
+    }
     return assembleProbe(record, kind);
   }
   return legacyProbe(record, kind);
@@ -1191,6 +1204,9 @@ for (const [id, entity] of [...entities.entries()].sort(([a], [b]) => (a < b ? -
       ...(probe.foundationSpecimen ? {foundationSpecimen: probe.foundationSpecimen} : {}),
       ...(probe.chartSpecimen ? {chartSpecimen: probe.chartSpecimen} : {}),
       ...(probe.layoutSpecimen ? {layoutSpecimen: probe.layoutSpecimen} : {}),
+      ...(probe.purposeRecipe ? {purposeRecipe: probe.purposeRecipe} : {}),
+      ...(probe.layoutPartSpecimen ? {layoutPartSpecimen: probe.layoutPartSpecimen} : {}),
+      ...(probe.clusterPrimitive ? {clusterPrimitive: probe.clusterPrimitive} : {}),
       outputHash: probe.outputHash ?? null, duplicateOutputOf: duplicatesOf(id),
     },
   });
