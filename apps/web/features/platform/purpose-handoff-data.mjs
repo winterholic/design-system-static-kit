@@ -1254,7 +1254,7 @@ export const HANDOFF_BASELINE = {
   "purpose:table.business": {
     "id": "purpose:table.business",
     "materialVersion": "1.0.0",
-    "signature": "c5919b340684590f6c5a0fd3b946baf4",
+    "signature": "c1f8a2814353ad6b1f8100f4028c4dfd",
     "allowed": false,
     "pagePurpose": null,
     "href": null,

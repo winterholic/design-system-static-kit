@@ -23815,7 +23815,7 @@ const tableBusiness = definePurposeFamily({
   entry: {module: 'src/platform/families/table.mjs', export: 'renderTableBusiness'},
   variants: {toolbar: ['none', 'bulk']}, props: {density: ['comfortable', 'spacious'], state: STATES, sortable: [true, false], selectable: [true, false], responsive: ['scroll', 'priority']},
   defaults: {toolbar: 'bulk', density: 'comfortable', state: 'ready', sortable: true, selectable: true, responsive: 'scroll'},
-  content: {...TABLE_CONTENT, tones: {type: '{상태 글자: success|warning|danger|info|neutral} (kind=status 열의 칩 색)'}, selected: {type: 'string[] (처음부터 선택된 행 id)'}, bulkActions: {type: '{label, tone?: danger}[] (toolbar=bulk, 1~3)'}},
+  content: {...TABLE_CONTENT, showTitle: {type: 'boolean (toolbar=none에서 표 제목을 표시; 기본 false)'}, tones: {type: '{상태 글자: success|warning|danger|info|neutral} (kind=status 열의 칩 색)'}, selected: {type: 'string[] (처음부터 선택된 행 id)'}, bulkActions: {type: '{label, tone?: danger}[] (toolbar=bulk, 1~3)'}},
   forbidden: [
     ...NO_ROWS_RULES('BUSINESS', [{id: 'BUSINESS_NO_ROWS_SELECT', when: {state: NO_ROWS, selectable: true}, why: '행을 보이지 않는 상태(empty·loading·error)에서는 선택할 대상이 없다(기반 계약 TABLE_NO_ROWS_SELECT)'}]),
     {id: 'BUSINESS_BULK_NO_SELECT', when: {toolbar: 'bulk', selectable: false}, why: '일괄 동작은 선택된 행이 대상이라, 체크박스가 없으면 동작을 적용할 대상을 정할 수 없다'},
@@ -23847,7 +23847,8 @@ const tableBusiness = definePurposeFamily({
 function renderTableBusiness(ctx) {
   const {content: c, variant: v, props: p} = ctx, tid = ctx.uid('title');
   const table = renderTable(ctx, {c, density: p.density, kinds: ['text', 'number', 'status'], state: p.state, sortable: p.sortable, selectable: p.selectable, responsive: p.responsive, label: c.title, cell: (col, raw) => cellInner(col, raw, {tones: c.tones, status: 'chip'})});
-  if (v.toolbar !== 'bulk') return `<div class="pf-table pf-table-business" data-toolbar="none">${table}</div>`;
+  if (c.showTitle !== undefined && typeof c.showTitle !== 'boolean') throw new TypeError('showTitle은 불리언입니다');
+  if (v.toolbar !== 'bulk') return `<div class="pf-table pf-table-business" data-toolbar="none">${c.showTitle ? headOf(c, tid) : ''}${table}</div>`;
   if (!Array.isArray(c.bulkActions) || c.bulkActions.length < 1 || c.bulkActions.length > 3) throw new TypeError('일괄 동작(bulkActions)은 1~3개입니다');
   const bulk = c.bulkActions.map(a => (a.tone === 'danger'
     ? ctx.base(BUTTON, {props: {appearance: ctx.visual.recipe.secondary, tone: 'danger', size: 'small'}, content: {label: a.label}})
