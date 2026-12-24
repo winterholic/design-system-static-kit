@@ -35,8 +35,8 @@ function Selected({selection:s}:{selection:NonNullable<ReturnType<typeof layoutP
  const preview=<section data-testid="layout-part-result" data-part={s.part} data-option={s.option}>
   <h2 className="section-title">{part?.label}</h2>
   <ul className={styles.chips} aria-label="실제 화면 폭">{LAYOUT_PART_DEVICES.map(device=><li key={device}><Link prefetch={false} href={layoutPartHref({...s,device})} aria-current={s.device===device?'true':undefined}>{device}px</Link></li>)}</ul>
-  {interactive?<p>패널 구분선을 끌거나 Tab, 방향키, Home, End로 크기를 조절할 수 있습니다. 다운로드는 선택한 등록 초기 상태입니다.</p>:null}
-  {files?<div style={{maxWidth:'100%',overflowX:'auto'}} tabIndex={0} aria-label="견본 실제 너비 보기"><iframe data-testid="layout-part-preview" title="선택한 Core 배치 부품" sandbox={interactive?'allow-scripts':''} srcDoc={files['index.html']} width={s.device} height={700} style={{display:'block',border:'1px solid var(--color-line)'}}/></div>:<p role="alert">Core가 선택을 거부했습니다. 내보내기는 제공되지 않습니다.</p>}
+  {interactive?<p>패널 구분선을 끌거나 Tab, 방향키, Home, End로 크기를 조절할 수 있습니다. 부품·옵션·모드·화면 폭을 변경하면 등록 초기 상태로 돌아갑니다. 다운로드는 선택한 등록 초기 상태입니다.</p>:null}
+  {files?<div style={{maxWidth:'100%',overflowX:'auto'}} tabIndex={0} aria-label="견본 실제 너비 보기"><iframe key={JSON.stringify([s.part,s.option,s.mode,s.device])} data-testid="layout-part-preview" title="선택한 Core 배치 부품" sandbox={interactive?'allow-scripts':''} srcDoc={files['index.html']} width={s.device} height={700} style={{display:'block',border:'1px solid var(--color-line)'}}/></div>:<p role="alert">Core가 선택을 거부했습니다. 내보내기는 제공되지 않습니다.</p>}
  </section>;
  const inspector=files?<><h3 className={styles.ctlTitle}>정확한 현재 출력</h3><LayoutPartExport files={files}/><p className={styles.meta}>등록 부품의 견본이며 전체 페이지나 사용자의 임의 HTML을 조립하지 않습니다.</p><h3 className={styles.ctlTitle}>재현 요청</h3><pre data-testid="layout-part-replay" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{files['request.json']}</pre></>:<p>Core 오류 · 파일 없음</p>;
  return <StudioWorkspace id="layout-parts-studio" controlLabel="배치 부품 선택" controls={controls} preview={preview} inspector={inspector} initialInspectorOpen/>;

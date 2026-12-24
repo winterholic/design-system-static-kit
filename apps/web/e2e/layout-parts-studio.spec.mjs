@@ -35,6 +35,7 @@ test('container width and resizable panel keyboard interaction use the isolated 
  await page.getByRole('link',{name:'320px',exact:true}).click();
  await expect(page.getByTestId('layout-part-preview')).toHaveAttribute('width','320');
  await expect(handle).toHaveAttribute('aria-valuenow','30');
+ await handle.focus();await handle.press('ArrowRight');await expect(handle).toHaveAttribute('aria-valuenow','35');
  await page.goto('/studio/layout-parts?part=component:container&option=tight-start');
  await expect(page.getByTestId('layout-part-invalid')).toBeVisible();
  await expect(page.getByTestId('layout-part-export-bundle')).toHaveCount(0);
