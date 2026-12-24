@@ -106,6 +106,27 @@
         "proven": true,
         "materials": 108
       },
+      "web:/materials/foundations#registered-spacing-icons": {
+        "role": "catalog",
+        "files": [
+          "apps/web/app/materials/foundations/page.tsx",
+          "apps/web/features/materials/materials.server.ts",
+          "apps/web/features/materials/FoundationCategory.tsx"
+        ],
+        "proven": true,
+        "materials": 19
+      },
+      "web:/studio/foundations": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/foundations/page.tsx",
+          "apps/web/features/platform/foundation-studio.mjs",
+          "apps/web/features/platform/FoundationExport.tsx",
+          "apps/web/features/materials/FoundationCategory.tsx"
+        ],
+        "proven": true,
+        "materials": 19
+      },
       "web:/materials/foundations/[axis]": {
         "role": "detail",
         "files": [
@@ -169,6 +190,30 @@
         ],
         "proven": true,
         "materials": 6
+      },
+      "web:/studio/charts": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/charts/page.tsx",
+          "apps/web/features/platform/chart-studio.mjs",
+          "apps/web/features/platform/ChartDataEditor.tsx",
+          "apps/web/app/api/studio/chart-edit/route.ts",
+          "apps/web/app/components/[componentId]/page.tsx"
+        ],
+        "proven": true,
+        "materials": 44
+      },
+      "web:/studio/layouts": {
+        "role": "studio",
+        "files": [
+          "apps/web/app/studio/layouts/page.tsx",
+          "apps/web/features/platform/layout-studio.mjs",
+          "apps/web/features/platform/LayoutSlotEditor.tsx",
+          "apps/web/features/platform/layout-slot-edit.mjs",
+          "apps/web/app/api/studio/layout-edit/route.ts"
+        ],
+        "proven": true,
+        "materials": 24
       },
       "web:/studio/assemble#direction": {
         "role": "studio",
@@ -250,10 +295,10 @@
         "missing": 0,
         "metadata-only": 0,
         "defined": 0,
-        "renderable": 25,
-        "catalog-visible": 77,
+        "renderable": 0,
+        "catalog-visible": 26,
         "assemblable": 1,
-        "verified": 303
+        "verified": 379
       },
       "breakdown": {
         "components": {
@@ -382,10 +427,10 @@
         "missing": 0,
         "metadata-only": 427,
         "defined": 21,
-        "renderable": 332,
-        "catalog-visible": 188,
+        "renderable": 313,
+        "catalog-visible": 126,
         "assemblable": 4,
-        "verified": 770
+        "verified": 851
       },
       "registeredByRegistry": {
         "platform": 643,
@@ -436,10 +481,10 @@
       "chart-preset": {
         "registered": 44,
         "actualMaterial": 44,
-        "assemblableVerified": 0,
+        "assemblableVerified": 44,
         "distinctOutputs": 44,
         "byStatus": {
-          "catalog-visible": 44
+          "verified": 44
         }
       },
       "color-token": {
@@ -475,21 +520,20 @@
       "icon": {
         "registered": 103,
         "actualMaterial": 103,
-        "assemblableVerified": 0,
+        "assemblableVerified": 16,
         "distinctOutputs": 103,
         "byStatus": {
-          "renderable": 16,
-          "catalog-visible": 87
+          "catalog-visible": 87,
+          "verified": 16
         }
       },
       "layout": {
         "registered": 24,
         "actualMaterial": 24,
-        "assemblableVerified": 6,
+        "assemblableVerified": 24,
         "distinctOutputs": 24,
         "byStatus": {
-          "catalog-visible": 18,
-          "verified": 6
+          "verified": 24
         }
       },
       "layout-component": {
@@ -596,10 +640,10 @@
       "spacing": {
         "registered": 3,
         "actualMaterial": 3,
-        "assemblableVerified": 0,
+        "assemblableVerified": 3,
         "distinctOutputs": 3,
         "byStatus": {
-          "renderable": 3
+          "verified": 3
         }
       },
       "state-pattern": {
@@ -2617,7 +2661,7 @@
       "section": "§6.2 L",
       "name": "Responsive Grid",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:equal-grid",
         "layout-primitive:flow"
@@ -2670,7 +2714,7 @@
       "section": "§6.2 L",
       "name": "Center",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:centered-hero"
       ]
@@ -2700,7 +2744,7 @@
       "section": "§6.2 L",
       "name": "Sticky Region",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:sticky-action-layout"
       ]
@@ -2710,7 +2754,7 @@
       "section": "§6.2 L",
       "name": "Scroll Area",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:master-detail"
       ]
@@ -4234,7 +4278,7 @@
       "section": "§9.1",
       "name": "Vertical Bar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-monthly-closing",
         "chart-preset:marketing-channel-roas",
@@ -4248,7 +4292,7 @@
       "section": "§9.1",
       "name": "Horizontal Bar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-feature-adoption",
         "chart-preset:erp-inventory-aging"
@@ -4260,7 +4304,7 @@
       "section": "§9.1",
       "name": "Grouped Bar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-grouped-bar"
       ],
@@ -4271,7 +4315,7 @@
       "section": "§9.1",
       "name": "Stacked Bar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-cost-breakdown",
         "chart-preset:erp-quarterly-revenue"
@@ -4283,7 +4327,7 @@
       "section": "§9.1",
       "name": "100% Stacked Bar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-normalized-stack"
       ],
@@ -4294,7 +4338,7 @@
       "section": "§9.1",
       "name": "Line",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-traffic-lines",
         "chart-preset:finance-monthly-close",
@@ -4308,7 +4352,7 @@
       "section": "§9.1",
       "name": "Multi-line",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-multiline"
       ],
@@ -4319,7 +4363,7 @@
       "section": "§9.1",
       "name": "Step Line",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:finance-step-rate"
       ],
@@ -4330,7 +4374,7 @@
       "section": "§9.1",
       "name": "Area",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:campaign-weekly-growth",
         "chart-preset:finance-drawdown-area"
@@ -4342,7 +4386,7 @@
       "section": "§9.1",
       "name": "Stacked Area",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-stacked-area"
       ],
@@ -4353,7 +4397,7 @@
       "section": "§9.1",
       "name": "Pie",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:marketing-channel-pie"
       ],
@@ -4364,7 +4408,7 @@
       "section": "§9.1",
       "name": "Donut",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:marketing-channel-share"
       ],
@@ -4375,7 +4419,7 @@
       "section": "§9.1",
       "name": "Scatter",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-cohort-scatter",
         "chart-preset:finance-risk-return-scatter"
@@ -4387,7 +4431,7 @@
       "section": "§9.1",
       "name": "Bubble",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-bubble-segments"
       ],
@@ -4398,7 +4442,7 @@
       "section": "§9.1",
       "name": "Heatmap",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-retention-heatmap",
         "chart-preset:operations-activity-heatmap"
@@ -4410,7 +4454,7 @@
       "section": "§9.1",
       "name": "Treemap",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-treemap-costs"
       ],
@@ -4421,7 +4465,7 @@
       "section": "§9.1",
       "name": "Radar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-radar-capability"
       ],
@@ -4432,7 +4476,7 @@
       "section": "§9.1",
       "name": "Waterfall",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-growth-bridge",
         "chart-preset:erp-budget-bridge",
@@ -4445,7 +4489,7 @@
       "section": "§9.1",
       "name": "Funnel",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:marketing-conversion-funnel"
       ],
@@ -4456,7 +4500,7 @@
       "section": "§9.1",
       "name": "Gauge",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:finance-gauge-risk"
       ],
@@ -4467,7 +4511,7 @@
       "section": "§9.1",
       "name": "Bullet",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-bullet-target"
       ],
@@ -4478,7 +4522,7 @@
       "section": "§9.1",
       "name": "Sparkline",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:mobile-sparkline"
       ],
@@ -4489,7 +4533,7 @@
       "section": "§9.1",
       "name": "Candlestick",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:finance-price-candles",
         "chart-preset:mobile-stock-candles"
@@ -4501,7 +4545,7 @@
       "section": "§9.1",
       "name": "OHLC",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:finance-price-ohlc"
       ],
@@ -4512,7 +4556,7 @@
       "section": "§9.1",
       "name": "Histogram",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-session-histogram",
         "chart-preset:erp-lead-time-histogram"
@@ -4524,7 +4568,7 @@
       "section": "§9.1",
       "name": "Box Plot",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:finance-box-volatility"
       ],
@@ -4535,7 +4579,7 @@
       "section": "§9.1",
       "name": "Combination Chart",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:analytics-combination-volume"
       ],
@@ -4546,7 +4590,7 @@
       "section": "§9.1",
       "name": "Calendar Heatmap",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-calendar-activity"
       ],
@@ -4557,7 +4601,7 @@
       "section": "§9.1",
       "name": "Progress Chart",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "chart-preset:erp-progress-completion"
       ],
@@ -4568,7 +4612,7 @@
       "section": "§9.2",
       "name": "Single Column",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:single-column"
       ]
@@ -4578,7 +4622,7 @@
       "section": "§9.2",
       "name": "Two Column",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:two-column"
       ]
@@ -4588,7 +4632,7 @@
       "section": "§9.2",
       "name": "Three Column",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:three-column"
       ]
@@ -4598,7 +4642,7 @@
       "section": "§9.2",
       "name": "Equal Grid",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:equal-grid"
       ]
@@ -4608,7 +4652,7 @@
       "section": "§9.2",
       "name": "Asymmetric Grid",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:asymmetric-grid"
       ]
@@ -4618,7 +4662,7 @@
       "section": "§9.2",
       "name": "Masonry",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:masonry"
       ]
@@ -4628,7 +4672,7 @@
       "section": "§9.2",
       "name": "Bento",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:bento"
       ]
@@ -4638,7 +4682,7 @@
       "section": "§9.2",
       "name": "Sidebar Main",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:sidebar-main"
       ]
@@ -4648,7 +4692,7 @@
       "section": "§9.2",
       "name": "Double Sidebar",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:double-sidebar"
       ]
@@ -4658,7 +4702,7 @@
       "section": "§9.2",
       "name": "Master-detail",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:master-detail"
       ]
@@ -4678,7 +4722,7 @@
       "section": "§9.2",
       "name": "KPI Strip",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:kpi-strip"
       ]
@@ -4698,7 +4742,7 @@
       "section": "§9.2",
       "name": "Split Hero",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:split-hero"
       ]
@@ -4708,7 +4752,7 @@
       "section": "§9.2",
       "name": "Centered Hero",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:centered-hero"
       ]
@@ -4718,7 +4762,7 @@
       "section": "§9.2",
       "name": "Media Hero",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:media-hero"
       ]
@@ -4768,7 +4812,7 @@
       "section": "§9.2",
       "name": "Mobile Stack",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:mobile-stack"
       ]
@@ -4778,7 +4822,7 @@
       "section": "§9.2",
       "name": "Sticky Action Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:sticky-action-layout"
       ]
@@ -4788,7 +4832,7 @@
       "section": "§9.2",
       "name": "Form Layout",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:form-layout"
       ]
@@ -4798,7 +4842,7 @@
       "section": "§9.2",
       "name": "Multi-step Form",
       "coverage": "direct",
-      "status": "catalog-visible",
+      "status": "verified",
       "materialIds": [
         "layout:multi-step-form"
       ]
@@ -4808,7 +4852,7 @@
       "section": "§9.3",
       "name": "페이지 여백",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4819,7 +4863,7 @@
       "section": "§9.3",
       "name": "섹션 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4830,7 +4874,7 @@
       "section": "§9.3",
       "name": "컨테이너 내부 여백",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4841,7 +4885,7 @@
       "section": "§9.3",
       "name": "컴포넌트 내부 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4852,7 +4896,7 @@
       "section": "§9.3",
       "name": "형제 요소 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4863,7 +4907,7 @@
       "section": "§9.3",
       "name": "목록 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4874,7 +4918,7 @@
       "section": "§9.3",
       "name": "폼 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4885,7 +4929,7 @@
       "section": "§9.3",
       "name": "표 셀 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -4896,7 +4940,7 @@
       "section": "§9.3",
       "name": "아이콘과 텍스트 간격",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "spacing:comfortable"
       ],
@@ -5379,7 +5423,7 @@
       "section": "§9.7",
       "name": "Navigation",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-navigation"
       ]
@@ -5389,7 +5433,7 @@
       "section": "§9.7",
       "name": "Action",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-action"
       ]
@@ -5399,7 +5443,7 @@
       "section": "§9.7",
       "name": "Editing",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-editing"
       ]
@@ -5409,7 +5453,7 @@
       "section": "§9.7",
       "name": "Status",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-status"
       ]
@@ -5419,7 +5463,7 @@
       "section": "§9.7",
       "name": "Communication",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-communication"
       ]
@@ -5429,7 +5473,7 @@
       "section": "§9.7",
       "name": "Files",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-files"
       ]
@@ -5439,7 +5483,7 @@
       "section": "§9.7",
       "name": "Media",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-media"
       ]
@@ -5449,7 +5493,7 @@
       "section": "§9.7",
       "name": "Commerce",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-commerce"
       ]
@@ -5459,7 +5503,7 @@
       "section": "§9.7",
       "name": "Finance",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-finance"
       ]
@@ -5469,7 +5513,7 @@
       "section": "§9.7",
       "name": "Analytics",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-analytics"
       ]
@@ -5479,7 +5523,7 @@
       "section": "§9.7",
       "name": "Developer",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-developer"
       ]
@@ -5489,7 +5533,7 @@
       "section": "§9.7",
       "name": "User",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-user"
       ]
@@ -5499,7 +5543,7 @@
       "section": "§9.7",
       "name": "Settings",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-settings"
       ]
@@ -5509,7 +5553,7 @@
       "section": "§9.7",
       "name": "Calendar",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-calendar"
       ]
@@ -5519,7 +5563,7 @@
       "section": "§9.7",
       "name": "Security",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-security"
       ]
@@ -5529,7 +5573,7 @@
       "section": "§9.7",
       "name": "Accessibility",
       "coverage": "direct",
-      "status": "renderable",
+      "status": "verified",
       "materialIds": [
         "icon:area-accessibility"
       ]
@@ -14063,8 +14107,8 @@
       "requirementIds": [
         "req:chart:14-bubble"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14090,8 +14134,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14117,6 +14163,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "baf01e06f3806cb0"
         },
         "outputHash": "73e841d9cd57159e",
         "duplicateOutputOf": []
@@ -14131,8 +14189,8 @@
       "requirementIds": [
         "req:chart:13-scatter"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14158,8 +14216,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14185,6 +14245,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "5489ff9394fe58ca"
         },
         "outputHash": "9d7d9d61e00b8ff1",
         "duplicateOutputOf": []
@@ -14199,8 +14271,8 @@
       "requirementIds": [
         "req:chart:27-combination-chart"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14226,8 +14298,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14253,6 +14327,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "255b2486617f2bf1"
         },
         "outputHash": "f1768ff4d5d9aaf8",
         "duplicateOutputOf": []
@@ -14267,8 +14353,8 @@
       "requirementIds": [
         "req:chart:02-horizontal-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14294,8 +14380,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14321,6 +14409,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "057495303ebf4105"
         },
         "outputHash": "3a23074019c0fa1e",
         "duplicateOutputOf": []
@@ -14335,8 +14435,8 @@
       "requirementIds": [
         "req:chart:03-grouped-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14362,8 +14462,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14389,6 +14491,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "b4b1d933243450f5"
         },
         "outputHash": "683376e262eaa7b8",
         "duplicateOutputOf": []
@@ -14403,8 +14517,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14430,8 +14544,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14457,6 +14573,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "9ef39fcdbe01a992"
         },
         "outputHash": "67976fc34250e598",
         "duplicateOutputOf": []
@@ -14471,8 +14599,8 @@
       "requirementIds": [
         "req:chart:07-multi-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14498,8 +14626,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14525,6 +14655,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "f049e51e8ff5fc71"
         },
         "outputHash": "11dc71a552d76623",
         "duplicateOutputOf": []
@@ -14539,8 +14681,8 @@
       "requirementIds": [
         "req:chart:17-radar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14566,8 +14708,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14593,6 +14737,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "187d303147a6595e"
         },
         "outputHash": "18d913941514d286",
         "duplicateOutputOf": []
@@ -14607,8 +14763,8 @@
       "requirementIds": [
         "req:chart:15-heatmap"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14634,8 +14790,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14661,6 +14819,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "bd35c23fcde812f5"
         },
         "outputHash": "f0635fa101633f11",
         "duplicateOutputOf": []
@@ -14675,8 +14845,8 @@
       "requirementIds": [
         "req:chart:25-histogram"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14702,8 +14872,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14729,6 +14901,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "44af17295700ad88"
         },
         "outputHash": "2f67c5a7c9f4b048",
         "duplicateOutputOf": []
@@ -14743,8 +14927,8 @@
       "requirementIds": [
         "req:chart:10-stacked-area"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14770,8 +14954,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14797,6 +14983,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "755e03a48d1412b2"
         },
         "outputHash": "710e3ffdb0f737bc",
         "duplicateOutputOf": []
@@ -14811,8 +15009,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14838,8 +15036,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14865,6 +15065,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "41bda6ea37a9e83f"
         },
         "outputHash": "109f729b9760f141",
         "duplicateOutputOf": []
@@ -14879,8 +15091,8 @@
       "requirementIds": [
         "req:chart:09-area"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14906,8 +15118,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -14933,6 +15147,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "f83d3fc267528041"
         },
         "outputHash": "eb9469a89f966c0a",
         "duplicateOutputOf": []
@@ -14947,8 +15173,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -14974,8 +15200,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15001,6 +15229,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "3ed56a4ecc0ec5e9"
         },
         "outputHash": "294803cb129609bd",
         "duplicateOutputOf": []
@@ -15015,8 +15255,8 @@
       "requirementIds": [
         "req:chart:21-bullet"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15042,8 +15282,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15069,6 +15311,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "b24a56d93e49473a"
         },
         "outputHash": "1cbce86932775e23",
         "duplicateOutputOf": []
@@ -15083,8 +15337,8 @@
       "requirementIds": [
         "req:chart:28-calendar-heatmap"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15110,8 +15364,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15137,6 +15393,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "02bcec0669705ccb"
         },
         "outputHash": "1b2ab462f533321a",
         "duplicateOutputOf": []
@@ -15151,8 +15419,8 @@
       "requirementIds": [
         "req:chart:04-stacked-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15178,8 +15446,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15205,6 +15475,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "418a8a36b07ba028"
         },
         "outputHash": "f01f3e0c1ffa8fa1",
         "duplicateOutputOf": []
@@ -15219,8 +15501,8 @@
       "requirementIds": [
         "req:chart:02-horizontal-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15246,8 +15528,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15273,6 +15557,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "2236d5ebe2d01195"
         },
         "outputHash": "155a0958103bbe61",
         "duplicateOutputOf": []
@@ -15287,8 +15583,8 @@
       "requirementIds": [
         "req:chart:25-histogram"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15314,8 +15610,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15341,6 +15639,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "b38ae405e086b9de"
         },
         "outputHash": "bd292ef4ab532109",
         "duplicateOutputOf": []
@@ -15355,8 +15665,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15382,8 +15692,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15409,6 +15721,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "aada781c0dc4392e"
         },
         "outputHash": "04d6436fb7c372cb",
         "duplicateOutputOf": []
@@ -15423,8 +15747,8 @@
       "requirementIds": [
         "req:chart:05-100-stacked-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15450,8 +15774,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15477,6 +15803,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "696da0b6b583f5c1"
         },
         "outputHash": "59d6a2dba169605e",
         "duplicateOutputOf": []
@@ -15491,8 +15829,8 @@
       "requirementIds": [
         "req:chart:29-progress-chart"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15518,8 +15856,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15545,6 +15885,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "b53f24f70a69fc36"
         },
         "outputHash": "09dacf8aa8942522",
         "duplicateOutputOf": []
@@ -15559,8 +15911,8 @@
       "requirementIds": [
         "req:chart:04-stacked-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15586,8 +15938,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15613,6 +15967,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "ec52c4c12366938e"
         },
         "outputHash": "0bedd9d72b1e047d",
         "duplicateOutputOf": []
@@ -15627,8 +15993,8 @@
       "requirementIds": [
         "req:chart:16-treemap"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15654,8 +16020,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15681,6 +16049,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "b4bb48e54659c8f3"
         },
         "outputHash": "e053afafd53b5497",
         "duplicateOutputOf": []
@@ -15695,8 +16075,8 @@
       "requirementIds": [
         "req:chart:26-box-plot"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15722,8 +16102,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15749,6 +16131,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "e834d3b081ca1ff1"
         },
         "outputHash": "6779aa94b614fc28",
         "duplicateOutputOf": []
@@ -15763,8 +16157,8 @@
       "requirementIds": [
         "req:chart:18-waterfall"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15790,8 +16184,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15817,6 +16213,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "ab4f06311c2f428f"
         },
         "outputHash": "72d84fc895bfdd9f",
         "duplicateOutputOf": []
@@ -15831,8 +16239,8 @@
       "requirementIds": [
         "req:chart:09-area"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15858,8 +16266,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15885,6 +16295,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "51235a2ce7bf4d83"
         },
         "outputHash": "45082bcc55fb0850",
         "duplicateOutputOf": []
@@ -15899,8 +16321,8 @@
       "requirementIds": [
         "req:chart:20-gauge"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15926,8 +16348,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -15953,6 +16377,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "be0db8f7c5e2475c"
         },
         "outputHash": "f187b0301c52b8d1",
         "duplicateOutputOf": []
@@ -15967,8 +16403,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -15994,8 +16430,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16021,6 +16459,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "e0773238fe96dda9"
         },
         "outputHash": "ca25acbbba49798f",
         "duplicateOutputOf": []
@@ -16035,8 +16485,8 @@
       "requirementIds": [
         "req:chart:23-candlestick"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16062,8 +16512,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16089,6 +16541,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "394bf32198a6e872"
         },
         "outputHash": "4bda023e62e3c953",
         "duplicateOutputOf": []
@@ -16103,8 +16567,8 @@
       "requirementIds": [
         "req:chart:24-ohlc"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16130,8 +16594,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16157,6 +16623,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "4396a317ae521e22"
         },
         "outputHash": "c06446e2d974b3c4",
         "duplicateOutputOf": []
@@ -16171,8 +16649,8 @@
       "requirementIds": [
         "req:chart:13-scatter"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16198,8 +16676,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16225,6 +16705,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "42d2eb30826f7091"
         },
         "outputHash": "adbd8beddf686bc5",
         "duplicateOutputOf": []
@@ -16239,8 +16731,8 @@
       "requirementIds": [
         "req:chart:08-step-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16266,8 +16758,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16293,6 +16787,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "d80c6365695713f9"
         },
         "outputHash": "51ddca7f86465d80",
         "duplicateOutputOf": []
@@ -16307,8 +16813,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16334,8 +16840,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16361,6 +16869,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "7a0afe62eec00719"
         },
         "outputHash": "7a540ddf5a2e1e73",
         "duplicateOutputOf": []
@@ -16375,8 +16895,8 @@
       "requirementIds": [
         "req:chart:11-pie"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16402,8 +16922,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16429,6 +16951,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "9721c1d39944c818"
         },
         "outputHash": "470ee220a8ac0983",
         "duplicateOutputOf": []
@@ -16443,8 +16977,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16470,8 +17004,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16497,6 +17033,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "a30a135a54e4e67a"
         },
         "outputHash": "031b620f71faee65",
         "duplicateOutputOf": []
@@ -16511,8 +17059,8 @@
       "requirementIds": [
         "req:chart:12-donut"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16538,8 +17086,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16565,6 +17115,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "323c2f0e5248ec9b"
         },
         "outputHash": "5a4223d3de04c5d2",
         "duplicateOutputOf": []
@@ -16579,8 +17141,8 @@
       "requirementIds": [
         "req:chart:19-funnel"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16606,8 +17168,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16633,6 +17197,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "838c0c50cd7a12db"
         },
         "outputHash": "7ee1f7f0902d7759",
         "duplicateOutputOf": []
@@ -16647,8 +17223,8 @@
       "requirementIds": [
         "req:chart:06-line"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16674,8 +17250,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16701,6 +17279,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "9b95a61ace8107c1"
         },
         "outputHash": "00dca6f054422b74",
         "duplicateOutputOf": []
@@ -16715,8 +17305,8 @@
       "requirementIds": [
         "req:chart:22-sparkline"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16742,8 +17332,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16769,6 +17361,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "1f17c5990338a895"
         },
         "outputHash": "575d555fe2ab3642",
         "duplicateOutputOf": []
@@ -16783,8 +17387,8 @@
       "requirementIds": [
         "req:chart:23-candlestick"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16810,8 +17414,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16837,6 +17443,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "6af1c976cf4c1a79"
         },
         "outputHash": "3981750b220eeb05",
         "duplicateOutputOf": []
@@ -16851,8 +17469,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16878,8 +17496,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16905,6 +17525,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "fba0688073f96fa8"
         },
         "outputHash": "ff85f07d0da3eed5",
         "duplicateOutputOf": []
@@ -16919,8 +17551,8 @@
       "requirementIds": [
         "req:chart:15-heatmap"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -16946,8 +17578,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -16973,6 +17607,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "5da778f98cac7853"
         },
         "outputHash": "ea3d77e4dfa0a372",
         "duplicateOutputOf": []
@@ -16987,8 +17633,8 @@
       "requirementIds": [
         "req:chart:01-vertical-bar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.6.0"
@@ -17014,8 +17660,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/charts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -17041,6 +17689,18 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "chartSpecimen": {
+          "scope": "standalone-chart-specimen",
+          "ok": true,
+          "mode": "light",
+          "pageBlueprint": false,
+          "exactRequest": true,
+          "rendered": true,
+          "replayed": true,
+          "inputChanged": true,
+          "invalidRejected": true,
+          "outputHash": "16d12be903a0cb6b"
         },
         "outputHash": "b0aa52c55791bf14",
         "duplicateOutputOf": []
@@ -39580,8 +40240,8 @@
       "requirementIds": [
         "req:foundation:icon:16-accessibility"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -39598,12 +40258,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -39648,6 +40312,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "07f3ba51020a9e51"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "6ae55b67c1af81ec"
+            }
+          ]
+        },
         "outputHash": "a43b67cac4de3e37",
         "duplicateOutputOf": []
       }
@@ -39661,8 +40341,8 @@
       "requirementIds": [
         "req:foundation:icon:02-action"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -39679,12 +40359,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -39729,6 +40413,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "fdbfe60821cb9630"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "596d31ccbf40d5a8"
+            }
+          ]
+        },
         "outputHash": "a9686a2536f5721e",
         "duplicateOutputOf": []
       }
@@ -39742,8 +40442,8 @@
       "requirementIds": [
         "req:foundation:icon:10-analytics"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -39760,12 +40460,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -39810,6 +40514,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "4a6e4d77b0155123"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "2f5425aa8b281bbb"
+            }
+          ]
+        },
         "outputHash": "591b15c79ba0d15b",
         "duplicateOutputOf": []
       }
@@ -39823,8 +40543,8 @@
       "requirementIds": [
         "req:foundation:icon:14-calendar"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -39841,12 +40561,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -39891,6 +40615,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "ac5348c5b7d7a5e9"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "fe393e3a7d8b48b8"
+            }
+          ]
+        },
         "outputHash": "7fc66b29177dc907",
         "duplicateOutputOf": []
       }
@@ -39904,8 +40644,8 @@
       "requirementIds": [
         "req:foundation:icon:08-commerce"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -39922,12 +40662,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -39972,6 +40716,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "a1f8916b439376fa"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "b6cf2406ef48be86"
+            }
+          ]
+        },
         "outputHash": "055b5df3b66c1d57",
         "duplicateOutputOf": []
       }
@@ -39985,8 +40745,8 @@
       "requirementIds": [
         "req:foundation:icon:05-communication"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40003,12 +40763,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40053,6 +40817,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "6fbcbb86ec8b5560"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "d02f74b3d0cf197e"
+            }
+          ]
+        },
         "outputHash": "ff789aa9b45f5985",
         "duplicateOutputOf": []
       }
@@ -40066,8 +40846,8 @@
       "requirementIds": [
         "req:foundation:icon:11-developer"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40084,12 +40864,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40134,6 +40918,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "36c27cd2370d753c"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "3cc14c6e9b5ff674"
+            }
+          ]
+        },
         "outputHash": "eb35be498765638c",
         "duplicateOutputOf": []
       }
@@ -40147,8 +40947,8 @@
       "requirementIds": [
         "req:foundation:icon:03-editing"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40165,12 +40965,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40215,6 +41019,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "bf0b9f8841889a6f"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "fb813a0d6933e037"
+            }
+          ]
+        },
         "outputHash": "e2c4ff59fbdc8818",
         "duplicateOutputOf": []
       }
@@ -40228,8 +41048,8 @@
       "requirementIds": [
         "req:foundation:icon:06-files"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40246,12 +41066,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40296,6 +41120,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "4e4171a5973851f3"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "d834562d152a7b74"
+            }
+          ]
+        },
         "outputHash": "006505503cd8e912",
         "duplicateOutputOf": []
       }
@@ -40309,8 +41149,8 @@
       "requirementIds": [
         "req:foundation:icon:09-finance"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40327,12 +41167,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40377,6 +41221,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "e4eb4f98759d3e91"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "c548da7da0c4e900"
+            }
+          ]
+        },
         "outputHash": "6ca725c41935f40d",
         "duplicateOutputOf": []
       }
@@ -40390,8 +41250,8 @@
       "requirementIds": [
         "req:foundation:icon:07-media"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40408,12 +41268,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40458,6 +41322,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "118a59ff84c6ac6c"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "acd360b41ac21068"
+            }
+          ]
+        },
         "outputHash": "d2668a6918bb8769",
         "duplicateOutputOf": []
       }
@@ -40471,8 +41351,8 @@
       "requirementIds": [
         "req:foundation:icon:01-navigation"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40489,12 +41369,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40539,6 +41423,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "8274e0430d19db4b"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "14c9660a7e748e4a"
+            }
+          ]
+        },
         "outputHash": "51b2a7b25c81cb1f",
         "duplicateOutputOf": []
       }
@@ -40552,8 +41452,8 @@
       "requirementIds": [
         "req:foundation:icon:15-security"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40570,12 +41470,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40620,6 +41524,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "1e2132bdfd8c1990"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "4cdb12d5a08fc221"
+            }
+          ]
+        },
         "outputHash": "98e6f7617aae20bf",
         "duplicateOutputOf": []
       }
@@ -40633,8 +41553,8 @@
       "requirementIds": [
         "req:foundation:icon:13-settings"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40651,12 +41571,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40701,6 +41625,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "4d19a36b4580fb02"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "23afcca80935a717"
+            }
+          ]
+        },
         "outputHash": "64fbcf6fb7ca10ef",
         "duplicateOutputOf": []
       }
@@ -40714,8 +41654,8 @@
       "requirementIds": [
         "req:foundation:icon:04-status"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40732,12 +41672,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40782,6 +41726,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "d4b5d73e4bea67c2"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "b9f7ce4b35188c37"
+            }
+          ]
+        },
         "outputHash": "0f3d8db2cecd6f72",
         "duplicateOutputOf": []
       }
@@ -40795,8 +41755,8 @@
       "requirementIds": [
         "req:foundation:icon:12-user"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -40813,12 +41773,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -40862,6 +41826,22 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "9821854870f73e8a"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "8fe0b746794a6209"
+            }
+          ]
         },
         "outputHash": "fa1529e346a0cc69",
         "duplicateOutputOf": []
@@ -46707,8 +47687,8 @@
       "requirementIds": [
         "req:layout:05-asymmetric-grid"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46731,8 +47711,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -46760,6 +47742,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "094e6e41436b570c"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "3cd9870ca761a9fc"
+            }
+          ]
+        },
         "outputHash": "8c461dd31c306315",
         "duplicateOutputOf": []
       }
@@ -46773,8 +47788,8 @@
       "requirementIds": [
         "req:layout:07-bento"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46797,8 +47812,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -46837,6 +47854,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "9536f9a8ce5434c1"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "d81e2e6220beca66"
+            }
+          ]
+        },
         "outputHash": "0c341aad7b4f813d",
         "duplicateOutputOf": []
       }
@@ -46851,8 +47901,8 @@
         "req:comp:l-09-center",
         "req:layout:15-centered-hero"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -46875,8 +47925,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -46909,6 +47961,39 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "spacious",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "842ed9351ceb5c2f"
+            },
+            {
+              "density": "spacious",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "7d63083978d99aa3"
+            }
+          ]
         },
         "outputHash": "419037b154651bc2",
         "duplicateOutputOf": []
@@ -46949,7 +48034,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -46992,6 +48078,39 @@
           "htmlBytes": 20361,
           "outputHash": "16ec087aa8b7e39a"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "75dc508b61517447"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "8675404dd39b6759"
+            }
+          ]
+        },
         "outputHash": "ec88d8c4ddd2ff39",
         "duplicateOutputOf": []
       }
@@ -47031,7 +48150,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -47074,6 +48194,39 @@
           "htmlBytes": 5076,
           "outputHash": "1b256a9e04c382cb"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "2a4f24505e6596ba"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "3dd730508d366cd4"
+            }
+          ]
+        },
         "outputHash": "d85b429738b25932",
         "duplicateOutputOf": []
       }
@@ -47113,7 +48266,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -47156,6 +48310,39 @@
           "htmlBytes": 17973,
           "outputHash": "c1005b9459ef3233"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "f7d4a3e043afaae8"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "714402063db24d85"
+            }
+          ]
+        },
         "outputHash": "41f05c34df715b94",
         "duplicateOutputOf": []
       }
@@ -47169,8 +48356,8 @@
       "requirementIds": [
         "req:layout:09-double-sidebar"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47193,8 +48380,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47221,6 +48410,39 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "3628f6d19a04ad7b"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "7c35095fcee2e2e2"
+            }
+          ]
         },
         "outputHash": "11f600ddf2c730ec",
         "duplicateOutputOf": []
@@ -47261,7 +48483,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -47304,6 +48527,39 @@
           "htmlBytes": 4704,
           "outputHash": "4f21e5112ea6d51e"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "c7668c59b6ffa0f1"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "2e4b476f26b0bdc1"
+            }
+          ]
+        },
         "outputHash": "eac232ca22644235",
         "duplicateOutputOf": []
       }
@@ -47318,8 +48574,8 @@
         "req:comp:l-04-responsive-grid",
         "req:layout:04-equal-grid"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47342,8 +48598,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47382,6 +48640,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "89b2782f67014116"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "54688cbcae51b5de"
+            }
+          ]
+        },
         "outputHash": "466610f0f3b5d1c6",
         "duplicateOutputOf": []
       }
@@ -47395,8 +48686,8 @@
       "requirementIds": [
         "req:layout:23-form-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47419,8 +48710,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47454,6 +48747,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "63a2581c4046a8fa"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "88a1799403372dca"
+            }
+          ]
+        },
         "outputHash": "043aebb61e57e13f",
         "duplicateOutputOf": []
       }
@@ -47467,8 +48793,8 @@
       "requirementIds": [
         "req:layout:12-kpi-strip"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47491,8 +48817,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47520,6 +48848,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "566fd8d806ea7321"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "f4a0cea75f3e3ad3"
+            }
+          ]
+        },
         "outputHash": "9d7ee1bab76b28c1",
         "duplicateOutputOf": []
       }
@@ -47533,8 +48894,8 @@
       "requirementIds": [
         "req:layout:06-masonry"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47557,8 +48918,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47592,6 +48955,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "24aac3f397ad55de"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "e4d47f63012477a9"
+            }
+          ]
+        },
         "outputHash": "a545a46bb4babec2",
         "duplicateOutputOf": []
       }
@@ -47606,8 +49002,8 @@
         "req:comp:l-13-scroll-area",
         "req:layout:10-master-detail"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47630,8 +49026,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47665,6 +49063,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "d2886e1c330e45e9"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "9da293198be7d1c0"
+            }
+          ]
+        },
         "outputHash": "31e324bcd0444e07",
         "duplicateOutputOf": []
       }
@@ -47678,8 +49109,8 @@
       "requirementIds": [
         "req:layout:16-media-hero"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47702,8 +49133,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47737,6 +49170,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "spacious",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "f89aa76727fb93e4"
+            },
+            {
+              "density": "spacious",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "478eac0059f89bdf"
+            }
+          ]
+        },
         "outputHash": "0e5c9deea9c2f5a8",
         "duplicateOutputOf": []
       }
@@ -47750,8 +49216,8 @@
       "requirementIds": [
         "req:layout:21-mobile-stack"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47774,8 +49240,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47809,6 +49277,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "b4951255e831a728"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "d8b2ac7d0db4256a"
+            }
+          ]
+        },
         "outputHash": "e861161e76f76da0",
         "duplicateOutputOf": []
       }
@@ -47822,8 +49323,8 @@
       "requirementIds": [
         "req:layout:24-multi-step-form"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -47846,8 +49347,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -47880,6 +49383,39 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "1ffc3b039da577ca"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "3cfeafadae2ae44a"
+            }
+          ]
         },
         "outputHash": "62312f34719848b7",
         "duplicateOutputOf": []
@@ -47920,7 +49456,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -47963,6 +49500,39 @@
           "htmlBytes": 14021,
           "outputHash": "a06af5aac876b8bb"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "d53ec2657066d1cb"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "72e458fdb172d8a1"
+            }
+          ]
+        },
         "outputHash": "60a3839eb4d3a311",
         "duplicateOutputOf": []
       }
@@ -48002,7 +49572,8 @@
       "detailSurfaces": [],
       "studioAssemblable": true,
       "studioSurfaces": [
-        "web:/studio/assemble#swap-layout"
+        "web:/studio/assemble#swap-layout",
+        "web:/studio/layouts"
       ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
@@ -48045,6 +49616,39 @@
           "htmlBytes": 6947,
           "outputHash": "30f23fe5c6f09b0f"
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "f5557b4c16a0bef5"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "a2030be45e70882e"
+            }
+          ]
+        },
         "outputHash": "b5251cc3ff817739",
         "duplicateOutputOf": []
       }
@@ -48058,8 +49662,8 @@
       "requirementIds": [
         "req:layout:08-sidebar-main"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48082,8 +49686,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48117,6 +49723,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "compact",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "6bef80312e883dd9"
+            },
+            {
+              "density": "compact",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "735f4a7c77da0865"
+            }
+          ]
+        },
         "outputHash": "ec43854f664bf853",
         "duplicateOutputOf": []
       }
@@ -48130,8 +49769,8 @@
       "requirementIds": [
         "req:layout:01-single-column"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48154,8 +49793,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48189,6 +49830,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "6cdacaeef7b5ab1b"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "62b33d7f966752de"
+            }
+          ]
+        },
         "outputHash": "c3f7335b3d01aec9",
         "duplicateOutputOf": []
       }
@@ -48202,8 +49876,8 @@
       "requirementIds": [
         "req:layout:14-split-hero"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48226,8 +49900,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48261,6 +49937,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "spacious",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "4dc5941aee4d08f0"
+            },
+            {
+              "density": "spacious",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "26eb51a8246deed6"
+            }
+          ]
+        },
         "outputHash": "4f4bd77022786c79",
         "duplicateOutputOf": []
       }
@@ -48275,8 +49984,8 @@
         "req:comp:l-12-sticky-region",
         "req:layout:22-sticky-action-layout"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48299,8 +50008,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48328,6 +50039,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "797dbbb3e86b14cd"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "289c18015375fdeb"
+            }
+          ]
+        },
         "outputHash": "027ae7a49ba94620",
         "duplicateOutputOf": []
       }
@@ -48341,8 +50085,8 @@
       "requirementIds": [
         "req:layout:03-three-column"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48365,8 +50109,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48400,6 +50146,39 @@
           "ok": true,
           "qualityOk": true
         },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "ca32d1e929aded6c"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "827b35349549458a"
+            }
+          ]
+        },
         "outputHash": "51710cc123999c7a",
         "duplicateOutputOf": []
       }
@@ -48413,8 +50192,8 @@
       "requirementIds": [
         "req:layout:02-two-column"
       ],
-      "status": "catalog-visible",
-      "blockedBy": "no-studio-choice",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -48437,8 +50216,10 @@
       ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/layouts"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": true,
       "exportReflected": true,
@@ -48471,6 +50252,39 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "layoutSpecimen": {
+          "scope": "standalone-layout-specimen",
+          "ok": true,
+          "pageBlueprint": false,
+          "modes": [
+            {
+              "density": "comfortable",
+              "mode": "light",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "2666c24f4eb88cf2"
+            },
+            {
+              "density": "comfortable",
+              "mode": "dark",
+              "accepted": true,
+              "ok": true,
+              "exactRequest": true,
+              "completeSlots": true,
+              "rendered": true,
+              "replayed": true,
+              "invalidRejected": true,
+              "widthRoundtrip": true,
+              "outputHash": "5e7ab4b086989b62"
+            }
+          ]
         },
         "outputHash": "91f5c1a16985793f",
         "duplicateOutputOf": []
@@ -106135,8 +107949,8 @@
         "req:foundation:spacing:08-",
         "req:foundation:spacing:09-"
       ],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106153,12 +107967,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -106188,6 +108006,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "e3106ad3f7b86a96"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "dcf4aaef29f10ccd"
+            }
+          ]
+        },
         "outputHash": "a1c3fe8abe9d6742",
         "duplicateOutputOf": []
       }
@@ -106199,8 +108033,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106217,12 +108051,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -106252,6 +108090,22 @@
           "ok": true,
           "qualityOk": true
         },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "4ff36ae67c0a5de8"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "3a981ea5c23c9a70"
+            }
+          ]
+        },
         "outputHash": "d5315e6f4c2b694d",
         "duplicateOutputOf": []
       }
@@ -106263,8 +108117,8 @@
       "registry": "platform",
       "category": null,
       "requirementIds": [],
-      "status": "renderable",
-      "blockedBy": "not-in-web-catalog",
+      "status": "verified",
+      "blockedBy": null,
       "supportedVersions": {
         "supported": [
           "2.7.0"
@@ -106281,12 +108135,16 @@
         "variants": {},
         "states": []
       },
-      "catalogVisible": false,
-      "catalogSurfaces": [],
+      "catalogVisible": true,
+      "catalogSurfaces": [
+        "web:/materials/foundations#registered-spacing-icons"
+      ],
       "detailPageExists": false,
       "detailSurfaces": [],
-      "studioAssemblable": false,
-      "studioSurfaces": [],
+      "studioAssemblable": true,
+      "studioSurfaces": [
+        "web:/studio/foundations"
+      ],
       "restAndMcpAvailable": true,
       "blueprintExpressible": false,
       "exportReflected": true,
@@ -106315,6 +108173,22 @@
           "ran": true,
           "ok": true,
           "qualityOk": true
+        },
+        "foundationSpecimen": {
+          "scope": "standalone-foundation-specimen",
+          "ok": true,
+          "modes": [
+            {
+              "mode": "light",
+              "ok": true,
+              "outputHash": "fb69e3feee09a788"
+            },
+            {
+              "mode": "dark",
+              "ok": true,
+              "outputHash": "0a9e5551706bb096"
+            }
+          ]
         },
         "outputHash": "2fbe99c68c08140c",
         "duplicateOutputOf": []
